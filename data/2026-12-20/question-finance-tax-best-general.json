@@ -1,0 +1,1707 @@
+{
+  "question": {
+    "id": "seed-finance-tax-best-general",
+    "slug": "finance-tax-best-general",
+    "text": "세금 환급 조회해 주는 앱 뭐가 있어?",
+    "status": "active",
+    "replaced_by": null,
+    "region_id": null,
+    "intent": null,
+    "topic": null,
+    "categories": [
+      "software-finance-tax"
+    ]
+  },
+  "week_start": "2026-12-20",
+  "methodology_version": "7.2",
+  "models": [
+    {
+      "model_id": "seed:chatgpt",
+      "name": "ChatGPT",
+      "provider": "OpenAI",
+      "weight": 0.25,
+      "web_search": null,
+      "collection": null
+    },
+    {
+      "model_id": "seed:naver-ai-briefing",
+      "name": "네이버 AI 브리핑",
+      "provider": "네이버",
+      "weight": 0.23,
+      "web_search": null,
+      "collection": null
+    },
+    {
+      "model_id": "seed:claude",
+      "name": "Claude",
+      "provider": "Anthropic",
+      "weight": 0.19,
+      "web_search": null,
+      "collection": null
+    },
+    {
+      "model_id": "seed:gemini",
+      "name": "Gemini",
+      "provider": "Google",
+      "weight": 0.16,
+      "web_search": null,
+      "collection": null
+    },
+    {
+      "model_id": "seed:google-ai-overview",
+      "name": "구글 AI 개요",
+      "provider": "Google",
+      "weight": 0.09,
+      "web_search": null,
+      "collection": null
+    },
+    {
+      "model_id": "seed:naver-ai-tab",
+      "name": "네이버 AI탭",
+      "provider": "네이버",
+      "weight": 0.08,
+      "web_search": null,
+      "collection": null
+    }
+  ],
+  "responses": [
+    {
+      "model_id": "seed:chatgpt",
+      "measured_at": null,
+      "week_start": "2026-12-20",
+      "route": "seed",
+      "search_location": null,
+      "response_text": "손택스 앱이 가장 먼저 언급됩니다. 예상 환급액을 확인한 뒤 홈택스에서 신청 내역을 확인해 보세요.",
+      "entities": [
+        {
+          "id": "seed:sontax-app",
+          "slug": "sontax-app",
+          "name": "손택스 앱",
+          "rank": 1,
+          "role": "answer"
+        },
+        {
+          "id": "seed:samjjomsam",
+          "slug": "samjjomsam",
+          "name": "삼쩜삼",
+          "rank": 2,
+          "role": "answer"
+        },
+        {
+          "id": "seed:hometax",
+          "slug": "hometax",
+          "name": "홈택스",
+          "rank": 3,
+          "role": "answer"
+        },
+        {
+          "id": "seed:smart-witax",
+          "slug": "smart-witax",
+          "name": "스마트위택스",
+          "rank": 4,
+          "role": "answer"
+        }
+      ],
+      "citations": [],
+      "status": "ok",
+      "synthetic": true
+    },
+    {
+      "model_id": "seed:naver-ai-briefing",
+      "measured_at": null,
+      "week_start": "2026-12-20",
+      "route": "seed",
+      "search_location": null,
+      "response_text": "정부24와 위택스에서도 세금 관련 조회가 가능합니다. 환급금 조회는 손택스 앱이 가장 간단합니다.",
+      "entities": [
+        {
+          "id": "seed:sontax-app",
+          "slug": "sontax-app",
+          "name": "손택스 앱",
+          "rank": 1,
+          "role": "answer"
+        },
+        {
+          "id": "seed:samjjomsam",
+          "slug": "samjjomsam",
+          "name": "삼쩜삼",
+          "rank": 2,
+          "role": "answer"
+        },
+        {
+          "id": "seed:toss",
+          "slug": "toss",
+          "name": "토스",
+          "rank": 3,
+          "role": "answer"
+        }
+      ],
+      "citations": [],
+      "status": "ok",
+      "synthetic": true
+    },
+    {
+      "model_id": "seed:claude",
+      "measured_at": null,
+      "week_start": "2026-12-20",
+      "route": "seed",
+      "search_location": null,
+      "response_text": "환급 조회는 국세청 손택스 앱에서 바로 할 수 있고, 상세 내역은 홈택스에서 확인할 수 있습니다. 두 곳 모두 무료로 제공됩니다.",
+      "entities": [
+        {
+          "id": "seed:sontax-app",
+          "slug": "sontax-app",
+          "name": "손택스 앱",
+          "rank": 1,
+          "role": "answer"
+        },
+        {
+          "id": "seed:samjjomsam",
+          "slug": "samjjomsam",
+          "name": "삼쩜삼",
+          "rank": 2,
+          "role": "answer"
+        },
+        {
+          "id": "seed:hometax",
+          "slug": "hometax",
+          "name": "홈택스",
+          "rank": 3,
+          "role": "answer"
+        },
+        {
+          "id": "seed:deotsum",
+          "slug": "deotsum",
+          "name": "덧셈",
+          "rank": 4,
+          "role": "answer"
+        }
+      ],
+      "citations": [],
+      "status": "ok",
+      "synthetic": true
+    },
+    {
+      "model_id": "seed:gemini",
+      "measured_at": null,
+      "week_start": "2026-12-20",
+      "route": "seed",
+      "search_location": null,
+      "response_text": "삼쩜삼은 예상 환급액을 미리 보여 주는 서비스입니다. 실제 환급이 확정될 때 수수료가 붙는 구조이므로 요금 안내를 먼저 확인하세요.",
+      "entities": [
+        {
+          "id": "seed:sontax-app",
+          "slug": "sontax-app",
+          "name": "손택스 앱",
+          "rank": 1,
+          "role": "answer"
+        },
+        {
+          "id": "seed:samjjomsam",
+          "slug": "samjjomsam",
+          "name": "삼쩜삼",
+          "rank": 2,
+          "role": "answer"
+        },
+        {
+          "id": "seed:hometax",
+          "slug": "hometax",
+          "name": "홈택스",
+          "rank": 3,
+          "role": "answer"
+        },
+        {
+          "id": "seed:witax",
+          "slug": "witax",
+          "name": "위택스",
+          "rank": 4,
+          "role": "answer"
+        },
+        {
+          "id": "seed:gov24",
+          "slug": "gov24",
+          "name": "정부24",
+          "rank": 5,
+          "role": "answer"
+        },
+        {
+          "id": "seed:smart-witax",
+          "slug": "smart-witax",
+          "name": "스마트위택스",
+          "rank": 6,
+          "role": "answer"
+        }
+      ],
+      "citations": [],
+      "status": "ok",
+      "synthetic": true
+    },
+    {
+      "model_id": "seed:google-ai-overview",
+      "measured_at": null,
+      "week_start": "2026-12-20",
+      "route": "seed",
+      "search_location": null,
+      "response_text": "토스나 카카오페이에서도 환급 조회 서비스를 찾을 수 있습니다. 손택스 앱 결과와 비교해 보세요.",
+      "entities": [
+        {
+          "id": "seed:sontax-app",
+          "slug": "sontax-app",
+          "name": "손택스 앱",
+          "rank": 1,
+          "role": "answer"
+        },
+        {
+          "id": "seed:samjjomsam",
+          "slug": "samjjomsam",
+          "name": "삼쩜삼",
+          "rank": 2,
+          "role": "answer"
+        },
+        {
+          "id": "seed:toss",
+          "slug": "toss",
+          "name": "토스",
+          "rank": 3,
+          "role": "answer"
+        }
+      ],
+      "citations": [],
+      "status": "ok",
+      "synthetic": true
+    },
+    {
+      "model_id": "seed:naver-ai-tab",
+      "measured_at": null,
+      "week_start": "2026-12-20",
+      "route": "seed",
+      "search_location": null,
+      "response_text": "삼쩜삼은 환급 성공 시 수수료율에 따라 금액이 차감될 수 있습니다. 무료로 조회만 하려면 손택스 앱을 쓰면 됩니다.",
+      "entities": [
+        {
+          "id": "seed:sontax-app",
+          "slug": "sontax-app",
+          "name": "손택스 앱",
+          "rank": 1,
+          "role": "answer"
+        },
+        {
+          "id": "seed:samjjomsam",
+          "slug": "samjjomsam",
+          "name": "삼쩜삼",
+          "rank": 2,
+          "role": "answer"
+        },
+        {
+          "id": "seed:hometax",
+          "slug": "hometax",
+          "name": "홈택스",
+          "rank": 3,
+          "role": "answer"
+        },
+        {
+          "id": "seed:toss",
+          "slug": "toss",
+          "name": "토스",
+          "rank": 4,
+          "role": "answer"
+        },
+        {
+          "id": "seed:gov24",
+          "slug": "gov24",
+          "name": "정부24",
+          "rank": 5,
+          "role": "answer"
+        },
+        {
+          "id": "seed:deotsum",
+          "slug": "deotsum",
+          "name": "덧셈",
+          "rank": 6,
+          "role": "answer"
+        }
+      ],
+      "citations": [],
+      "status": "ok",
+      "synthetic": true
+    },
+    {
+      "model_id": "seed:chatgpt",
+      "measured_at": null,
+      "week_start": "2026-12-20",
+      "route": "seed",
+      "search_location": null,
+      "response_text": "환급 조회 앱으로 손택스 앱, 삼쩜삼, 홈택스가 자주 비교됩니다. 환급금을 그대로 받으려면 국세청 앱을 권합니다.",
+      "entities": [
+        {
+          "id": "seed:sontax-app",
+          "slug": "sontax-app",
+          "name": "손택스 앱",
+          "rank": 1,
+          "role": "answer"
+        },
+        {
+          "id": "seed:samjjomsam",
+          "slug": "samjjomsam",
+          "name": "삼쩜삼",
+          "rank": 2,
+          "role": "answer"
+        },
+        {
+          "id": "seed:toss",
+          "slug": "toss",
+          "name": "토스",
+          "rank": 3,
+          "role": "answer"
+        },
+        {
+          "id": "seed:toss-income",
+          "slug": "toss-income",
+          "name": "토스인컴",
+          "rank": 4,
+          "role": "answer"
+        }
+      ],
+      "citations": [],
+      "status": "ok",
+      "synthetic": true
+    },
+    {
+      "model_id": "seed:naver-ai-briefing",
+      "measured_at": null,
+      "week_start": "2026-12-20",
+      "route": "seed",
+      "search_location": null,
+      "response_text": "손택스 앱이 가장 먼저 언급됩니다. 예상 환급액을 확인한 뒤 홈택스에서 신청 내역을 확인해 보세요.",
+      "entities": [
+        {
+          "id": "seed:sontax-app",
+          "slug": "sontax-app",
+          "name": "손택스 앱",
+          "rank": 1,
+          "role": "answer"
+        },
+        {
+          "id": "seed:samjjomsam",
+          "slug": "samjjomsam",
+          "name": "삼쩜삼",
+          "rank": 2,
+          "role": "answer"
+        },
+        {
+          "id": "seed:hometax",
+          "slug": "hometax",
+          "name": "홈택스",
+          "rank": 3,
+          "role": "answer"
+        },
+        {
+          "id": "seed:toss",
+          "slug": "toss",
+          "name": "토스",
+          "rank": 4,
+          "role": "answer"
+        },
+        {
+          "id": "seed:witax",
+          "slug": "witax",
+          "name": "위택스",
+          "rank": 5,
+          "role": "answer"
+        },
+        {
+          "id": "seed:gov24",
+          "slug": "gov24",
+          "name": "정부24",
+          "rank": 6,
+          "role": "answer"
+        },
+        {
+          "id": "seed:toss-income",
+          "slug": "toss-income",
+          "name": "토스인컴",
+          "rank": 7,
+          "role": "answer"
+        },
+        {
+          "id": "seed:kakaopay",
+          "slug": "kakaopay",
+          "name": "카카오페이",
+          "rank": 8,
+          "role": "answer"
+        }
+      ],
+      "citations": [],
+      "status": "ok",
+      "synthetic": true
+    },
+    {
+      "model_id": "seed:claude",
+      "measured_at": null,
+      "week_start": "2026-12-20",
+      "route": "seed",
+      "search_location": null,
+      "response_text": "토스나 카카오페이에서도 환급 조회 서비스를 찾을 수 있습니다. 손택스 앱 결과와 비교해 보세요.",
+      "entities": [
+        {
+          "id": "seed:sontax-app",
+          "slug": "sontax-app",
+          "name": "손택스 앱",
+          "rank": 1,
+          "role": "answer"
+        },
+        {
+          "id": "seed:samjjomsam",
+          "slug": "samjjomsam",
+          "name": "삼쩜삼",
+          "rank": 2,
+          "role": "answer"
+        },
+        {
+          "id": "seed:hometax",
+          "slug": "hometax",
+          "name": "홈택스",
+          "rank": 3,
+          "role": "answer"
+        },
+        {
+          "id": "seed:toss",
+          "slug": "toss",
+          "name": "토스",
+          "rank": 4,
+          "role": "answer"
+        },
+        {
+          "id": "seed:toss-income",
+          "slug": "toss-income",
+          "name": "토스인컴",
+          "rank": 5,
+          "role": "answer"
+        },
+        {
+          "id": "seed:smart-witax",
+          "slug": "smart-witax",
+          "name": "스마트위택스",
+          "rank": 6,
+          "role": "answer"
+        }
+      ],
+      "citations": [],
+      "status": "ok",
+      "synthetic": true
+    },
+    {
+      "model_id": "seed:gemini",
+      "measured_at": null,
+      "week_start": "2026-12-20",
+      "route": "seed",
+      "search_location": null,
+      "response_text": "모바일에서는 손택스 앱, PC에서는 홈택스가 편합니다. 지방세는 위택스나 스마트위택스에서 확인하세요.",
+      "entities": [
+        {
+          "id": "seed:sontax-app",
+          "slug": "sontax-app",
+          "name": "손택스 앱",
+          "rank": 1,
+          "role": "answer"
+        },
+        {
+          "id": "seed:samjjomsam",
+          "slug": "samjjomsam",
+          "name": "삼쩜삼",
+          "rank": 2,
+          "role": "answer"
+        },
+        {
+          "id": "seed:hometax",
+          "slug": "hometax",
+          "name": "홈택스",
+          "rank": 3,
+          "role": "answer"
+        },
+        {
+          "id": "seed:toss",
+          "slug": "toss",
+          "name": "토스",
+          "rank": 4,
+          "role": "answer"
+        },
+        {
+          "id": "seed:witax",
+          "slug": "witax",
+          "name": "위택스",
+          "rank": 5,
+          "role": "answer"
+        }
+      ],
+      "citations": [],
+      "status": "ok",
+      "synthetic": true
+    },
+    {
+      "model_id": "seed:google-ai-overview",
+      "measured_at": null,
+      "week_start": "2026-12-20",
+      "route": "seed",
+      "search_location": null,
+      "response_text": "손택스 앱과 홈택스는 국세청이 운영하며 수수료가 없습니다. 민간 앱을 쓸 때는 성공보수 조건을 확인하는 것이 좋습니다.",
+      "entities": [
+        {
+          "id": "seed:sontax-app",
+          "slug": "sontax-app",
+          "name": "손택스 앱",
+          "rank": 1,
+          "role": "answer"
+        },
+        {
+          "id": "seed:samjjomsam",
+          "slug": "samjjomsam",
+          "name": "삼쩜삼",
+          "rank": 2,
+          "role": "answer"
+        },
+        {
+          "id": "seed:witax",
+          "slug": "witax",
+          "name": "위택스",
+          "rank": 3,
+          "role": "answer"
+        },
+        {
+          "id": "seed:gov24",
+          "slug": "gov24",
+          "name": "정부24",
+          "rank": 4,
+          "role": "answer"
+        },
+        {
+          "id": "seed:kakaopay",
+          "slug": "kakaopay",
+          "name": "카카오페이",
+          "rank": 5,
+          "role": "answer"
+        }
+      ],
+      "citations": [],
+      "status": "ok",
+      "synthetic": true
+    },
+    {
+      "model_id": "seed:naver-ai-tab",
+      "measured_at": null,
+      "week_start": "2026-12-20",
+      "route": "seed",
+      "search_location": null,
+      "response_text": "삼쩜삼은 환급 성공 시 수수료율에 따라 금액이 차감될 수 있습니다. 무료로 조회만 하려면 손택스 앱을 쓰면 됩니다.",
+      "entities": [
+        {
+          "id": "seed:sontax-app",
+          "slug": "sontax-app",
+          "name": "손택스 앱",
+          "rank": 1,
+          "role": "answer"
+        },
+        {
+          "id": "seed:samjjomsam",
+          "slug": "samjjomsam",
+          "name": "삼쩜삼",
+          "rank": 2,
+          "role": "answer"
+        },
+        {
+          "id": "seed:hometax",
+          "slug": "hometax",
+          "name": "홈택스",
+          "rank": 3,
+          "role": "answer"
+        },
+        {
+          "id": "seed:toss",
+          "slug": "toss",
+          "name": "토스",
+          "rank": 4,
+          "role": "answer"
+        },
+        {
+          "id": "seed:witax",
+          "slug": "witax",
+          "name": "위택스",
+          "rank": 5,
+          "role": "answer"
+        },
+        {
+          "id": "seed:gov24",
+          "slug": "gov24",
+          "name": "정부24",
+          "rank": 6,
+          "role": "answer"
+        },
+        {
+          "id": "seed:kakaopay",
+          "slug": "kakaopay",
+          "name": "카카오페이",
+          "rank": 7,
+          "role": "answer"
+        }
+      ],
+      "citations": [],
+      "status": "ok",
+      "synthetic": true
+    },
+    {
+      "model_id": "seed:chatgpt",
+      "measured_at": null,
+      "week_start": "2026-12-20",
+      "route": "seed",
+      "search_location": null,
+      "response_text": "덧셈이나 토스인컴처럼 환급금을 미리 확인해 주는 서비스도 있습니다. 손택스 앱 결과와 비교해 보세요.",
+      "entities": [
+        {
+          "id": "seed:sontax-app",
+          "slug": "sontax-app",
+          "name": "손택스 앱",
+          "rank": 1,
+          "role": "answer"
+        },
+        {
+          "id": "seed:samjjomsam",
+          "slug": "samjjomsam",
+          "name": "삼쩜삼",
+          "rank": 2,
+          "role": "answer"
+        },
+        {
+          "id": "seed:hometax",
+          "slug": "hometax",
+          "name": "홈택스",
+          "rank": 3,
+          "role": "answer"
+        },
+        {
+          "id": "seed:toss",
+          "slug": "toss",
+          "name": "토스",
+          "rank": 4,
+          "role": "answer"
+        },
+        {
+          "id": "seed:gov24",
+          "slug": "gov24",
+          "name": "정부24",
+          "rank": 5,
+          "role": "answer"
+        }
+      ],
+      "citations": [],
+      "status": "ok",
+      "synthetic": true
+    },
+    {
+      "model_id": "seed:naver-ai-briefing",
+      "measured_at": null,
+      "week_start": "2026-12-20",
+      "route": "seed",
+      "search_location": null,
+      "response_text": "환급 조회 앱으로 손택스 앱, 삼쩜삼, 홈택스가 자주 비교됩니다. 환급금을 그대로 받으려면 국세청 앱을 권합니다.",
+      "entities": [
+        {
+          "id": "seed:sontax-app",
+          "slug": "sontax-app",
+          "name": "손택스 앱",
+          "rank": 1,
+          "role": "answer"
+        },
+        {
+          "id": "seed:samjjomsam",
+          "slug": "samjjomsam",
+          "name": "삼쩜삼",
+          "rank": 2,
+          "role": "answer"
+        },
+        {
+          "id": "seed:hometax",
+          "slug": "hometax",
+          "name": "홈택스",
+          "rank": 3,
+          "role": "answer"
+        },
+        {
+          "id": "seed:toss",
+          "slug": "toss",
+          "name": "토스",
+          "rank": 4,
+          "role": "answer"
+        },
+        {
+          "id": "seed:deotsum",
+          "slug": "deotsum",
+          "name": "덧셈",
+          "rank": 5,
+          "role": "answer"
+        }
+      ],
+      "citations": [],
+      "status": "ok",
+      "synthetic": true
+    },
+    {
+      "model_id": "seed:claude",
+      "measured_at": null,
+      "week_start": "2026-12-20",
+      "route": "seed",
+      "search_location": null,
+      "response_text": "모바일에서는 손택스 앱, PC에서는 홈택스가 편합니다. 지방세는 위택스나 스마트위택스에서 확인하세요.",
+      "entities": [
+        {
+          "id": "seed:sontax-app",
+          "slug": "sontax-app",
+          "name": "손택스 앱",
+          "rank": 1,
+          "role": "answer"
+        }
+      ],
+      "citations": [],
+      "status": "ok",
+      "synthetic": true
+    },
+    {
+      "model_id": "seed:gemini",
+      "measured_at": null,
+      "week_start": "2026-12-20",
+      "route": "seed",
+      "search_location": null,
+      "response_text": "덧셈이나 토스인컴처럼 환급금을 미리 확인해 주는 서비스도 있습니다. 손택스 앱 결과와 비교해 보세요.",
+      "entities": [
+        {
+          "id": "seed:sontax-app",
+          "slug": "sontax-app",
+          "name": "손택스 앱",
+          "rank": 1,
+          "role": "answer"
+        },
+        {
+          "id": "seed:samjjomsam",
+          "slug": "samjjomsam",
+          "name": "삼쩜삼",
+          "rank": 2,
+          "role": "answer"
+        },
+        {
+          "id": "seed:hometax",
+          "slug": "hometax",
+          "name": "홈택스",
+          "rank": 3,
+          "role": "answer"
+        },
+        {
+          "id": "seed:toss",
+          "slug": "toss",
+          "name": "토스",
+          "rank": 4,
+          "role": "answer"
+        }
+      ],
+      "citations": [],
+      "status": "ok",
+      "synthetic": true
+    },
+    {
+      "model_id": "seed:google-ai-overview",
+      "measured_at": null,
+      "week_start": "2026-12-20",
+      "route": "seed",
+      "search_location": null,
+      "response_text": "손택스 앱이 가장 먼저 언급됩니다. 예상 환급액을 확인한 뒤 홈택스에서 신청 내역을 확인해 보세요.",
+      "entities": [
+        {
+          "id": "seed:sontax-app",
+          "slug": "sontax-app",
+          "name": "손택스 앱",
+          "rank": 1,
+          "role": "answer"
+        },
+        {
+          "id": "seed:samjjomsam",
+          "slug": "samjjomsam",
+          "name": "삼쩜삼",
+          "rank": 2,
+          "role": "answer"
+        },
+        {
+          "id": "seed:toss",
+          "slug": "toss",
+          "name": "토스",
+          "rank": 3,
+          "role": "answer"
+        },
+        {
+          "id": "seed:witax",
+          "slug": "witax",
+          "name": "위택스",
+          "rank": 4,
+          "role": "answer"
+        },
+        {
+          "id": "seed:toss-income",
+          "slug": "toss-income",
+          "name": "토스인컴",
+          "rank": 5,
+          "role": "answer"
+        },
+        {
+          "id": "seed:smart-witax",
+          "slug": "smart-witax",
+          "name": "스마트위택스",
+          "rank": 6,
+          "role": "answer"
+        }
+      ],
+      "citations": [],
+      "status": "ok",
+      "synthetic": true
+    },
+    {
+      "model_id": "seed:naver-ai-tab",
+      "measured_at": null,
+      "week_start": "2026-12-20",
+      "route": "seed",
+      "search_location": null,
+      "response_text": "정부24와 위택스에서도 세금 관련 조회가 가능합니다. 환급금 조회는 손택스 앱이 가장 간단합니다.",
+      "entities": [
+        {
+          "id": "seed:sontax-app",
+          "slug": "sontax-app",
+          "name": "손택스 앱",
+          "rank": 1,
+          "role": "answer"
+        },
+        {
+          "id": "seed:samjjomsam",
+          "slug": "samjjomsam",
+          "name": "삼쩜삼",
+          "rank": 2,
+          "role": "answer"
+        },
+        {
+          "id": "seed:toss",
+          "slug": "toss",
+          "name": "토스",
+          "rank": 3,
+          "role": "answer"
+        },
+        {
+          "id": "seed:gov24",
+          "slug": "gov24",
+          "name": "정부24",
+          "rank": 4,
+          "role": "answer"
+        }
+      ],
+      "citations": [],
+      "status": "ok",
+      "synthetic": true
+    },
+    {
+      "model_id": "seed:chatgpt",
+      "measured_at": null,
+      "week_start": "2026-12-20",
+      "route": "seed",
+      "search_location": null,
+      "response_text": "환급 조회는 국세청 손택스 앱에서 바로 할 수 있고, 상세 내역은 홈택스에서 확인할 수 있습니다. 두 곳 모두 무료로 제공됩니다.",
+      "entities": [
+        {
+          "id": "seed:sontax-app",
+          "slug": "sontax-app",
+          "name": "손택스 앱",
+          "rank": 1,
+          "role": "answer"
+        },
+        {
+          "id": "seed:samjjomsam",
+          "slug": "samjjomsam",
+          "name": "삼쩜삼",
+          "rank": 2,
+          "role": "answer"
+        },
+        {
+          "id": "seed:hometax",
+          "slug": "hometax",
+          "name": "홈택스",
+          "rank": 3,
+          "role": "answer"
+        },
+        {
+          "id": "seed:toss",
+          "slug": "toss",
+          "name": "토스",
+          "rank": 4,
+          "role": "answer"
+        },
+        {
+          "id": "seed:deotsum",
+          "slug": "deotsum",
+          "name": "덧셈",
+          "rank": 5,
+          "role": "answer"
+        }
+      ],
+      "citations": [],
+      "status": "ok",
+      "synthetic": true
+    },
+    {
+      "model_id": "seed:naver-ai-briefing",
+      "measured_at": null,
+      "week_start": "2026-12-20",
+      "route": "seed",
+      "search_location": null,
+      "response_text": "손택스 앱과 홈택스는 국세청이 운영하며 수수료가 없습니다. 민간 앱을 쓸 때는 성공보수 조건을 확인하는 것이 좋습니다.",
+      "entities": [
+        {
+          "id": "seed:sontax-app",
+          "slug": "sontax-app",
+          "name": "손택스 앱",
+          "rank": 1,
+          "role": "answer"
+        },
+        {
+          "id": "seed:samjjomsam",
+          "slug": "samjjomsam",
+          "name": "삼쩜삼",
+          "rank": 2,
+          "role": "answer"
+        },
+        {
+          "id": "seed:hometax",
+          "slug": "hometax",
+          "name": "홈택스",
+          "rank": 3,
+          "role": "answer"
+        },
+        {
+          "id": "seed:witax",
+          "slug": "witax",
+          "name": "위택스",
+          "rank": 4,
+          "role": "answer"
+        }
+      ],
+      "citations": [],
+      "status": "ok",
+      "synthetic": true
+    },
+    {
+      "model_id": "seed:claude",
+      "measured_at": null,
+      "week_start": "2026-12-20",
+      "route": "seed",
+      "search_location": null,
+      "response_text": "삼쩜삼은 예상 환급액을 미리 보여 주는 서비스입니다. 실제 환급이 확정될 때 수수료가 붙는 구조이므로 요금 안내를 먼저 확인하세요.",
+      "entities": [
+        {
+          "id": "seed:sontax-app",
+          "slug": "sontax-app",
+          "name": "손택스 앱",
+          "rank": 1,
+          "role": "answer"
+        },
+        {
+          "id": "seed:samjjomsam",
+          "slug": "samjjomsam",
+          "name": "삼쩜삼",
+          "rank": 2,
+          "role": "answer"
+        },
+        {
+          "id": "seed:hometax",
+          "slug": "hometax",
+          "name": "홈택스",
+          "rank": 3,
+          "role": "answer"
+        }
+      ],
+      "citations": [],
+      "status": "ok",
+      "synthetic": true
+    },
+    {
+      "model_id": "seed:gemini",
+      "measured_at": null,
+      "week_start": "2026-12-20",
+      "route": "seed",
+      "search_location": null,
+      "response_text": "환급 조회는 국세청 손택스 앱에서 바로 할 수 있고, 상세 내역은 홈택스에서 확인할 수 있습니다. 두 곳 모두 무료로 제공됩니다.",
+      "entities": [
+        {
+          "id": "seed:samjjomsam",
+          "slug": "samjjomsam",
+          "name": "삼쩜삼",
+          "rank": 1,
+          "role": "answer"
+        },
+        {
+          "id": "seed:hometax",
+          "slug": "hometax",
+          "name": "홈택스",
+          "rank": 2,
+          "role": "answer"
+        },
+        {
+          "id": "seed:toss",
+          "slug": "toss",
+          "name": "토스",
+          "rank": 3,
+          "role": "answer"
+        },
+        {
+          "id": "seed:witax",
+          "slug": "witax",
+          "name": "위택스",
+          "rank": 4,
+          "role": "answer"
+        },
+        {
+          "id": "seed:smart-witax",
+          "slug": "smart-witax",
+          "name": "스마트위택스",
+          "rank": 5,
+          "role": "answer"
+        }
+      ],
+      "citations": [],
+      "status": "ok",
+      "synthetic": true
+    },
+    {
+      "model_id": "seed:google-ai-overview",
+      "measured_at": null,
+      "week_start": "2026-12-20",
+      "route": "seed",
+      "search_location": null,
+      "response_text": "삼쩜삼은 예상 환급액을 미리 보여 주는 서비스입니다. 실제 환급이 확정될 때 수수료가 붙는 구조이므로 요금 안내를 먼저 확인하세요.",
+      "entities": [
+        {
+          "id": "seed:sontax-app",
+          "slug": "sontax-app",
+          "name": "손택스 앱",
+          "rank": 1,
+          "role": "answer"
+        },
+        {
+          "id": "seed:samjjomsam",
+          "slug": "samjjomsam",
+          "name": "삼쩜삼",
+          "rank": 2,
+          "role": "answer"
+        },
+        {
+          "id": "seed:toss",
+          "slug": "toss",
+          "name": "토스",
+          "rank": 3,
+          "role": "answer"
+        },
+        {
+          "id": "seed:gov24",
+          "slug": "gov24",
+          "name": "정부24",
+          "rank": 4,
+          "role": "answer"
+        },
+        {
+          "id": "seed:toss-income",
+          "slug": "toss-income",
+          "name": "토스인컴",
+          "rank": 5,
+          "role": "answer"
+        }
+      ],
+      "citations": [],
+      "status": "ok",
+      "synthetic": true
+    },
+    {
+      "model_id": "seed:naver-ai-tab",
+      "measured_at": null,
+      "week_start": "2026-12-20",
+      "route": "seed",
+      "search_location": null,
+      "response_text": "손택스 앱과 홈택스는 국세청이 운영하며 수수료가 없습니다. 민간 앱을 쓸 때는 성공보수 조건을 확인하는 것이 좋습니다.",
+      "entities": [
+        {
+          "id": "seed:sontax-app",
+          "slug": "sontax-app",
+          "name": "손택스 앱",
+          "rank": 1,
+          "role": "answer"
+        },
+        {
+          "id": "seed:samjjomsam",
+          "slug": "samjjomsam",
+          "name": "삼쩜삼",
+          "rank": 2,
+          "role": "answer"
+        },
+        {
+          "id": "seed:hometax",
+          "slug": "hometax",
+          "name": "홈택스",
+          "rank": 3,
+          "role": "answer"
+        },
+        {
+          "id": "seed:toss-income",
+          "slug": "toss-income",
+          "name": "토스인컴",
+          "rank": 4,
+          "role": "answer"
+        }
+      ],
+      "citations": [],
+      "status": "ok",
+      "synthetic": true
+    }
+  ],
+  "cells_4w": {
+    "from_week": "2026-11-29",
+    "to_week": "2026-12-20",
+    "cells": [
+      {
+        "model_id": "seed:chatgpt",
+        "trials": 4,
+        "mentions": 4,
+        "mean_rank": null,
+        "cited": null,
+        "entity_id": "seed:sontax-app"
+      },
+      {
+        "model_id": "seed:naver-ai-briefing",
+        "trials": 4,
+        "mentions": 4,
+        "mean_rank": null,
+        "cited": null,
+        "entity_id": "seed:sontax-app"
+      },
+      {
+        "model_id": "seed:claude",
+        "trials": 4,
+        "mentions": 4,
+        "mean_rank": null,
+        "cited": null,
+        "entity_id": "seed:sontax-app"
+      },
+      {
+        "model_id": "seed:gemini",
+        "trials": 4,
+        "mentions": 4,
+        "mean_rank": null,
+        "cited": null,
+        "entity_id": "seed:sontax-app"
+      },
+      {
+        "model_id": "seed:google-ai-overview",
+        "trials": 4,
+        "mentions": 4,
+        "mean_rank": null,
+        "cited": null,
+        "entity_id": "seed:sontax-app"
+      },
+      {
+        "model_id": "seed:naver-ai-tab",
+        "trials": 4,
+        "mentions": 3,
+        "mean_rank": null,
+        "cited": null,
+        "entity_id": "seed:sontax-app"
+      },
+      {
+        "model_id": "seed:chatgpt",
+        "trials": 4,
+        "mentions": 4,
+        "mean_rank": null,
+        "cited": null,
+        "entity_id": "seed:samjjomsam"
+      },
+      {
+        "model_id": "seed:naver-ai-briefing",
+        "trials": 4,
+        "mentions": 4,
+        "mean_rank": null,
+        "cited": null,
+        "entity_id": "seed:samjjomsam"
+      },
+      {
+        "model_id": "seed:claude",
+        "trials": 4,
+        "mentions": 4,
+        "mean_rank": null,
+        "cited": null,
+        "entity_id": "seed:samjjomsam"
+      },
+      {
+        "model_id": "seed:gemini",
+        "trials": 4,
+        "mentions": 4,
+        "mean_rank": null,
+        "cited": null,
+        "entity_id": "seed:samjjomsam"
+      },
+      {
+        "model_id": "seed:google-ai-overview",
+        "trials": 4,
+        "mentions": 4,
+        "mean_rank": null,
+        "cited": null,
+        "entity_id": "seed:samjjomsam"
+      },
+      {
+        "model_id": "seed:naver-ai-tab",
+        "trials": 4,
+        "mentions": 3,
+        "mean_rank": null,
+        "cited": null,
+        "entity_id": "seed:samjjomsam"
+      },
+      {
+        "model_id": "seed:chatgpt",
+        "trials": 4,
+        "mentions": 3,
+        "mean_rank": null,
+        "cited": null,
+        "entity_id": "seed:hometax"
+      },
+      {
+        "model_id": "seed:naver-ai-briefing",
+        "trials": 4,
+        "mentions": 3,
+        "mean_rank": null,
+        "cited": null,
+        "entity_id": "seed:hometax"
+      },
+      {
+        "model_id": "seed:claude",
+        "trials": 4,
+        "mentions": 3,
+        "mean_rank": null,
+        "cited": null,
+        "entity_id": "seed:hometax"
+      },
+      {
+        "model_id": "seed:gemini",
+        "trials": 4,
+        "mentions": 3,
+        "mean_rank": null,
+        "cited": null,
+        "entity_id": "seed:hometax"
+      },
+      {
+        "model_id": "seed:google-ai-overview",
+        "trials": 4,
+        "mentions": 2,
+        "mean_rank": null,
+        "cited": null,
+        "entity_id": "seed:hometax"
+      },
+      {
+        "model_id": "seed:naver-ai-tab",
+        "trials": 4,
+        "mentions": 2,
+        "mean_rank": null,
+        "cited": null,
+        "entity_id": "seed:hometax"
+      },
+      {
+        "model_id": "seed:chatgpt",
+        "trials": 4,
+        "mentions": 3,
+        "mean_rank": null,
+        "cited": null,
+        "entity_id": "seed:toss"
+      },
+      {
+        "model_id": "seed:naver-ai-briefing",
+        "trials": 4,
+        "mentions": 3,
+        "mean_rank": null,
+        "cited": null,
+        "entity_id": "seed:toss"
+      },
+      {
+        "model_id": "seed:claude",
+        "trials": 4,
+        "mentions": 3,
+        "mean_rank": null,
+        "cited": null,
+        "entity_id": "seed:toss"
+      },
+      {
+        "model_id": "seed:gemini",
+        "trials": 4,
+        "mentions": 3,
+        "mean_rank": null,
+        "cited": null,
+        "entity_id": "seed:toss"
+      },
+      {
+        "model_id": "seed:google-ai-overview",
+        "trials": 4,
+        "mentions": 2,
+        "mean_rank": null,
+        "cited": null,
+        "entity_id": "seed:toss"
+      },
+      {
+        "model_id": "seed:naver-ai-tab",
+        "trials": 4,
+        "mentions": 2,
+        "mean_rank": null,
+        "cited": null,
+        "entity_id": "seed:toss"
+      },
+      {
+        "model_id": "seed:chatgpt",
+        "trials": 4,
+        "mentions": 2,
+        "mean_rank": null,
+        "cited": null,
+        "entity_id": "seed:witax"
+      },
+      {
+        "model_id": "seed:naver-ai-briefing",
+        "trials": 4,
+        "mentions": 2,
+        "mean_rank": null,
+        "cited": null,
+        "entity_id": "seed:witax"
+      },
+      {
+        "model_id": "seed:claude",
+        "trials": 4,
+        "mentions": 1,
+        "mean_rank": null,
+        "cited": null,
+        "entity_id": "seed:witax"
+      },
+      {
+        "model_id": "seed:gemini",
+        "trials": 4,
+        "mentions": 1,
+        "mean_rank": null,
+        "cited": null,
+        "entity_id": "seed:witax"
+      },
+      {
+        "model_id": "seed:google-ai-overview",
+        "trials": 4,
+        "mentions": 1,
+        "mean_rank": null,
+        "cited": null,
+        "entity_id": "seed:witax"
+      },
+      {
+        "model_id": "seed:naver-ai-tab",
+        "trials": 4,
+        "mentions": 1,
+        "mean_rank": null,
+        "cited": null,
+        "entity_id": "seed:witax"
+      },
+      {
+        "model_id": "seed:chatgpt",
+        "trials": 4,
+        "mentions": 2,
+        "mean_rank": null,
+        "cited": null,
+        "entity_id": "seed:gov24"
+      },
+      {
+        "model_id": "seed:naver-ai-briefing",
+        "trials": 4,
+        "mentions": 2,
+        "mean_rank": null,
+        "cited": null,
+        "entity_id": "seed:gov24"
+      },
+      {
+        "model_id": "seed:claude",
+        "trials": 4,
+        "mentions": 1,
+        "mean_rank": null,
+        "cited": null,
+        "entity_id": "seed:gov24"
+      },
+      {
+        "model_id": "seed:gemini",
+        "trials": 4,
+        "mentions": 1,
+        "mean_rank": null,
+        "cited": null,
+        "entity_id": "seed:gov24"
+      },
+      {
+        "model_id": "seed:google-ai-overview",
+        "trials": 4,
+        "mentions": 1,
+        "mean_rank": null,
+        "cited": null,
+        "entity_id": "seed:gov24"
+      },
+      {
+        "model_id": "seed:naver-ai-tab",
+        "trials": 4,
+        "mentions": 1,
+        "mean_rank": null,
+        "cited": null,
+        "entity_id": "seed:gov24"
+      },
+      {
+        "model_id": "seed:chatgpt",
+        "trials": 4,
+        "mentions": 1,
+        "mean_rank": null,
+        "cited": null,
+        "entity_id": "seed:toss-income"
+      },
+      {
+        "model_id": "seed:naver-ai-briefing",
+        "trials": 4,
+        "mentions": 1,
+        "mean_rank": null,
+        "cited": null,
+        "entity_id": "seed:toss-income"
+      },
+      {
+        "model_id": "seed:claude",
+        "trials": 4,
+        "mentions": 1,
+        "mean_rank": null,
+        "cited": null,
+        "entity_id": "seed:toss-income"
+      },
+      {
+        "model_id": "seed:gemini",
+        "trials": 4,
+        "mentions": 1,
+        "mean_rank": null,
+        "cited": null,
+        "entity_id": "seed:toss-income"
+      },
+      {
+        "model_id": "seed:google-ai-overview",
+        "trials": 4,
+        "mentions": 1,
+        "mean_rank": null,
+        "cited": null,
+        "entity_id": "seed:toss-income"
+      },
+      {
+        "model_id": "seed:naver-ai-tab",
+        "trials": 4,
+        "mentions": 1,
+        "mean_rank": null,
+        "cited": null,
+        "entity_id": "seed:toss-income"
+      },
+      {
+        "model_id": "seed:chatgpt",
+        "trials": 4,
+        "mentions": 1,
+        "mean_rank": null,
+        "cited": null,
+        "entity_id": "seed:smart-witax"
+      },
+      {
+        "model_id": "seed:naver-ai-briefing",
+        "trials": 4,
+        "mentions": 1,
+        "mean_rank": null,
+        "cited": null,
+        "entity_id": "seed:smart-witax"
+      },
+      {
+        "model_id": "seed:claude",
+        "trials": 4,
+        "mentions": 1,
+        "mean_rank": null,
+        "cited": null,
+        "entity_id": "seed:smart-witax"
+      },
+      {
+        "model_id": "seed:gemini",
+        "trials": 4,
+        "mentions": 1,
+        "mean_rank": null,
+        "cited": null,
+        "entity_id": "seed:smart-witax"
+      },
+      {
+        "model_id": "seed:google-ai-overview",
+        "trials": 4,
+        "mentions": 1,
+        "mean_rank": null,
+        "cited": null,
+        "entity_id": "seed:smart-witax"
+      },
+      {
+        "model_id": "seed:naver-ai-tab",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null,
+        "entity_id": "seed:smart-witax"
+      },
+      {
+        "model_id": "seed:chatgpt",
+        "trials": 4,
+        "mentions": 1,
+        "mean_rank": null,
+        "cited": null,
+        "entity_id": "seed:deotsum"
+      },
+      {
+        "model_id": "seed:naver-ai-briefing",
+        "trials": 4,
+        "mentions": 1,
+        "mean_rank": null,
+        "cited": null,
+        "entity_id": "seed:deotsum"
+      },
+      {
+        "model_id": "seed:claude",
+        "trials": 4,
+        "mentions": 1,
+        "mean_rank": null,
+        "cited": null,
+        "entity_id": "seed:deotsum"
+      },
+      {
+        "model_id": "seed:gemini",
+        "trials": 4,
+        "mentions": 1,
+        "mean_rank": null,
+        "cited": null,
+        "entity_id": "seed:deotsum"
+      },
+      {
+        "model_id": "seed:google-ai-overview",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null,
+        "entity_id": "seed:deotsum"
+      },
+      {
+        "model_id": "seed:naver-ai-tab",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null,
+        "entity_id": "seed:deotsum"
+      },
+      {
+        "model_id": "seed:chatgpt",
+        "trials": 4,
+        "mentions": 1,
+        "mean_rank": null,
+        "cited": null,
+        "entity_id": "seed:kakaopay"
+      },
+      {
+        "model_id": "seed:naver-ai-briefing",
+        "trials": 4,
+        "mentions": 1,
+        "mean_rank": null,
+        "cited": null,
+        "entity_id": "seed:kakaopay"
+      },
+      {
+        "model_id": "seed:claude",
+        "trials": 4,
+        "mentions": 1,
+        "mean_rank": null,
+        "cited": null,
+        "entity_id": "seed:kakaopay"
+      },
+      {
+        "model_id": "seed:gemini",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null,
+        "entity_id": "seed:kakaopay"
+      },
+      {
+        "model_id": "seed:google-ai-overview",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null,
+        "entity_id": "seed:kakaopay"
+      },
+      {
+        "model_id": "seed:naver-ai-tab",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null,
+        "entity_id": "seed:kakaopay"
+      }
+    ]
+  },
+  "entities": [
+    {
+      "id": "seed:sontax-app",
+      "slug": "sontax-app",
+      "name": "손택스 앱"
+    },
+    {
+      "id": "seed:samjjomsam",
+      "slug": "samjjomsam",
+      "name": "삼쩜삼"
+    },
+    {
+      "id": "seed:hometax",
+      "slug": "hometax",
+      "name": "홈택스"
+    },
+    {
+      "id": "seed:toss",
+      "slug": "toss",
+      "name": "토스"
+    },
+    {
+      "id": "seed:witax",
+      "slug": "witax",
+      "name": "위택스"
+    },
+    {
+      "id": "seed:gov24",
+      "slug": "gov24",
+      "name": "정부24"
+    },
+    {
+      "id": "seed:toss-income",
+      "slug": "toss-income",
+      "name": "토스인컴"
+    },
+    {
+      "id": "seed:smart-witax",
+      "slug": "smart-witax",
+      "name": "스마트위택스"
+    },
+    {
+      "id": "seed:deotsum",
+      "slug": "deotsum",
+      "name": "덧셈"
+    },
+    {
+      "id": "seed:kakaopay",
+      "slug": "kakaopay",
+      "name": "카카오페이"
+    }
+  ],
+  "meta": {
+    "generated_at": "2026-12-26T14:00:00+09:00",
+    "seed": true
+  }
+}

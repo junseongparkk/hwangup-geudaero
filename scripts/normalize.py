@@ -1,0 +1,256 @@
+#!/usr/bin/env python3
+"""data/{week}/*.json + data/fees.json + data/verified 를 화면용 view 로 합친다.
+
+build_site.py 와 QA(qa_check.py)가 같은 view 를 쓴다. 여기서는 파일을 쓰지 않는다.
+"""
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from common import APP_DIR, DATA_DIR, DERIVED_DIR, load_json  # noqa: E402
+import derive_mentions  # noqa: E402
+
+
+def brand_for_name(brands, name):
+    if not name:
+        return None
+    for b in brands:
+        if name == b["name"] or name in b.get("aliases", []):
+            return b
+    return None
+
+
+def _round2(x):
+    return None if x is None else round(float(x), 1)
+
+
+def load_view(week: str | None = None, data_dir=None, derived_dir=None, derive: bool = True) -> dict:
+    data_dir = Path(data_dir) if data_dir else DATA_DIR
+    derived_dir = Path(derived_dir) if derived_dir else DERIVED_DIR
+
+    site = load_json(APP_DIR / "site.config.json")
+    index = load_json(data_dir / "index.json")
+    week = week or index["latest"]
+    week_dir = data_dir / week
+    meta = load_json(week_dir / "_meta.json")
+    origin = site.get("genrank_origin", "https://www.genrank.com").rstrip("/")
+
+    verified_all = load_json(data_dir / "public-verified-2026-52.json", default={})
+    verified = verified_all if verified_all.get("week_start") == week else None
+
+    brands_doc = load_json(data_dir / "brands.json")
+    brands = brands_doc["brands"]
+    fees = load_json(data_dir / "fees.json")
+
+    questions_doc = load_json(week_dir / "questions.json")
+    q_meta = questions_doc["questions"]
+    models_doc = load_json(week_dir / "models.json")
+    models = [{"model_id": m["model_id"], "name": m["name"], "weight": m.get("weight")}
+              for m in models_doc.get("models", [])]
+
+    if derive:
+        derived = derive_mentions.derive(week, data_dir, derived_dir)
+    else:
+        derived = load_json(derived_dir / "mentions-fee.json")
+
+    v_q = {q["slug"]: q for q in (verified or {}).get("questions", [])}
+
+    qdocs = {}
+    for q in q_meta:
+        p = week_dir / f"question-{q['slug']}.json"
+        qdocs[q["slug"]] = load_json(p) if p.exists() else None
+
+    # ---------------- 질문 ----------------
+    question_views = []
+    for q in q_meta:
+        slug = q["slug"]
+        doc = qdocs.get(slug) or {}
+        vq = v_q.get(slug)
+        doc_models = doc.get("models") or models
+        model_names = {m["model_id"]: m["name"] for m in doc_models}
+
+        responses = []
+        for i, r in enumerate(doc.get("responses", [])):
+            mid = r.get("model_id")
+            responses.append({
+                "index": i, "model_id": mid, "model_name": model_names.get(mid, mid or "AI"),
+                "text": (r.get("response_text") or "").strip(),
+                "status": r.get("status", "ok"), "synthetic": bool(r.get("synthetic")),
+                "entities": [e.get("name") for e in (r.get("entities") or [])],
+            })
+        dv = derived["questions"].get(slug, {"total": 0, "fee_mentioned": 0, "free_mentioned": 0,
+                                             "by_model": [], "answer_flags": []})
+        flags = {f["response_index"]: f for f in dv.get("answer_flags", [])}
+        for r in responses:
+            f = flags.get(r["index"], {})
+            r["fee"] = bool(f.get("fee"))
+            r["free"] = bool(f.get("free"))
+            r["fee_snippet"] = f.get("fee_snippet")
+            r["free_snippet"] = f.get("free_snippet")
+
+        rows = []
+        ranking_complete = True
+        ranking_note = None
+        if vq:
+            ranking_complete = bool(vq.get("ranking_complete"))
+            ranking_note = vq.get("note")
+            for vr in vq.get("rows", []):
+                b = brand_for_name(brands, vr["name"])
+                rows.append({
+                    "rank": vr["rank"], "name": vr["name"],
+                    "local_slug": b["slug"] if b else None,
+                    "kind": b["kind"] if b else None, "operator": b["operator"] if b else None,
+                    "mentions": vr.get("mentions"), "trials": vr.get("trials"),
+                    "score": vr.get("score"), "stdev": vr.get("stdev"),
+                })
+        else:
+            ent_by_id = {e["id"]: e for e in doc.get("entities", [])}
+            agg = {}
+            for c in (doc.get("cells_4w") or {}).get("cells", []):
+                e = ent_by_id.get(c.get("entity_id"))
+                if not e:
+                    continue
+                a = agg.setdefault(e["id"], {"name": e["name"], "mentions": 0, "trials": 0})
+                a["mentions"] += c.get("mentions") or 0
+                a["trials"] += c.get("trials") or 0
+            ordered = sorted(agg.values(), key=lambda a: (-a["mentions"], a["name"]))
+            for i, a in enumerate(ordered, start=1):
+                b = brand_for_name(brands, a["name"])
+                rows.append({
+                    "rank": i, "name": a["name"],
+                    "local_slug": b["slug"] if b else None,
+                    "kind": b["kind"] if b else None, "operator": b["operator"] if b else None,
+                    "mentions": a["mentions"], "trials": a["trials"], "score": None, "stdev": None,
+                })
+            ranking_complete = bool(rows)
+            ranking_note = None if rows else "이 질문의 순위 데이터가 아직 없습니다."
+
+        question_views.append({
+            "slug": slug,
+            "text": q["text"],
+            "status": q.get("status", "active"),
+            "replaced_by": q.get("replaced_by"),
+            "genrank_url": f"{origin}/ko-kr/q/{slug}",
+            "rows": rows,
+            "ranking_complete": ranking_complete,
+            "ranking_note": ranking_note,
+            "derived": dv,
+            "responses": responses,
+            "has_responses": any(r["text"] and r["status"] == "ok" for r in responses),
+            "total_answers": dv.get("total", 0),
+            "seed": meta.get("source") == "seed",
+        })
+
+    # ---------------- 카테고리 순위 ----------------
+    rankings_doc = load_json(week_dir / "rankings.json")
+    category_ranking = []
+    for r in rankings_doc.get("rankings", []):
+        b = brand_for_name(brands, r["name"])
+        seed_row = str(r.get("id") or "").startswith("seed:") or not r.get("slug")
+        category_ranking.append({
+            "rank": r["rank"], "name": r["name"], "score": r.get("score"),
+            "previous_rank": r.get("previous_rank"),
+            "local_slug": b["slug"] if b else None,
+            "kind": b["kind"] if b else None,
+            "genrank_slug": None if seed_row else r.get("slug"),
+            "genrank_url": None if seed_row else f"{origin}/ko-kr/e/{r['slug']}",
+        })
+    category_ranking.sort(key=lambda r: r["rank"])
+
+    # ---------------- 브랜드 10 ----------------
+    q1_slug = brands_doc.get("question_slug", "finance-tax-best-general")
+    q1_doc = qdocs.get(q1_slug) or {}
+    q1_cells = (q1_doc.get("cells_4w") or {}).get("cells", [])
+    q1_window = {"from_week": (q1_doc.get("cells_4w") or {}).get("from_week"),
+                 "to_week": (q1_doc.get("cells_4w") or {}).get("to_week")}
+    q1_models = {m["model_id"]: m["name"] for m in (q1_doc.get("models") or models)}
+
+    brands_out = []
+    for b in brands:
+        fee = next((x for x in fees.get("apps", []) if x["slug"] == b["slug"]), None)
+        ent_doc = load_json(week_dir / f"entity-{b['slug']}.json", default=None)
+        ent = (ent_doc or {}).get("entity") or {}
+
+        appearances = []
+        for qv in question_views:
+            row = next((r for r in qv["rows"] if r["local_slug"] == b["slug"]), None)
+            if row:
+                appearances.append({
+                    "slug": qv["slug"], "text": qv["text"], "rank": row["rank"],
+                    "mentions": row.get("mentions"), "trials": row.get("trials"),
+                    "score": row.get("score"), "stdev": row.get("stdev"),
+                    "complete": qv["ranking_complete"],
+                })
+        q1row = next((a for a in appearances if a["slug"] == q1_slug), None)
+        cat_row = next((r for r in category_ranking if r.get("local_slug") == b["slug"]), None)
+
+        ent_id = ent.get("id")
+        if not ent_id and q1_doc.get("entities"):
+            e = next((x for x in q1_doc["entities"]
+                      if x["name"] == b["name"] or x["name"] in b.get("aliases", [])), None)
+            ent_id = e["id"] if e else None
+        by_ent = [c for c in q1_cells if ent_id and c.get("entity_id") == ent_id]
+        per_model = [{
+            "model_id": c["model_id"],
+            "name": q1_models.get(c["model_id"], c["model_id"]),
+            "trials": c.get("trials"), "mentions": c.get("mentions"),
+        } for c in by_ent]
+
+        gslug = ent.get("slug") or None  # 시드에서는 null — 라이브에서만 GenRank 엔티티 주소가 생긴다
+        brands_out.append({
+            "slug": b["slug"], "name": b["name"], "aliases": b.get("aliases", []),
+            "kind": b["kind"], "operator": b.get("operator"), "official_url": b.get("official_url"),
+            "fee": fee,
+            "entity_slug": gslug,
+            "genrank_url": f"{origin}/ko-kr/e/{gslug}" if gslug else None,
+            "q1": q1row,
+            "appearances": appearances,
+            "category_rank": cat_row,
+            "per_model": per_model,
+            "website": ent.get("website"),
+            "description": ent.get("description"),
+        })
+
+    cat = load_json(week_dir / "category.json").get("category", {})
+    category = {
+        "key": cat.get("key", site["category_key"]),
+        "name_ko": cat.get("name_ko", "세금 신고 소프트웨어"),
+        "questions": cat.get("questions"),
+        "brands": cat.get("brands"),
+        "genrank_url": f"{origin}/ko-kr/c/{site['category_key']}",
+    }
+
+    return {
+        "site": site,
+        "week": week,
+        "week_label": meta.get("week_label") or week,
+        "week_label_short": meta.get("week_label") or week,
+        "source": meta.get("source", "seed"),
+        "generated_at": meta.get("generated_at"),
+        "methodology_version": meta.get("methodology_version"),
+        "verification": meta.get("verified", {}),
+        "notes": meta.get("notes", []),
+        "index": index,
+        "freshness": index.get("last_fetch") or {},
+        "category": category,
+        "category_ranking": category_ranking,
+        "category_total": rankings_doc.get("total"),
+        "primary_question_slug": q1_slug,
+        "q1_window": q1_window,
+        "questions": question_views,
+        "models": models,
+        "derived": derived,
+        "brands": brands_out,
+        "fees": fees,
+        "verified": verified,
+        "streak": (verified or {}).get("streak"),
+        "panel": (verified or {}).get("panel", []),
+        "counts": {
+            "public": sum(1 for b in brands if b["kind"] == "public"),
+            "private": sum(1 for b in brands if b["kind"] == "private"),
+            "brands": len(brands),
+            "questions": len(question_views),
+        },
+    }

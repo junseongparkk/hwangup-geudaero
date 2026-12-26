@@ -1,0 +1,39 @@
+{
+  "meta": {
+    "generated_at": "2026-12-26T14:00:00+09:00",
+    "methodology_version": "7.2",
+    "language": "ko",
+    "seed": true
+  },
+  "entity": {
+    "id": "seed:toss-income",
+    "slug": null,
+    "name": "토스인컴",
+    "type": null,
+    "aliases": [
+      "토스인컴 (세무 서비스)"
+    ],
+    "website": null,
+    "region_id": null,
+    "parent_entity_id": null,
+    "categories": [
+      {
+        "key": "software-finance-tax",
+        "name_ko": "세금 신고 소프트웨어"
+      }
+    ],
+    "description": null,
+    "region": null,
+    "parent": null,
+    "score_summary": null,
+    "site": null
+  },
+  "categories": [],
+  "questions": [],
+  "co_mentions": [],
+  "sources": [],
+  "regions": [],
+  "trend": [],
+  "runs": [],
+  "partial": []
+}

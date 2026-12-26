@@ -1,0 +1,367 @@
+{
+  "question": {
+    "id": "seed-tax-software-freelancers-self-employed-ko",
+    "slug": "tax-software-freelancers-self-employed-ko",
+    "text": "프리랜서나 자영업자에게 가장 좋은 세금 신고 소프트웨어는?",
+    "status": "active",
+    "replaced_by": null,
+    "region_id": null,
+    "intent": null,
+    "topic": null,
+    "categories": [
+      "software-finance-tax"
+    ]
+  },
+  "week_start": "2026-12-20",
+  "methodology_version": "7.2",
+  "models": [
+    {
+      "model_id": "seed:chatgpt",
+      "name": "ChatGPT",
+      "provider": "OpenAI",
+      "weight": 0.25,
+      "web_search": null,
+      "collection": null
+    },
+    {
+      "model_id": "seed:naver-ai-briefing",
+      "name": "네이버 AI 브리핑",
+      "provider": "네이버",
+      "weight": 0.23,
+      "web_search": null,
+      "collection": null
+    },
+    {
+      "model_id": "seed:claude",
+      "name": "Claude",
+      "provider": "Anthropic",
+      "weight": 0.19,
+      "web_search": null,
+      "collection": null
+    },
+    {
+      "model_id": "seed:gemini",
+      "name": "Gemini",
+      "provider": "Google",
+      "weight": 0.16,
+      "web_search": null,
+      "collection": null
+    },
+    {
+      "model_id": "seed:google-ai-overview",
+      "name": "구글 AI 개요",
+      "provider": "Google",
+      "weight": 0.09,
+      "web_search": null,
+      "collection": null
+    },
+    {
+      "model_id": "seed:naver-ai-tab",
+      "name": "네이버 AI탭",
+      "provider": "네이버",
+      "weight": 0.08,
+      "web_search": null,
+      "collection": null
+    }
+  ],
+  "responses": [
+    {
+      "model_id": "seed:chatgpt",
+      "measured_at": null,
+      "week_start": "2026-12-20",
+      "route": "seed",
+      "search_location": null,
+      "response_text": "프리랜서라면 홈택스와 손택스 앱으로 종합소득세 신고를 무료로 처리할 수 있습니다.",
+      "entities": [],
+      "citations": [],
+      "status": "ok",
+      "synthetic": true
+    },
+    {
+      "model_id": "seed:naver-ai-briefing",
+      "measured_at": null,
+      "week_start": "2026-12-20",
+      "route": "seed",
+      "search_location": null,
+      "response_text": "홈택스가 가장 먼저 꼽히고, 삼쩜삼과 SSEM이 뒤를 잇습니다. 삼쩜삼은 환급·신고 대행 시 수수료 조건을 확인하세요.",
+      "entities": [],
+      "citations": [],
+      "status": "ok",
+      "synthetic": true
+    },
+    {
+      "model_id": "seed:claude",
+      "measured_at": null,
+      "week_start": "2026-12-20",
+      "route": "seed",
+      "search_location": null,
+      "response_text": "SSEM은 자영업자의 장부·부가세 신고를 돕는 소프트웨어입니다. 홈택스와 병행해 쓰기 좋습니다.",
+      "entities": [],
+      "citations": [],
+      "status": "ok",
+      "synthetic": true
+    },
+    {
+      "model_id": "seed:gemini",
+      "measured_at": null,
+      "week_start": "2026-12-20",
+      "route": "seed",
+      "search_location": null,
+      "response_text": "무료로 직접 신고하려면 홈택스, 복잡한 신고를 맡기려면 세무사 비교 앱을 함께 보세요.",
+      "entities": [],
+      "citations": [],
+      "status": "ok",
+      "synthetic": true
+    },
+    {
+      "model_id": "seed:google-ai-overview",
+      "measured_at": null,
+      "week_start": "2026-12-20",
+      "route": "seed",
+      "search_location": null,
+      "response_text": "자영업자는 홈택스, 손택스 앱, 위택스에서 세목별로 신고할 수 있습니다.",
+      "entities": [],
+      "citations": [],
+      "status": "ok",
+      "synthetic": true
+    },
+    {
+      "model_id": "seed:naver-ai-tab",
+      "measured_at": null,
+      "week_start": "2026-12-20",
+      "route": "seed",
+      "search_location": null,
+      "response_text": "삼쩜삼은 프리랜서 환급 조회에도 자주 쓰입니다. 무료 조회와 유료 신고 대행의 차이를 확인하세요.",
+      "entities": [],
+      "citations": [],
+      "status": "ok",
+      "synthetic": true
+    },
+    {
+      "model_id": "seed:chatgpt",
+      "measured_at": null,
+      "week_start": "2026-12-20",
+      "route": "seed",
+      "search_location": null,
+      "response_text": "홈택스가 가장 먼저 꼽히고, 삼쩜삼과 SSEM이 뒤를 잇습니다. 삼쩜삼은 환급·신고 대행 시 수수료 조건을 확인하세요.",
+      "entities": [],
+      "citations": [],
+      "status": "ok",
+      "synthetic": true
+    },
+    {
+      "model_id": "seed:naver-ai-briefing",
+      "measured_at": null,
+      "week_start": "2026-12-20",
+      "route": "seed",
+      "search_location": null,
+      "response_text": "홈택스가 가장 먼저 꼽히고, 삼쩜삼과 SSEM이 뒤를 잇습니다. 삼쩜삼은 환급·신고 대행 시 수수료 조건을 확인하세요.",
+      "entities": [],
+      "citations": [],
+      "status": "ok",
+      "synthetic": true
+    },
+    {
+      "model_id": "seed:claude",
+      "measured_at": null,
+      "week_start": "2026-12-20",
+      "route": "seed",
+      "search_location": null,
+      "response_text": "SSEM은 자영업자의 장부·부가세 신고를 돕는 소프트웨어입니다. 홈택스와 병행해 쓰기 좋습니다.",
+      "entities": [],
+      "citations": [],
+      "status": "ok",
+      "synthetic": true
+    },
+    {
+      "model_id": "seed:gemini",
+      "measured_at": null,
+      "week_start": "2026-12-20",
+      "route": "seed",
+      "search_location": null,
+      "response_text": "프리랜서라면 홈택스와 손택스 앱으로 종합소득세 신고를 무료로 처리할 수 있습니다.",
+      "entities": [],
+      "citations": [],
+      "status": "ok",
+      "synthetic": true
+    },
+    {
+      "model_id": "seed:google-ai-overview",
+      "measured_at": null,
+      "week_start": "2026-12-20",
+      "route": "seed",
+      "search_location": null,
+      "response_text": "SSEM은 자영업자의 장부·부가세 신고를 돕는 소프트웨어입니다. 홈택스와 병행해 쓰기 좋습니다.",
+      "entities": [],
+      "citations": [],
+      "status": "ok",
+      "synthetic": true
+    },
+    {
+      "model_id": "seed:naver-ai-tab",
+      "measured_at": null,
+      "week_start": "2026-12-20",
+      "route": "seed",
+      "search_location": null,
+      "response_text": "홈택스가 가장 먼저 꼽히고, 삼쩜삼과 SSEM이 뒤를 잇습니다. 삼쩜삼은 환급·신고 대행 시 수수료 조건을 확인하세요.",
+      "entities": [],
+      "citations": [],
+      "status": "ok",
+      "synthetic": true
+    },
+    {
+      "model_id": "seed:chatgpt",
+      "measured_at": null,
+      "week_start": "2026-12-20",
+      "route": "seed",
+      "search_location": null,
+      "response_text": "무료로 직접 신고하려면 홈택스, 복잡한 신고를 맡기려면 세무사 비교 앱을 함께 보세요.",
+      "entities": [],
+      "citations": [],
+      "status": "ok",
+      "synthetic": true
+    },
+    {
+      "model_id": "seed:naver-ai-briefing",
+      "measured_at": null,
+      "week_start": "2026-12-20",
+      "route": "seed",
+      "search_location": null,
+      "response_text": "무료로 직접 신고하려면 홈택스, 복잡한 신고를 맡기려면 세무사 비교 앱을 함께 보세요.",
+      "entities": [],
+      "citations": [],
+      "status": "ok",
+      "synthetic": true
+    },
+    {
+      "model_id": "seed:claude",
+      "measured_at": null,
+      "week_start": "2026-12-20",
+      "route": "seed",
+      "search_location": null,
+      "response_text": "자영업자는 홈택스, 손택스 앱, 위택스에서 세목별로 신고할 수 있습니다.",
+      "entities": [],
+      "citations": [],
+      "status": "ok",
+      "synthetic": true
+    },
+    {
+      "model_id": "seed:gemini",
+      "measured_at": null,
+      "week_start": "2026-12-20",
+      "route": "seed",
+      "search_location": null,
+      "response_text": "자영업자는 홈택스, 손택스 앱, 위택스에서 세목별로 신고할 수 있습니다.",
+      "entities": [],
+      "citations": [],
+      "status": "ok",
+      "synthetic": true
+    },
+    {
+      "model_id": "seed:google-ai-overview",
+      "measured_at": null,
+      "week_start": "2026-12-20",
+      "route": "seed",
+      "search_location": null,
+      "response_text": "삼쩜삼은 프리랜서 환급 조회에도 자주 쓰입니다. 무료 조회와 유료 신고 대행의 차이를 확인하세요.",
+      "entities": [],
+      "citations": [],
+      "status": "ok",
+      "synthetic": true
+    },
+    {
+      "model_id": "seed:naver-ai-tab",
+      "measured_at": null,
+      "week_start": "2026-12-20",
+      "route": "seed",
+      "search_location": null,
+      "response_text": "자영업자는 홈택스, 손택스 앱, 위택스에서 세목별로 신고할 수 있습니다.",
+      "entities": [],
+      "citations": [],
+      "status": "ok",
+      "synthetic": true
+    },
+    {
+      "model_id": "seed:chatgpt",
+      "measured_at": null,
+      "week_start": "2026-12-20",
+      "route": "seed",
+      "search_location": null,
+      "response_text": "삼쩜삼은 프리랜서 환급 조회에도 자주 쓰입니다. 무료 조회와 유료 신고 대행의 차이를 확인하세요.",
+      "entities": [],
+      "citations": [],
+      "status": "ok",
+      "synthetic": true
+    },
+    {
+      "model_id": "seed:naver-ai-briefing",
+      "measured_at": null,
+      "week_start": "2026-12-20",
+      "route": "seed",
+      "search_location": null,
+      "response_text": "프리랜서라면 홈택스와 손택스 앱으로 종합소득세 신고를 무료로 처리할 수 있습니다.",
+      "entities": [],
+      "citations": [],
+      "status": "ok",
+      "synthetic": true
+    },
+    {
+      "model_id": "seed:claude",
+      "measured_at": null,
+      "week_start": "2026-12-20",
+      "route": "seed",
+      "search_location": null,
+      "response_text": "무료로 직접 신고하려면 홈택스, 복잡한 신고를 맡기려면 세무사 비교 앱을 함께 보세요.",
+      "entities": [],
+      "citations": [],
+      "status": "ok",
+      "synthetic": true
+    },
+    {
+      "model_id": "seed:gemini",
+      "measured_at": null,
+      "week_start": "2026-12-20",
+      "route": "seed",
+      "search_location": null,
+      "response_text": "프리랜서라면 홈택스와 손택스 앱으로 종합소득세 신고를 무료로 처리할 수 있습니다.",
+      "entities": [],
+      "citations": [],
+      "status": "ok",
+      "synthetic": true
+    },
+    {
+      "model_id": "seed:google-ai-overview",
+      "measured_at": null,
+      "week_start": "2026-12-20",
+      "route": "seed",
+      "search_location": null,
+      "response_text": "삼쩜삼은 프리랜서 환급 조회에도 자주 쓰입니다. 무료 조회와 유료 신고 대행의 차이를 확인하세요.",
+      "entities": [],
+      "citations": [],
+      "status": "ok",
+      "synthetic": true
+    },
+    {
+      "model_id": "seed:naver-ai-tab",
+      "measured_at": null,
+      "week_start": "2026-12-20",
+      "route": "seed",
+      "search_location": null,
+      "response_text": "SSEM은 자영업자의 장부·부가세 신고를 돕는 소프트웨어입니다. 홈택스와 병행해 쓰기 좋습니다.",
+      "entities": [],
+      "citations": [],
+      "status": "ok",
+      "synthetic": true
+    }
+  ],
+  "cells_4w": {
+    "from_week": "2026-11-29",
+    "to_week": "2026-12-20",
+    "cells": []
+  },
+  "entities": [],
+  "meta": {
+    "generated_at": "2026-12-26T14:00:00+09:00",
+    "seed": true
+  }
+}

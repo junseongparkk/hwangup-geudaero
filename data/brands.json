@@ -1,0 +1,87 @@
+{
+  "note": "로컬 페이지를 만드는 앱 10곳. slug는 이 사이트의 주소에 쓰는 고정 값이고, GenRank의 엔티티 slug가 아니다(라이브 수집 시 /entities/search로 실제 id·slug를 확인해 entity 파일에 기록).",
+  "category_key": "software-finance-tax",
+  "question_slug": "finance-tax-best-general",
+  "brands": [
+    {
+      "slug": "sontax-app",
+      "name": "손택스 앱",
+      "aliases": ["손택스"],
+      "kind": "public",
+      "operator": "국세청",
+      "official_url": "https://www.hometax.go.kr/"
+    },
+    {
+      "slug": "samjjomsam",
+      "name": "삼쩜삼",
+      "aliases": [],
+      "kind": "private",
+      "operator": null,
+      "official_url": null
+    },
+    {
+      "slug": "hometax",
+      "name": "홈택스",
+      "aliases": [],
+      "kind": "public",
+      "operator": "국세청",
+      "official_url": "https://www.hometax.go.kr/"
+    },
+    {
+      "slug": "toss",
+      "name": "토스",
+      "aliases": [],
+      "kind": "private",
+      "operator": null,
+      "official_url": null
+    },
+    {
+      "slug": "witax",
+      "name": "위택스",
+      "aliases": [],
+      "kind": "public",
+      "operator": "행정안전부",
+      "official_url": "https://www.wetax.go.kr/"
+    },
+    {
+      "slug": "gov24",
+      "name": "정부24",
+      "aliases": [],
+      "kind": "public",
+      "operator": "행정안전부",
+      "official_url": "https://www.gov.kr/"
+    },
+    {
+      "slug": "toss-income",
+      "name": "토스인컴",
+      "aliases": ["토스인컴 (세무 서비스)"],
+      "kind": "private",
+      "operator": null,
+      "official_url": null
+    },
+    {
+      "slug": "smart-witax",
+      "name": "스마트위택스",
+      "aliases": [],
+      "kind": "public",
+      "operator": "행정안전부",
+      "official_url": "https://www.wetax.go.kr/"
+    },
+    {
+      "slug": "deotsum",
+      "name": "덧셈",
+      "aliases": ["덧셈 (세금 환급 앱)"],
+      "kind": "private",
+      "operator": null,
+      "official_url": null
+    },
+    {
+      "slug": "kakaopay",
+      "name": "카카오페이",
+      "aliases": [],
+      "kind": "private",
+      "operator": null,
+      "official_url": null
+    }
+  ]
+}

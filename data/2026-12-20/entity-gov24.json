@@ -1,0 +1,96 @@
+{
+  "meta": {
+    "generated_at": "2026-12-26T14:00:00+09:00",
+    "methodology_version": "7.2",
+    "language": "ko",
+    "seed": true
+  },
+  "entity": {
+    "id": "seed:gov24",
+    "slug": null,
+    "name": "정부24",
+    "type": null,
+    "aliases": [],
+    "website": "www.gov.kr",
+    "region_id": null,
+    "parent_entity_id": null,
+    "categories": [
+      {
+        "key": "software-finance-tax",
+        "name_ko": "세금 신고 소프트웨어"
+      }
+    ],
+    "description": null,
+    "region": null,
+    "parent": null,
+    "score_summary": {
+      "inclusion_rate_4w": 0.3333,
+      "trials_4w": 24,
+      "mentions_4w": 8,
+      "questions": null
+    },
+    "site": null
+  },
+  "categories": [],
+  "questions": [
+    {
+      "slug": "finance-tax-best-general",
+      "text": "세금 환급 조회해 주는 앱 뭐가 있어?",
+      "status": "active",
+      "from_week": "2026-11-29",
+      "to_week": "2026-12-20",
+      "inclusion_rate_4w": 0.3333,
+      "mean_rank": null,
+      "models": [
+        {
+          "model_id": "seed:chatgpt",
+          "trials": 4,
+          "mentions": 2,
+          "mean_rank": null,
+          "cited": null
+        },
+        {
+          "model_id": "seed:naver-ai-briefing",
+          "trials": 4,
+          "mentions": 2,
+          "mean_rank": null,
+          "cited": null
+        },
+        {
+          "model_id": "seed:claude",
+          "trials": 4,
+          "mentions": 1,
+          "mean_rank": null,
+          "cited": null
+        },
+        {
+          "model_id": "seed:gemini",
+          "trials": 4,
+          "mentions": 1,
+          "mean_rank": null,
+          "cited": null
+        },
+        {
+          "model_id": "seed:google-ai-overview",
+          "trials": 4,
+          "mentions": 1,
+          "mean_rank": null,
+          "cited": null
+        },
+        {
+          "model_id": "seed:naver-ai-tab",
+          "trials": 4,
+          "mentions": 1,
+          "mean_rank": null,
+          "cited": null
+        }
+      ]
+    }
+  ],
+  "co_mentions": [],
+  "sources": [],
+  "regions": [],
+  "trend": [],
+  "runs": [],
+  "partial": []
+}

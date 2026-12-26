@@ -1,0 +1,23 @@
+{
+  "week_start": "2026-12-20",
+  "week_label": "2026-52주",
+  "source": "seed",
+  "seed": 20261220,
+  "generated_at": "2026-12-26T14:00:00+09:00",
+  "methodology_version": "7.2",
+  "verified": {
+    "category_top10": true,
+    "question_1_ranking": true,
+    "question_2_4_top3_names_only": true,
+    "panel_weights": true,
+    "streak_9weeks": true,
+    "per_model_cells": false,
+    "responses_24": false,
+    "fee_rates": false
+  },
+  "notes": [
+    "2026-52주 공개 페이지(비로그인)에서 확인한 값: 카테고리 상위 10, 질문 1 순위표(언급·점수·표준편차), 질문 2~4 상위 3개 이름, 패널 가중치, 9주 연속 상위 3 고정.",
+    "응답 원문 24답·AI별 cells_4w·질문 2~4 점수는 시드 합성값이다. GENRANK_API_KEY 연결 빌드에서 실제 API 응답으로 대체한다.",
+    "수수료율은 data/fees.json 에서 관리하며, 확인 전 요율은 null 로 둔다."
+  ]
+}

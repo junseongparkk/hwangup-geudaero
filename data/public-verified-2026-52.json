@@ -1,0 +1,96 @@
+{
+  "week_start": "2026-12-20",
+  "week_label": "2026-52주",
+  "methodology_version": "7.2",
+  "checked_at": "2026-12-26",
+  "source_note": "GenRank.com 공개 페이지(비로그인)에서 2026-12-26 13:2x KST에 직접 확인한 2026-52주 값. API 키 없이 확인할 수 있는 범위이며, 질문 1의 순위표 외 질문 2~4는 상위 3개 이름만 확인했다.",
+  "source_urls": {
+    "category": "https://www.genrank.com/ko-kr/c/software-finance-tax",
+    "question_1": "https://www.genrank.com/ko-kr/q/finance-tax-best-general"
+  },
+  "category": {
+    "key": "software-finance-tax",
+    "name_ko": "세금 신고 소프트웨어",
+    "questions": 4,
+    "brands": 98,
+    "top": [
+      {"rank": 1, "name": "손택스 앱", "score": 191.8},
+      {"rank": 2, "name": "삼쩜삼", "score": 179.1},
+      {"rank": 3, "name": "홈택스", "score": 154.1},
+      {"rank": 4, "name": "SSEM", "score": 146.4},
+      {"rank": 5, "name": "세무통", "score": 95.1},
+      {"rank": 6, "name": "찾아줘세무사", "score": 65.9},
+      {"rank": 7, "name": "자비스", "score": 47.9},
+      {"rank": 8, "name": "토스", "score": 44.9},
+      {"rank": 9, "name": "위택스", "score": 26.1},
+      {"rank": 10, "name": "머니핀", "score": 22.7}
+    ]
+  },
+  "panel": [
+    {"name": "ChatGPT", "weight_percent": 25},
+    {"name": "네이버 AI 브리핑", "weight_percent": 23},
+    {"name": "Claude", "weight_percent": 19},
+    {"name": "Gemini", "weight_percent": 16},
+    {"name": "구글 AI 개요", "weight_percent": 9},
+    {"name": "네이버 AI탭", "weight_percent": 8}
+  ],
+  "questions": [
+    {
+      "slug": "finance-tax-best-general",
+      "text": "세금 환급 조회해 주는 앱 뭐가 있어?",
+      "ranking_complete": true,
+      "rows": [
+        {"rank": 1, "name": "손택스 앱", "mentions": 23, "trials": 24, "score": 84.6, "stdev": 12.6},
+        {"rank": 2, "name": "삼쩜삼", "mentions": 23, "trials": 24, "score": 68.3, "stdev": 3.4},
+        {"rank": 3, "name": "홈택스", "mentions": 16, "trials": 24, "score": 57.2, "stdev": 14.1},
+        {"rank": 4, "name": "토스", "mentions": 16, "trials": 24, "score": 44.9, "stdev": 9.5},
+        {"rank": 5, "name": "위택스", "mentions": 8, "trials": 24, "score": 21.0, "stdev": 12.9},
+        {"rank": 6, "name": "정부24", "mentions": 8, "trials": 24, "score": 18.8, "stdev": 11.4},
+        {"rank": 7, "name": "토스인컴 (세무 서비스)", "mentions": 6, "trials": 24, "score": 18.6, "stdev": 12.2},
+        {"rank": 8, "name": "스마트위택스", "mentions": 5, "trials": 24, "score": 11.1, "stdev": 10.6},
+        {"rank": 9, "name": "덧셈 (세금 환급 앱)", "mentions": 4, "trials": 24, "score": 8.9, "stdev": 9.7},
+        {"rank": 10, "name": "카카오페이", "mentions": 3, "trials": 24, "score": 8.7, "stdev": 5.7}
+      ]
+    },
+    {
+      "slug": "finance-tax-best-general-2",
+      "text": "개인사업자 부가세 신고 쉽게 할 수 있는 앱 추천해 줘",
+      "ranking_complete": false,
+      "rows": [
+        {"rank": 1, "name": "SSEM"},
+        {"rank": 2, "name": "손택스 앱"},
+        {"rank": 3, "name": "삼쩜삼"}
+      ],
+      "note": "공개 페이지에서 상위 3개 이름만 확인 — 점수·언급 수는 API 연결 후 표시"
+    },
+    {
+      "slug": "tax-software-freelancers-self-employed-ko",
+      "text": "프리랜서나 자영업자에게 가장 좋은 세금 신고 소프트웨어는?",
+      "ranking_complete": false,
+      "rows": [
+        {"rank": 1, "name": "홈택스"},
+        {"rank": 2, "name": "삼쩜삼"},
+        {"rank": 3, "name": "SSEM"}
+      ],
+      "note": "공개 페이지에서 상위 3개 이름만 확인 — 점수·언급 수는 API 연결 후 표시"
+    },
+    {
+      "slug": "finance-tax-best-general-3",
+      "text": "세무사 비교해서 맡길 수 있는 앱 추천해 줘",
+      "ranking_complete": false,
+      "rows": [
+        {"rank": 1, "name": "세무통"},
+        {"rank": 2, "name": "찾아줘세무사"},
+        {"rank": 3, "name": "삼쩜삼"}
+      ],
+      "note": "공개 페이지에서 상위 3개 이름만 확인 — 점수·언급 수는 API 연결 후 표시"
+    }
+  ],
+  "streak": {
+    "top3": ["손택스 앱", "삼쩜삼", "홈택스"],
+    "from_week": "2026-10-25",
+    "to_week": "2026-12-20",
+    "weeks": 9,
+    "note": "손택스 앱 1위·삼쩜삼 2위·홈택스 3위가 2026-44~52주 9주 연속 고정"
+  }
+}

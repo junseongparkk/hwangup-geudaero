@@ -1,0 +1,13 @@
+{
+  "latest": "2026-12-20",
+  "weeks": [
+    "2026-12-20"
+  ],
+  "source": "seed",
+  "updated_at": "2026-12-26T14:00:00+09:00",
+  "last_fetch": {
+    "status": "not_run",
+    "at": null,
+    "note": "GENRANK_API_KEY 미설정 — 체크인된 시드 스냅샷 사용 중"
+  }
+}

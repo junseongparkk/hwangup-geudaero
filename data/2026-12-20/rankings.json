@@ -1,0 +1,97 @@
+{
+  "meta": {
+    "generated_at": "2026-12-26T14:00:00+09:00",
+    "methodology_version": "7.2"
+  },
+  "category": {
+    "key": "software-finance-tax",
+    "name_ko": "세금 신고 소프트웨어"
+  },
+  "week_start": "2026-12-20",
+  "previous_week": "2026-12-13",
+  "methodology_version": "7.2",
+  "total": 98,
+  "offset": 0,
+  "rankings": [
+    {
+      "id": "seed:sontax-app",
+      "slug": "sontax-app",
+      "name": "손택스 앱",
+      "rank": 1,
+      "score": 191.8,
+      "previous_rank": 1
+    },
+    {
+      "id": "seed:samjjomsam",
+      "slug": "samjjomsam",
+      "name": "삼쩜삼",
+      "rank": 2,
+      "score": 179.1,
+      "previous_rank": 2
+    },
+    {
+      "id": "seed:hometax",
+      "slug": "hometax",
+      "name": "홈택스",
+      "rank": 3,
+      "score": 154.1,
+      "previous_rank": 3
+    },
+    {
+      "id": null,
+      "slug": null,
+      "name": "SSEM",
+      "rank": 4,
+      "score": 146.4,
+      "previous_rank": null
+    },
+    {
+      "id": null,
+      "slug": null,
+      "name": "세무통",
+      "rank": 5,
+      "score": 95.1,
+      "previous_rank": null
+    },
+    {
+      "id": null,
+      "slug": null,
+      "name": "찾아줘세무사",
+      "rank": 6,
+      "score": 65.9,
+      "previous_rank": null
+    },
+    {
+      "id": null,
+      "slug": null,
+      "name": "자비스",
+      "rank": 7,
+      "score": 47.9,
+      "previous_rank": null
+    },
+    {
+      "id": "seed:toss",
+      "slug": "toss",
+      "name": "토스",
+      "rank": 8,
+      "score": 44.9,
+      "previous_rank": null
+    },
+    {
+      "id": "seed:witax",
+      "slug": "witax",
+      "name": "위택스",
+      "rank": 9,
+      "score": 26.1,
+      "previous_rank": null
+    },
+    {
+      "id": null,
+      "slug": null,
+      "name": "머니핀",
+      "rank": 10,
+      "score": 22.7,
+      "previous_rank": null
+    }
+  ]
+}

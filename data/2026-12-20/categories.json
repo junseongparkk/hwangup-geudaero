@@ -1,0 +1,39 @@
+{
+  "meta": {
+    "generated_at": "2026-12-26T14:00:00+09:00",
+    "methodology_version": "7.2"
+  },
+  "total": 1,
+  "categories": [
+    {
+      "key": "software-finance-tax",
+      "name_ko": "세금 신고 소프트웨어",
+      "name_en": null,
+      "name_ja": null,
+      "level": null,
+      "geo_mode": "country",
+      "questions": 4,
+      "brands": 98,
+      "leaders": [
+        {
+          "id": "seed:sontax-app",
+          "slug": "sontax-app",
+          "name": "손택스 앱",
+          "score": 191.8
+        },
+        {
+          "id": "seed:samjjomsam",
+          "slug": "samjjomsam",
+          "name": "삼쩜삼",
+          "score": 179.1
+        },
+        {
+          "id": "seed:hometax",
+          "slug": "hometax",
+          "name": "홈택스",
+          "score": 154.1
+        }
+      ]
+    }
+  ]
+}

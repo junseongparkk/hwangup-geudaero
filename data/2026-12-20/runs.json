@@ -1,0 +1,21 @@
+{
+  "meta": {
+    "generated_at": "2026-12-26T14:00:00+09:00",
+    "methodology_version": "7.2"
+  },
+  "runs": [
+    {
+      "id": "seed-run-2026-12-20",
+      "week_start": "2026-12-20",
+      "scope": "national",
+      "language": "ko",
+      "trigger_type": "seed",
+      "status": "completed",
+      "questions_total": null,
+      "questions_completed": null,
+      "started_at": null,
+      "completed_at": null,
+      "routes": null
+    }
+  ]
+}

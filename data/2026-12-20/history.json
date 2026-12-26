@@ -1,0 +1,232 @@
+{
+  "meta": {
+    "generated_at": "2026-12-26T14:00:00+09:00",
+    "methodology_version": "7.2"
+  },
+  "category": {
+    "key": "software-finance-tax",
+    "name_ko": "세금 신고 소프트웨어"
+  },
+  "weeks": [
+    {
+      "week_start": "2026-10-25",
+      "methodology_version": null
+    },
+    {
+      "week_start": "2026-11-01",
+      "methodology_version": null
+    },
+    {
+      "week_start": "2026-11-08",
+      "methodology_version": null
+    },
+    {
+      "week_start": "2026-11-15",
+      "methodology_version": null
+    },
+    {
+      "week_start": "2026-11-22",
+      "methodology_version": null
+    },
+    {
+      "week_start": "2026-11-29",
+      "methodology_version": null
+    },
+    {
+      "week_start": "2026-12-06",
+      "methodology_version": null
+    },
+    {
+      "week_start": "2026-12-13",
+      "methodology_version": null
+    },
+    {
+      "week_start": "2026-12-20",
+      "methodology_version": null
+    }
+  ],
+  "entities": [
+    {
+      "id": "seed:sontax-app",
+      "slug": "sontax-app",
+      "name": "손택스 앱",
+      "current_rank": 1
+    },
+    {
+      "id": "seed:samjjomsam",
+      "slug": "samjjomsam",
+      "name": "삼쩜삼",
+      "current_rank": 2
+    },
+    {
+      "id": "seed:hometax",
+      "slug": "hometax",
+      "name": "홈택스",
+      "current_rank": 3
+    }
+  ],
+  "points": [
+    {
+      "week_start": "2026-10-25",
+      "entity_id": "seed:sontax-app",
+      "rank": 1,
+      "score": null
+    },
+    {
+      "week_start": "2026-11-01",
+      "entity_id": "seed:sontax-app",
+      "rank": 1,
+      "score": null
+    },
+    {
+      "week_start": "2026-11-08",
+      "entity_id": "seed:sontax-app",
+      "rank": 1,
+      "score": null
+    },
+    {
+      "week_start": "2026-11-15",
+      "entity_id": "seed:sontax-app",
+      "rank": 1,
+      "score": null
+    },
+    {
+      "week_start": "2026-11-22",
+      "entity_id": "seed:sontax-app",
+      "rank": 1,
+      "score": null
+    },
+    {
+      "week_start": "2026-11-29",
+      "entity_id": "seed:sontax-app",
+      "rank": 1,
+      "score": null
+    },
+    {
+      "week_start": "2026-12-06",
+      "entity_id": "seed:sontax-app",
+      "rank": 1,
+      "score": null
+    },
+    {
+      "week_start": "2026-12-13",
+      "entity_id": "seed:sontax-app",
+      "rank": 1,
+      "score": null
+    },
+    {
+      "week_start": "2026-12-20",
+      "entity_id": "seed:sontax-app",
+      "rank": 1,
+      "score": null
+    },
+    {
+      "week_start": "2026-10-25",
+      "entity_id": "seed:samjjomsam",
+      "rank": 2,
+      "score": null
+    },
+    {
+      "week_start": "2026-11-01",
+      "entity_id": "seed:samjjomsam",
+      "rank": 2,
+      "score": null
+    },
+    {
+      "week_start": "2026-11-08",
+      "entity_id": "seed:samjjomsam",
+      "rank": 2,
+      "score": null
+    },
+    {
+      "week_start": "2026-11-15",
+      "entity_id": "seed:samjjomsam",
+      "rank": 2,
+      "score": null
+    },
+    {
+      "week_start": "2026-11-22",
+      "entity_id": "seed:samjjomsam",
+      "rank": 2,
+      "score": null
+    },
+    {
+      "week_start": "2026-11-29",
+      "entity_id": "seed:samjjomsam",
+      "rank": 2,
+      "score": null
+    },
+    {
+      "week_start": "2026-12-06",
+      "entity_id": "seed:samjjomsam",
+      "rank": 2,
+      "score": null
+    },
+    {
+      "week_start": "2026-12-13",
+      "entity_id": "seed:samjjomsam",
+      "rank": 2,
+      "score": null
+    },
+    {
+      "week_start": "2026-12-20",
+      "entity_id": "seed:samjjomsam",
+      "rank": 2,
+      "score": null
+    },
+    {
+      "week_start": "2026-10-25",
+      "entity_id": "seed:hometax",
+      "rank": 3,
+      "score": null
+    },
+    {
+      "week_start": "2026-11-01",
+      "entity_id": "seed:hometax",
+      "rank": 3,
+      "score": null
+    },
+    {
+      "week_start": "2026-11-08",
+      "entity_id": "seed:hometax",
+      "rank": 3,
+      "score": null
+    },
+    {
+      "week_start": "2026-11-15",
+      "entity_id": "seed:hometax",
+      "rank": 3,
+      "score": null
+    },
+    {
+      "week_start": "2026-11-22",
+      "entity_id": "seed:hometax",
+      "rank": 3,
+      "score": null
+    },
+    {
+      "week_start": "2026-11-29",
+      "entity_id": "seed:hometax",
+      "rank": 3,
+      "score": null
+    },
+    {
+      "week_start": "2026-12-06",
+      "entity_id": "seed:hometax",
+      "rank": 3,
+      "score": null
+    },
+    {
+      "week_start": "2026-12-13",
+      "entity_id": "seed:hometax",
+      "rank": 3,
+      "score": null
+    },
+    {
+      "week_start": "2026-12-20",
+      "entity_id": "seed:hometax",
+      "rank": 3,
+      "score": null
+    }
+  ]
+}

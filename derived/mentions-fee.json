@@ -1,0 +1,1112 @@
+{
+  "version": 1,
+  "week_start": "2026-12-20",
+  "basis": "seed",
+  "rules": {
+    "fee_pattern": "수수료|성공보수|수수료율|\\d+(?:\\.\\d+)?\\s*%",
+    "free_pattern": "무료|공짜|수수료\\s*(?:가|는)?\\s*없|0\\s*원",
+    "snippet_max_chars": 120,
+    "sentence_split": "[^.!?\\n]+[.!?]?",
+    "note": "답변 1개에 패턴이 한 번이라도 나오면 그 답변을 '언급'으로 센다. counts는 API가 발행하는 실제 개수다."
+  },
+  "questions": {
+    "finance-tax-best-general": {
+      "total": 24,
+      "fee_mentioned": 8,
+      "free_mentioned": 8,
+      "by_model": [
+        {
+          "model_id": "seed:chatgpt",
+          "name": "ChatGPT",
+          "weight": 0.25,
+          "answers": 4,
+          "fee_mentioned": 0,
+          "free_mentioned": 1
+        },
+        {
+          "model_id": "seed:naver-ai-briefing",
+          "name": "네이버 AI 브리핑",
+          "weight": 0.23,
+          "answers": 4,
+          "fee_mentioned": 1,
+          "free_mentioned": 1
+        },
+        {
+          "model_id": "seed:claude",
+          "name": "Claude",
+          "weight": 0.19,
+          "answers": 4,
+          "fee_mentioned": 1,
+          "free_mentioned": 1
+        },
+        {
+          "model_id": "seed:gemini",
+          "name": "Gemini",
+          "weight": 0.16,
+          "answers": 4,
+          "fee_mentioned": 1,
+          "free_mentioned": 1
+        },
+        {
+          "model_id": "seed:google-ai-overview",
+          "name": "구글 AI 개요",
+          "weight": 0.09,
+          "answers": 4,
+          "fee_mentioned": 2,
+          "free_mentioned": 1
+        },
+        {
+          "model_id": "seed:naver-ai-tab",
+          "name": "네이버 AI탭",
+          "weight": 0.08,
+          "answers": 4,
+          "fee_mentioned": 3,
+          "free_mentioned": 3
+        }
+      ],
+      "answer_flags": [
+        {
+          "response_index": 0,
+          "model_id": "seed:chatgpt",
+          "model_name": "ChatGPT",
+          "fee": false,
+          "free": false,
+          "fee_snippet": null,
+          "free_snippet": null
+        },
+        {
+          "response_index": 1,
+          "model_id": "seed:naver-ai-briefing",
+          "model_name": "네이버 AI 브리핑",
+          "fee": false,
+          "free": false,
+          "fee_snippet": null,
+          "free_snippet": null
+        },
+        {
+          "response_index": 2,
+          "model_id": "seed:claude",
+          "model_name": "Claude",
+          "fee": false,
+          "free": true,
+          "fee_snippet": null,
+          "free_snippet": "두 곳 모두 무료로 제공됩니다."
+        },
+        {
+          "response_index": 3,
+          "model_id": "seed:gemini",
+          "model_name": "Gemini",
+          "fee": true,
+          "free": false,
+          "fee_snippet": "실제 환급이 확정될 때 수수료가 붙는 구조이므로 요금 안내를 먼저 확인하세요.",
+          "free_snippet": null
+        },
+        {
+          "response_index": 4,
+          "model_id": "seed:google-ai-overview",
+          "model_name": "구글 AI 개요",
+          "fee": false,
+          "free": false,
+          "fee_snippet": null,
+          "free_snippet": null
+        },
+        {
+          "response_index": 5,
+          "model_id": "seed:naver-ai-tab",
+          "model_name": "네이버 AI탭",
+          "fee": true,
+          "free": true,
+          "fee_snippet": "삼쩜삼은 환급 성공 시 수수료율에 따라 금액이 차감될 수 있습니다.",
+          "free_snippet": "무료로 조회만 하려면 손택스 앱을 쓰면 됩니다."
+        },
+        {
+          "response_index": 6,
+          "model_id": "seed:chatgpt",
+          "model_name": "ChatGPT",
+          "fee": false,
+          "free": false,
+          "fee_snippet": null,
+          "free_snippet": null
+        },
+        {
+          "response_index": 7,
+          "model_id": "seed:naver-ai-briefing",
+          "model_name": "네이버 AI 브리핑",
+          "fee": false,
+          "free": false,
+          "fee_snippet": null,
+          "free_snippet": null
+        },
+        {
+          "response_index": 8,
+          "model_id": "seed:claude",
+          "model_name": "Claude",
+          "fee": false,
+          "free": false,
+          "fee_snippet": null,
+          "free_snippet": null
+        },
+        {
+          "response_index": 9,
+          "model_id": "seed:gemini",
+          "model_name": "Gemini",
+          "fee": false,
+          "free": false,
+          "fee_snippet": null,
+          "free_snippet": null
+        },
+        {
+          "response_index": 10,
+          "model_id": "seed:google-ai-overview",
+          "model_name": "구글 AI 개요",
+          "fee": true,
+          "free": true,
+          "fee_snippet": "손택스 앱과 홈택스는 국세청이 운영하며 수수료가 없습니다.",
+          "free_snippet": "손택스 앱과 홈택스는 국세청이 운영하며 수수료가 없습니다."
+        },
+        {
+          "response_index": 11,
+          "model_id": "seed:naver-ai-tab",
+          "model_name": "네이버 AI탭",
+          "fee": true,
+          "free": true,
+          "fee_snippet": "삼쩜삼은 환급 성공 시 수수료율에 따라 금액이 차감될 수 있습니다.",
+          "free_snippet": "무료로 조회만 하려면 손택스 앱을 쓰면 됩니다."
+        },
+        {
+          "response_index": 12,
+          "model_id": "seed:chatgpt",
+          "model_name": "ChatGPT",
+          "fee": false,
+          "free": false,
+          "fee_snippet": null,
+          "free_snippet": null
+        },
+        {
+          "response_index": 13,
+          "model_id": "seed:naver-ai-briefing",
+          "model_name": "네이버 AI 브리핑",
+          "fee": false,
+          "free": false,
+          "fee_snippet": null,
+          "free_snippet": null
+        },
+        {
+          "response_index": 14,
+          "model_id": "seed:claude",
+          "model_name": "Claude",
+          "fee": false,
+          "free": false,
+          "fee_snippet": null,
+          "free_snippet": null
+        },
+        {
+          "response_index": 15,
+          "model_id": "seed:gemini",
+          "model_name": "Gemini",
+          "fee": false,
+          "free": false,
+          "fee_snippet": null,
+          "free_snippet": null
+        },
+        {
+          "response_index": 16,
+          "model_id": "seed:google-ai-overview",
+          "model_name": "구글 AI 개요",
+          "fee": false,
+          "free": false,
+          "fee_snippet": null,
+          "free_snippet": null
+        },
+        {
+          "response_index": 17,
+          "model_id": "seed:naver-ai-tab",
+          "model_name": "네이버 AI탭",
+          "fee": false,
+          "free": false,
+          "fee_snippet": null,
+          "free_snippet": null
+        },
+        {
+          "response_index": 18,
+          "model_id": "seed:chatgpt",
+          "model_name": "ChatGPT",
+          "fee": false,
+          "free": true,
+          "fee_snippet": null,
+          "free_snippet": "두 곳 모두 무료로 제공됩니다."
+        },
+        {
+          "response_index": 19,
+          "model_id": "seed:naver-ai-briefing",
+          "model_name": "네이버 AI 브리핑",
+          "fee": true,
+          "free": true,
+          "fee_snippet": "손택스 앱과 홈택스는 국세청이 운영하며 수수료가 없습니다.",
+          "free_snippet": "손택스 앱과 홈택스는 국세청이 운영하며 수수료가 없습니다."
+        },
+        {
+          "response_index": 20,
+          "model_id": "seed:claude",
+          "model_name": "Claude",
+          "fee": true,
+          "free": false,
+          "fee_snippet": "실제 환급이 확정될 때 수수료가 붙는 구조이므로 요금 안내를 먼저 확인하세요.",
+          "free_snippet": null
+        },
+        {
+          "response_index": 21,
+          "model_id": "seed:gemini",
+          "model_name": "Gemini",
+          "fee": false,
+          "free": true,
+          "fee_snippet": null,
+          "free_snippet": "두 곳 모두 무료로 제공됩니다."
+        },
+        {
+          "response_index": 22,
+          "model_id": "seed:google-ai-overview",
+          "model_name": "구글 AI 개요",
+          "fee": true,
+          "free": false,
+          "fee_snippet": "실제 환급이 확정될 때 수수료가 붙는 구조이므로 요금 안내를 먼저 확인하세요.",
+          "free_snippet": null
+        },
+        {
+          "response_index": 23,
+          "model_id": "seed:naver-ai-tab",
+          "model_name": "네이버 AI탭",
+          "fee": true,
+          "free": true,
+          "fee_snippet": "손택스 앱과 홈택스는 국세청이 운영하며 수수료가 없습니다.",
+          "free_snippet": "손택스 앱과 홈택스는 국세청이 운영하며 수수료가 없습니다."
+        }
+      ]
+    },
+    "finance-tax-best-general-2": {
+      "total": 24,
+      "fee_mentioned": 4,
+      "free_mentioned": 8,
+      "by_model": [
+        {
+          "model_id": "seed:chatgpt",
+          "name": "ChatGPT",
+          "weight": 0.25,
+          "answers": 4,
+          "fee_mentioned": 1,
+          "free_mentioned": 1
+        },
+        {
+          "model_id": "seed:naver-ai-briefing",
+          "name": "네이버 AI 브리핑",
+          "weight": 0.23,
+          "answers": 4,
+          "fee_mentioned": 1,
+          "free_mentioned": 1
+        },
+        {
+          "model_id": "seed:claude",
+          "name": "Claude",
+          "weight": 0.19,
+          "answers": 4,
+          "fee_mentioned": 1,
+          "free_mentioned": 1
+        },
+        {
+          "model_id": "seed:gemini",
+          "name": "Gemini",
+          "weight": 0.16,
+          "answers": 4,
+          "fee_mentioned": 0,
+          "free_mentioned": 2
+        },
+        {
+          "model_id": "seed:google-ai-overview",
+          "name": "구글 AI 개요",
+          "weight": 0.09,
+          "answers": 4,
+          "fee_mentioned": 0,
+          "free_mentioned": 2
+        },
+        {
+          "model_id": "seed:naver-ai-tab",
+          "name": "네이버 AI탭",
+          "weight": 0.08,
+          "answers": 4,
+          "fee_mentioned": 1,
+          "free_mentioned": 1
+        }
+      ],
+      "answer_flags": [
+        {
+          "response_index": 0,
+          "model_id": "seed:chatgpt",
+          "model_name": "ChatGPT",
+          "fee": false,
+          "free": true,
+          "fee_snippet": null,
+          "free_snippet": "개인사업자 부가세 신고는 홈택스나 손택스 앱에서 무료로 할 수 있습니다."
+        },
+        {
+          "response_index": 1,
+          "model_id": "seed:naver-ai-briefing",
+          "model_name": "네이버 AI 브리핑",
+          "fee": false,
+          "free": false,
+          "fee_snippet": null,
+          "free_snippet": null
+        },
+        {
+          "response_index": 2,
+          "model_id": "seed:claude",
+          "model_name": "Claude",
+          "fee": true,
+          "free": false,
+          "fee_snippet": "유료 상담이나 수수료가 붙는지 이용 전에 확인하세요.",
+          "free_snippet": null
+        },
+        {
+          "response_index": 3,
+          "model_id": "seed:gemini",
+          "model_name": "Gemini",
+          "fee": false,
+          "free": false,
+          "fee_snippet": null,
+          "free_snippet": null
+        },
+        {
+          "response_index": 4,
+          "model_id": "seed:google-ai-overview",
+          "model_name": "구글 AI 개요",
+          "fee": false,
+          "free": true,
+          "fee_snippet": null,
+          "free_snippet": "개인사업자 부가세 신고는 홈택스나 손택스 앱에서 무료로 할 수 있습니다."
+        },
+        {
+          "response_index": 5,
+          "model_id": "seed:naver-ai-tab",
+          "model_name": "네이버 AI탭",
+          "fee": false,
+          "free": false,
+          "fee_snippet": null,
+          "free_snippet": null
+        },
+        {
+          "response_index": 6,
+          "model_id": "seed:chatgpt",
+          "model_name": "ChatGPT",
+          "fee": false,
+          "free": false,
+          "fee_snippet": null,
+          "free_snippet": null
+        },
+        {
+          "response_index": 7,
+          "model_id": "seed:naver-ai-briefing",
+          "model_name": "네이버 AI 브리핑",
+          "fee": true,
+          "free": false,
+          "fee_snippet": "유료 상담이나 수수료가 붙는지 이용 전에 확인하세요.",
+          "free_snippet": null
+        },
+        {
+          "response_index": 8,
+          "model_id": "seed:claude",
+          "model_name": "Claude",
+          "fee": false,
+          "free": false,
+          "fee_snippet": null,
+          "free_snippet": null
+        },
+        {
+          "response_index": 9,
+          "model_id": "seed:gemini",
+          "model_name": "Gemini",
+          "fee": false,
+          "free": true,
+          "fee_snippet": null,
+          "free_snippet": "개인사업자 부가세 신고는 홈택스나 손택스 앱에서 무료로 할 수 있습니다."
+        },
+        {
+          "response_index": 10,
+          "model_id": "seed:google-ai-overview",
+          "model_name": "구글 AI 개요",
+          "fee": false,
+          "free": false,
+          "fee_snippet": null,
+          "free_snippet": null
+        },
+        {
+          "response_index": 11,
+          "model_id": "seed:naver-ai-tab",
+          "model_name": "네이버 AI탭",
+          "fee": false,
+          "free": false,
+          "fee_snippet": null,
+          "free_snippet": null
+        },
+        {
+          "response_index": 12,
+          "model_id": "seed:chatgpt",
+          "model_name": "ChatGPT",
+          "fee": true,
+          "free": false,
+          "fee_snippet": "유료 상담이나 수수료가 붙는지 이용 전에 확인하세요.",
+          "free_snippet": null
+        },
+        {
+          "response_index": 13,
+          "model_id": "seed:naver-ai-briefing",
+          "model_name": "네이버 AI 브리핑",
+          "fee": false,
+          "free": false,
+          "fee_snippet": null,
+          "free_snippet": null
+        },
+        {
+          "response_index": 14,
+          "model_id": "seed:claude",
+          "model_name": "Claude",
+          "fee": false,
+          "free": false,
+          "fee_snippet": null,
+          "free_snippet": null
+        },
+        {
+          "response_index": 15,
+          "model_id": "seed:gemini",
+          "model_name": "Gemini",
+          "fee": false,
+          "free": true,
+          "fee_snippet": null,
+          "free_snippet": "부가세 신고는 홈택스에서 전자신고로 무료 처리할 수 있고, 모바일은 손택스 앱이 편리합니다."
+        },
+        {
+          "response_index": 16,
+          "model_id": "seed:google-ai-overview",
+          "model_name": "구글 AI 개요",
+          "fee": false,
+          "free": true,
+          "fee_snippet": null,
+          "free_snippet": "부가세 신고는 홈택스에서 전자신고로 무료 처리할 수 있고, 모바일은 손택스 앱이 편리합니다."
+        },
+        {
+          "response_index": 17,
+          "model_id": "seed:naver-ai-tab",
+          "model_name": "네이버 AI탭",
+          "fee": true,
+          "free": false,
+          "fee_snippet": "유료 상담이나 수수료가 붙는지 이용 전에 확인하세요.",
+          "free_snippet": null
+        },
+        {
+          "response_index": 18,
+          "model_id": "seed:chatgpt",
+          "model_name": "ChatGPT",
+          "fee": false,
+          "free": false,
+          "fee_snippet": null,
+          "free_snippet": null
+        },
+        {
+          "response_index": 19,
+          "model_id": "seed:naver-ai-briefing",
+          "model_name": "네이버 AI 브리핑",
+          "fee": false,
+          "free": true,
+          "fee_snippet": null,
+          "free_snippet": "부가세 신고는 홈택스에서 전자신고로 무료 처리할 수 있고, 모바일은 손택스 앱이 편리합니다."
+        },
+        {
+          "response_index": 20,
+          "model_id": "seed:claude",
+          "model_name": "Claude",
+          "fee": false,
+          "free": true,
+          "fee_snippet": null,
+          "free_snippet": "부가세 신고는 홈택스에서 전자신고로 무료 처리할 수 있고, 모바일은 손택스 앱이 편리합니다."
+        },
+        {
+          "response_index": 21,
+          "model_id": "seed:gemini",
+          "model_name": "Gemini",
+          "fee": false,
+          "free": false,
+          "fee_snippet": null,
+          "free_snippet": null
+        },
+        {
+          "response_index": 22,
+          "model_id": "seed:google-ai-overview",
+          "model_name": "구글 AI 개요",
+          "fee": false,
+          "free": false,
+          "fee_snippet": null,
+          "free_snippet": null
+        },
+        {
+          "response_index": 23,
+          "model_id": "seed:naver-ai-tab",
+          "model_name": "네이버 AI탭",
+          "fee": false,
+          "free": true,
+          "fee_snippet": null,
+          "free_snippet": "개인사업자 부가세 신고는 홈택스나 손택스 앱에서 무료로 할 수 있습니다."
+        }
+      ]
+    },
+    "tax-software-freelancers-self-employed-ko": {
+      "total": 24,
+      "fee_mentioned": 4,
+      "free_mentioned": 12,
+      "by_model": [
+        {
+          "model_id": "seed:chatgpt",
+          "name": "ChatGPT",
+          "weight": 0.25,
+          "answers": 4,
+          "fee_mentioned": 1,
+          "free_mentioned": 3
+        },
+        {
+          "model_id": "seed:naver-ai-briefing",
+          "name": "네이버 AI 브리핑",
+          "weight": 0.23,
+          "answers": 4,
+          "fee_mentioned": 2,
+          "free_mentioned": 2
+        },
+        {
+          "model_id": "seed:claude",
+          "name": "Claude",
+          "weight": 0.19,
+          "answers": 4,
+          "fee_mentioned": 0,
+          "free_mentioned": 1
+        },
+        {
+          "model_id": "seed:gemini",
+          "name": "Gemini",
+          "weight": 0.16,
+          "answers": 4,
+          "fee_mentioned": 0,
+          "free_mentioned": 3
+        },
+        {
+          "model_id": "seed:google-ai-overview",
+          "name": "구글 AI 개요",
+          "weight": 0.09,
+          "answers": 4,
+          "fee_mentioned": 0,
+          "free_mentioned": 2
+        },
+        {
+          "model_id": "seed:naver-ai-tab",
+          "name": "네이버 AI탭",
+          "weight": 0.08,
+          "answers": 4,
+          "fee_mentioned": 1,
+          "free_mentioned": 1
+        }
+      ],
+      "answer_flags": [
+        {
+          "response_index": 0,
+          "model_id": "seed:chatgpt",
+          "model_name": "ChatGPT",
+          "fee": false,
+          "free": true,
+          "fee_snippet": null,
+          "free_snippet": "프리랜서라면 홈택스와 손택스 앱으로 종합소득세 신고를 무료로 처리할 수 있습니다."
+        },
+        {
+          "response_index": 1,
+          "model_id": "seed:naver-ai-briefing",
+          "model_name": "네이버 AI 브리핑",
+          "fee": true,
+          "free": false,
+          "fee_snippet": "삼쩜삼은 환급·신고 대행 시 수수료 조건을 확인하세요.",
+          "free_snippet": null
+        },
+        {
+          "response_index": 2,
+          "model_id": "seed:claude",
+          "model_name": "Claude",
+          "fee": false,
+          "free": false,
+          "fee_snippet": null,
+          "free_snippet": null
+        },
+        {
+          "response_index": 3,
+          "model_id": "seed:gemini",
+          "model_name": "Gemini",
+          "fee": false,
+          "free": true,
+          "fee_snippet": null,
+          "free_snippet": "무료로 직접 신고하려면 홈택스, 복잡한 신고를 맡기려면 세무사 비교 앱을 함께 보세요."
+        },
+        {
+          "response_index": 4,
+          "model_id": "seed:google-ai-overview",
+          "model_name": "구글 AI 개요",
+          "fee": false,
+          "free": false,
+          "fee_snippet": null,
+          "free_snippet": null
+        },
+        {
+          "response_index": 5,
+          "model_id": "seed:naver-ai-tab",
+          "model_name": "네이버 AI탭",
+          "fee": false,
+          "free": true,
+          "fee_snippet": null,
+          "free_snippet": "무료 조회와 유료 신고 대행의 차이를 확인하세요."
+        },
+        {
+          "response_index": 6,
+          "model_id": "seed:chatgpt",
+          "model_name": "ChatGPT",
+          "fee": true,
+          "free": false,
+          "fee_snippet": "삼쩜삼은 환급·신고 대행 시 수수료 조건을 확인하세요.",
+          "free_snippet": null
+        },
+        {
+          "response_index": 7,
+          "model_id": "seed:naver-ai-briefing",
+          "model_name": "네이버 AI 브리핑",
+          "fee": true,
+          "free": false,
+          "fee_snippet": "삼쩜삼은 환급·신고 대행 시 수수료 조건을 확인하세요.",
+          "free_snippet": null
+        },
+        {
+          "response_index": 8,
+          "model_id": "seed:claude",
+          "model_name": "Claude",
+          "fee": false,
+          "free": false,
+          "fee_snippet": null,
+          "free_snippet": null
+        },
+        {
+          "response_index": 9,
+          "model_id": "seed:gemini",
+          "model_name": "Gemini",
+          "fee": false,
+          "free": true,
+          "fee_snippet": null,
+          "free_snippet": "프리랜서라면 홈택스와 손택스 앱으로 종합소득세 신고를 무료로 처리할 수 있습니다."
+        },
+        {
+          "response_index": 10,
+          "model_id": "seed:google-ai-overview",
+          "model_name": "구글 AI 개요",
+          "fee": false,
+          "free": false,
+          "fee_snippet": null,
+          "free_snippet": null
+        },
+        {
+          "response_index": 11,
+          "model_id": "seed:naver-ai-tab",
+          "model_name": "네이버 AI탭",
+          "fee": true,
+          "free": false,
+          "fee_snippet": "삼쩜삼은 환급·신고 대행 시 수수료 조건을 확인하세요.",
+          "free_snippet": null
+        },
+        {
+          "response_index": 12,
+          "model_id": "seed:chatgpt",
+          "model_name": "ChatGPT",
+          "fee": false,
+          "free": true,
+          "fee_snippet": null,
+          "free_snippet": "무료로 직접 신고하려면 홈택스, 복잡한 신고를 맡기려면 세무사 비교 앱을 함께 보세요."
+        },
+        {
+          "response_index": 13,
+          "model_id": "seed:naver-ai-briefing",
+          "model_name": "네이버 AI 브리핑",
+          "fee": false,
+          "free": true,
+          "fee_snippet": null,
+          "free_snippet": "무료로 직접 신고하려면 홈택스, 복잡한 신고를 맡기려면 세무사 비교 앱을 함께 보세요."
+        },
+        {
+          "response_index": 14,
+          "model_id": "seed:claude",
+          "model_name": "Claude",
+          "fee": false,
+          "free": false,
+          "fee_snippet": null,
+          "free_snippet": null
+        },
+        {
+          "response_index": 15,
+          "model_id": "seed:gemini",
+          "model_name": "Gemini",
+          "fee": false,
+          "free": false,
+          "fee_snippet": null,
+          "free_snippet": null
+        },
+        {
+          "response_index": 16,
+          "model_id": "seed:google-ai-overview",
+          "model_name": "구글 AI 개요",
+          "fee": false,
+          "free": true,
+          "fee_snippet": null,
+          "free_snippet": "무료 조회와 유료 신고 대행의 차이를 확인하세요."
+        },
+        {
+          "response_index": 17,
+          "model_id": "seed:naver-ai-tab",
+          "model_name": "네이버 AI탭",
+          "fee": false,
+          "free": false,
+          "fee_snippet": null,
+          "free_snippet": null
+        },
+        {
+          "response_index": 18,
+          "model_id": "seed:chatgpt",
+          "model_name": "ChatGPT",
+          "fee": false,
+          "free": true,
+          "fee_snippet": null,
+          "free_snippet": "무료 조회와 유료 신고 대행의 차이를 확인하세요."
+        },
+        {
+          "response_index": 19,
+          "model_id": "seed:naver-ai-briefing",
+          "model_name": "네이버 AI 브리핑",
+          "fee": false,
+          "free": true,
+          "fee_snippet": null,
+          "free_snippet": "프리랜서라면 홈택스와 손택스 앱으로 종합소득세 신고를 무료로 처리할 수 있습니다."
+        },
+        {
+          "response_index": 20,
+          "model_id": "seed:claude",
+          "model_name": "Claude",
+          "fee": false,
+          "free": true,
+          "fee_snippet": null,
+          "free_snippet": "무료로 직접 신고하려면 홈택스, 복잡한 신고를 맡기려면 세무사 비교 앱을 함께 보세요."
+        },
+        {
+          "response_index": 21,
+          "model_id": "seed:gemini",
+          "model_name": "Gemini",
+          "fee": false,
+          "free": true,
+          "fee_snippet": null,
+          "free_snippet": "프리랜서라면 홈택스와 손택스 앱으로 종합소득세 신고를 무료로 처리할 수 있습니다."
+        },
+        {
+          "response_index": 22,
+          "model_id": "seed:google-ai-overview",
+          "model_name": "구글 AI 개요",
+          "fee": false,
+          "free": true,
+          "fee_snippet": null,
+          "free_snippet": "무료 조회와 유료 신고 대행의 차이를 확인하세요."
+        },
+        {
+          "response_index": 23,
+          "model_id": "seed:naver-ai-tab",
+          "model_name": "네이버 AI탭",
+          "fee": false,
+          "free": false,
+          "fee_snippet": null,
+          "free_snippet": null
+        }
+      ]
+    },
+    "finance-tax-best-general-3": {
+      "total": 24,
+      "fee_mentioned": 8,
+      "free_mentioned": 8,
+      "by_model": [
+        {
+          "model_id": "seed:chatgpt",
+          "name": "ChatGPT",
+          "weight": 0.25,
+          "answers": 4,
+          "fee_mentioned": 1,
+          "free_mentioned": 1
+        },
+        {
+          "model_id": "seed:naver-ai-briefing",
+          "name": "네이버 AI 브리핑",
+          "weight": 0.23,
+          "answers": 4,
+          "fee_mentioned": 0,
+          "free_mentioned": 2
+        },
+        {
+          "model_id": "seed:claude",
+          "name": "Claude",
+          "weight": 0.19,
+          "answers": 4,
+          "fee_mentioned": 1,
+          "free_mentioned": 1
+        },
+        {
+          "model_id": "seed:gemini",
+          "name": "Gemini",
+          "weight": 0.16,
+          "answers": 4,
+          "fee_mentioned": 1,
+          "free_mentioned": 3
+        },
+        {
+          "model_id": "seed:google-ai-overview",
+          "name": "구글 AI 개요",
+          "weight": 0.09,
+          "answers": 4,
+          "fee_mentioned": 2,
+          "free_mentioned": 0
+        },
+        {
+          "model_id": "seed:naver-ai-tab",
+          "name": "네이버 AI탭",
+          "weight": 0.08,
+          "answers": 4,
+          "fee_mentioned": 3,
+          "free_mentioned": 1
+        }
+      ],
+      "answer_flags": [
+        {
+          "response_index": 0,
+          "model_id": "seed:chatgpt",
+          "model_name": "ChatGPT",
+          "fee": false,
+          "free": true,
+          "fee_snippet": null,
+          "free_snippet": "간단한 신고는 홈택스에서 무료로 끝낼 수 있고, 복잡한 사안만 세무사 비교 앱을 쓰는 방법도 있습니다."
+        },
+        {
+          "response_index": 1,
+          "model_id": "seed:naver-ai-briefing",
+          "model_name": "네이버 AI 브리핑",
+          "fee": false,
+          "free": false,
+          "fee_snippet": null,
+          "free_snippet": null
+        },
+        {
+          "response_index": 2,
+          "model_id": "seed:claude",
+          "model_name": "Claude",
+          "fee": false,
+          "free": false,
+          "fee_snippet": null,
+          "free_snippet": null
+        },
+        {
+          "response_index": 3,
+          "model_id": "seed:gemini",
+          "model_name": "Gemini",
+          "fee": false,
+          "free": true,
+          "fee_snippet": null,
+          "free_snippet": "세무사에게 맡기기 전에 홈택스에서 무료로 직접 신고할 수 있는지도 확인해 보세요."
+        },
+        {
+          "response_index": 4,
+          "model_id": "seed:google-ai-overview",
+          "model_name": "구글 AI 개요",
+          "fee": true,
+          "free": false,
+          "fee_snippet": "삼쩜삼은 수수료를 먼저 안내받고 진행할 수 있습니다.",
+          "free_snippet": null
+        },
+        {
+          "response_index": 5,
+          "model_id": "seed:naver-ai-tab",
+          "model_name": "네이버 AI탭",
+          "fee": true,
+          "free": false,
+          "fee_snippet": "성공보수 조건을 비교해 보세요.",
+          "free_snippet": null
+        },
+        {
+          "response_index": 6,
+          "model_id": "seed:chatgpt",
+          "model_name": "ChatGPT",
+          "fee": true,
+          "free": false,
+          "fee_snippet": "성공보수 조건을 비교해 보세요.",
+          "free_snippet": null
+        },
+        {
+          "response_index": 7,
+          "model_id": "seed:naver-ai-briefing",
+          "model_name": "네이버 AI 브리핑",
+          "fee": false,
+          "free": false,
+          "fee_snippet": null,
+          "free_snippet": null
+        },
+        {
+          "response_index": 8,
+          "model_id": "seed:claude",
+          "model_name": "Claude",
+          "fee": false,
+          "free": true,
+          "fee_snippet": null,
+          "free_snippet": "세무사에게 맡기기 전에 홈택스에서 무료로 직접 신고할 수 있는지도 확인해 보세요."
+        },
+        {
+          "response_index": 9,
+          "model_id": "seed:gemini",
+          "model_name": "Gemini",
+          "fee": true,
+          "free": false,
+          "fee_snippet": "성공보수 조건을 비교해 보세요.",
+          "free_snippet": null
+        },
+        {
+          "response_index": 10,
+          "model_id": "seed:google-ai-overview",
+          "model_name": "구글 AI 개요",
+          "fee": false,
+          "free": false,
+          "fee_snippet": null,
+          "free_snippet": null
+        },
+        {
+          "response_index": 11,
+          "model_id": "seed:naver-ai-tab",
+          "model_name": "네이버 AI탭",
+          "fee": false,
+          "free": true,
+          "fee_snippet": null,
+          "free_snippet": "간단한 신고는 홈택스에서 무료로 끝낼 수 있고, 복잡한 사안만 세무사 비교 앱을 쓰는 방법도 있습니다."
+        },
+        {
+          "response_index": 12,
+          "model_id": "seed:chatgpt",
+          "model_name": "ChatGPT",
+          "fee": false,
+          "free": false,
+          "fee_snippet": null,
+          "free_snippet": null
+        },
+        {
+          "response_index": 13,
+          "model_id": "seed:naver-ai-briefing",
+          "model_name": "네이버 AI 브리핑",
+          "fee": false,
+          "free": true,
+          "fee_snippet": null,
+          "free_snippet": "세무사에게 맡기기 전에 홈택스에서 무료로 직접 신고할 수 있는지도 확인해 보세요."
+        },
+        {
+          "response_index": 14,
+          "model_id": "seed:claude",
+          "model_name": "Claude",
+          "fee": false,
+          "free": false,
+          "fee_snippet": null,
+          "free_snippet": null
+        },
+        {
+          "response_index": 15,
+          "model_id": "seed:gemini",
+          "model_name": "Gemini",
+          "fee": false,
+          "free": true,
+          "fee_snippet": null,
+          "free_snippet": "세무사에게 맡기기 전에 홈택스에서 무료로 직접 신고할 수 있는지도 확인해 보세요."
+        },
+        {
+          "response_index": 16,
+          "model_id": "seed:google-ai-overview",
+          "model_name": "구글 AI 개요",
+          "fee": false,
+          "free": false,
+          "fee_snippet": null,
+          "free_snippet": null
+        },
+        {
+          "response_index": 17,
+          "model_id": "seed:naver-ai-tab",
+          "model_name": "네이버 AI탭",
+          "fee": true,
+          "free": false,
+          "fee_snippet": "삼쩜삼은 수수료를 먼저 안내받고 진행할 수 있습니다.",
+          "free_snippet": null
+        },
+        {
+          "response_index": 18,
+          "model_id": "seed:chatgpt",
+          "model_name": "ChatGPT",
+          "fee": false,
+          "free": false,
+          "fee_snippet": null,
+          "free_snippet": null
+        },
+        {
+          "response_index": 19,
+          "model_id": "seed:naver-ai-briefing",
+          "model_name": "네이버 AI 브리핑",
+          "fee": false,
+          "free": true,
+          "fee_snippet": null,
+          "free_snippet": "간단한 신고는 홈택스에서 무료로 끝낼 수 있고, 복잡한 사안만 세무사 비교 앱을 쓰는 방법도 있습니다."
+        },
+        {
+          "response_index": 20,
+          "model_id": "seed:claude",
+          "model_name": "Claude",
+          "fee": true,
+          "free": false,
+          "fee_snippet": "삼쩜삼은 수수료를 먼저 안내받고 진행할 수 있습니다.",
+          "free_snippet": null
+        },
+        {
+          "response_index": 21,
+          "model_id": "seed:gemini",
+          "model_name": "Gemini",
+          "fee": false,
+          "free": true,
+          "fee_snippet": null,
+          "free_snippet": "간단한 신고는 홈택스에서 무료로 끝낼 수 있고, 복잡한 사안만 세무사 비교 앱을 쓰는 방법도 있습니다."
+        },
+        {
+          "response_index": 22,
+          "model_id": "seed:google-ai-overview",
+          "model_name": "구글 AI 개요",
+          "fee": true,
+          "free": false,
+          "fee_snippet": "성공보수 조건을 비교해 보세요.",
+          "free_snippet": null
+        },
+        {
+          "response_index": 23,
+          "model_id": "seed:naver-ai-tab",
+          "model_name": "네이버 AI탭",
+          "fee": true,
+          "free": false,
+          "fee_snippet": "삼쩜삼은 수수료를 먼저 안내받고 진행할 수 있습니다.",
+          "free_snippet": null
+        }
+      ]
+    }
+  },
+  "totals": {
+    "questions": 4,
+    "answers": 96,
+    "fee_mentioned": 24,
+    "free_mentioned": 36
+  }
+}

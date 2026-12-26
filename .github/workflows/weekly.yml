@@ -1,0 +1,69 @@
+name: weekly-refresh-and-deploy
+
+# 주 1회 월요일 07:00 KST (일요일 22:00 UTC) 에 새 측정 주를 읽어 사이트를 다시 만들고 GitHub Pages 에 배포한다.
+# 일요일은 API 분·일 한도가 낮으므로(10/분·100/일) 크론을 월요일로 둔다.
+# main 푸시 때도 같은 파이프라인을 돌려 배포한다.
+on:
+  schedule:
+    - cron: "0 22 * * 0"
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install build deps (og 이미지용 Noto CJK 폰트 · Pillow · fontTools)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq fonts-noto-cjk
+          python3 -m pip install --quiet pillow fonttools brotli
+
+      - name: Fetch GenRank API v2 (키 없음·실패 시 체크인 스냅샷으로 폴백)
+        env:
+          GENRANK_API_KEY: ${{ secrets.GENRANK_API_KEY }}
+        run: |
+          if [ -z "$GENRANK_API_KEY" ]; then
+            echo "GENRANK_API_KEY secret is not set — skipping fetch, using the committed snapshot."
+          else
+            python3 scripts/fetch_genrank.py
+          fi
+
+      - name: Derive · Build · QA
+        run: |
+          python3 scripts/derive_mentions.py
+          python3 scripts/build_site.py
+          python3 scripts/qa_check.py
+
+      - name: Commit refreshed data and pages
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet || git commit -m "data: weekly refresh (${GITHUB_RUN_ID})"
+          git push
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+
+      - id: deployment
+        uses: actions/deploy-pages@v4

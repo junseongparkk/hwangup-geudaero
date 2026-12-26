@@ -1,0 +1,841 @@
+#!/usr/bin/env python3
+"""QA — 데이터·수집기·빌드 산출물·HTML 계약을 unittest 로 검증한다.
+
+    python3 scripts/qa_check.py            # 전체
+    python3 scripts/qa_check.py -v
+
+검증 범위
+1. 2026-52주 확인값(질문 1 순위표, 카테고리 상위 10, 패널 가중치, 질문 2~4 상위 3)과 시드 집계 일치
+2. 수수료 근거표(fees.json): 미확인 요율은 null 로 표시 보류, 공공 앱만 0원
+3. 수수료 언급 규칙(derive_mentions) 집계
+4. fetch_genrank.py: 키 없음·401·429·503·QUOTA·스키마 오류 폴백, ETag 304, 키 비노출 (가짜 opener 로 단위 테스트)
+5. 빌드 산출물: 18페이지·sitemap·robots·og, 메타태그, 출처 표기, 첫 HTML 본문, 내부 링크, 금지 문구/이모지/시크릿 0
+6. 빈 결과·retired 질문·자동 갱신 지연 배너의 오류 상태 렌더
+7. 팔레트 대비비(WCAG ≥ 4.5)
+"""
+from __future__ import annotations
+
+import copy
+import io
+import json
+import re
+import shutil
+import sys
+import tempfile
+import unittest
+import urllib.error
+import urllib.parse
+from html.parser import HTMLParser
+from pathlib import Path
+
+APP_DIR = Path(__file__).resolve().parent.parent
+SCRIPTS = APP_DIR / "scripts"
+sys.path.insert(0, str(SCRIPTS))
+
+import build_site  # noqa: E402
+import derive_mentions  # noqa: E402
+import fetch_genrank  # noqa: E402
+from common import load_json, week_label  # noqa: E402
+
+DATA = APP_DIR / "data"
+WEEK = "2026-12-20"
+
+Q1_EXPECTED = [
+    ("손택스 앱", 23, 84.6, 12.6),
+    ("삼쩜삼", 23, 68.3, 3.4),
+    ("홈택스", 16, 57.2, 14.1),
+    ("토스", 16, 44.9, 9.5),
+    ("위택스", 8, 21.0, 12.9),
+    ("정부24", 8, 18.8, 11.4),
+    ("토스인컴 (세무 서비스)", 6, 18.6, 12.2),
+    ("스마트위택스", 5, 11.1, 10.6),
+    ("덧셈 (세금 환급 앱)", 4, 8.9, 9.7),
+    ("카카오페이", 3, 8.7, 5.7),
+]
+CATEGORY_TOP_EXPECTED = [
+    ("손택스 앱", 191.8), ("삼쩜삼", 179.1), ("홈택스", 154.1), ("SSEM", 146.4), ("세무통", 95.1),
+    ("찾아줘세무사", 65.9), ("자비스", 47.9), ("토스", 44.9), ("위택스", 26.1), ("머니핀", 22.7),
+]
+Q2_TO_Q4_TOP3 = {
+    "finance-tax-best-general-2": ["SSEM", "손택스 앱", "삼쩜삼"],
+    "tax-software-freelancers-self-employed-ko": ["홈택스", "삼쩜삼", "SSEM"],
+    "finance-tax-best-general-3": ["세무통", "찾아줘세무사", "삼쩜삼"],
+}
+PANEL_EXPECTED = [("ChatGPT", 25), ("네이버 AI 브리핑", 23), ("Claude", 19), ("Gemini", 16), ("구글 AI 개요", 9), ("네이버 AI탭", 8)]
+PUBLIC_SLUGS = {"sontax-app", "hometax", "witax", "gov24", "smart-witax"}
+PRIVATE_SLUGS = {"samjjomsam", "toss", "toss-income", "deotsum", "kakaopay"}
+PAGES_EXPECTED = 18
+FORBIDDEN_COPY = ["AI 기반", "한눈에", "인사이트", "스마트한", "사기꾼", "바가지"]
+EMOJI_RE = re.compile("[\U0001F000-\U0001FAFF\u2600-\u27BF]")
+TEXT_EXTS = {".py", ".md", ".html", ".css", ".js", ".json", ".xml", ".txt", ".yml", ".yaml", ".svg"}
+TEST_KEY = "grk" + "_" + "TestKeyOnly" + "0123456789abcdef0123456789abcdef"
+
+
+# --------------------------------------------------------------------------- HTML 파서
+class PageParser(HTMLParser):
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.tags = []
+        self.ids = []
+        self.title = ""
+        self.text_parts = []
+        self.h1_count = 0
+        self.html_attrs = {}
+        self._in_title = False
+        self._skip = 0
+
+    def handle_starttag(self, tag, attrs):
+        d = {k: (v if v is not None else "") for k, v in attrs}
+        self.tags.append((tag, d))
+        if tag == "html":
+            self.html_attrs = d
+        elif tag == "h1":
+            self.h1_count += 1
+        elif tag == "title":
+            self._in_title = True
+        if tag in ("script", "style", "noscript"):
+            self._skip += 1
+        if "id" in d:
+            self.ids.append(d["id"])
+
+    def handle_startendtag(self, tag, attrs):
+        self.handle_starttag(tag, attrs)
+        if tag in ("script", "style", "noscript") and self._skip > 0:
+            self._skip -= 1
+
+    def handle_endtag(self, tag):
+        if tag == "title":
+            self._in_title = False
+        if tag in ("script", "style", "noscript") and self._skip > 0:
+            self._skip -= 1
+
+    def handle_data(self, data):
+        if self._in_title:
+            self.title += data
+        if self._skip == 0:
+            self.text_parts.append(data)
+
+    @property
+    def text(self):
+        return re.sub(r"\s+", " ", "".join(self.text_parts)).strip()
+
+    def find(self, tag, **attrs):
+        out = []
+        for t, d in self.tags:
+            if t != tag:
+                continue
+            if all(d.get(k) == v for k, v in attrs.items()):
+                out.append(d)
+        return out
+
+
+def parse_html(path: Path) -> PageParser:
+    p = PageParser()
+    p.feed(path.read_text(encoding="utf-8"))
+    return p
+
+
+def built_pages():
+    return ["index.html", *sorted(f"q/{p.name}" for p in (APP_DIR / "q").glob("*.html")),
+            *sorted(f"app/{p.name}" for p in (APP_DIR / "app").glob("*.html")),
+            *sorted(f"c/{p.name}" for p in (APP_DIR / "c").glob("*.html")),
+            "fees.html", "about.html"]
+
+
+# --------------------------------------------------------------------------- 1. 사실·시드
+class TestVerifiedFacts(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.verified = load_json(DATA / "public-verified-2026-52.json")
+
+    def test_week_and_label(self):
+        self.assertEqual(self.verified["week_start"], WEEK)
+        self.assertEqual(self.verified["week_label"], "2026-52주")
+        self.assertEqual(self.verified["methodology_version"], "7.2")
+        self.assertEqual(week_label(WEEK), "2026-52주")
+        self.assertEqual(week_label("2026-12-27"), "2026-53주")
+
+    def test_q1_ranking_verified(self):
+        q1 = self.verified["questions"][0]
+        self.assertEqual(q1["slug"], "finance-tax-best-general")
+        self.assertEqual(q1["text"], "세금 환급 조회해 주는 앱 뭐가 있어?")
+        self.assertTrue(q1["ranking_complete"])
+        got = [(r["name"], r["mentions"], r["score"], r["stdev"]) for r in q1["rows"]]
+        self.assertEqual(got, Q1_EXPECTED)
+        for r in q1["rows"]:
+            self.assertEqual(r["trials"], 24)
+
+    def test_category_top10_verified(self):
+        top = [(r["name"], r["score"]) for r in self.verified["category"]["top"]]
+        self.assertEqual(top, CATEGORY_TOP_EXPECTED)
+        self.assertEqual(self.verified["category"]["questions"], 4)
+        self.assertEqual(self.verified["category"]["brands"], 98)
+        self.assertEqual([r["rank"] for r in self.verified["category"]["top"]], list(range(1, 11)))
+
+    def test_q2_to_q4_top3_names(self):
+        for q in self.verified["questions"][1:]:
+            self.assertFalse(q["ranking_complete"])
+            self.assertEqual([r["name"] for r in q["rows"]], Q2_TO_Q4_TOP3[q["slug"]])
+            for r in q["rows"]:
+                self.assertNotIn("score", r)
+                self.assertNotIn("mentions", r)
+
+    def test_panel_weights_sum_to_one(self):
+        panel = [(p["name"], p["weight_percent"]) for p in self.verified["panel"]]
+        self.assertEqual(panel, PANEL_EXPECTED)
+        self.assertEqual(sum(p["weight_percent"] for p in self.verified["panel"]), 100)
+
+    def test_streak_9_weeks(self):
+        st = self.verified["streak"]
+        self.assertEqual(st["weeks"], 9)
+        self.assertEqual(st["from_week"], "2026-10-25")
+        self.assertEqual(st["top3"], ["손택스 앱", "삼쩜삼", "홈택스"])
+
+    def test_seed_aggregates_match_verified(self):
+        q1_doc = load_json(DATA / WEEK / "question-finance-tax-best-general.json")
+        sums, trials = {}, {}
+        for c in q1_doc["cells_4w"]["cells"]:
+            sums[c["entity_id"]] = sums.get(c["entity_id"], 0) + c["mentions"]
+            trials[c["entity_id"]] = trials.get(c["entity_id"], 0) + c["trials"]
+        by_name = {e["name"]: e["id"] for e in q1_doc["entities"]}
+        for name, mentions, _score, _sd in Q1_EXPECTED:
+            short = name.split(" (")[0]
+            eid = by_name.get(short) or by_name.get(name)
+            self.assertIsNotNone(eid, name)
+            self.assertEqual(sums[eid], mentions, name)
+            self.assertEqual(trials[eid], 24, name)
+        # 응답별 엔티티 등장 수 == 언급 수
+        cnt = {}
+        for r in q1_doc["responses"]:
+            for e in r["entities"]:
+                cnt[e["name"]] = cnt.get(e["name"], 0) + 1
+        for name, mentions, _s, _d in Q1_EXPECTED:
+            short = name.split(" (")[0]
+            self.assertEqual(cnt.get(short, 0), mentions, name)
+        self.assertEqual(len(q1_doc["responses"]), 24)
+
+    def test_seed_marked_and_questions_active(self):
+        meta = load_json(DATA / WEEK / "_meta.json")
+        self.assertEqual(meta["source"], "seed")
+        self.assertFalse(meta["verified"]["responses_24"])
+        self.assertFalse(meta["verified"]["fee_rates"])
+        qs = load_json(DATA / WEEK / "questions.json")["questions"]
+        self.assertEqual([q["slug"] for q in qs], ["finance-tax-best-general", "finance-tax-best-general-2",
+                                                    "tax-software-freelancers-self-employed-ko", "finance-tax-best-general-3"])
+        self.assertTrue(all(q["status"] == "active" for q in qs))
+
+    def test_seed_models_match_panel(self):
+        models = load_json(DATA / WEEK / "models.json")["models"]
+        self.assertEqual([m["name"] for m in models], [p[0] for p in PANEL_EXPECTED])
+        for m, (name, pct) in zip(models, PANEL_EXPECTED):
+            self.assertAlmostEqual(m["weight"], pct / 100, places=6)
+
+    def test_synthetic_responses_flagged(self):
+        q1_doc = load_json(DATA / WEEK / "question-finance-tax-best-general.json")
+        self.assertTrue(all(r.get("synthetic") is True for r in q1_doc["responses"]))
+
+
+# --------------------------------------------------------------------------- 2. 수수료 근거표
+class TestFees(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.fees = load_json(DATA / "fees.json")
+        cls.brands = load_json(DATA / "brands.json")["brands"]
+
+    def test_all_brands_covered(self):
+        slugs = [a["slug"] for a in self.fees["apps"]]
+        self.assertEqual(sorted(slugs), sorted(b["slug"] for b in self.brands))
+
+    def test_private_rates_unverified_are_null(self):
+        for app in self.fees["apps"]:
+            if app["fee_status"] == "needs_verification":
+                self.assertIn(app["slug"], PRIVATE_SLUGS)
+                self.assertIsNone(app["fee_rate_percent"], app["slug"])
+                self.assertIsNone(app["evidence_url"], app["slug"])
+                self.assertIsNone(app["checked_at"], app["slug"])
+                self.assertTrue(app["verification_note"])
+
+    def test_public_services_zero(self):
+        for app in self.fees["apps"]:
+            if app["fee_status"] == "public_free":
+                self.assertIn(app["slug"], PUBLIC_SLUGS)
+                self.assertEqual(app["fee_rate_percent"], 0)
+                self.assertTrue(app["evidence_url"].startswith("https://"))
+                self.assertTrue(app["verification_note"])
+            else:
+                self.assertEqual(app["fee_status"], "needs_verification")
+
+    def test_kind_in_brands_matches_fee_status(self):
+        by_slug = {a["slug"]: a for a in self.fees["apps"]}
+        for b in self.brands:
+            status = by_slug[b["slug"]]["fee_status"]
+            if b["kind"] == "public":
+                self.assertEqual(status, "public_free", b["slug"])
+            else:
+                self.assertEqual(status, "needs_verification", b["slug"])
+
+    def test_no_negative_adjectives_in_fees(self):
+        raw = json.dumps(self.fees, ensure_ascii=False)
+        for bad in ("사기", "바가지", "폭리", "횡포"):
+            self.assertNotIn(bad, raw)
+
+
+# --------------------------------------------------------------------------- 3. 언급 규칙
+class TestDerivedMentions(unittest.TestCase):
+    def test_rule_classification(self):
+        self.assertTrue(derive_mentions.FEE_RE.search("환급 시 수수료가 붙습니다"))
+        self.assertTrue(derive_mentions.FEE_RE.search("성공보수 조건을 확인하세요"))
+        self.assertTrue(derive_mentions.FEE_RE.search("요율은 10%입니다"))
+        self.assertFalse(derive_mentions.FEE_RE.search("국세청 앱에서 조회하세요"))
+        self.assertTrue(derive_mentions.FREE_RE.search("무료로 제공됩니다"))
+        self.assertTrue(derive_mentions.FREE_RE.search("수수료가 없습니다"))
+        self.assertTrue(derive_mentions.FREE_RE.search("0원입니다"))
+        self.assertFalse(derive_mentions.FREE_RE.search("요금 안내를 확인하세요"))
+
+    def test_derived_counts_match_responses(self):
+        derived = load_json(APP_DIR / "derived" / "mentions-fee.json")
+        self.assertEqual(derived["week_start"], WEEK)
+        self.assertEqual(derived["basis"], "seed")
+        self.assertEqual(derived["totals"]["questions"], 4)
+        self.assertEqual(derived["totals"]["answers"], 96)
+        for slug in ("finance-tax-best-general", "finance-tax-best-general-2",
+                     "tax-software-freelancers-self-employed-ko", "finance-tax-best-general-3"):
+            doc = load_json(DATA / WEEK / f"question-{slug}.json")
+            q = derived["questions"][slug]
+            fee = sum(1 for r in doc["responses"] if derive_mentions.FEE_RE.search(r["response_text"]))
+            free = sum(1 for r in doc["responses"] if derive_mentions.FREE_RE.search(r["response_text"]))
+            self.assertEqual(q["total"], 24, slug)
+            self.assertEqual(q["fee_mentioned"], fee, slug)
+            self.assertEqual(q["free_mentioned"], free, slug)
+            self.assertEqual(sum(m["fee_mentioned"] for m in q["by_model"]), fee, slug)
+            self.assertEqual(sum(m["answers"] for m in q["by_model"]), 24, slug)
+        # 시드 회귀값
+        self.assertEqual(derived["questions"]["finance-tax-best-general"]["fee_mentioned"], 8)
+        self.assertEqual(derived["totals"]["fee_mentioned"], 24)
+
+
+# --------------------------------------------------------------------------- 4. fetch_genrank 단위 테스트
+class FakeResp:
+    def __init__(self, status, body, headers=None):
+        self.status = status
+        self.code = status
+        self.headers = headers or {}
+        if isinstance(body, (bytes, bytearray)):
+            self._body = bytes(body)
+        else:
+            self._body = json.dumps(body, ensure_ascii=False).encode("utf-8")
+
+    def read(self):
+        return self._body
+
+    def getcode(self):
+        return self.status
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *a):
+        return False
+
+
+def http_error(status, body, headers=None):
+    h = {}
+    if headers:
+        h.update({k: str(v) for k, v in headers.items()})
+    return urllib.error.HTTPError("https://www.genrank.com/api/v2/x", status, "err", h, io.BytesIO(json.dumps(body).encode()))
+
+
+def make_fixtures(week=WEEK, q_slugs=None):
+    q_slugs = q_slugs or ["finance-tax-best-general", "finance-tax-best-general-2"]
+    brands = load_json(DATA / "brands.json")["brands"]
+    f = {
+        "/runs": {"runs": [
+            {"week_start": week, "status": "completed", "scope": "national", "language": "ko"},
+            {"week_start": "2026-12-27", "status": "running", "scope": "national", "language": "ko"},
+        ]},
+        "/categories": {"total": 1, "categories": [{"key": "software-finance-tax"}]},
+        "/categories/software-finance-tax": {"category": {"key": "software-finance-tax", "name_ko": "세금 신고 소프트웨어"}},
+        "/categories/software-finance-tax/rankings": {
+            "week_start": week, "total": 98, "methodology_version": "7.2",
+            "rankings": [{"name": "손택스 앱", "rank": 1, "score": 191.8, "id": "e1", "slug": "sontax"}]},
+        "/categories/software-finance-tax/questions": {
+            "questions": [{"slug": s, "text": f"질문 {i + 1}", "status": "active"} for i, s in enumerate(q_slugs)]},
+        "/categories/software-finance-tax/history": {"weeks": [], "entities": [], "points": []},
+        "/models": {"models": [{"model_id": "m1", "name": "ChatGPT", "weight": 0.25}]},
+        "/methodology": {"current": {"version": "7.2"}},
+    }
+    for s in q_slugs:
+        f[f"/questions/{s}/results"] = {"question": {"slug": s}, "responses": [], "models": [],
+                                        "cells_4w": {"cells": []}, "entities": []}
+    for i, b in enumerate(brands):
+        f[f"/entities/ent-{i}/overview"] = {"entity": {"id": f"ent-{i}", "name": b["name"], "slug": f"g-{i}"},
+                                            "questions": []}
+    return f
+
+
+class FakeAPI:
+    """fetch_genrank.GenRankClient 의 opener 자리에 넣는 가짜 HTTP."""
+
+    def __init__(self, fixtures, overrides=None, etag_mode=False, brand_names=None):
+        self.fixtures = fixtures
+        self.overrides = overrides or {}
+        self.etag_mode = etag_mode
+        self.brand_names = brand_names if brand_names is not None else [b["name"] for b in load_json(DATA / "brands.json")["brands"]]
+        self.calls = []
+        self.counts = {}
+
+    def __call__(self, req, timeout=30):
+        u = urllib.parse.urlparse(req.full_url)
+        path = u.path.replace("/api/v2", "")
+        qs = urllib.parse.parse_qs(u.query)
+        self.calls.append(path + ("?" + u.query if u.query else ""))
+        self.counts[path] = self.counts.get(path, 0) + 1
+        if path in self.overrides:
+            res = self.overrides[path](self, req)
+            if isinstance(res, urllib.error.HTTPError):
+                raise res  # urllib 처럼 예외로 던진다
+            return res
+        if self.etag_mode and req.get_header("If-none-match"):
+            raise http_error(304, {}, {"ETag": "e"})
+        if path == "/entities/search":
+            q = qs.get("q", [""])[0]
+            idx = self.brand_names.index(q) if q in self.brand_names else -1
+            body = {"entities": [{"id": f"ent-{idx}", "name": q, "slug": f"g-{idx}", "aliases": []}]} if idx >= 0 else {"entities": []}
+            return FakeResp(200, body, {"ETag": "e" + path, "X-RateLimit-Limit": "30"})
+        if path not in self.fixtures:
+            raise http_error(404, {"error": "not found", "code": "NOT_FOUND"})
+        return FakeResp(200, self.fixtures[path], {"ETag": "e" + path, "X-RateLimit-Limit": "30"})
+
+
+class TestFetchScript(unittest.TestCase):
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.tmp = Path(self._tmp.name)
+        self.data = self.tmp / "data"
+        shutil.copytree(DATA, self.data)
+        self.brands = load_json(self.data / "brands.json")["brands"]
+
+    def tearDown(self):
+        self._tmp.cleanup()
+
+    def _run(self, api=None, key=TEST_KEY, extra=None, client_factory=None):
+        lines = []
+        sleeps = []
+
+        def factory(k):
+            return fetch_genrank.GenRankClient(k, opener=api, sleeper=sleeps.append, min_interval=0,
+                                               clock=lambda: 0.0, log=lines.append)
+
+        argv = ["--data-dir", str(self.data)] + (extra or [])
+        environ = {} if key is None else {fetch_genrank.KEY_ENV: key}
+        rc = fetch_genrank.run(argv, environ=environ,
+                               client_factory=client_factory or (lambda k: factory(k)), out=lines.append)
+        return rc, "\n".join(lines), sleeps
+
+    def test_missing_key_falls_back(self):
+        rc, out, _ = self._run(key=None)
+        self.assertEqual(rc, 0)
+        self.assertIn("[fallback]", out)
+        idx = load_json(self.data / "index.json")
+        self.assertEqual(idx["last_fetch"]["status"], "fallback_no_key")
+        self.assertEqual(idx["latest"], WEEK)
+        self.assertEqual(idx["source"], "seed")
+
+    def test_missing_key_require_live_exits_2(self):
+        rc, _, _ = self._run(key=None, extra=["--require-live"])
+        self.assertEqual(rc, 2)
+
+    def test_bad_key_falls_back(self):
+        rc, out, _ = self._run(key="not-a-genrank-key")
+        self.assertEqual(rc, 0)
+        self.assertEqual(load_json(self.data / "index.json")["last_fetch"]["status"], "fallback_bad_key")
+
+    def test_happy_path(self):
+        api = FakeAPI(make_fixtures())
+        rc, out, _ = self._run(api=api)
+        self.assertEqual(rc, 0, out)
+        idx = load_json(self.data / "index.json")
+        self.assertEqual(idx["latest"], WEEK)
+        self.assertEqual(idx["source"], "live")
+        self.assertEqual(idx["last_fetch"]["status"], "ok")
+        self.assertEqual(idx["weeks"], [WEEK])
+        meta = load_json(self.data / WEEK / "_meta.json")
+        self.assertEqual(meta["source"], "live")
+        self.assertEqual(meta["week_label"], "2026-52주")
+        week_files = sorted(p.name for p in (self.data / WEEK).glob("*.json"))
+        for need in ("runs.json", "categories.json", "category.json", "rankings.json", "questions.json",
+                     "history.json", "models.json", "methodology.json", "fetch-report.json",
+                     "question-finance-tax-best-general.json", "question-finance-tax-best-general-2.json"):
+            self.assertIn(need, week_files)
+        for b in self.brands:
+            self.assertIn(f"entity-{b['slug']}.json", week_files)
+            self.assertIn(f"entities-search-{b['slug']}.json", week_files)
+        report = load_json(self.data / WEEK / "fetch-report.json")
+        self.assertEqual(report["requests"], api.counts and sum(api.counts.values()))
+        self.assertEqual(report["missing_entities"], [])
+        self.assertTrue((self.data / "_cache" / "etags.json").exists())
+        # 키 노출 0
+        self.assertNotIn(TEST_KEY, out)
+        for p in list(self.data.rglob("*.json")):
+            self.assertNotIn(TEST_KEY, p.read_text(encoding="utf-8"))
+
+    def test_etag_304_keeps_files(self):
+        api1 = FakeAPI(make_fixtures())
+        rc1, _, _ = self._run(api=api1)
+        self.assertEqual(rc1, 0)
+        before = {p.name: p.read_text(encoding="utf-8") for p in (self.data / WEEK).glob("question-*.json")}
+        api2 = FakeAPI(make_fixtures(), etag_mode=True)
+        rc2, out, _ = self._run(api=api2)
+        self.assertEqual(rc2, 0, out)
+        idx = load_json(self.data / "index.json")
+        self.assertEqual(idx["last_fetch"]["status"], "ok")
+        self.assertGreater(idx["last_fetch"]["not_modified"], 0)
+        self.assertEqual(idx["last_fetch"]["requests"], idx["last_fetch"]["not_modified"])
+        after = {p.name: p.read_text(encoding="utf-8") for p in (self.data / WEEK).glob("question-*.json")}
+        self.assertEqual(before, after)
+
+    def test_429_rate_limited_retries_once(self):
+        state = {"n": 0}
+
+        def models(api, req):
+            state["n"] += 1
+            if state["n"] == 1:
+                return http_error(429, {"error": "Too many requests", "code": "RATE_LIMITED", "retry_after_seconds": 3},
+                                  {"Retry-After": "3"})
+            return FakeResp(200, api.fixtures["/models"], {"ETag": "e/models"})
+
+        api = FakeAPI(make_fixtures(), overrides={"/models": models})
+        rc, out, sleeps = self._run(api=api)
+        self.assertEqual(rc, 0, out)
+        self.assertEqual(state["n"], 2)
+        self.assertIn(3.0, sleeps)
+
+    def test_503_twice_falls_back_and_cleans_new_week(self):
+        def ranks(api, req):
+            return http_error(503, {"error": "unavailable", "code": "UNAVAILABLE"}, {"Retry-After": "0"})
+
+        new_week = "2026-12-27"
+        api = FakeAPI(make_fixtures(week=new_week), overrides={"/categories/software-finance-tax/rankings": ranks})
+        rc, out, sleeps = self._run(api=api)
+        self.assertEqual(rc, 0)
+        self.assertIn("fallback", out)
+        self.assertFalse((self.data / new_week).exists())  # 새 주 폴더는 실패 시 남기지 않는다
+        idx = load_json(self.data / "index.json")
+        self.assertEqual(idx["latest"], WEEK)
+        self.assertEqual(idx["source"], "seed")
+        self.assertEqual(idx["last_fetch"]["status"], "fallback")
+        self.assertIn("503", idx["last_fetch"]["reason"])
+
+    def test_401_falls_back_without_key_leak(self):
+        def runs(api, req):
+            return http_error(401, {"error": "unknown key", "code": "UNAUTHORIZED"})
+
+        api = FakeAPI(make_fixtures(), overrides={"/runs": runs})
+        rc, out, _ = self._run(api=api)
+        self.assertEqual(rc, 0)
+        idx = load_json(self.data / "index.json")
+        self.assertEqual(idx["last_fetch"]["status"], "fallback")
+        self.assertIn("401", idx["last_fetch"]["reason"])
+        self.assertNotIn(TEST_KEY, out)
+        self.assertNotIn(TEST_KEY, json.dumps(idx))
+
+    def test_schema_error_falls_back(self):
+        def bad_ranks(api, req):
+            return FakeResp(200, {"week_start": WEEK, "total": 1, "rankings": "oops"})
+
+        api = FakeAPI(make_fixtures(), overrides={"/categories/software-finance-tax/rankings": bad_ranks})
+        rc, out, _ = self._run(api=api)
+        self.assertEqual(rc, 0)
+        idx = load_json(self.data / "index.json")
+        self.assertEqual(idx["last_fetch"]["status"], "fallback")
+        self.assertIn("schema", idx["last_fetch"]["reason"])
+
+    def test_quota_exceeded_does_not_wait(self):
+        def models(api, req):
+            return http_error(429, {"error": "month used up", "code": "QUOTA_EXCEEDED", "retry_after_seconds": 99999},
+                              {"Retry-After": "99999"})
+
+        api = FakeAPI(make_fixtures(), overrides={"/models": models})
+        rc, out, sleeps = self._run(api=api)
+        self.assertEqual(rc, 0)
+        self.assertEqual(sleeps, [])
+        self.assertEqual(load_json(self.data / "index.json")["last_fetch"]["status"], "fallback")
+
+    def test_client_repr_hides_key(self):
+        c = fetch_genrank.GenRankClient(TEST_KEY)
+        self.assertNotIn(TEST_KEY, repr(c))
+        self.assertIn("redacted", repr(c))
+
+    def test_match_entity_by_alias(self):
+        brands = [{"slug": "toss-income", "name": "토스인컴", "aliases": ["토스인컴 (세무 서비스)"]}]
+        res = fetch_genrank._match_entity([{"id": "e9", "name": "토스인컴 (세무 서비스)", "aliases": []}], brands[0])
+        self.assertEqual(res["id"], "e9")
+        self.assertIsNone(fetch_genrank._match_entity([{"id": "e9", "name": "다른 앱", "aliases": []}], brands[0]))
+
+
+# --------------------------------------------------------------------------- 5. 빌드 산출물 계약
+class TestBuiltSite(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.site = load_json(APP_DIR / "site.config.json")
+        cls.base = cls.site["base_url"].rstrip("/") + "/"
+        cls.pages = built_pages()
+        cls.parsed = {p: parse_html(APP_DIR / p) for p in cls.pages}
+
+    def test_page_count_and_files(self):
+        self.assertEqual(len(self.pages), PAGES_EXPECTED)
+        for p in self.pages:
+            self.assertTrue((APP_DIR / p).exists(), p)
+        for must in ("robots.txt", "sitemap.xml", "style.css", "app.js", "assets/favicon.svg",
+                     "assets/fonts/serif-subset.woff2", "assets/fonts/sans-subset.woff2", "assets/fonts/OFL.txt"):
+            self.assertTrue((APP_DIR / must).exists(), must)
+        self.assertFalse((APP_DIR / ".env").exists())
+
+    def test_sitemap_and_robots(self):
+        sm = (APP_DIR / "sitemap.xml").read_text(encoding="utf-8")
+        locs = re.findall(r"<loc>(.*?)</loc>", sm)
+        self.assertEqual(len(locs), PAGES_EXPECTED)
+        self.assertEqual(sorted(locs), sorted(self.base + p for p in self.pages))
+        robots = (APP_DIR / "robots.txt").read_text(encoding="utf-8")
+        self.assertIn("User-agent: *", robots)
+        self.assertIn("Allow: /", robots)
+        self.assertIn(f"Sitemap: {self.base}sitemap.xml", robots)
+        for p in self.pages:
+            self.assertNotIn("noindex", (APP_DIR / p).read_text(encoding="utf-8").lower())
+
+    def test_meta_contract(self):
+        for p, doc in self.parsed.items():
+            self.assertEqual(doc.html_attrs.get("lang"), "ko", p)
+            self.assertTrue(doc.title.strip(), p)
+            self.assertTrue(doc.find("meta", name="description"), p)
+            desc = doc.find("meta", name="description")[0].get("content", "")
+            self.assertGreater(len(desc), 20, p)
+            canon = doc.find("link", rel="canonical")
+            self.assertTrue(canon, p)
+            self.assertEqual(canon[0].get("href"), self.base + p, p)
+            og_img = doc.find("meta", property="og:image")
+            self.assertTrue(og_img, p)
+            og_path = og_img[0]["content"].replace(self.base, "")
+            self.assertTrue((APP_DIR / og_path).exists(), f"{p}: {og_path}")
+            self.assertTrue(doc.find("meta", name="viewport"), p)
+            self.assertEqual(doc.h1_count, 1, p)
+            self.assertTrue(doc.find("a", **{"class": "skip"}), p)
+
+    def test_og_images(self):
+        pngs = sorted((APP_DIR / "og").glob("*.png"))
+        self.assertEqual(len(pngs), PAGES_EXPECTED)
+        for p in pngs:
+            head = p.read_bytes()[:8]
+            self.assertEqual(head, b"\x89PNG\r\n\x1a\n", p.name)
+
+    def test_unique_ids(self):
+        for p, doc in self.parsed.items():
+            dup = {i for i in doc.ids if doc.ids.count(i) > 1}
+            self.assertFalse(dup, f"{p}: duplicate ids {dup}")
+
+    def test_internal_links_resolve_and_are_relative(self):
+        for p, doc in self.parsed.items():
+            here = (APP_DIR / p).parent
+            for tag, d in doc.tags:
+                ref = None
+                if tag in ("a", "link") and "href" in d:
+                    ref = d["href"]
+                elif tag in ("script", "img") and "src" in d:
+                    ref = d["src"]
+                if not ref:
+                    continue
+                if ref.startswith(("http://", "https://", "mailto:")):
+                    continue
+                self.assertFalse(ref.startswith("/"), f"{p}: root-relative link {ref}")
+                if ref.startswith("#"):
+                    continue
+                target = (here / ref.split("#")[0]).resolve()
+                self.assertTrue(str(target).startswith(str(APP_DIR.resolve())), f"{p}: link escapes app dir {ref}")
+                self.assertTrue(target.exists(), f"{p}: broken link {ref}")
+
+    def test_external_links_and_blank_rel(self):
+        for p, doc in self.parsed.items():
+            for tag, d in doc.tags:
+                if tag == "a" and d.get("target") == "_blank":
+                    self.assertIn("noopener", d.get("rel", ""), f"{p}: {d.get('href')}")
+            for tag, d in doc.tags:
+                if tag == "script" and d.get("src", "").startswith("http"):
+                    self.fail(f"{p}: external script {d}")
+                if tag == "link" and d.get("rel") == "stylesheet" and d.get("href", "").startswith("http"):
+                    self.fail(f"{p}: external stylesheet {d}")
+
+    def test_source_attribution_on_every_page(self):
+        for p, doc in self.parsed.items():
+            self.assertIn("출처: GenRank.com", doc.text, p)
+            hrefs = [d.get("href", "") for t, d in doc.tags if t == "a"]
+            self.assertTrue(any(h.startswith("https://www.genrank.com/") for h in hrefs), p)
+            self.assertIn(WEEK, doc.text + json.dumps([d for _, d in doc.tags], ensure_ascii=False), p)
+
+    def test_measurement_week_next_to_data(self):
+        for p, doc in self.parsed.items():
+            self.assertIn("출처: GenRank.com", doc.text, p)
+            self.assertRegex(doc.text, r"2026-12-20 주\(2026-52주\) 측정", p)
+
+    def test_first_html_contains_core_numbers(self):
+        home = self.parsed["index.html"].text
+        for s in ("환급금,", "수수료에 깎이지 않게", "손택스 앱", "23/24답", "84.6", "삼쩜삼", "68.3", "300,000"):
+            self.assertIn(s, home, f"home missing {s}")
+        q1 = self.parsed["q/finance-tax-best-general.html"].text
+        for s in ("세금 환급 조회해 주는 앱 뭐가 있어?", "손택스 앱", "84.6", "23/24답", "8 / 24답"):
+            self.assertIn(s, q1, f"q1 missing {s}")
+        for slug, top3 in Q2_TO_Q4_TOP3.items():
+            txt = self.parsed[f"q/{slug}.html"].text
+            for name in top3:
+                self.assertIn(name, txt, f"{slug} missing {name}")
+        app = self.parsed["app/samjjomsam.html"].text
+        for s in ("삼쩜삼", "2위", "68.3", "23/24답", "수수료율 확인 중"):
+            self.assertIn(s, app, f"app missing {s}")
+        cat = self.parsed["c/software-finance-tax.html"].text
+        for s in ("세금 신고 소프트웨어", "191.8", "삼쩜삼", "SSEM", "146.4", "98곳", "9주 연속"):
+            self.assertIn(s, cat, f"category missing {s}")
+        fees = self.parsed["fees.html"].text
+        for s in ("수수료 근거표", "수수료 없음", "확인 중", "국세청 홈택스"):
+            self.assertIn(s, fees, f"fees missing {s}")
+
+    def test_seed_disclosure_present(self):
+        for p in ("index.html", "q/finance-tax-best-general.html", "app/samjjomsam.html"):
+            self.assertIn("미리보기 시드", self.parsed[p].text, p)
+            self.assertIn("시드", self.parsed[p].text, p)
+
+    def test_no_forbidden_copy_or_emoji(self):
+        for p, doc in self.parsed.items():
+            for bad in FORBIDDEN_COPY:
+                self.assertNotIn(bad, doc.text, f"{p}: {bad}")
+            self.assertIsNone(EMOJI_RE.search(doc.text), f"{p}: emoji")
+
+    def test_css_design_constraints(self):
+        css = (APP_DIR / "style.css").read_text(encoding="utf-8")
+        for banned in ("linear-gradient", "radial-gradient", "conic-gradient", "backdrop-filter", "text-shadow"):
+            self.assertNotIn(banned, css, banned)
+        self.assertIn("@font-face", css)
+        self.assertEqual(css.count("@font-face"), 2)
+        self.assertIn("url(\"assets/fonts/serif-subset.woff2\")", css)
+        self.assertIn("url(\"assets/fonts/sans-subset.woff2\")", css)
+
+    def test_no_secret_pattern_in_repo_text(self):
+        for p in APP_DIR.rglob("*"):
+            if not p.is_file() or p.suffix.lower() not in TEXT_EXTS:
+                continue
+            txt = p.read_text(encoding="utf-8", errors="ignore")
+            self.assertNotIn("grk" + "_", txt, f"{p} contains a key-prefix literal")
+            self.assertIsNone(re.search(r"Bearer\s+[A-Za-z0-9]{20,}", txt), str(p))
+
+    def test_contrast_palette(self):
+        def lum(h):
+            h = h.lstrip("#")
+            r, g, b = [int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)]
+
+            def f(c):
+                return c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4
+
+            return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b)
+
+        def cr(a, b):
+            la, lb = lum(a), lum(b)
+            hi, lo = max(la, lb), min(la, lb)
+            return (hi + 0.05) / (lo + 0.05)
+
+        c = dict(paper="#F6F2E9", paper2="#ECE6D6", sheet="#FCFAF4", ink="#1B1A17", ink2="#43403A",
+                 muted="#625D52", green="#1F6B45", red="#A63A2A", redtint="#F2E3DE", greentint="#DFEBE3")
+        pairs = [("ink", "paper"), ("ink2", "paper"), ("muted", "paper"), ("green", "paper"),
+                 ("red", "sheet"), ("red", "paper"), ("paper", "green"), ("paper", "ink"),
+                 ("ink2", "sheet"), ("muted", "sheet"), ("ink2", "paper2"), ("muted", "paper2"),
+                 ("red", "paper2"), ("ink2", "redtint"), ("red", "redtint"), ("green", "greentint")]
+        for a, b in pairs:
+            self.assertGreaterEqual(cr(c[a], c[b]), 4.5, f"{a} on {b}")
+
+    def test_calculator_js_contract(self):
+        js = (APP_DIR / "app.js").read_text(encoding="utf-8")
+        for token in ("calcFee", "Math.ceil", "parseRate", "수수료율 확인 중", "data-filter", "HGD"):
+            self.assertIn(token, js)
+        # 계산기 초기 상태가 첫 HTML에 그대로 있다(JS 없이도 읽힘)
+        home = self.parsed["index.html"]
+        self.assertTrue(home.find("input", id="amount"))
+        self.assertTrue(home.find("select", id="app-select"))
+        self.assertTrue(home.find("output", id="result-whole") or home.find("span", id="result-whole"))
+        opts = [d for t, d in home.tags if t == "option"]
+        self.assertEqual(len(opts), 10)
+        self.assertEqual([d["value"] for d in opts if "selected" in d], ["samjjomsam"])
+        self.assertTrue(home.find("button", **{"data-filter": "public"}))
+
+
+# --------------------------------------------------------------------------- 6. 오류 상태 빌드
+class TestErrorStates(unittest.TestCase):
+    def _copy_and_build(self, mutate):
+        tmp = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, tmp, True)
+        data = tmp / "data"
+        shutil.copytree(DATA, data)
+        mutate(data)
+        out = tmp / "out"
+        res = build_site.build(data_dir=data, derived_dir=tmp / "derived", out_dir=out, with_og=False, with_fonts=False)
+        return out, res
+
+    def test_empty_responses_message(self):
+        def mutate(data):
+            p = data / WEEK / "question-finance-tax-best-general.json"
+            doc = load_json(p)
+            doc["responses"] = []
+            p.write_text(json.dumps(doc, ensure_ascii=False), encoding="utf-8")
+
+        out, _ = self._copy_and_build(mutate)
+        txt = parse_html(out / "q/finance-tax-best-general.html").text
+        self.assertIn("저장된 답변이 아직 없습니다", txt)
+        self.assertIn("0 / 0답", txt)
+
+    def test_retired_question_notice(self):
+        def mutate(data):
+            qp = data / WEEK / "questions.json"
+            qd = load_json(qp)
+            qd["questions"][0]["status"] = "retired"
+            qd["questions"][0]["replaced_by"] = "finance-tax-best-general-2"
+            qp.write_text(json.dumps(qd, ensure_ascii=False), encoding="utf-8")
+            fp = data / WEEK / "question-finance-tax-best-general.json"
+            fd = load_json(fp)
+            fd["question"]["status"] = "retired"
+            fd["question"]["replaced_by"] = "finance-tax-best-general-2"
+            fp.write_text(json.dumps(fd, ensure_ascii=False), encoding="utf-8")
+
+        out, _ = self._copy_and_build(mutate)
+        doc = parse_html(out / "q/finance-tax-best-general.html")
+        self.assertIn("종료된 질문입니다", doc.text)
+        self.assertIn("상태 종료", doc.text)
+        self.assertTrue(any(d.get("href", "").endswith("finance-tax-best-general-2.html") for t, d in doc.tags if t == "a"))
+
+    def test_fallback_freshness_banner(self):
+        def mutate(data):
+            ip = data / "index.json"
+            idx = load_json(ip)
+            idx["last_fetch"] = {"status": "fallback", "at": "2026-12-27T07:00:00+09:00", "reason": "503 UNAVAILABLE"}
+            ip.write_text(json.dumps(idx, ensure_ascii=False), encoding="utf-8")
+
+        out, _ = self._copy_and_build(mutate)
+        for p in ("index.html", "fees.html", "q/finance-tax-best-general.html"):
+            self.assertIn("이번 주 자동 갱신 지연", parse_html(out / p).text, p)
+
+    def test_unknown_week_uses_cells_without_verified_scores(self):
+        def mutate(data):
+            ip = data / "index.json"
+            idx = load_json(ip)
+            idx["latest"] = WEEK
+            ip.write_text(json.dumps(idx, ensure_ascii=False), encoding="utf-8")
+            mp = data / "public-verified-2026-52.json"
+            v = load_json(mp)
+            v["week_start"] = "2020-01-05"  # 다른 주 → 확인값 미적용
+            mp.write_text(json.dumps(v, ensure_ascii=False), encoding="utf-8")
+
+        out, _ = self._copy_and_build(mutate)
+        doc = parse_html(out / "q/finance-tax-best-general.html")
+        self.assertIn("손택스 앱", doc.text)
+        self.assertIn("23/24답", doc.text)  # cells 합계로 다시 계산
+        home = parse_html(out / "index.html").text
+        self.assertIn("손택스 앱", home)
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)

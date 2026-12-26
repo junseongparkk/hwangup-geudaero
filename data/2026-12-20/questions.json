@@ -1,0 +1,81 @@
+{
+  "meta": {
+    "generated_at": "2026-12-26T14:00:00+09:00",
+    "methodology_version": "7.2"
+  },
+  "category": {
+    "key": "software-finance-tax",
+    "name_ko": "세금 신고 소프트웨어"
+  },
+  "questions": [
+    {
+      "id": "seed-finance-tax-best-general",
+      "slug": "finance-tax-best-general",
+      "text": "세금 환급 조회해 주는 앱 뭐가 있어?",
+      "intent": null,
+      "topic": null,
+      "region_id": null,
+      "status": "active",
+      "retired_at": null,
+      "replaced_by": null,
+      "first_measured_week": "2026-10-25",
+      "weeks_measured": 9,
+      "gate": null,
+      "rank": null,
+      "signals": null,
+      "estimates": null
+    },
+    {
+      "id": "seed-finance-tax-best-general-2",
+      "slug": "finance-tax-best-general-2",
+      "text": "개인사업자 부가세 신고 쉽게 할 수 있는 앱 추천해 줘",
+      "intent": null,
+      "topic": null,
+      "region_id": null,
+      "status": "active",
+      "retired_at": null,
+      "replaced_by": null,
+      "first_measured_week": "2026-10-25",
+      "weeks_measured": 9,
+      "gate": null,
+      "rank": null,
+      "signals": null,
+      "estimates": null
+    },
+    {
+      "id": "seed-tax-software-freelancers-self-employed-ko",
+      "slug": "tax-software-freelancers-self-employed-ko",
+      "text": "프리랜서나 자영업자에게 가장 좋은 세금 신고 소프트웨어는?",
+      "intent": null,
+      "topic": null,
+      "region_id": null,
+      "status": "active",
+      "retired_at": null,
+      "replaced_by": null,
+      "first_measured_week": "2026-10-25",
+      "weeks_measured": 9,
+      "gate": null,
+      "rank": null,
+      "signals": null,
+      "estimates": null
+    },
+    {
+      "id": "seed-finance-tax-best-general-3",
+      "slug": "finance-tax-best-general-3",
+      "text": "세무사 비교해서 맡길 수 있는 앱 추천해 줘",
+      "intent": null,
+      "topic": null,
+      "region_id": null,
+      "status": "active",
+      "retired_at": null,
+      "replaced_by": null,
+      "first_measured_week": "2026-10-25",
+      "weeks_measured": 9,
+      "gate": null,
+      "rank": null,
+      "signals": null,
+      "estimates": null
+    }
+  ],
+  "total": 4
+}
