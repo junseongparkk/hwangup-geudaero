@@ -40,10 +40,17 @@
     "hypo_fee_line": "수수료 50,000원 (요율 10%, 직접 입력)",
     "hypo_net": "받는 금액 450,000원 · 그대로 받을 때와의 차이 50,000원",
     "cleared_fee_line": "수수료율 확인 중 · 계산 보류",
+    "pill_sontax_fee_line": "수수료 0원 — 그대로 500,000원",
+    "pill_sontax_select": "sontax-app",
+    "pill_sontax_pressed": "true",
+    "pill_sam_select": "samjjomsam",
+    "quick_whole": "1,000,000",
+    "slider_whole": "700,000",
+    "slider_amount": "700,000",
     "private_visible": 5,
     "public_visible": 5,
     "all_visible": 10,
-    "fonts": "HGD Serif:loaded, HGD Sans:loaded",
+    "fonts": "HGD Sans:loaded, HGD Sans:loaded",
     "console_errors": []
   },
   "screenshots": [
@@ -70,6 +77,9 @@
     "hypo_net": true,
     "hypo_cleared": true,
     "filter_counts": true,
+    "app_pill_sync": true,
+    "quick_amount": true,
+    "slider_amount": true,
     "no_console_errors": true,
     "fonts_loaded": true
   }

@@ -16,14 +16,15 @@
 <meta property="og:image:height" content="630">
 <meta property="og:url" content="https://junseongparkk.github.io/hwangup-geudaero/index.html">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#F6F2E9">
+<meta name="theme-color" content="#FFFFFF">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-<link rel="preload" href="assets/fonts/serif-subset.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/sans-subset.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/sans-bold-subset.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <a class="skip" href="#main">본문으로 건너뛰기</a>
-<header class="masthead"><div class="masthead-in"><a class="wordmark" href="index.html"><span class="wm-mark" aria-hidden="true"></span>환급 그대로</a><nav aria-label="주요 메뉴"><a href="index.html" aria-current="page">계산기</a><a href="c/software-finance-tax.html#questions">질문 4</a><a href="c/software-finance-tax.html#apps">앱 10</a><a href="fees.html">수수료 근거</a><a href="about.html">소개</a></nav></div></header>
+<header class="masthead"><div class="masthead-in"><a class="wordmark" href="index.html"><span class="wm-mark" aria-hidden="true"><svg viewBox="0 0 32 32" width="22" height="22" focusable="false"><rect width="32" height="32" rx="8" fill="#0071E3"/><rect x="8" y="17" width="4" height="8" rx="1.5" fill="#FFFFFF"/><rect x="14" y="13" width="4" height="12" rx="1.5" fill="#FFFFFF"/><rect x="20" y="8" width="4" height="17" rx="1.5" fill="#FFFFFF"/></svg></span>환급 그대로</a><nav aria-label="주요 메뉴"><a href="index.html" aria-current="page">계산기</a><a href="c/software-finance-tax.html#questions">질문 4</a><a href="c/software-finance-tax.html#apps">앱 10</a><a href="fees.html">수수료 근거</a><a href="about.html">소개</a></nav></div></header>
 <div class="notice-strip" role="note"><div class="notice-strip-in"><strong>미리보기 시드</strong><span>2026-52주 공개 페이지에서 확인한 값과, API 키 연결 전 합성한 시드 값(답변 원문·AI별 내역)을 구분해 표시합니다. GENRANK_API_KEY 연결 빌드에서 실제 API 응답으로 대체됩니다.</span></div></div>
 <main id="main">
 <section class="hero" aria-labelledby="hero-title">
@@ -35,46 +36,60 @@
   </div>
   <form class="notice" id="calc-form" novalidate aria-label="환급액 계산기">
     <div class="notice-head">
-      <div>
-        <p class="notice-kicker">환급 통지서</p>
-        <p class="notice-no">제 2026-52주호 · 2026-12-20 측정</p>
-      </div>
-      <span class="stamp" aria-hidden="true">환급<br>그대로</span>
+      <p class="notice-kicker">환급 통지서 시뮬레이터</p>
+      <p class="notice-no">제 2026-52주호 · 2026-12-20 측정</p>
     </div>
-    <div class="field field-amount">
-      <label for="amount">예상 환급액</label>
-      <div class="amount-box">
-        <input id="amount" name="amount" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" value="300,000" aria-describedby="amount-help">
-        <span class="unit">원</span>
-      </div>
-      <p class="help" id="amount-help">숫자만 넣으면 바로 다시 계산됩니다.</p>
-    </div>
-    <div class="field">
-      <label for="app-select">내가 쓰려던 앱</label>
-      <select id="app-select" name="app"><option value="sontax-app">손택스 앱 · AI 1위 · 수수료 없음</option><option value="samjjomsam" selected>삼쩜삼 · AI 2위 · 요율 확인 중</option><option value="hometax">홈택스 · AI 3위 · 수수료 없음</option><option value="toss">토스 · AI 4위 · 요율 확인 중</option><option value="witax">위택스 · AI 5위 · 수수료 없음</option><option value="gov24">정부24 · AI 6위 · 수수료 없음</option><option value="toss-income">토스인컴 · AI 7위 · 요율 확인 중</option><option value="smart-witax">스마트위택스 · AI 8위 · 수수료 없음</option><option value="deotsum">덧셈 · AI 9위 · 요율 확인 중</option><option value="kakaopay">카카오페이 · AI 10위 · 요율 확인 중</option></select>
-    </div>
-    <hr class="rule">
-    <div class="result-primary">
-      <p class="r-label">그대로 받는 금액 <span class="r-sub">손택스 앱 · 국세청 · 수수료 0원</span></p>
-      <p class="r-amount"><span id="result-whole">300,000</span><span class="won">원</span></p>
-    </div>
-    <hr class="rule">
-    <div class="result-compare" aria-live="polite">
-      <p class="r-label">선택한 앱으로 받으면 — <span id="result-app-name">삼쩜삼</span> <span class="tag tag-private" id="result-app-tag">민간 · AI 2위</span></p>
-      <p class="r-fee" id="result-fee-line">수수료율 확인 중 · 계산 보류</p>
-      <p class="r-net" id="result-net">공식 약관·요금 페이지에서 요율을 확인하기 전에는 금액을 계산하지 않습니다.</p>
-      <div class="hypo" id="hypo-box">
-        <label for="hypo-rate">요율을 직접 알고 있다면 (%)</label>
-        <div class="hypo-row">
-          <input id="hypo-rate" type="text" inputmode="decimal" autocomplete="off" placeholder="예: 10">
-          <button type="button" class="btn-mini" id="hypo-clear">지우기</button>
+    <div class="sim-grid">
+      <div class="sim-controls">
+        <div class="field field-amount">
+          <label for="amount">예상 환급액</label>
+          <div class="amount-box">
+            <input id="amount" name="amount" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" value="300,000" aria-describedby="amount-help">
+            <span class="unit">원</span>
+          </div>
+          <input class="amount-slider" id="amount-range" type="range" min="0" max="2000000" step="10000" value="300000" aria-label="예상 환급액 조절">
+          <div class="amount-quick" role="group" aria-label="금액 빠른 선택"><button type="button" class="q-amt" data-amount="300000">30만</button><button type="button" class="q-amt" data-amount="500000">50만</button><button type="button" class="q-amt" data-amount="1000000">100만</button><button type="button" class="q-amt" data-amount="2000000">200만</button></div>
+          <p class="help" id="amount-help">숫자만 넣거나 슬라이더를 움직이면 바로 다시 계산됩니다.</p>
         </div>
-        <p class="help">직접 입력한 요율은 이 사이트가 확인한 값이 아닙니다. 계산식: 수수료 = 올림(환급액 × 요율).</p>
+        <div class="field field-app">
+          <div class="app-pick-head">
+            <label for="app-select">내가 쓰려던 앱</label>
+            <select id="app-select" name="app" aria-label="전체 앱 목록에서 고르기"><option value="sontax-app">손택스 앱 · AI 1위 · 수수료 없음</option><option value="samjjomsam" selected>삼쩜삼 · AI 2위 · 요율 확인 중</option><option value="hometax">홈택스 · AI 3위 · 수수료 없음</option><option value="toss">토스 · AI 4위 · 요율 확인 중</option><option value="witax">위택스 · AI 5위 · 수수료 없음</option><option value="gov24">정부24 · AI 6위 · 수수료 없음</option><option value="toss-income">토스인컴 · AI 7위 · 요율 확인 중</option><option value="smart-witax">스마트위택스 · AI 8위 · 수수료 없음</option><option value="deotsum">덧셈 · AI 9위 · 요율 확인 중</option><option value="kakaopay">카카오페이 · AI 10위 · 요율 확인 중</option></select>
+          </div>
+          <div class="app-pills">
+            <div class="app-group" role="group" aria-label="공공 무료 앱">
+              <span class="app-group-label">공공 무료</span><button type="button" class="app-pill" data-app="sontax-app" data-kind="public" aria-pressed="false">손택스 앱</button><button type="button" class="app-pill" data-app="hometax" data-kind="public" aria-pressed="false">홈택스</button><button type="button" class="app-pill" data-app="witax" data-kind="public" aria-pressed="false">위택스</button><button type="button" class="app-pill" data-app="gov24" data-kind="public" aria-pressed="false">정부24</button><button type="button" class="app-pill" data-app="smart-witax" data-kind="public" aria-pressed="false">스마트위택스</button>
+            </div>
+            <div class="app-group" role="group" aria-label="민간 유료 앱">
+              <span class="app-group-label">민간 유료</span><button type="button" class="app-pill is-on" data-app="samjjomsam" data-kind="private" aria-pressed="true">삼쩜삼</button><button type="button" class="app-pill" data-app="toss" data-kind="private" aria-pressed="false">토스</button><button type="button" class="app-pill" data-app="toss-income" data-kind="private" aria-pressed="false">토스인컴</button><button type="button" class="app-pill" data-app="deotsum" data-kind="private" aria-pressed="false">덧셈</button><button type="button" class="app-pill" data-app="kakaopay" data-kind="private" aria-pressed="false">카카오페이</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="sim-result">
+        <div class="result-primary">
+          <p class="r-label">그대로 받는 금액 <span class="r-sub">손택스 앱 · 국세청 · 수수료 0원</span></p>
+          <p class="r-amount"><span id="result-whole">300,000</span><span class="won">원</span></p>
+        </div>
+        <hr class="rule">
+        <div class="result-compare" aria-live="polite">
+          <p class="r-label">선택한 앱으로 받으면 — <span id="result-app-name">삼쩜삼</span> <span class="tag tag-private" id="result-app-tag">민간 · AI 2위</span></p>
+          <p class="r-fee is-pending" id="result-fee-line">수수료율 확인 중 · 계산 보류</p>
+          <p class="r-net" id="result-net">공식 약관·요금 페이지에서 요율을 확인하기 전에는 금액을 계산하지 않습니다.</p>
+          <div class="hypo" id="hypo-box">
+            <label for="hypo-rate">요율을 직접 알고 있다면 (%)</label>
+            <div class="hypo-row">
+              <input id="hypo-rate" type="text" inputmode="decimal" autocomplete="off" placeholder="예: 10">
+              <button type="button" class="btn-mini" id="hypo-clear">지우기</button>
+            </div>
+            <p class="help">직접 입력한 요율은 이 사이트가 확인한 값이 아닙니다. 계산식: 수수료 = 올림(환급액 × 요율).</p>
+          </div>
+        </div>
       </div>
     </div>
     <div class="notice-actions">
       <a class="btn btn-primary" href="https://www.hometax.go.kr/" rel="noopener" target="_blank">국세청 홈택스(손택스)에서 받기</a>
-      <a class="btn btn-quiet" href="c/software-finance-tax.html#apps">앱 10곳 비교하기</a>
+      <a class="btn btn-quiet" href="c/software-finance-tax.html#apps">앱 10곳 비교하기 →</a>
     </div>
     <p class="source-line"><span class="source-strong">출처: GenRank.com</span><span class="sep" aria-hidden="true">·</span><span>2026-12-20 주(2026-52주) 측정</span><span class="sep" aria-hidden="true">·</span><a href="https://www.genrank.com/ko-kr/q/finance-tax-best-general" rel="noopener">GenRank에서 보기</a></p>
   </form>
@@ -92,10 +107,10 @@
   </div>
   <div class="filter" role="group" aria-label="운영 주체로 거르기">
     <button type="button" class="chip is-on" data-filter="all" aria-pressed="true">전체 10</button>
-    <button type="button" class="chip" data-filter="public" aria-pressed="false">공공 5</button>
-    <button type="button" class="chip" data-filter="private" aria-pressed="false">민간 5</button>
+    <button type="button" class="chip" data-filter="public" aria-pressed="false">공공 무료 5</button>
+    <button type="button" class="chip" data-filter="private" aria-pressed="false">민간 유료 5</button>
   </div>
-  <ol class="ledger" id="rank-ledger"><li class="ledger-row" data-kind="public"><a class="ledger-link" href="app/sontax-app.html"><span class="l-rank">1</span><span class="l-main"><span class="l-name">손택스 앱 <span class="tag tag-public">공공</span></span><span class="l-meta">국세청 · 23/24답 · ±12.6</span></span><span class="l-score">84.6</span></a></li><li class="ledger-row" data-kind="private"><a class="ledger-link" href="app/samjjomsam.html"><span class="l-rank">2</span><span class="l-main"><span class="l-name">삼쩜삼 <span class="tag tag-private">민간</span></span><span class="l-meta">23/24답 · ±3.4</span></span><span class="l-score">68.3</span></a></li><li class="ledger-row" data-kind="public"><a class="ledger-link" href="app/hometax.html"><span class="l-rank">3</span><span class="l-main"><span class="l-name">홈택스 <span class="tag tag-public">공공</span></span><span class="l-meta">국세청 · 16/24답 · ±14.1</span></span><span class="l-score">57.2</span></a></li><li class="ledger-row" data-kind="private"><a class="ledger-link" href="app/toss.html"><span class="l-rank">4</span><span class="l-main"><span class="l-name">토스 <span class="tag tag-private">민간</span></span><span class="l-meta">16/24답 · ±9.5</span></span><span class="l-score">44.9</span></a></li><li class="ledger-row" data-kind="public"><a class="ledger-link" href="app/witax.html"><span class="l-rank">5</span><span class="l-main"><span class="l-name">위택스 <span class="tag tag-public">공공</span></span><span class="l-meta">행정안전부 · 8/24답 · ±12.9</span></span><span class="l-score">21.0</span></a></li><li class="ledger-row" data-kind="public"><a class="ledger-link" href="app/gov24.html"><span class="l-rank">6</span><span class="l-main"><span class="l-name">정부24 <span class="tag tag-public">공공</span></span><span class="l-meta">행정안전부 · 8/24답 · ±11.4</span></span><span class="l-score">18.8</span></a></li><li class="ledger-row" data-kind="private"><a class="ledger-link" href="app/toss-income.html"><span class="l-rank">7</span><span class="l-main"><span class="l-name">토스인컴 (세무 서비스) <span class="tag tag-private">민간</span></span><span class="l-meta">6/24답 · ±12.2</span></span><span class="l-score">18.6</span></a></li><li class="ledger-row" data-kind="public"><a class="ledger-link" href="app/smart-witax.html"><span class="l-rank">8</span><span class="l-main"><span class="l-name">스마트위택스 <span class="tag tag-public">공공</span></span><span class="l-meta">행정안전부 · 5/24답 · ±10.6</span></span><span class="l-score">11.1</span></a></li><li class="ledger-row" data-kind="private"><a class="ledger-link" href="app/deotsum.html"><span class="l-rank">9</span><span class="l-main"><span class="l-name">덧셈 (세금 환급 앱) <span class="tag tag-private">민간</span></span><span class="l-meta">4/24답 · ±9.7</span></span><span class="l-score">8.9</span></a></li><li class="ledger-row" data-kind="private"><a class="ledger-link" href="app/kakaopay.html"><span class="l-rank">10</span><span class="l-main"><span class="l-name">카카오페이 <span class="tag tag-private">민간</span></span><span class="l-meta">3/24답 · ±5.7</span></span><span class="l-score">8.7</span></a></li></ol>
+  <ol class="ledger" id="rank-ledger"><li class="ledger-row" data-kind="public"><a class="ledger-link" href="app/sontax-app.html"><span class="l-rank">1</span><span class="l-main"><span class="l-name">손택스 앱 <span class="tag tag-public">공공</span></span><span class="l-meta">국세청 · 23/24답 · ±12.6</span><span class="l-bar" aria-hidden="true"><span class="l-bar-fill" style="width:100.0%"></span></span></span><span class="l-score">84.6</span></a></li><li class="ledger-row" data-kind="private"><a class="ledger-link" href="app/samjjomsam.html"><span class="l-rank">2</span><span class="l-main"><span class="l-name">삼쩜삼 <span class="tag tag-private">민간</span></span><span class="l-meta">23/24답 · ±3.4</span><span class="l-bar" aria-hidden="true"><span class="l-bar-fill" style="width:80.7%"></span></span></span><span class="l-score">68.3</span></a></li><li class="ledger-row" data-kind="public"><a class="ledger-link" href="app/hometax.html"><span class="l-rank">3</span><span class="l-main"><span class="l-name">홈택스 <span class="tag tag-public">공공</span></span><span class="l-meta">국세청 · 16/24답 · ±14.1</span><span class="l-bar" aria-hidden="true"><span class="l-bar-fill" style="width:67.6%"></span></span></span><span class="l-score">57.2</span></a></li><li class="ledger-row" data-kind="private"><a class="ledger-link" href="app/toss.html"><span class="l-rank">4</span><span class="l-main"><span class="l-name">토스 <span class="tag tag-private">민간</span></span><span class="l-meta">16/24답 · ±9.5</span><span class="l-bar" aria-hidden="true"><span class="l-bar-fill" style="width:53.1%"></span></span></span><span class="l-score">44.9</span></a></li><li class="ledger-row" data-kind="public"><a class="ledger-link" href="app/witax.html"><span class="l-rank">5</span><span class="l-main"><span class="l-name">위택스 <span class="tag tag-public">공공</span></span><span class="l-meta">행정안전부 · 8/24답 · ±12.9</span><span class="l-bar" aria-hidden="true"><span class="l-bar-fill" style="width:24.8%"></span></span></span><span class="l-score">21.0</span></a></li><li class="ledger-row" data-kind="public"><a class="ledger-link" href="app/gov24.html"><span class="l-rank">6</span><span class="l-main"><span class="l-name">정부24 <span class="tag tag-public">공공</span></span><span class="l-meta">행정안전부 · 8/24답 · ±11.4</span><span class="l-bar" aria-hidden="true"><span class="l-bar-fill" style="width:22.2%"></span></span></span><span class="l-score">18.8</span></a></li><li class="ledger-row" data-kind="private"><a class="ledger-link" href="app/toss-income.html"><span class="l-rank">7</span><span class="l-main"><span class="l-name">토스인컴 (세무 서비스) <span class="tag tag-private">민간</span></span><span class="l-meta">6/24답 · ±12.2</span><span class="l-bar" aria-hidden="true"><span class="l-bar-fill" style="width:22.0%"></span></span></span><span class="l-score">18.6</span></a></li><li class="ledger-row" data-kind="public"><a class="ledger-link" href="app/smart-witax.html"><span class="l-rank">8</span><span class="l-main"><span class="l-name">스마트위택스 <span class="tag tag-public">공공</span></span><span class="l-meta">행정안전부 · 5/24답 · ±10.6</span><span class="l-bar" aria-hidden="true"><span class="l-bar-fill" style="width:13.1%"></span></span></span><span class="l-score">11.1</span></a></li><li class="ledger-row" data-kind="private"><a class="ledger-link" href="app/deotsum.html"><span class="l-rank">9</span><span class="l-main"><span class="l-name">덧셈 (세금 환급 앱) <span class="tag tag-private">민간</span></span><span class="l-meta">4/24답 · ±9.7</span><span class="l-bar" aria-hidden="true"><span class="l-bar-fill" style="width:10.5%"></span></span></span><span class="l-score">8.9</span></a></li><li class="ledger-row" data-kind="private"><a class="ledger-link" href="app/kakaopay.html"><span class="l-rank">10</span><span class="l-main"><span class="l-name">카카오페이 <span class="tag tag-private">민간</span></span><span class="l-meta">3/24답 · ±5.7</span><span class="l-bar" aria-hidden="true"><span class="l-bar-fill" style="width:10.3%"></span></span></span><span class="l-score">8.7</span></a></li></ol>
   <p class="ledger-caption">점수는 GenRank.com 점수(가중 합)이고 ±는 표준편차입니다. ‘23/24답’은 AI 6곳이 4회씩 답한 24답 중 그 앱을 언급한 답의 수입니다.</p>
   <p class="source-line"><span class="source-strong">출처: GenRank.com</span><span class="sep" aria-hidden="true">·</span><span>2026-12-20 주(2026-52주) 측정</span><span class="sep" aria-hidden="true">·</span><a href="https://www.genrank.com/ko-kr/q/finance-tax-best-general" rel="noopener">GenRank에서 보기</a> · <a href="c/software-finance-tax.html">카테고리 페이지</a></p>
 </section><section class="section" id="questions" aria-labelledby="q-title">

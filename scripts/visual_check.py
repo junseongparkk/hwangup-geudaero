@@ -191,6 +191,18 @@ def run_visual(do_matrix=True, do_shots=True) -> dict:
         inter["hypo_net"] = page.inner_text("#result-net")
         page.click("#hypo-clear")
         inter["cleared_fee_line"] = page.inner_text("#result-fee-line")
+        # 앱 알약 버튼 · 금액 빠른 선택 · 슬라이더
+        page.click('.app-pill[data-app="sontax-app"]')
+        inter["pill_sontax_fee_line"] = page.inner_text("#result-fee-line")
+        inter["pill_sontax_select"] = page.eval_on_selector("#app-select", "el => el.value")
+        inter["pill_sontax_pressed"] = page.get_attribute('.app-pill[data-app="sontax-app"]', "aria-pressed")
+        page.click('.app-pill[data-app="samjjomsam"]')
+        inter["pill_sam_select"] = page.eval_on_selector("#app-select", "el => el.value")
+        page.click('.q-amt[data-amount="1000000"]')
+        inter["quick_whole"] = page.inner_text("#result-whole")
+        page.evaluate("() => { const r = document.getElementById('amount-range'); r.value = '700000'; r.dispatchEvent(new Event('input', {bubbles:true})); }")
+        inter["slider_whole"] = page.inner_text("#result-whole")
+        inter["slider_amount"] = page.input_value("#amount")
         # 필터
         page.click('.filter .chip[data-filter="private"]')
         inter["private_visible"] = page.evaluate("document.querySelectorAll('#rank-ledger .ledger-row:not([hidden])').length")
@@ -212,8 +224,12 @@ def run_visual(do_matrix=True, do_shots=True) -> dict:
             "hypo_net": "450,000원" in inter["hypo_net"] and "50,000원" in inter["hypo_net"],
             "hypo_cleared": "수수료율 확인 중" in inter["cleared_fee_line"],
             "filter_counts": inter["private_visible"] == 5 and inter["public_visible"] == 5 and inter["all_visible"] == 10,
+            "app_pill_sync": (inter["pill_sontax_select"] == "sontax-app" and "수수료 0원" in inter["pill_sontax_fee_line"]
+                              and inter["pill_sontax_pressed"] == "true" and inter["pill_sam_select"] == "samjjomsam"),
+            "quick_amount": inter["quick_whole"] == "1,000,000",
+            "slider_amount": inter["slider_whole"] == "700,000" and inter["slider_amount"] == "700,000",
             "no_console_errors": not errs,
-            "fonts_loaded": "HGD Serif:loaded" in inter["fonts"] and "HGD Sans:loaded" in inter["fonts"],
+            "fonts_loaded": "HGD Sans:loaded" in inter["fonts"],
         }
         report["interaction_checks"] = checks
 

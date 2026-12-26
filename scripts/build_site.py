@@ -64,13 +64,21 @@ NAV = [
 ]
 
 
+WM_MARK = ('<span class="wm-mark" aria-hidden="true"><svg viewBox="0 0 32 32" width="22" height="22" focusable="false">'
+           '<rect width="32" height="32" rx="8" fill="#0071E3"/>'
+           '<rect x="8" y="17" width="4" height="8" rx="1.5" fill="#FFFFFF"/>'
+           '<rect x="14" y="13" width="4" height="12" rx="1.5" fill="#FFFFFF"/>'
+           '<rect x="20" y="8" width="4" height="17" rx="1.5" fill="#FFFFFF"/>'
+           '</svg></span>')
+
+
 def masthead(rel: str, active: str) -> str:
     links = []
     for key, label, href in NAV:
         cur = ' aria-current="page"' if key == active else ""
         links.append(f'<a href="{rel}{href}"{cur}>{label}</a>')
     return (f'<header class="masthead"><div class="masthead-in">'
-            f'<a class="wordmark" href="{rel}index.html"><span class="wm-mark" aria-hidden="true"></span>환급 그대로</a>'
+            f'<a class="wordmark" href="{rel}index.html">{WM_MARK}환급 그대로</a>'
             f'<nav aria-label="주요 메뉴">{"".join(links)}</nav></div></header>')
 
 
@@ -137,9 +145,10 @@ def page_html(v, *, path: str, title: str, desc: str, og: str, body: str, active
 <meta property="og:image:height" content="630">
 <meta property="og:url" content="{esc(canonical)}">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#F6F2E9">
+<meta name="theme-color" content="#FFFFFF">
 <link rel="icon" href="{rel}assets/favicon.svg" type="image/svg+xml">
-<link rel="preload" href="{rel}assets/fonts/serif-subset.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="{rel}assets/fonts/sans-subset.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="{rel}assets/fonts/sans-bold-subset.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{rel}style.css">{extra_head}
 </head>
 <body>
@@ -158,7 +167,7 @@ def page_html(v, *, path: str, title: str, desc: str, og: str, body: str, active
 
 
 # --------------------------------------------------------------------------- 원장(순위표) 조각
-def ledger_row(r, rel: str, link_prefix: str = "app/") -> str:
+def ledger_row(r, rel: str, link_prefix: str = "app/", max_score=None) -> str:
     kind = r.get("kind")
     tag = f'<span class="tag tag-{kind}">{TAG_TEXT[kind]}</span>' if kind in TAG_TEXT else ""
     if r.get("local_slug"):
@@ -177,18 +186,27 @@ def ledger_row(r, rel: str, link_prefix: str = "app/") -> str:
     if not meta_bits and r.get("previous_rank") is not None:
         meta_bits.append("전주와 같은 순위" if r["previous_rank"] == r["rank"] else f'전주 {r["previous_rank"]}위')
     meta_html = f'<span class="l-meta">{" · ".join(meta_bits)}</span>' if meta_bits else ""
+    bar_html = ""
+    if r.get("score") is not None and max_score:
+        val = float(r["score"])
+        pct = round(max(1.5, min(100.0, val / float(max_score) * 100.0)), 1) if val > 0 else 0.0
+        bar_html = (f'<span class="l-bar" aria-hidden="true">'
+                    f'<span class="l-bar-fill" style="width:{pct}%"></span></span>')
     score_html = (f'<span class="l-score">{fmt1(r["score"])}</span>' if r.get("score") is not None
                   else '<span class="l-score l-score-empty" aria-label="점수 없음">—</span>')
     return (f'<li class="ledger-row" data-kind="{kind or "none"}">{opener}'
             f'<span class="l-rank">{r["rank"]}</span>'
             f'<span class="l-main"><span class="l-name">{esc(r["name"])} {tag}</span>'
-            f'{meta_html}</span>'
+            f'{meta_html}{bar_html}</span>'
             f'{score_html}{closer}</li>')
 
 
 def ledger_html(rows, rel: str, link_prefix: str = "app/", id: str | None = None) -> str:
     id_attr = f' id="{id}"' if id else ""
-    return f'<ol class="ledger"{id_attr}>' + "".join(ledger_row(r, rel, link_prefix) for r in rows) + "</ol>"
+    scores = [float(r["score"]) for r in rows if r.get("score") is not None]
+    max_score = max(scores) if scores else None
+    return (f'<ol class="ledger"{id_attr}>'
+            + "".join(ledger_row(r, rel, link_prefix, max_score) for r in rows) + "</ol>")
 
 
 def highlight_text(text: str, snippets) -> str:
@@ -271,6 +289,18 @@ def home_body(v) -> tuple[str, str]:
     hypo_hidden = " hidden" if default_is_public else ""
     d_rank = (default_brand.get("q1") or {}).get("rank")
     d_tag = f'{"공공" if default_is_public else "민간"} · AI {d_rank}위' if d_rank else ("공공" if default_is_public else "민간")
+    d_kind = "public" if default_is_public else "private"
+    d_fee_cls = "is-free" if default_is_public else "is-pending"
+
+    pills = {"public": [], "private": []}
+    for b in v["brands"]:
+        on = b["slug"] == default_slug
+        pills.setdefault(b["kind"], []).append(
+            f'<button type="button" class="app-pill{" is-on" if on else ""}" data-app="{esc(b["slug"])}" '
+            f'data-kind="{esc(b["kind"])}" aria-pressed="{"true" if on else "false"}">{esc(b["name"])}</button>')
+    QUICK_AMOUNTS = [(300000, "30만"), (500000, "50만"), (1000000, "100만"), (2000000, "200만")]
+    quick_btns = "".join(
+        f'<button type="button" class="q-amt" data-amount="{amt}">{label}</button>' for amt, label in QUICK_AMOUNTS)
 
     hero = f"""<section class="hero" aria-labelledby="hero-title">
   <div class="hero-copy">
@@ -281,46 +311,60 @@ def home_body(v) -> tuple[str, str]:
   </div>
   <form class="notice" id="calc-form" novalidate aria-label="환급액 계산기">
     <div class="notice-head">
-      <div>
-        <p class="notice-kicker">환급 통지서</p>
-        <p class="notice-no">제 {esc(v["week_label"])}호 · {esc(v["week"])} 측정</p>
-      </div>
-      <span class="stamp" aria-hidden="true">환급<br>그대로</span>
+      <p class="notice-kicker">환급 통지서 시뮬레이터</p>
+      <p class="notice-no">제 {esc(v["week_label"])}호 · {esc(v["week"])} 측정</p>
     </div>
-    <div class="field field-amount">
-      <label for="amount">예상 환급액</label>
-      <div class="amount-box">
-        <input id="amount" name="amount" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" value="300,000" aria-describedby="amount-help">
-        <span class="unit">원</span>
-      </div>
-      <p class="help" id="amount-help">숫자만 넣으면 바로 다시 계산됩니다.</p>
-    </div>
-    <div class="field">
-      <label for="app-select">내가 쓰려던 앱</label>
-      <select id="app-select" name="app">{"".join(options)}</select>
-    </div>
-    <hr class="rule">
-    <div class="result-primary">
-      <p class="r-label">그대로 받는 금액 <span class="r-sub">{esc(top["name"]) if top else "손택스 앱"} · 국세청 · 수수료 0원</span></p>
-      <p class="r-amount"><span id="result-whole">300,000</span><span class="won">원</span></p>
-    </div>
-    <hr class="rule">
-    <div class="result-compare" aria-live="polite">
-      <p class="r-label">선택한 앱으로 받으면 — <span id="result-app-name">{esc(default_brand["name"])}</span> <span class="tag tag-{"public" if default_is_public else "private"}" id="result-app-tag">{esc(d_tag)}</span></p>
-      <p class="r-fee" id="result-fee-line">{esc(d_fee_line)}</p>
-      <p class="r-net" id="result-net">{esc(d_net)}</p>
-      <div class="hypo" id="hypo-box"{hypo_hidden}>
-        <label for="hypo-rate">요율을 직접 알고 있다면 (%)</label>
-        <div class="hypo-row">
-          <input id="hypo-rate" type="text" inputmode="decimal" autocomplete="off" placeholder="예: 10">
-          <button type="button" class="btn-mini" id="hypo-clear">지우기</button>
+    <div class="sim-grid">
+      <div class="sim-controls">
+        <div class="field field-amount">
+          <label for="amount">예상 환급액</label>
+          <div class="amount-box">
+            <input id="amount" name="amount" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" value="300,000" aria-describedby="amount-help">
+            <span class="unit">원</span>
+          </div>
+          <input class="amount-slider" id="amount-range" type="range" min="0" max="2000000" step="10000" value="300000" aria-label="예상 환급액 조절">
+          <div class="amount-quick" role="group" aria-label="금액 빠른 선택">{quick_btns}</div>
+          <p class="help" id="amount-help">숫자만 넣거나 슬라이더를 움직이면 바로 다시 계산됩니다.</p>
         </div>
-        <p class="help">직접 입력한 요율은 이 사이트가 확인한 값이 아닙니다. 계산식: 수수료 = 올림(환급액 × 요율).</p>
+        <div class="field field-app">
+          <div class="app-pick-head">
+            <label for="app-select">내가 쓰려던 앱</label>
+            <select id="app-select" name="app" aria-label="전체 앱 목록에서 고르기">{"".join(options)}</select>
+          </div>
+          <div class="app-pills">
+            <div class="app-group" role="group" aria-label="공공 무료 앱">
+              <span class="app-group-label">공공 무료</span>{"".join(pills.get("public", []))}
+            </div>
+            <div class="app-group" role="group" aria-label="민간 유료 앱">
+              <span class="app-group-label">민간 유료</span>{"".join(pills.get("private", []))}
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="sim-result">
+        <div class="result-primary">
+          <p class="r-label">그대로 받는 금액 <span class="r-sub">{esc(top["name"]) if top else "손택스 앱"} · 국세청 · 수수료 0원</span></p>
+          <p class="r-amount"><span id="result-whole">300,000</span><span class="won">원</span></p>
+        </div>
+        <hr class="rule">
+        <div class="result-compare" aria-live="polite">
+          <p class="r-label">선택한 앱으로 받으면 — <span id="result-app-name">{esc(default_brand["name"])}</span> <span class="tag tag-{d_kind}" id="result-app-tag">{esc(d_tag)}</span></p>
+          <p class="r-fee {d_fee_cls}" id="result-fee-line">{esc(d_fee_line)}</p>
+          <p class="r-net" id="result-net">{esc(d_net)}</p>
+          <div class="hypo" id="hypo-box"{hypo_hidden}>
+            <label for="hypo-rate">요율을 직접 알고 있다면 (%)</label>
+            <div class="hypo-row">
+              <input id="hypo-rate" type="text" inputmode="decimal" autocomplete="off" placeholder="예: 10">
+              <button type="button" class="btn-mini" id="hypo-clear">지우기</button>
+            </div>
+            <p class="help">직접 입력한 요율은 이 사이트가 확인한 값이 아닙니다. 계산식: 수수료 = 올림(환급액 × 요율).</p>
+          </div>
+        </div>
       </div>
     </div>
     <div class="notice-actions">
       <a class="btn btn-primary" href="{CLEAR_GOV_URL}" rel="noopener" target="_blank">국세청 홈택스(손택스)에서 받기</a>
-      <a class="btn btn-quiet" href="c/software-finance-tax.html#apps">앱 10곳 비교하기</a>
+      <a class="btn btn-quiet" href="c/software-finance-tax.html#apps">앱 10곳 비교하기 →</a>
     </div>
     {source_line(v, q1["genrank_url"])}
   </form>
@@ -349,8 +393,8 @@ def home_body(v) -> tuple[str, str]:
   </div>
   <div class="filter" role="group" aria-label="운영 주체로 거르기">
     <button type="button" class="chip is-on" data-filter="all" aria-pressed="true">전체 {len(q1["rows"])}</button>
-    <button type="button" class="chip" data-filter="public" aria-pressed="false">공공 {n_pub}</button>
-    <button type="button" class="chip" data-filter="private" aria-pressed="false">민간 {n_priv}</button>
+    <button type="button" class="chip" data-filter="public" aria-pressed="false">공공 무료 {n_pub}</button>
+    <button type="button" class="chip" data-filter="private" aria-pressed="false">민간 유료 {n_priv}</button>
   </div>
   {ledger_html(q1["rows"], "", "app/", id="rank-ledger")}
   <p class="ledger-caption">점수는 GenRank.com 점수(가중 합)이고 ±는 표준편차입니다. ‘23/24답’은 AI 6곳이 4회씩 답한 24답 중 그 앱을 언급한 답의 수입니다.</p>
@@ -986,7 +1030,7 @@ def main():
     if res.get("fonts") and not res["fonts"].get("ok"):
         print("  fonts skipped:", res["fonts"].get("reason"))
     elif res.get("fonts"):
-        print(f"  fonts: serif {res['fonts'].get('serif-subset.woff2', 0):,} B · sans {res['fonts'].get('sans-subset.woff2', 0):,} B")
+        print(f"  fonts: sans {res['fonts'].get('sans-subset.woff2', 0):,} B · bold {res['fonts'].get('sans-bold-subset.woff2', 0):,} B")
 
 
 if __name__ == "__main__":

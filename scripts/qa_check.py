@@ -587,7 +587,7 @@ class TestBuiltSite(unittest.TestCase):
         for p in self.pages:
             self.assertTrue((APP_DIR / p).exists(), p)
         for must in ("robots.txt", "sitemap.xml", "style.css", "app.js", "assets/favicon.svg",
-                     "assets/fonts/serif-subset.woff2", "assets/fonts/sans-subset.woff2", "assets/fonts/OFL.txt"):
+                     "assets/fonts/sans-subset.woff2", "assets/fonts/sans-bold-subset.woff2", "assets/fonts/OFL.txt"):
             self.assertTrue((APP_DIR / must).exists(), must)
         self.assertFalse((APP_DIR / ".env").exists())
 
@@ -709,13 +709,16 @@ class TestBuiltSite(unittest.TestCase):
             self.assertIsNone(EMOJI_RE.search(doc.text), f"{p}: emoji")
 
     def test_css_design_constraints(self):
+        # Apple Keynote minimal: 그라데이션·글자 그림자 없음, 반투명 유리 상단 바 허용, 산세리프 400/700 두 벌.
         css = (APP_DIR / "style.css").read_text(encoding="utf-8")
-        for banned in ("linear-gradient", "radial-gradient", "conic-gradient", "backdrop-filter", "text-shadow"):
+        for banned in ("linear-gradient", "radial-gradient", "conic-gradient", "text-shadow"):
             self.assertNotIn(banned, css, banned)
+        self.assertIn("backdrop-filter", css)
         self.assertIn("@font-face", css)
         self.assertEqual(css.count("@font-face"), 2)
-        self.assertIn("url(\"assets/fonts/serif-subset.woff2\")", css)
         self.assertIn("url(\"assets/fonts/sans-subset.woff2\")", css)
+        self.assertIn("url(\"assets/fonts/sans-bold-subset.woff2\")", css)
+        self.assertNotIn("serif-subset.woff2", css)
 
     def test_no_secret_pattern_in_repo_text(self):
         for p in APP_DIR.rglob("*"):
@@ -740,12 +743,18 @@ class TestBuiltSite(unittest.TestCase):
             hi, lo = max(la, lb), min(la, lb)
             return (hi + 0.05) / (lo + 0.05)
 
-        c = dict(paper="#F6F2E9", paper2="#ECE6D6", sheet="#FCFAF4", ink="#1B1A17", ink2="#43403A",
-                 muted="#625D52", green="#1F6B45", red="#A63A2A", redtint="#F2E3DE", greentint="#DFEBE3")
-        pairs = [("ink", "paper"), ("ink2", "paper"), ("muted", "paper"), ("green", "paper"),
-                 ("red", "sheet"), ("red", "paper"), ("paper", "green"), ("paper", "ink"),
-                 ("ink2", "sheet"), ("muted", "sheet"), ("ink2", "paper2"), ("muted", "paper2"),
-                 ("red", "paper2"), ("ink2", "redtint"), ("red", "redtint"), ("green", "greentint")]
+        c = dict(bg="#FFFFFF", surface="#F5F5F7", surface2="#E8E8ED", ink="#1D1D1F", ink2="#424245",
+                 muted="#6E6E73", blue="#0071E3", blueink="#0066CC", bluetint="#E8F2FD",
+                 green="#16A34A", greenink="#166534", greentint="#DCFCE7",
+                 red="#D93025", redink="#C5221F", redtint="#FFF0EE", white="#FFFFFF")
+        pairs = [("ink", "bg"), ("ink2", "bg"), ("muted", "bg"), ("blueink", "bg"),
+                 ("greenink", "bg"), ("redink", "bg"),
+                 ("ink", "surface"), ("ink2", "surface"), ("muted", "surface"),
+                 ("blueink", "surface"), ("greenink", "surface"), ("redink", "surface"),
+                 ("ink", "surface2"), ("ink2", "surface2"), ("blueink", "surface2"),
+                 ("white", "blue"), ("white", "ink"),
+                 ("greenink", "greentint"), ("blueink", "bluetint"), ("ink", "bluetint"),
+                 ("redink", "redtint"), ("ink", "greentint")]
         for a, b in pairs:
             self.assertGreaterEqual(cr(c[a], c[b]), 4.5, f"{a} on {b}")
 

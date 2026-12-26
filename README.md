@@ -38,7 +38,7 @@
 
 | 경로 | 내용 |
 |---|---|
-| `index.html` | 계산기(환급 통지서) + AI 추천 편향 탐색기(순위 자리 띠, 공공/민간 필터) + 질문 4개 인덱스 + 수수료 요약 |
+| `index.html` | 환급 통지서 시뮬레이터(금액 입력·슬라이더·빠른 금액·공공/민간 앱 알약 버튼) + AI 추천 편향 탐색기(순위 자리 띠, 가로 막대 순위표, 공공 무료/민간 유료 필터) + 질문 4개 인덱스 + 수수료 요약 |
 | `q/{slug}.html` ×4 | 질문 원문, "수수료를 말한 답 n/24답"·"무료를 말한 답", 이 질문의 앱 순위, AI 서피스별 표, 24답 원문(수수료·무료 문장 강조) |
 | `app/{slug}.html` ×10 | 앱이 나온 질문별 순위·언급 수·점수, 수수료 상태와 근거, AI 서피스별 언급(셀) |
 | `c/software-finance-tax.html` | 카테고리 상위 10, 질문 4개, 앱 10곳 디렉터리, AI 패널 가중치, 9주 연속 기록 |
@@ -47,7 +47,7 @@
 | `robots.txt` · `sitemap.xml` | 전체 Allow, 18개 URL |
 | `og/*.png` ×18 | 1200×630 공유 이미지 (Pillow 로 직접 그림) |
 
-모든 내부 링크는 **상대 경로**입니다(GitHub Pages 프로젝트 주소 `/{repo}/` 호환). 외부 스크립트 0 · 외부 폰트 요청 0(Noto Serif/Sans CJK KR 서브셋 woff2 2개, OFL 1.1 동봉).
+모든 내부 링크는 **상대 경로**입니다(GitHub Pages 프로젝트 주소 `/{repo}/` 호환). 외부 스크립트 0 · 외부 폰트 요청 0(Noto Sans CJK KR 400/700 서브셋 woff2 2개, OFL 1.1 동봉).
 
 ---
 
@@ -57,7 +57,7 @@
 .
 ├── index.html … about.html    빌드 산출물 (SSG)
 ├── style.css · app.js         손으로 쓴 스타일·계산기(외부 라이브러리 없음)
-├── assets/                    favicon.svg · fonts/serif-subset.woff2 · fonts/sans-subset.woff2 · OFL.txt
+├── assets/                    favicon.svg · fonts/sans-subset.woff2 · fonts/sans-bold-subset.woff2 · OFL.txt
 ├── og/                        페이지별 og 이미지 18장
 ├── screenshots/               대표 스크린샷 2장 + visual_report.json
 ├── data/
@@ -101,9 +101,9 @@ python3 scripts/visual_check.py                # → screenshots/visual_report.j
 ```
 
 - `build_site.py` 는 `og/*.png`(Pillow) 와 폰트 서브셋(fontTools+brotli)을 다시 만들 수 있습니다. 원본 Noto CJK KR TTF 가 없으면 **기존 파일을 그대로 두고 건너뜁니다**.
-  원본 위치는 환경변수 `HGD_FONT_SERIF` · `HGD_FONT_SANS` 로 지정합니다(기본: `/usr/share/fonts/opentype/noto/NotoSerifCJKkr-Regular.ttf` 등).
+  원본 위치는 환경변수 `HGD_FONT_SANS`(400) · `HGD_FONT_SANS_BOLD`(700) 로 지정합니다(기본: `/usr/share/fonts/opentype/noto/NotoSansCJKkr-Regular.ttf` 등).
 - `visual_check.py` 는 Chromium 이 필요합니다(`pip install playwright && playwright install chromium`).
-- 결과 요약(`screenshots/visual_report.json`): 18페이지 × 폭 7종(320·360·390·430·768·900·1280) 가로 넘침 0 · 글자 겹침 0 · 콘솔 오류 0 · 계산기·필터 동작 10종 통과.
+- 결과 요약(`screenshots/visual_report.json`): 18페이지 × 폭 7종(320·360·390·430·768·900·1280) 가로 넘침 0 · 글자 겹침 0 · 콘솔 오류 0 · 계산기·필터·앱 알약·슬라이더 동작 13종 통과.
 
 ### 라이브 수집 (키를 받은 다음)
 
@@ -209,18 +209,18 @@ Pages 소스는 **GitHub Actions** 입니다.
 
 ## 7. 디자인 결정 메모
 
-- **콘셉트**: 국세청 환급 통지서. 종이색 `#F6F2E9`, 먹색 `#1B1A17`, 강조 초록 `#1F6B45`, 도장 빨강 `#A63A2A` 1개. 세리프 숫자(Noto Serif CJK KR 서브셋, `font-variant-numeric: tabular-nums`), 본문은 산세리프(Noto Sans CJK KR 서브셋).
-- **하지 않은 것**: 그라데이션·이모지·둥근 카드·숫자 상자 격자·유리 상자·색 띠 카드·외부 스크립트·외부 폰트 요청·문구 "AI 기반/한눈에/인사이트/스마트한".
-- **접근성**: 건너뛰기 링크, `aria-current`, `aria-live="polite"`(계산 결과), `aria-pressed`(필터), `role="img"` + `aria-label`(순위 자리 띠), `:focus-visible` 초록 2px, 계약 라벨(`<label for>`), 표 머리글 `scope`.
-- **단일 열 문서 흐름**: 섹션 번호(01·02·03), 1px 먹색 구분선, 우측 정렬 숫자. 모바일에서는 원장 행을 `순위 · 이름/메타 · 점수` 3열로 유지.
-- **대비비(WCAG, QA 검사)**: 먹색/종이 15.6 · 보조 먹색/종이 9.2 · 회색/종이 5.9 · 초록/종이 5.8 · 도장 빨강/시트 6.2 · 종이/초록 5.8 — 텍스트 조합 모두 ≥ 4.5.
+- **콘셉트**: Apple Keynote minimal. 흰 캔버스 `#FFFFFF`, 소프트 그레이 표면 `#F5F5F7`, 잉크 `#1D1D1F`, 보조 `#6E6E73`, 헤어라인 `#E5E5EA`, Apple 블루 `#0071E3`, 무료 초록 `#16A34A`, 수수료 주의 빨강 `#D93025`. 모던 산세리프 하나(Noto Sans CJK KR 400/700 서브셋, `font-variant-numeric: tabular-nums`), 제목 자간 `-0.03em`.
+- **컴포넌트**: 반투명 고정 상단 바(`backdrop-filter: blur(20px)`), 큰 가운데 정렬 히어로 + 환급 통지서 시뮬레이터 카드(둥근 28px·부드러운 그림자·금액 슬라이더·공공 무료/민간 유료 앱 알약 버튼), 세그먼트형 필터, 가로 막대 순위표, 카드형 목록·수수료 근거 카드. 시드 안내는 노란 경고 띠 대신 얇은 회색 스트립의 작은 알약으로 표시.
+- **하지 않은 것**: 그라데이션·글자 그림자·이모지·세리프·종이 질감·외부 스크립트·외부 폰트 요청·문구 "AI 기반/한눈에/인사이트/스마트한".
+- **접근성**: 건너뛰기 링크, `aria-current`, `aria-live="polite"`(계산 결과), `aria-pressed`(필터·앱 알약), `role="img"` + `aria-label`(순위 자리 띠), `:focus-visible` 블루 2px, 계약 라벨(`<label for>`), 표 머리글 `scope`.
+- **대비비(WCAG, QA 검사)**: 잉크/흰 16.8 · 보조/흰 10.0 · 회색/흰 5.1 · 블루글자/흰 5.6 · 초록글자/흰 7.1 · 빨강글자/흰 5.8 · 흰/블루 4.7 · 회색/표면 4.7 · 초록글자/연초록 6.5 · 빨강글자/연빨강 5.2 — 텍스트 조합 모두 ≥ 4.5.
 
 ---
 
 ## 8. 출처·라이선스
 
 - 데이터: GenRank.com API v2 — 약관 3조에 따라 출처를 `GenRank.com` 으로 밝히며, 지수 전체를 다시 배포하지 않습니다.
-- 폰트: Noto Serif/Sans CJK KR 서브셋 — SIL Open Font License 1.1 (`assets/fonts/OFL.txt`).
+- 폰트: Noto Sans CJK KR 400/700 서브셋 — SIL Open Font License 1.1 (`assets/fonts/OFL.txt`).
 - 이 사이트는 투자·세무 조언이 아닙니다. 환급금은 국세청 홈택스·손택스 안내를 기준으로 확인해 주세요.
 
 만든 사람: Junseong Park

@@ -35,7 +35,10 @@
     var dataEl = document.getElementById('calc-data');
     var data = dataEl ? JSON.parse(dataEl.textContent) : { apps: {} };
     var amountInput = document.getElementById('amount');
+    var amountRange = document.getElementById('amount-range');
+    var quickButtons = document.querySelectorAll('.amount-quick .q-amt');
     var appSelect = document.getElementById('app-select');
+    var appPills = document.querySelectorAll('.app-pill');
     var wholeEl = document.getElementById('result-whole');
     var appNameEl = document.getElementById('result-app-name');
     var appTagEl = document.getElementById('result-app-tag');
@@ -45,8 +48,24 @@
     var hypoInput = document.getElementById('hypo-rate');
     var hypoClear = document.getElementById('hypo-clear');
 
+    var rangeMax = amountRange ? (parseInt(amountRange.max, 10) || 2000000) : 2000000;
+
     var appMeta = function (slug) {
       return data.apps[slug] || { name: '', kind: 'private', fee_status: 'needs_verification', rank: null };
+    };
+
+    var syncPills = function (slug) {
+      Array.prototype.forEach.call(appPills, function (btn) {
+        var on = btn.getAttribute('data-app') === slug;
+        btn.classList.toggle('is-on', on);
+        btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+    };
+
+    var syncRange = function (amount) {
+      if (amountRange) {
+        amountRange.value = String(Math.max(0, Math.min(rangeMax, amount)));
+      }
     };
 
     var update = function () {
@@ -54,11 +73,13 @@
       var hasAmount = digits !== '';
       var amount = hasAmount ? parseInt(digits, 10) : 0;
       wholeEl.textContent = hasAmount ? formatKRW(amount) : '0';
+      syncRange(amount);
 
       var meta = appMeta(appSelect.value);
       appNameEl.textContent = meta.name;
       appTagEl.textContent = (meta.kind === 'public' ? '공공' : '민간') + (meta.rank ? ' · AI ' + meta.rank + '위' : '');
       appTagEl.className = 'tag tag-' + meta.kind;
+      syncPills(appSelect.value);
 
       if (meta.fee_status === 'public_free') {
         hypoBox.hidden = true;
@@ -82,14 +103,37 @@
       }
     };
 
-    amountInput.addEventListener('input', function () {
-      var digits = toDigits(amountInput.value);
+    var applyAmount = function (digits) {
       amountInput.value = digits ? parseInt(digits, 10).toLocaleString('ko-KR') : '';
       update();
+    };
+
+    amountInput.addEventListener('input', function () {
+      applyAmount(toDigits(amountInput.value));
+    });
+    if (amountRange) {
+      amountRange.addEventListener('input', function () {
+        applyAmount(toDigits(amountRange.value));
+      });
+    }
+    Array.prototype.forEach.call(quickButtons, function (btn) {
+      btn.addEventListener('click', function () {
+        applyAmount(toDigits(btn.getAttribute('data-amount')));
+      });
     });
     appSelect.addEventListener('change', function () {
       hypoInput.value = '';
       update();
+    });
+    Array.prototype.forEach.call(appPills, function (btn) {
+      btn.addEventListener('click', function () {
+        var slug = btn.getAttribute('data-app');
+        if (appSelect.value !== slug) {
+          appSelect.value = slug;
+          hypoInput.value = '';
+        }
+        update();
+      });
     });
     hypoInput.addEventListener('input', update);
     if (hypoClear) {

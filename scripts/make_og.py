@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
-"""og/*.png — 환급 통지서 콘셉트의 1200×630 공유 이미지. Pillow + 시스템 Noto CJK 로 직접 그린다."""
+"""og/*.png — Apple Keynote minimal 1200×630 공유 이미지. Pillow + 시스템 Noto Sans CJK KR 로 직접 그린다.
+
+흰 캔버스 · 잉크 제목(굵은 산세리프) · 블루 포인트 · 소프트 그레이 하단 띠. 그라데이션·이모지 없음.
+원본 글꼴 위치는 HGD_FONT_SANS(400) · HGD_FONT_SANS_BOLD(700) 환경변수로 지정할 수 있다.
+"""
 from __future__ import annotations
 
 import os
@@ -7,39 +11,77 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
 
-PAPER = "#F6F2E9"
-INK = "#1B1A17"
-MUTED = "#5A564D"
-GREEN = "#1F6B45"
-RULE = "#C9C2B2"
+WHITE = "#FFFFFF"
+SURFACE = "#F5F5F7"
+INK = "#1D1D1F"
+MUTED = "#6E6E73"
+BLUE = "#0071E3"
+BLUE_INK = "#0066CC"
+LINE = "#E5E5EA"
 
-FONT_SERIF_CANDIDATES = [
-    os.environ.get("HGD_FONT_SERIF"),
-    "/usr/share/fonts/opentype/noto/NotoSerifCJKkr-Regular.ttf",
-    "/usr/share/fonts/truetype/noto/NotoSerifCJKkr-Regular.ttf",
-    "/usr/share/fonts/noto-cjk/NotoSerifCJKkr-Regular.ttf",
-]
+W, H = 1200, 630
+BAND_Y = H - 104
+
 FONT_SANS_CANDIDATES = [
     os.environ.get("HGD_FONT_SANS"),
     "/usr/share/fonts/opentype/noto/NotoSansCJKkr-Regular.ttf",
     "/usr/share/fonts/truetype/noto/NotoSansCJKkr-Regular.ttf",
     "/usr/share/fonts/noto-cjk/NotoSansCJKkr-Regular.ttf",
+    "/usr/share/fonts/pickle-hwp/NotoSansCJKkr-Regular.ttf",
+    "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc",
+    "/usr/share/fonts/truetype/noto/NotoSansCJK-Regular.ttc",
+    "/usr/share/fonts/noto-cjk/NotoSansCJK-Regular.ttc",
+]
+FONT_SANS_BOLD_CANDIDATES = [
+    os.environ.get("HGD_FONT_SANS_BOLD"),
+    "/usr/share/fonts/opentype/noto/NotoSansCJKkr-Bold.ttf",
+    "/usr/share/fonts/truetype/noto/NotoSansCJKkr-Bold.ttf",
+    "/usr/share/fonts/noto-cjk/NotoSansCJKkr-Bold.ttf",
+    "/usr/share/fonts/pickle-hwp/NotoSansCJKkr-Bold.ttf",
+    "/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc",
+    "/usr/share/fonts/truetype/noto/NotoSansCJK-Bold.ttc",
+    "/usr/share/fonts/noto-cjk/NotoSansCJK-Bold.ttc",
 ]
 
-W, H = 1200, 630
+
+def _face_index(path) -> int:
+    s = str(path)
+    if not s.lower().endswith((".ttc", ".otc")):
+        return 0
+    try:
+        from fontTools.ttLib import TTCollection
+        coll = TTCollection(s)
+        for i, font in enumerate(coll.fonts):
+            names = []
+            for rec in font["name"].names:
+                if rec.nameID in (1, 4, 6):
+                    try:
+                        names.append(str(rec.toUnicode()))
+                    except Exception:
+                        pass
+            joined = " ".join(names)
+            if "KR" in joined or "Korean" in joined:
+                return i
+    except Exception:
+        return 0
+    return 0
 
 
 def _pick(cands):
     for c in cands:
         if c and Path(c).exists():
-            return c
+            return (str(c), _face_index(c))
     return None
 
 
-def _font(path, size):
-    if not path:
+def _font(spec, size):
+    if not spec:
         return ImageFont.load_default()
-    return ImageFont.truetype(path, size=size)
+    path, idx = spec
+    try:
+        return ImageFont.truetype(path, size=size, index=idx)
+    except Exception:
+        return ImageFont.truetype(path, size=size)
 
 
 def _wrap(draw, text, font, max_width):
@@ -62,43 +104,66 @@ def _wrap(draw, text, font, max_width):
 
 
 def render_card(out_path, *, overline, title, sub=None, source="출처: GenRank.com · 2026-12-20 주", corner="환급 그대로"):
-    serif = _pick(FONT_SERIF_CANDIDATES)
-    sans = _pick(FONT_SANS_CANDIDATES)
-    img = Image.new("RGB", (W, H), PAPER)
+    regular = _pick(FONT_SANS_CANDIDATES)
+    bold = _pick(FONT_SANS_BOLD_CANDIDATES) or regular
+    img = Image.new("RGB", (W, H), WHITE)
     d = ImageDraw.Draw(img)
 
-    d.rectangle([36, 36, W - 36, H - 36], outline=RULE, width=2)
-
-    f_over = _font(sans, 26)
-    d.text((80, 82), overline, font=f_over, fill=GREEN)
-    d.text((W - 80, 82), corner, font=f_over, fill=MUTED, anchor="ra")
-
-    # 제목: 3줄을 넘으면 글자를 줄인다
-    title_size = 68
-    while title_size > 40:
-        f_title = _font(serif, title_size)
-        lines = _wrap(d, title, f_title, W - 160)
-        if len(lines) <= 3:
+    # 상단: 브랜드 마크 + 이름, 오른쪽 오버라인
+    d.rounded_rectangle([72, 58, 108, 94], radius=9, fill=BLUE)
+    d.rounded_rectangle([80, 78, 85, 86], radius=2, fill=WHITE)
+    d.rounded_rectangle([88, 72, 93, 86], radius=2, fill=WHITE)
+    d.rounded_rectangle([96, 66, 101, 86], radius=2, fill=WHITE)
+    f_brand = _font(bold, 25)
+    d.text((120, 76), corner, font=f_brand, fill=INK, anchor="lm")
+    brand_w = d.textlength(corner, font=f_brand)
+    over_size = 23
+    right_max = W - 72 - (120 + brand_w) - 40
+    while over_size > 15:
+        f_over = _font(regular, over_size)
+        if d.textlength(overline, font=f_over) <= right_max:
             break
-        title_size -= 4
-    line_h = int(title_size * 1.24)
-    y = 176
+        over_size -= 1
+    f_over = _font(regular, over_size)
+    d.text((W - 72, 76), overline, font=f_over, fill=BLUE_INK, anchor="rm")
+
+    # 블루 포인트 바 + 굵은 제목
+    d.rounded_rectangle([72, 134, 124, 140], radius=3, fill=BLUE)
+    title_size = 80
+    max_title_w = W - 144
+    while title_size > 40:
+        f_title = _font(bold, title_size)
+        lines = _wrap(d, title, f_title, max_title_w)
+        if len(lines) <= 3 and (len(lines) * int(title_size * 1.2)) <= 270:
+            break
+        title_size -= 2
+    line_h = int(title_size * 1.2)
+    y = 168
     for ln in lines:
-        d.text((80, y), ln, font=f_title, fill=INK)
+        d.text((72, y), ln, font=f_title, fill=INK)
         y += line_h
 
     if sub:
-        f_sub = _font(sans, 27)
-        sub_lines = _wrap(d, sub, f_sub, W - 160)
-        ys = min(max(y + 22, 400), 470)
+        sub_size = 27
+        f_sub = _font(regular, sub_size)
+        sub_lines = _wrap(d, sub, f_sub, max_title_w)
+        ys = y + 28
+        if ys + len(sub_lines[:2]) * 38 > BAND_Y - 16:
+            sub_size = 22
+            f_sub = _font(regular, sub_size)
+            sub_lines = _wrap(d, sub, f_sub, max_title_w)
+            ys = min(ys, BAND_Y - 16 - len(sub_lines[:2]) * 32)
+        step = 38 if sub_size == 27 else 32
         for ln in sub_lines[:2]:
-            d.text((80, ys), ln, font=f_sub, fill=MUTED)
-            ys += 40
+            d.text((72, ys), ln, font=f_sub, fill=MUTED)
+            ys += step
 
-    d.line([(80, H - 138), (W - 80, H - 138)], fill=INK, width=2)
-    f_small = _font(sans, 24)
-    d.text((80, H - 112), source, font=f_small, fill=MUTED)
-    d.text((W - 80, H - 112), "hwangup-geudaero", font=f_small, fill=INK, anchor="ra")
+    # 하단 소프트 그레이 띠
+    d.rectangle([0, BAND_Y, W, H], fill=SURFACE)
+    d.line([(0, BAND_Y), (W, BAND_Y)], fill=LINE, width=1)
+    f_small = _font(regular, 21)
+    d.text((72, BAND_Y + 52), source, font=f_small, fill=MUTED, anchor="lm")
+    d.text((W - 72, BAND_Y + 52), "hwangup-geudaero", font=f_small, fill=MUTED, anchor="rm")
 
     out_path = Path(out_path)
     out_path.parent.mkdir(parents=True, exist_ok=True)
@@ -113,14 +178,14 @@ def cards_from_view(view: dict):
     corner = "환급 그대로 · 시드 미리보기" if view["source"] == "seed" else "환급 그대로"
     cards = {
         "home": dict(
-            overline=f"GenRank.com {wl} · 세금 환급 조회",
+            overline=f"GenRank.com · {wl} · 세금 환급 조회",
             title="환급금, 수수료에 깎이지 않게.",
             sub="예상 환급액 하나로 무료 앱과 민간 앱의 차이를 계산합니다.",
         ),
         "fees": dict(overline="수수료 근거", title="수수료 근거표",
                      sub="공공 앱은 수수료 없음 · 민간 앱 요율은 확인 중"),
         "about": dict(overline="소개와 방법론", title="환급 그대로",
-                      sub="GenRank.com API v2 · 2026-52주 데이터"),
+                      sub=f"GenRank.com API v2 · {wl} 데이터"),
     }
     for q in view["questions"]:
         cards[f"q-{q['slug']}"] = dict(
@@ -150,9 +215,9 @@ def cards_from_view(view: dict):
 
 def generate(view: dict, og_dir: Path) -> list:
     og_dir = Path(og_dir)
-    if _pick(FONT_SERIF_CANDIDATES) is None or _pick(FONT_SANS_CANDIDATES) is None:
+    if _pick(FONT_SANS_CANDIDATES) is None:
         # 원본 폰트가 없으면 기존 og 이미지를 그대로 둔다(빈 폰트로 덮어쓰지 않음).
-        raise FileNotFoundError("Noto CJK KR font not found")
+        raise FileNotFoundError("Noto Sans CJK KR font not found")
     og_dir.mkdir(parents=True, exist_ok=True)
     out = []
     for name, kwargs in cards_from_view(view).items():
