@@ -230,6 +230,7 @@ Pages 소스는 **GitHub Actions** 입니다.
 ## 8. 출처·라이선스
 
 - 데이터: GenRank.com API v2 — 약관 3조에 따라 출처를 `GenRank.com` 으로 밝히며, 지수 전체를 다시 배포하지 않습니다.
+- 코드: 이 저장소의 사이트 코드(HTML·CSS·JavaScript)와 빌드 스크립트는 MIT 라이선스(`LICENSE`)입니다.
 - 폰트: Noto Sans CJK KR 400/700 서브셋 — SIL Open Font License 1.1 (`assets/fonts/OFL.txt`).
 - 이 사이트는 투자·세무 조언이 아닙니다. 환급금은 국세청 홈택스·손택스 안내를 기준으로 확인해 주세요.
 
