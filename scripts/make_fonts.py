@@ -1,10 +1,8 @@
 #!/usr/bin/env python3
-"""빌드된 HTML·app.js 에 실제로 쓰인 글자만 골라 Noto Sans CJK KR 400/700 서브셋 woff2 를 만든다.
+"""빌드된 HTML·app.js 에 쓰인 글자만 골라 Noto Sans CJK KR 400/700 서브셋 woff2 를 만든다.
 
-외부 폰트 요청 0 — 모던 산세리프 폰트 두 파일(각 수십 KB)을 저장소에 함께 둔다. 원본은 OFL 1.1 (OFL.txt 동봉).
-원본 TTF/TTC 가 없거나 fontTools/brotli 가 없으면 조용히 건너뛰고 저장소에 이미 들어 있는 서브셋을 그대로 쓴다.
-
-원본 위치는 환경변수 HGD_FONT_SANS(400) · HGD_FONT_SANS_BOLD(700) 로 지정할 수 있다.
+원본은 OFL 1.1 (OFL.txt 동봉). 원본 TTF/TTC 가 없거나 fontTools/brotli 가 없으면 저장소에 들어 있는 서브셋을 그대로 쓴다.
+원본 위치: HGD_FONT_SANS(400) · HGD_FONT_SANS_BOLD(700).
 """
 from __future__ import annotations
 
@@ -26,7 +24,6 @@ SANS_SRC = _first_existing(
     "/usr/share/fonts/opentype/noto/NotoSansCJKkr-Regular.ttf",
     "/usr/share/fonts/truetype/noto/NotoSansCJKkr-Regular.ttf",
     "/usr/share/fonts/noto-cjk/NotoSansCJKkr-Regular.ttf",
-    "/usr/share/fonts/pickle-hwp/NotoSansCJKkr-Regular.ttf",
     "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc",
     "/usr/share/fonts/truetype/noto/NotoSansCJK-Regular.ttc",
     "/usr/share/fonts/noto-cjk/NotoSansCJK-Regular.ttc",
@@ -36,7 +33,6 @@ SANS_BOLD_SRC = _first_existing(
     "/usr/share/fonts/opentype/noto/NotoSansCJKkr-Bold.ttf",
     "/usr/share/fonts/truetype/noto/NotoSansCJKkr-Bold.ttf",
     "/usr/share/fonts/noto-cjk/NotoSansCJKkr-Bold.ttf",
-    "/usr/share/fonts/pickle-hwp/NotoSansCJKkr-Bold.ttf",
     "/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc",
     "/usr/share/fonts/truetype/noto/NotoSansCJK-Bold.ttc",
     "/usr/share/fonts/noto-cjk/NotoSansCJK-Bold.ttc",
@@ -45,9 +41,14 @@ SANS_BOLD_SRC = _first_existing(
 BASIC = (" 0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"
          ".,:;'\"-–—()[]{}<>/\\+×·%±→›…©&_=#@!?~*|^$−")
 
+# 공유 썸네일(assets/og-thumbnail.png)에 쓰는 글자도 서브셋에 포함한다.
+OG_COPY = ("환급 그대로 — AI가 먼저 추천하는 세금 환급 앱, 진짜 이득일까? "
+           "공공 무료 1위 손택스 앱 84.6 · 0원 민간 유료 1위 삼쩜삼 68.3 · 수수료 확인 중 "
+           "24개 AI 답변 실측 +16.3점 격차 GenRank.com 2026-52주 · 2026-12-20 측정출처")
+
 
 def collect_chars(out_dir: Path) -> str:
-    chars = set(BASIC)
+    chars = set(BASIC) | set(OG_COPY)
     for p in list(Path(out_dir).glob("*.html")) + list(Path(out_dir).glob("*/*.html")):
         chars |= set(p.read_text(encoding="utf-8"))
     js = Path(out_dir) / "app.js"

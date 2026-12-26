@@ -20,6 +20,7 @@ import io
 import json
 import re
 import shutil
+import struct
 import sys
 import tempfile
 import unittest
@@ -628,6 +629,80 @@ class TestBuiltSite(unittest.TestCase):
             head = p.read_bytes()[:8]
             self.assertEqual(head, b"\x89PNG\r\n\x1a\n", p.name)
 
+    def test_shared_og_thumbnail_meta(self):
+        thumb_url = self.base + "assets/og-thumbnail.png"
+        for p, doc in self.parsed.items():
+            self.assertEqual(doc.find("meta", property="og:image")[0].get("content"), thumb_url, p)
+            self.assertEqual(doc.find("meta", property="og:image:width")[0].get("content"), "1200", p)
+            self.assertEqual(doc.find("meta", property="og:image:height")[0].get("content"), "630", p)
+            self.assertEqual(doc.find("meta", name="twitter:card")[0].get("content"), "summary_large_image", p)
+            self.assertEqual(doc.find("meta", name="twitter:image")[0].get("content"), thumb_url, p)
+            self.assertEqual(doc.find("meta", name="theme-color")[0].get("content"), "#000000", p)
+        self.assertTrue((APP_DIR / "assets/og-thumbnail.png").exists())
+
+    def test_og_thumbnail_png(self):
+        b = (APP_DIR / "assets/og-thumbnail.png").read_bytes()
+        self.assertEqual(b[:8], b"\x89PNG\r\n\x1a\n")
+        self.assertEqual(struct.unpack(">II", b[16:24]), (1200, 630))
+        i, kinds = 8, []
+        while i < len(b):
+            n = struct.unpack(">I", b[i:i + 4])[0]
+            kinds.append(b[i + 4:i + 8].decode("latin1"))
+            i += 12 + n
+        self.assertEqual(kinds[0], "IHDR")
+        self.assertEqual(kinds[-1], "IEND")
+        for bad in ("tEXt", "iTXt", "zTXt", "tIME", "eXIf"):
+            self.assertNotIn(bad, kinds)
+
+    def test_hero_stage_contract(self):
+        raw = (APP_DIR / "index.html").read_text(encoding="utf-8")
+        self.assertIn('class="hero-stage"', raw)
+        self.assertIn('sc-bar-fill', raw)
+        home = self.parsed["index.html"].text
+        for s in ("+16.3점 격차", "0원 vs 확인 중", "24개 AI 답변 실측", "9주 연속 같은 1·2·3위", "공공 무료 1위", "민간 유료 1위"):
+            self.assertIn(s, home, f"hero missing {s}")
+        hero_html = raw.split('class="hero-copy"', 1)[1].split("</section>", 1)[0]
+        self.assertIn("84.6", hero_html)
+        self.assertIn("68.3", hero_html)
+        self.assertIn("data-count=\"84.6\"", hero_html)
+
+    def test_dark_default_contrast(self):
+        css = (APP_DIR / "style.css").read_text(encoding="utf-8")
+        self.assertRegex(css, r"--bg:\s*#000000")
+        self.assertRegex(css, r"--surface:\s*#0A0A0C")
+        self.assertRegex(css, r"--ink:\s*#F5F5F7")
+        self.assertRegex(css, r"--blue-ink:\s*#2997FF")
+
+        def lum(h):
+            h = h.lstrip("#")
+            r, g, b = [int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)]
+            f = lambda c: c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4
+            return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b)
+
+        def cr(a, b):
+            la, lb = lum(a), lum(b)
+            return (max(la, lb) + 0.05) / (min(la, lb) + 0.05)
+
+        pairs = [("#F5F5F7", "#000000"), ("#D2D2D7", "#000000"), ("#A1A1A6", "#000000"),
+                 ("#2997FF", "#000000"), ("#30D158", "#000000"), ("#FF7B72", "#000000"),
+                 ("#F5F5F7", "#0A0A0C"), ("#D2D2D7", "#0A0A0C"), ("#A1A1A6", "#0A0A0C"),
+                 ("#2997FF", "#0A0A0C"), ("#30D158", "#0A0A0C"), ("#FF7B72", "#0A0A0C"),
+                 ("#F5F5F7", "#141418"), ("#A1A1A6", "#141418"), ("#2997FF", "#141418"),
+                 ("#2997FF", "#0B2238"), ("#30D158", "#0D2818"), ("#FF7B72", "#2A1412"),
+                 ("#FFFFFF", "#0071E3"), ("#000000", "#F5F5F7"), ("#000000", "#2997FF")]
+        for a, b in pairs:
+            self.assertGreaterEqual(cr(a, b), 4.5, f"{a} on {b}")
+
+    def test_no_agent_traces(self):
+        tokens = ["pick" + "le", "sub" + "agent", "/work" + "space", "co-authored" + "-by",
+                  "generated" + " by", "TO" + "DO", "FIX" + "ME"]
+        for p in APP_DIR.rglob("*"):
+            if not p.is_file() or p.suffix.lower() not in TEXT_EXTS or ".git" in p.parts:
+                continue
+            txt = p.read_text(encoding="utf-8", errors="ignore").lower()
+            for tok in tokens:
+                self.assertNotIn(tok.lower(), txt, f"{p} has {tok!r}")
+
     def test_unique_ids(self):
         for p, doc in self.parsed.items():
             dup = {i for i in doc.ids if doc.ids.count(i) > 1}
@@ -709,8 +784,8 @@ class TestBuiltSite(unittest.TestCase):
             self.assertIsNone(EMOJI_RE.search(doc.text), f"{p}: emoji")
 
     def test_css_design_constraints(self):
-        # Apple 제품 페이지 v3: 글자 그라데이션·선형/원뿔 그라데이션·글자 그림자 없음.
-        # 옵시디언 다크 밴드(#000000 / #0A0A0C)의 방사형 스포트라이트 비네트만 radial-gradient 허용(≤6회).
+        # 옵시디언 다크 기본(v4): 글자 그라데이션·선형/원뿔 그라데이션·글자 그림자 없음.
+        # 방사형 스포트라이트 비네트만 radial-gradient 허용(≤6회).
         # 반투명 유리 상단 바·등장 모션·prefers-reduced-motion·산세리프 400/700 두 벌.
         css = (APP_DIR / "style.css").read_text(encoding="utf-8")
         for banned in ("linear-gradient", "conic-gradient", "text-shadow"):
@@ -757,7 +832,7 @@ class TestBuiltSite(unittest.TestCase):
                  red="#D93025", redink="#C5221F", redtint="#FFF0EE", white="#FFFFFF",
                  darkbg="#000000", darksurface="#0A0A0C", darksurface2="#141418",
                  darkink="#F5F5F7", darksoft="#D2D2D7", darkmuted="#A1A1A6",
-                 darkblue="#66B2FF", darkgreen="#30D158", darkred="#FF7B72")
+                 darkblue="#2997FF", darkgreen="#30D158", darkred="#FF7B72")
         pairs = [("ink", "bg"), ("ink2", "bg"), ("muted", "bg"), ("blueink", "bg"),
                  ("greenink", "bg"), ("redink", "bg"),
                  ("ink", "surface"), ("ink2", "surface"), ("muted", "surface"),

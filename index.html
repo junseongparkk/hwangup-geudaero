@@ -4,19 +4,23 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>환급 그대로 — 환급금, 수수료에 깎이지 않게</title>
-<meta name="description" content="예상 환급액을 넣으면 AI가 1위로 꼽은 무료 앱(손택스 앱)과 수수료 붙는 민간 앱의 차이를 계산해 보여 드립니다. GenRank.com 2026-52주 데이터.">
+<meta name="description" content="환급액을 넣으면 AI 6곳이 1순위로 꼽은 무료 앱(손택스 앱)과 수수료가 붙는 민간 앱의 차이가 바로 계산됩니다. GenRank.com 2026-52주 데이터.">
 <link rel="canonical" href="https://junseongparkk.github.io/hwangup-geudaero/index.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="환급 그대로">
 <meta property="og:locale" content="ko_KR">
 <meta property="og:title" content="환급 그대로 — 환급금, 수수료에 깎이지 않게">
-<meta property="og:description" content="예상 환급액을 넣으면 AI가 1위로 꼽은 무료 앱(손택스 앱)과 수수료 붙는 민간 앱의 차이를 계산해 보여 드립니다. GenRank.com 2026-52주 데이터.">
-<meta property="og:image" content="https://junseongparkk.github.io/hwangup-geudaero/og/home.png">
+<meta property="og:description" content="환급액을 넣으면 AI 6곳이 1순위로 꼽은 무료 앱(손택스 앱)과 수수료가 붙는 민간 앱의 차이가 바로 계산됩니다. GenRank.com 2026-52주 데이터.">
+<meta property="og:image" content="https://junseongparkk.github.io/hwangup-geudaero/assets/og-thumbnail.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="환급 그대로 — AI가 먼저 추천하는 세금 환급 앱, 진짜 이득일까?">
 <meta property="og:url" content="https://junseongparkk.github.io/hwangup-geudaero/index.html">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#FFFFFF">
+<meta name="twitter:title" content="환급 그대로 — 환급금, 수수료에 깎이지 않게">
+<meta name="twitter:description" content="환급액을 넣으면 AI 6곳이 1순위로 꼽은 무료 앱(손택스 앱)과 수수료가 붙는 민간 앱의 차이가 바로 계산됩니다. GenRank.com 2026-52주 데이터.">
+<meta name="twitter:image" content="https://junseongparkk.github.io/hwangup-geudaero/assets/og-thumbnail.png">
+<meta name="theme-color" content="#000000">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="assets/fonts/sans-subset.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/sans-bold-subset.woff2" as="font" type="font/woff2" crossorigin>
@@ -25,15 +29,42 @@
 <body>
 <a class="skip" href="#main">본문으로 건너뛰기</a>
 <header class="masthead"><span class="scroll-progress" aria-hidden="true"></span><div class="masthead-in"><a class="wordmark" href="index.html"><span class="wm-mark" aria-hidden="true"><svg viewBox="0 0 32 32" width="22" height="22" focusable="false"><rect width="32" height="32" rx="8" fill="#0071E3"/><rect x="8" y="17" width="4" height="8" rx="1.5" fill="#FFFFFF"/><rect x="14" y="13" width="4" height="12" rx="1.5" fill="#FFFFFF"/><rect x="20" y="8" width="4" height="17" rx="1.5" fill="#FFFFFF"/></svg></span>환급 그대로</a><nav aria-label="주요 메뉴"><a href="index.html" aria-current="page">계산기</a><a href="c/software-finance-tax.html#questions">질문 4</a><a href="c/software-finance-tax.html#apps">앱 10</a><a href="fees.html">수수료 근거</a><a href="about.html">소개</a></nav></div></header>
-<div class="notice-strip" role="note"><div class="notice-strip-in"><strong>미리보기 시드</strong><span>2026-52주 공개 페이지에서 확인한 값과, API 키 연결 전 합성한 시드 값(답변 원문·AI별 내역)을 구분해 표시합니다. GENRANK_API_KEY 연결 빌드에서 실제 API 응답으로 대체됩니다.</span></div></div>
+<div class="notice-strip" role="note"><div class="notice-strip-in"><strong>미리보기 시드</strong><span>2026-52주 공개 페이지에서 확인한 값은 그대로 두고, 답변 원문과 AI별 내역은 시드로 채워 둔 상태입니다. GENRANK_API_KEY를 연결하면 실제 API 응답으로 바뀝니다.</span></div></div>
 <main id="main">
 <section class="band-full hero" aria-labelledby="hero-title">
   <div class="band-in hero-in">
     <div class="hero-copy" data-hero-copy>
       <p class="overline">GenRank.com · 2026-52주 · 세금 환급 조회</p>
       <h1 id="hero-title">환급금,<br>수수료에 깎이지 않게.</h1>
-      <p class="lede">예상 환급액을 넣으면, AI 6곳이 1위로 꼽은 무료 앱으로 받을 때와 수수료가 붙는 민간 앱에 맡길 때의 차이를 계산해 보여 드립니다.</p>
-      <ul class="hero-facts"><li><span class="hf-k">AI 1위</span><span class="hf-v">손택스 앱 <span class="hf-sub">23/24답 · </span><span class="hf-num" data-count="84.6" data-decimals="1">84.6</span></span></li><li><span class="hf-k">24답 중 수수료를 말한 답</span><span class="hf-v"><span class="hf-num" data-count="8">8</span>개 <span class="hf-sub">/ 24답</span> <span class="seed-chip">시드</span></span></li><li><span class="hf-k">민간 앱 5곳 수수료율</span><span class="hf-v">확인 중 <span class="hf-sub">공식 약관 원문 확인 전</span></span></li></ul>
+      <p class="lede">환급액을 넣으면, AI 6곳이 1순위로 꼽은 무료 앱과 수수료가 붙는 민간 앱의 차이가 바로 계산됩니다.</p>
+      <div class="hero-stage" role="group" aria-label="같은 질문에서 공공 무료 1위와 민간 유료 1위 비교">
+        <div class="stage-top">
+          <span class="stage-kicker">같은 질문 · AI 6곳의 답 24개</span>
+          <span class="stage-gap">+16.3점 격차</span>
+        </div>
+        <div class="stage-cards">
+          <article class="stage-card stage-card-public">
+            <p class="sc-label">공공 무료 1위</p>
+            <p class="sc-name">손택스 앱</p>
+            <p class="sc-score-row"><span class="sc-score hf-num" data-count="84.6" data-decimals="1">84.6</span><span class="sc-unit">점</span></p>
+            <span class="sc-bar" aria-hidden="true"><span class="sc-bar-fill" style="--sx:1.000"></span></span>
+            <p class="sc-fee"><span>수수료</span><strong class="is-free">0원</strong></p>
+          </article>
+          <div class="stage-vs" aria-hidden="true">VS</div>
+          <article class="stage-card stage-card-private">
+            <p class="sc-label">민간 유료 1위</p>
+            <p class="sc-name">삼쩜삼</p>
+            <p class="sc-score-row"><span class="sc-score" data-count="68.3" data-decimals="1">68.3</span><span class="sc-unit">점</span></p>
+            <span class="sc-bar" aria-hidden="true"><span class="sc-bar-fill" style="--sx:0.807"></span></span>
+            <p class="sc-fee"><span>수수료</span><strong class="is-pending">확인 중</strong></p>
+          </article>
+        </div>
+        <div class="stage-foot">
+          <span class="metric-pill"><span class="mp-free">0원</span> vs <span class="mp-pending">확인 중</span></span>
+          <span class="metric-pill">24개 AI 답변 실측</span>
+          <span class="metric-pill">9주 연속 같은 1·2·3위</span>
+        </div>
+      </div>
     </div>
     <a class="scroll-cue" href="#insight" aria-label="핵심 숫자로 이동"><span class="scroll-cue-text">스크롤</span><span class="scroll-cue-line" aria-hidden="true"></span></a>
   </div>
@@ -42,7 +73,7 @@
     <div class="insight-head" data-reveal>
       <p class="sec-no sec-no-dark">01 · 핵심 숫자</p>
       <h2 id="insight-title">같은 질문에서<br>무료 1위와 유료 1위.</h2>
-      <p class="sec-desc">질문 「세금 환급 조회해 주는 앱 뭐가 있어?」의 2026-52주 GenRank.com 점수입니다. 공공 무료 1위 손택스 앱 84.6점과 민간 유료 1위 삼쩜삼 68.3점 — 16.3점 차이입니다. 민간 앱의 수수료율은 공식 약관에서 원문을 확인하기 전까지 계산하지 않습니다.</p>
+      <p class="sec-desc">질문 「세금 환급 조회해 주는 앱 뭐가 있어?」에 대한 2026-52주 GenRank.com 점수입니다. 공공 무료 1위 손택스 앱 84.6점, 민간 유료 1위 삼쩜삼 68.3점 — 16.3점 차이입니다. 민간 앱 수수료율은 공식 약관 원문을 확인하기 전까지는 계산하지 않습니다.</p>
     </div>
     <div class="insight-stats"><article class="stat-tile" data-reveal><p class="stat-label">공공 무료 1위</p><p class="stat-name">손택스 앱</p><p class="stat-num"><span data-count="84.6" data-decimals="1">84.6</span></p><p class="stat-sub">AI 6곳 점수 · 23/24답 · 수수료 0원</p></article><article class="stat-tile" data-reveal style="--reveal-delay:90ms"><p class="stat-label">민간 유료 1위</p><p class="stat-name">삼쩜삼</p><p class="stat-num"><span data-count="68.3" data-decimals="1">68.3</span></p><p class="stat-sub">AI 6곳 점수 · 23/24답 · 수수료율 확인 중</p></article><article class="stat-tile stat-tile-zero" data-reveal style="--reveal-delay:180ms"><p class="stat-label">공공 앱 5곳 수수료</p><p class="stat-num">0<span class="stat-unit">원</span></p><p class="stat-sub">국세청·행정안전부 공개 서비스</p></article></div>
     <div class="versus" data-reveal style="--reveal-delay:80ms">
@@ -56,7 +87,7 @@
         <span class="v-track" aria-hidden="true"><span class="v-fill v-fill-private" style="--sx:0.807"></span></span>
         <span class="v-score">68.3</span>
       </div>
-      <p class="versus-note">점수 차 16.3점. 두 앱 모두 24답 중 23답에 나왔습니다.</p>
+      <p class="versus-note">16.3점 차이. 두 앱 모두 24답 중 23답에 나왔습니다.</p>
     </div>
     <p class="insight-cta" data-reveal><a href="#simulator">내 환급액으로 차이 계산하기 →</a></p>
     <p class="source-line source-line-dark"><span class="source-strong">출처: GenRank.com</span><span class="sep" aria-hidden="true">·</span><span>2026-12-20 주(2026-52주) 측정</span><span class="sep" aria-hidden="true">·</span><a href="https://www.genrank.com/ko-kr/q/finance-tax-best-general" rel="noopener">GenRank에서 보기</a></p>
@@ -65,19 +96,19 @@
   <div class="band-in">
     <div class="section-head section-head-center" data-reveal>
       <p class="sec-no">02 · 시뮬레이터</p>
-      <h2 id="sim-title">환급액을 넣어 보세요.<br>차이가 바로 보입니다.</h2>
-      <p class="sec-desc">금액을 바꾸거나 앱을 고르면 그대로 받는 금액과 선택한 앱으로 받았을 때의 금액이 바로 다시 계산됩니다. 민간 앱의 요율은 확인 전까지 계산하지 않고 ‘확인 중’으로 둡니다.</p>
+      <h2 id="sim-title">환급액을 넣어 보세요.<br>차이가 숫자로 보입니다.</h2>
+      <p class="sec-desc">금액을 바꾸거나 앱을 고르면 그대로 받는 금액과 선택한 앱에서 받을 금액이 바로 다시 계산됩니다. 민간 앱 요율은 확인 전까지 계산하지 않고 ‘확인 중’으로 둡니다.</p>
     </div>
     <form class="bento" id="calc-form" novalidate aria-label="환급액 계산기">
       <div class="bento-bar" data-reveal>
-        <p class="notice-kicker">환급 통지서 시뮬레이터</p>
+        <p class="notice-kicker">환급금 시뮬레이터</p>
         <p class="notice-no">제 2026-52주호 · 2026-12-20 측정</p>
       </div>
       <div class="bento-tile tile-amount" data-reveal style="--reveal-delay:70ms">
         <div class="field field-amount">
           <div class="tile-top">
             <label for="amount" class="tile-label">예상 환급액</label>
-            <p class="help" id="amount-help">숫자만 넣거나 슬라이더를 움직이면 바로 다시 계산됩니다.</p>
+            <p class="help" id="amount-help">숫자를 넣거나 슬라이더를 움직이면 바로 계산됩니다.</p>
           </div>
           <div class="amount-box">
             <input id="amount" name="amount" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" value="300,000" aria-describedby="amount-help">
@@ -113,7 +144,7 @@
           <div class="result-compare" aria-live="polite">
             <p class="r-label">선택한 앱으로 받으면 — <span id="result-app-name">삼쩜삼</span> <span class="tag tag-private" id="result-app-tag">민간 · AI 2위</span></p>
             <p class="r-fee is-pending" id="result-fee-line">수수료율 확인 중 · 계산 보류</p>
-            <p class="r-net" id="result-net">공식 약관·요금 페이지에서 요율을 확인하기 전에는 금액을 계산하지 않습니다.</p>
+            <p class="r-net" id="result-net">공식 약관에서 요율을 확인하기 전까지는 금액을 계산하지 않습니다.</p>
             <div class="hypo" id="hypo-box">
               <label for="hypo-rate">요율을 직접 알고 있다면 (%)</label>
               <div class="hypo-row">
@@ -139,13 +170,13 @@
     <div class="story-head" data-reveal>
       <p class="sec-no">03 · 읽는 순서</p>
       <h2 id="story-title">왜 1위를<br>무료라고 했을까.</h2>
-      <p class="sec-desc">AI 6곳이 질문에 답한 방식과, 그 안에서 수수료가 나온 횟수를 그대로 셌습니다.</p>
+      <p class="sec-desc">AI 6곳이 답한 방식과, 그 안에서 수수료가 나온 횟수를 그대로 셌습니다.</p>
     </div>
     <div class="story-cards">
       <article class="story-card" data-reveal>
         <p class="story-step">01</p>
         <h3>AI 6곳이 4회씩, 질문마다 24답</h3>
-        <p class="story-text">GenRank.com 패널 6곳이 질문마다 4회씩 답하고, 패널 가중치를 곱해 점수를 매깁니다. 가중치가 가장 큰 곳은 ChatGPT 25%입니다.</p>
+        <p class="story-text">GenRank.com 패널 6곳이 질문마다 4번씩 답하고, 패널 가중치를 곱해 점수를 냅니다. 가중치가 가장 큰 곳은 ChatGPT 25%입니다.</p>
         <p class="story-figure"><span data-count="24">24</span><span class="story-unit">답</span></p>
       </article><article class="story-card" data-reveal>
         <p class="story-step">02</p>
@@ -155,11 +186,11 @@
       </article><article class="story-card" data-reveal>
         <p class="story-step">03</p>
         <h3>무료 5곳과 민간 5곳</h3>
-        <p class="story-text">공공 앱 5곳은 손택스 앱 · 홈택스 · 위택스 · 정부24 · 스마트위택스 — 국세청·행정안전부가 직접 운영하는 공개 서비스입니다. 민간 앱 5곳은 삼쩜삼 · 토스 · 토스인컴 · 덧셈 · 카카오페이 — 요율은 공식 약관 원문을 확인하기 전까지 ‘확인 중’으로 두고 금액을 계산하지 않습니다.</p>
+        <p class="story-text">공공 앱 5곳은 손택스 앱 · 홈택스 · 위택스 · 정부24 · 스마트위택스 — 국세청과 행정안전부가 직접 운영합니다. 민간 앱 5곳은 삼쩜삼 · 토스 · 토스인컴 · 덧셈 · 카카오페이 — 요율은 공식 약관 원문을 확인하기 전까지 ‘확인 중’으로 두고, 금액은 계산하지 않습니다.</p>
       </article><article class="story-card" data-reveal>
         <p class="story-step">04</p>
         <h3>9주 연속 같은 1·2·3위</h3>
-        <p class="story-text">손택스 앱 · 삼쩜삼 · 홈택스 상위 3곳이 2026-10-25부터 9주 연속 같은 자리입니다.</p>
+        <p class="story-text">손택스 앱 · 삼쩜삼 · 홈택스가 2026-10-25부터 9주 연속 같은 자리입니다.</p>
         <p class="story-figure"><span data-count="9">9</span><span class="story-unit">주</span></p>
       </article>
     </div>
@@ -170,7 +201,7 @@
       <div class="section-head" data-reveal>
         <p class="sec-no">04 · 순위</p>
         <h2 id="rank-title">AI 6곳이 꼽은 환급 조회 앱 10곳</h2>
-        <p class="sec-desc">질문 「세금 환급 조회해 주는 앱 뭐가 있어?」의 2026-52주 순위입니다. 1위는 무료 공공 앱이고, 2위 이하에는 민간 앱이 섞여 있습니다. 공공·민간으로 걸러 볼 수 있습니다.</p>
+        <p class="sec-desc">질문 「세금 환급 조회해 주는 앱 뭐가 있어?」의 2026-52주 순위입니다. 1위는 무료 공공 앱, 2위부터는 민간 앱이 섞여 있습니다. 공공·민간으로 걸러 볼 수 있습니다.</p>
       </div>
       <div class="strip-wrap" data-reveal style="--reveal-delay:70ms">
         <p class="strip-title">순위 자리 1–10 · 운영 주체</p>

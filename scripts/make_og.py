@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""og/*.png — Apple Keynote minimal 1200×630 공유 이미지. Pillow + 시스템 Noto Sans CJK KR 로 직접 그린다.
+"""og/*.png — 1200×630 페이지별 공유 카드. Pillow + Noto Sans CJK KR.
 
-흰 캔버스 · 잉크 제목(굵은 산세리프) · 블루 포인트 · 소프트 그레이 하단 띠. 그라데이션·이모지 없음.
-원본 글꼴 위치는 HGD_FONT_SANS(400) · HGD_FONT_SANS_BOLD(700) 환경변수로 지정할 수 있다.
+검정 바탕 · 흰 제목 · 블루 포인트 · graphite 하단 띠. 원본 글꼴 위치는
+HGD_FONT_SANS(400) · HGD_FONT_SANS_BOLD(700) 환경변수로 지정한다.
 """
 from __future__ import annotations
 
@@ -12,12 +12,13 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
 WHITE = "#FFFFFF"
-SURFACE = "#F5F5F7"
-INK = "#1D1D1F"
-MUTED = "#6E6E73"
-BLUE = "#0071E3"
-BLUE_INK = "#0066CC"
-LINE = "#E5E5EA"
+BG = "#000000"
+SURFACE = "#0A0A0C"
+INK = "#F5F5F7"
+MUTED = "#A1A1A6"
+BLUE = "#2997FF"
+BLUE_INK = "#2997FF"
+LINE = "#1C1C1F"
 
 W, H = 1200, 630
 BAND_Y = H - 104
@@ -27,7 +28,6 @@ FONT_SANS_CANDIDATES = [
     "/usr/share/fonts/opentype/noto/NotoSansCJKkr-Regular.ttf",
     "/usr/share/fonts/truetype/noto/NotoSansCJKkr-Regular.ttf",
     "/usr/share/fonts/noto-cjk/NotoSansCJKkr-Regular.ttf",
-    "/usr/share/fonts/pickle-hwp/NotoSansCJKkr-Regular.ttf",
     "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc",
     "/usr/share/fonts/truetype/noto/NotoSansCJK-Regular.ttc",
     "/usr/share/fonts/noto-cjk/NotoSansCJK-Regular.ttc",
@@ -37,7 +37,6 @@ FONT_SANS_BOLD_CANDIDATES = [
     "/usr/share/fonts/opentype/noto/NotoSansCJKkr-Bold.ttf",
     "/usr/share/fonts/truetype/noto/NotoSansCJKkr-Bold.ttf",
     "/usr/share/fonts/noto-cjk/NotoSansCJKkr-Bold.ttf",
-    "/usr/share/fonts/pickle-hwp/NotoSansCJKkr-Bold.ttf",
     "/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc",
     "/usr/share/fonts/truetype/noto/NotoSansCJK-Bold.ttc",
     "/usr/share/fonts/noto-cjk/NotoSansCJK-Bold.ttc",
@@ -106,7 +105,7 @@ def _wrap(draw, text, font, max_width):
 def render_card(out_path, *, overline, title, sub=None, source="출처: GenRank.com · 2026-12-20 주", corner="환급 그대로"):
     regular = _pick(FONT_SANS_CANDIDATES)
     bold = _pick(FONT_SANS_BOLD_CANDIDATES) or regular
-    img = Image.new("RGB", (W, H), WHITE)
+    img = Image.new("RGB", (W, H), BG)
     d = ImageDraw.Draw(img)
 
     # 상단: 브랜드 마크 + 이름, 오른쪽 오버라인
@@ -180,7 +179,7 @@ def cards_from_view(view: dict):
         "home": dict(
             overline=f"GenRank.com · {wl} · 세금 환급 조회",
             title="환급금, 수수료에 깎이지 않게.",
-            sub="예상 환급액 하나로 무료 앱과 민간 앱의 차이를 계산합니다.",
+            sub="환급액을 넣으면 무료 앱과 민간 앱의 차이가 바로 계산됩니다.",
         ),
         "fees": dict(overline="수수료 근거", title="수수료 근거표",
                      sub="공공 앱은 수수료 없음 · 민간 앱 요율은 확인 중"),

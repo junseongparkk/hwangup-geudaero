@@ -11,12 +11,16 @@
 <meta property="og:locale" content="ko_KR">
 <meta property="og:title" content="소개와 방법론 — 환급 그대로">
 <meta property="og:description" content="「환급 그대로」가 쓰는 GenRank.com API v2 경로, 수수료 언급 집계 규칙, 주간 갱신 방식, 출처 표기.">
-<meta property="og:image" content="https://junseongparkk.github.io/hwangup-geudaero/og/about.png">
+<meta property="og:image" content="https://junseongparkk.github.io/hwangup-geudaero/assets/og-thumbnail.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="환급 그대로 — AI가 먼저 추천하는 세금 환급 앱, 진짜 이득일까?">
 <meta property="og:url" content="https://junseongparkk.github.io/hwangup-geudaero/about.html">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#FFFFFF">
+<meta name="twitter:title" content="소개와 방법론 — 환급 그대로">
+<meta name="twitter:description" content="「환급 그대로」가 쓰는 GenRank.com API v2 경로, 수수료 언급 집계 규칙, 주간 갱신 방식, 출처 표기.">
+<meta name="twitter:image" content="https://junseongparkk.github.io/hwangup-geudaero/assets/og-thumbnail.png">
+<meta name="theme-color" content="#000000">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="assets/fonts/sans-subset.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/sans-bold-subset.woff2" as="font" type="font/woff2" crossorigin>
@@ -25,13 +29,13 @@
 <body>
 <a class="skip" href="#main">본문으로 건너뛰기</a>
 <header class="masthead"><span class="scroll-progress" aria-hidden="true"></span><div class="masthead-in"><a class="wordmark" href="index.html"><span class="wm-mark" aria-hidden="true"><svg viewBox="0 0 32 32" width="22" height="22" focusable="false"><rect width="32" height="32" rx="8" fill="#0071E3"/><rect x="8" y="17" width="4" height="8" rx="1.5" fill="#FFFFFF"/><rect x="14" y="13" width="4" height="12" rx="1.5" fill="#FFFFFF"/><rect x="20" y="8" width="4" height="17" rx="1.5" fill="#FFFFFF"/></svg></span>환급 그대로</a><nav aria-label="주요 메뉴"><a href="index.html">계산기</a><a href="c/software-finance-tax.html#questions">질문 4</a><a href="c/software-finance-tax.html#apps">앱 10</a><a href="fees.html">수수료 근거</a><a href="about.html" aria-current="page">소개</a></nav></div></header>
-<div class="notice-strip" role="note"><div class="notice-strip-in"><strong>미리보기 시드</strong><span>2026-52주 공개 페이지에서 확인한 값과, API 키 연결 전 합성한 시드 값(답변 원문·AI별 내역)을 구분해 표시합니다. GENRANK_API_KEY 연결 빌드에서 실제 API 응답으로 대체됩니다.</span></div></div>
+<div class="notice-strip" role="note"><div class="notice-strip-in"><strong>미리보기 시드</strong><span>2026-52주 공개 페이지에서 확인한 값은 그대로 두고, 답변 원문과 AI별 내역은 시드로 채워 둔 상태입니다. GENRANK_API_KEY를 연결하면 실제 API 응답으로 바뀝니다.</span></div></div>
 <main id="main">
 <nav class="crumbs" aria-label="위치"><a href="index.html">계산기</a><span aria-hidden="true">›</span><span aria-current="page">소개와 방법론</span></nav>
 <header class="page-head">
   <p class="overline">소개와 방법론</p>
   <h1>환급 그대로</h1>
-  <p class="lede">환급금, 수수료에 깎이지 않게. 예상 환급액 하나로 AI 6곳이 1위로 꼽은 무료 앱과 수수료가 붙는 민간 앱의 차이를 계산해 보여 드리는 정적 웹사이트입니다.</p>
+  <p class="lede">환급금, 수수료에 깎이지 않게. 환급액 하나를 넣으면 AI 6곳이 1순위로 꼽은 무료 앱과 수수료가 붙는 민간 앱의 차이가 계산되는 정적 웹사이트입니다.</p>
 </header>
 
 <section class="band-full band-dark" aria-labelledby="a-dark-title">
@@ -84,7 +88,7 @@
   <p class="body-p">질문마다 AI 6곳이 4회씩 답한 원문 24개에서 아래 정규식으로 찾습니다. 답변 하나에 한 번이라도 나오면 그 답변을 언급으로 셉니다.</p>
   <pre class="formula formula-code">수수료 언급  수수료|성공보수|수수료율|\d+(?:\.\d+)?\s*%
 무료 언급    무료|공짜|수수료\s*(?:가|는)?\s*없|0\s*원</pre>
-  <p class="body-p">수치가 낮거나 0이면 0 그대로 보여 드립니다. “AI가 수수료를 말하지 않는다”는 식의 주장 없이, 센 개수와 규칙만 표시합니다.</p>
+  <p class="body-p">수치가 낮거나 0이면 0으로 적습니다. “AI가 수수료를 말하지 않는다”는 식의 해석 없이, 센 개수와 규칙만 둡니다.</p>
 </section>
 
 <section class="section" aria-labelledby="a-update-title" data-reveal>

@@ -21,7 +21,7 @@
 | | |
 |---|---|
 | **누가 / 언제** | 2026년 귀속 연말정산 환급금을 조회하려는 직장인. "삼쩜삼 쓸까? 홈택스가 낫나?"를 검색하는 밤, 환급 조회 앱을 고르는 순간 |
-| **첫 화면** | 전체 뷰포트 히어로(`환급금, 수수료에 깎이지 않게.` + 핵심 숫자 3개) → 스크롤하면 옵시디언 다크 핵심 숫자 밴드 → 벤토 시뮬레이터(예상 환급액 1개(기본 300,000원) + 내가 쓰려던 앱 선택 1개 → **그대로 받는 금액**과 **선택한 앱으로 받으면**이 부드럽게 갱신) |
+| **첫 화면** | 전체 뷰포트 히어로(`환급금, 수수료에 깎이지 않게.` + 스포트라이트 링 위 비교 무대: 손택스 앱 84.6 · 0원 vs 삼쩜삼 68.3 · 확인 중, +16.3점 격차) → 스크롤하면 옵시디언 다크 핵심 숫자 밴드 → graphite 벤토 시뮬레이터(예상 환급액 1개(기본 300,000원) + 내가 쓰려던 앱 선택 1개 → **그대로 받는 금액**과 **선택한 앱에서 받을 금액**이 부드럽게 갱신) |
 | **핵심 3가지** | ① 삭감액 계산기(홈) ② "24답 중 수수료를 말한 답 n개" 세기(질문 페이지) ③ 앱 추천 카드(앱 페이지 10곳) |
 | **다음 행동** | "국세청 홈택스(손택스)에서 받기" 버튼 → 국세청 홈택스, "앱 10곳 비교하기" → 앱 디렉터리 |
 | **AI 데이터** | GenRank.com 질문 4개 · 카테고리 `software-finance-tax`(세금 신고 소프트웨어) · AI 6곳 × 4회 = 질문당 24답 |
@@ -38,16 +38,17 @@
 
 | 경로 | 내용 |
 |---|---|
-| `index.html` | Apple 제품 페이지식 스크롤 스토리: 전체 뷰포트 히어로 → 옵시디언 다크 핵심 숫자 밴드(84.6 vs 68.3 vs 0원) → `#F5F5F7` 벤토 시뮬레이터(금액 입력·슬라이더·빠른 금액·공공/민간 앱 알약·다크 결과 타일) → 왼쪽 제목 고정 스토리 카드 4장 → 두 칸 순위 무대(순위 자리 띠, 가로 막대 순위표, 공공 무료/민간 유료 필터) → 질문 4개 인덱스 → 수수료 요약 |
+| `index.html` | 스크롤 스토리: 전체 뷰포트 히어로(스포트라이트 비교 무대) → 옵시디언 다크 핵심 숫자 밴드(84.6 vs 68.3 vs 0원) → graphite 벤토 시뮬레이터(금액 입력·슬라이더·빠른 금액·공공/민간 앱 알약·다크 결과 타일) → 왼쪽 제목 고정 스토리 카드 4장 → 두 칸 순위 무대(순위 자리 띠, 가로 막대 순위표, 공공 무료/민간 유료 필터) → 질문 4개 인덱스 → 수수료 요약 |
 | `q/{slug}.html` ×4 | 질문 원문, "수수료를 말한 답 n/24답"·"무료를 말한 답", 이 질문의 앱 순위, AI 서피스별 표, 24답 원문(수수료·무료 문장 강조) |
 | `app/{slug}.html` ×10 | 앱이 나온 질문별 순위·언급 수·점수, 수수료 상태와 근거, AI 서피스별 언급(셀) |
 | `c/software-finance-tax.html` | 카테고리 상위 10, 질문 4개, 앱 10곳 디렉터리, AI 패널 가중치, 9주 연속 기록 |
 | `fees.html` | 수수료 근거표(앱·운영·구분·수수료율·근거·확인일), 계산식, 규칙 |
 | `about.html` | 무엇을·데이터·쓰는 API 경로·수수료 언급 규칙·갱신과 안정성·한계 |
 | `robots.txt` · `sitemap.xml` | 전체 Allow, 18개 URL |
-| `og/*.png` ×18 | 1200×630 공유 이미지 (Pillow 로 직접 그림) |
+| `og/*.png` ×18 | 1200×630 페이지별 공유 이미지 (Pillow 로 직접 그림) |
+| `assets/og-thumbnail.png` | 1200×630 공유 썸네일(HTML/CSS → Playwright 스크린샷). 18페이지 `og:image`·`twitter:image` 모두 이 파일을 가리킨다 |
 
-모든 내부 링크는 **상대 경로**입니다(GitHub Pages 프로젝트 주소 `/{repo}/` 호환). 외부 스크립트 0 · 외부 폰트 요청 0(Noto Sans CJK KR 400/700 서브셋 woff2 2개, OFL 1.1 동봉).
+모든 내부 링크는 **상대 경로**입니다(GitHub Pages 프로젝트 주소 `/{repo}/` 호환). 외부 스크립트 0 · 외부 폰트 요청 0(Noto Sans CJK KR 400/700 서브셋 woff2 2개, OFL 1.1 동봉). 기본 테마는 **옵시디언 다크**(`#000000` / `#0A0A0C`).
 
 ---
 
@@ -57,7 +58,7 @@
 .
 ├── index.html … about.html    빌드 산출물 (SSG)
 ├── style.css · app.js         손으로 쓴 스타일·계산기(외부 라이브러리 없음)
-├── assets/                    favicon.svg · fonts/sans-subset.woff2 · fonts/sans-bold-subset.woff2 · OFL.txt
+├── assets/                    favicon.svg · og-thumbnail.png · fonts/sans-subset.woff2 · fonts/sans-bold-subset.woff2 · OFL.txt
 ├── og/                        페이지별 og 이미지 18장
 ├── screenshots/               대표 스크린샷 2장 + visual_report.json
 ├── data/
@@ -75,8 +76,9 @@
 │   ├── normalize.py           data → 화면용 view
 │   ├── build_site.py          SSG (18페이지 + sitemap + robots + og)
 │   ├── make_og.py             og PNG
+│   ├── make_og_thumbnail.py   공유 썸네일 assets/og-thumbnail.png (Playwright 스크린샷)
 │   ├── make_fonts.py          사용 글자만 폰트 서브셋
-│   ├── qa_check.py            unittest 49개
+│   ├── qa_check.py            unittest 54개
 │   └── visual_check.py        Playwright 폭 7종 매트릭스 · 겹침 검사 · 동작 13종 · 스크롤 모션 13종 · 스크린샷
 ├── .github/workflows/weekly.yml   주간 갱신 + GitHub Pages 배포
 └── .nojekyll
@@ -95,13 +97,17 @@ python3 scripts/seed_snapshot.py
 python3 scripts/derive_mentions.py
 python3 scripts/build_site.py
 
-# 2) QA (unittest 49개) · 시각 점검 (Playwright)
+# 2) QA (unittest 54개) · 시각 점검 (Playwright)
 python3 scripts/qa_check.py
 python3 scripts/visual_check.py                # → screenshots/visual_report.json · *.png
+
+# 3) 공유 썸네일 다시 그리기(선택, Playwright 필요)
+python3 scripts/make_og_thumbnail.py           # → assets/og-thumbnail.png
 ```
 
 - `build_site.py` 는 `og/*.png`(Pillow) 와 폰트 서브셋(fontTools+brotli)을 다시 만들 수 있습니다. 원본 Noto CJK KR TTF 가 없으면 **기존 파일을 그대로 두고 건너뜁니다**.
   원본 위치는 환경변수 `HGD_FONT_SANS`(400) · `HGD_FONT_SANS_BOLD`(700) 로 지정합니다(기본: `/usr/share/fonts/opentype/noto/NotoSansCJKkr-Regular.ttf` 등).
+- `make_og_thumbnail.py` 는 저장소의 woff2 서브셋을 HTML 에 인라인해 1200×630 스크린샷을 찍고, Pillow 로 다시 저장해 PNG 메타데이터를 남기지 않습니다.
 - `visual_check.py` 는 Chromium 이 필요합니다(`pip install playwright && playwright install chromium`).
 - 결과 요약(`screenshots/visual_report.json`): 18페이지 × 폭 7종(320·360·390·430·768·900·1280) 가로 넘침 0 · 글자 겹침 0 · 콘솔/페이지 오류 0 · 계산기·필터·앱 알약·슬라이더 동작 13종 통과 · 스크롤 모션 13종 통과(등장·카운트업·진행선·스크롤 연동 히어로·sticky 제목·다크 내비·`prefers-reduced-motion`·JS 꺼진 HTML).
 - `visual_check.py` 는 Playwright 브라우저 경로가 기본 캐시와 다르면 `PLAYWRIGHT_BROWSERS_PATH`·`LD_LIBRARY_PATH` 로 지정해 실행한다. 스크린샷은 페이지를 끝까지 훑어 등장 모션·카운트업·막대 성장이 끝난 상태에서 찍는다.
@@ -208,15 +214,16 @@ Pages 소스는 **GitHub Actions** 입니다.
 
 ---
 
-## 7. 디자인 결정 메모 (v3 — Apple 제품 페이지 스크롤 스토리텔링)
+## 7. 디자인 결정 메모 (v4 — 옵시디언 다크 기본)
 
-- **빛 ↔ 어둠 리듬**: 흰 히어로(`#FFFFFF`) → **옵시디언 다크 핵심 숫자 밴드**(`#000000` 배경, `#0A0A0C` 타일, 방사형 스포트라이트 비네트) → `#F5F5F7` 벤토 시뮬레이터 밴드 → 흰 스토리 밴드 → 순위 무대. 하위 페이지에는 질문 요약(수수료·무료 언급 수), 앱 수수료(`0원`/`확인 중`), 카테고리 연속 기록(상위 3곳 점수), 수수료 근거 요약, 소개 통계가 같은 다크 밴드로 들어간다.
-- **팔레트**: 라이트는 `#FFFFFF`·`#F5F5F7`·잉크 `#1D1D1F`·보조 `#6E6E73`·헤어라인 `#E5E5EA`·Apple 블루 `#0071E3`·초록 `#16A34A`·빨강 `#D93025`. 다크 위 글자는 본문 `#F5F5F7`·보조 `#A1A1A6`·링크 `#66B2FF`·초록 `#30D158`·빨강 `#FF7B72`(타일 `#0A0A0C`·입력 `#141418`). 모던 산세리프 하나(Noto Sans CJK KR 400/700 서브셋, `font-variant-numeric: tabular-nums`), 제목 자간 `-0.045em`.
-- **컴포넌트**: 반투명 고정 상단 바(`backdrop-filter: blur(20px)`)와 맨 위 2px 스크롤 진행선, 다크 밴드 위에서 어두워지는 내비게이션, 전체 뷰포트 히어로(스크롤 연동 이동·축소·페이드), 큰 카운트업 숫자 타일(`84.6`·`68.3`·`0원`), 12칼럼 벤토 그리드(금액 타일·앱 타일·다크 결과 타일·하단 행동 타일), 왼쪽 제목 `position: sticky` 스토리 카드, `IntersectionObserver` 순차 등장, 스크롤에 따라 `scaleX` 로 자라는 순위 막대와 점수 카운트업, 고무공 같은 알약 눌림(`:active`/`.is-on` 스프링), 직접 그린 범위 슬라이더.
+- **한 가지 무대, 어두운 리듬**: 바탕은 처음부터 끝까지 블랙(`#000000`). 히어로에는 블루 스포트라이트 링과 유리 비교 무대(`손택스 앱 84.6 · 0원` vs `삼쩜삼 68.3 · 확인 중`, `+16.3점 격차`, `24개 AI 답변 실측`)가 놓이고, 이어서 옵시디언 다크 핵심 숫자 밴드 → graphite(`#0A0A0C`) 벤토 시뮬레이터 → 블랙 스토리 밴드(짝수 카드는 화이트-글래스 하이라이트) → 순위 무대 → 질문·수수료 → graphite 꼬리말 순으로 이어진다. 하위 페이지도 같은 팔레트를 쓴다.
+- **팔레트**: 바탕 `#000000` · graphite `#0A0A0C` · 입력 `#141418` · 잉크 `#F5F5F7` · 보조 `#D2D2D7` · 흐린 글자 `#A1A1A6` · 블루 `#2997FF`(버튼 바탕은 흰 글자와 4.7 대비를 지키는 `#0071E3`) · 에메랄드 `#30D158`(공공 무료) · 코랄 `#FF7B72`(민간 · 확인 중). 유리 카드는 `rgba(255,255,255,.045~.06)` + 헤어라인 `rgba(255,255,255,.10~.14)`. 모던 산세리프 하나(Noto Sans CJK KR 400/700 서브셋, `font-variant-numeric: tabular-nums`), 제목 자간 `-0.045em`.
+- **컴포넌트**: 반투명 고정 상단 바(`backdrop-filter: blur(20px)`)와 맨 위 2px 스크롤 진행선, 전체 뷰포트 히어로(스크롤 연동 이동·축소·페이드), 블루 스포트라이트 링 위의 유리 비교 무대(등장 시 막대 `scaleX` 성장), 큰 카운트업 숫자 타일(`84.6`·`68.3`·`0원`), 12칼럼 벤토 그리드(금액 타일·앱 타일·블랙 결과 타일·하단 행동 타일), 왼쪽 제목 `position: sticky` 스토리 카드, `IntersectionObserver` 순차 등장, 스크롤에 따라 `scaleX` 로 자라는 순위 막대와 점수 카운트업, 알약 눌림(`:active`/`.is-on` 스프링), 직접 그린 범위 슬라이더.
+- **공유 썸네일**: `assets/og-thumbnail.png`(1200×630) — HTML/CSS 를 Playwright 로 스크린샷한 뒤 Pillow 로 메타데이터 없이 저장. 18페이지 `og:image`·`og:image:width`·`og:image:height`·`twitter:card`·`twitter:image` 가 같은 파일을 가리킨다.
 - **시뮬레이터**: 금액·요율 숫자는 `requestAnimationFrame` + `easeOutCubic` 으로 340ms 트윈, 앱을 바꾸면 결과 타일이 살짝 튀어 오른다. DOM 글자는 트윈이 끝나면 최종값이며, 첫 HTML 에는 최종값이 그대로 들어 있다.
-- **하지 않은 것**: 선형·원뿔 그라데이션, 글자 그라데이션, 글자 그림자, 이모지, 세리프, 종이 질감, 외부 스크립트, 외부 폰트 요청, 문구 "AI 기반/한눈에/인사이트/스마트한". 방사형 그라데이션은 다크 밴드·히어로의 스포트라이트 비네트에만 쓴다(QA 가 6회 이하로 검사).
+- **하지 않은 것**: 선형·원뿔 그라데이션, 글자 그라데이션, 글자 그림자, 이모지, 세리프, 종이 질감, 외부 스크립트, 외부 폰트 요청, 문구 "AI 기반/한눈에/인사이트/스마트한". 방사형 그라데이션은 히어로·다크 밴드의 스포트라이트 비네트에만 쓴다(QA 가 6회 이하로 검사).
 - **접근성·복원력**: 건너뛰기 링크, `aria-current`, `aria-live="polite"`(계산 결과), `aria-pressed`(필터·앱 알약), `role="img"` + `aria-label`(순위 자리 띠), `:focus-visible` 블루 2px, 계약 라벨(`<label for>`), 표 머리글 `scope`. 등장 모션은 `html.js` 가 붙을 때만 켜져 JS 가 없으면 모든 내용이 처음부터 보이고, `prefers-reduced-motion: reduce` 에서는 등장·카운트업·패럴랙스·트윈이 모두 꺼진다. QA·Playwright 가 JS 꺼진 상태와 reduce 상태를 각각 검사한다.
-- **대비비(WCAG, QA 검사)**: 잉크/흰 16.8 · 보조/흰 10.0 · 회색/흰 5.1 · 블루글자/흰 5.6 · 초록글자/흰 7.1 · 빨강글자/흰 5.8 · 흰/블루 4.7 · 회색/표면 4.7 · 초록글자/연초록 6.5 · 빨강글자/연빨강 5.2 — 그리고 다크: 흰/검정 21.0 · `#F5F5F7`/검정 19.3 · `#D2D2D7`/검정 13.9 · `#A1A1A6`/검정 8.2 · `#66B2FF`/검정 9.4 · `#30D158`/검정 10.4 · `#FF7B72`/검정 8.3 (타일 `#0A0A0C`·`#141418` 위에서도 모두 ≥ 4.5).
+- **대비비(WCAG, QA 검사)**: `#F5F5F7`/검정 19.3 · `#D2D2D7`/검정 13.9 · `#A1A1A6`/검정 8.2 · `#2997FF`/검정 7.0 · `#30D158`/검정 10.4 · `#FF7B72`/검정 8.3 · 같은 값/graphite `#0A0A0C` 18.2·13.1·7.7·6.6·9.8·7.8 · `#2997FF`/블루칩 5.4 · `#30D158`/그린칩 7.8 · `#FF7B72`/코랄칩 6.9 · 흰 글자/버튼 블루 4.7 · 검정 글자/흰 알약 19.3 — 모두 4.5 이상.
 
 ---
 

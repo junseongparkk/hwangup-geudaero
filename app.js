@@ -1,5 +1,4 @@
-/* 환급 그대로 — 계산기·순위 필터·스크롤 모션. 외부 라이브러리 없음.
-   html.js 가 붙어 있을 때만 등장·카운트업 모션이 켜지고, JS 가 없으면 HTML 그대로 전부 읽힌다. */
+/* 환급 그대로 — 계산기·순위 필터·스크롤 모션. 외부 라이브러리 없음. */
 (function () {
   'use strict';
 
@@ -38,10 +37,10 @@
 
   function easeOutCubic(t) { return 1 - Math.pow(1 - t, 3); }
 
-  // 테스트·디버그용 (브라우저 콘솔에서 확인)
+  // 테스트·디버그용
   window.HGD = { toDigits: toDigits, parseAmount: parseAmount, formatKRW: formatKRW, parseRate: parseRate, calcFee: calcFee };
 
-  // ------------------------------------------------------------------ 계산기 (부드럽게 굴러가는 숫자)
+  // ------------------------------------------------------------------ 계산기
   var form = document.getElementById('calc-form');
   if (form) {
     var dataEl = document.getElementById('calc-data');
@@ -99,7 +98,7 @@
     var feeCurrent = 0;
     var feeRaf = 0;
 
-    // 공공 무료('수수료 0원 — 그대로 N원') 또는 직접 입력 요율('수수료 N원 (요율 R%, 직접 입력)')의 숫자를 부드럽게 굴린다.
+    // 공공 무료 또는 직접 입력 요율의 숫자를 부드럽게 굴린다.
     function renderFeeNumber(cls, head, target, tail) {
       if (feeRaf) { cancelAnimationFrame(feeRaf); feeRaf = 0; }
       feeLineEl.className = 'r-fee ' + cls;
@@ -190,7 +189,7 @@
         stopFeeNumber();
         feeLineEl.className = 'r-fee is-pending';
         feeLineEl.textContent = '수수료율 확인 중 · 계산 보류';
-        netEl.textContent = '공식 약관·요금 페이지에서 요율을 확인하기 전에는 금액을 계산하지 않습니다.';
+        netEl.textContent = '공식 약관에서 요율을 확인하기 전까지는 금액을 계산하지 않습니다.';
       } else {
         var fee = calcFee(amount, rate);
         renderFeeNumber('is-hypo', '수수료 ', fee, '원 (요율 ' + rate + '%, 직접 입력)');
@@ -263,7 +262,7 @@
     });
   }
 
-  // ------------------------------------------------------------------ 스크롤 코레오그래피
+  // ------------------------------------------------------------------ 스크롤 모션
   var progressEl = document.querySelector('.scroll-progress');
   var masthead = document.querySelector('.masthead');
   var darkBands = Array.prototype.slice.call(document.querySelectorAll('.band-dark'));

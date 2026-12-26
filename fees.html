@@ -11,12 +11,16 @@
 <meta property="og:locale" content="ko_KR">
 <meta property="og:title" content="수수료 근거표 — 환급 그대로">
 <meta property="og:description" content="환급 앱별 수수료 근거표. 공공 앱은 수수료 없음, 민간 앱은 공식 약관 확인 전까지 요율 확인 중으로 표시합니다.">
-<meta property="og:image" content="https://junseongparkk.github.io/hwangup-geudaero/og/fees.png">
+<meta property="og:image" content="https://junseongparkk.github.io/hwangup-geudaero/assets/og-thumbnail.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="환급 그대로 — AI가 먼저 추천하는 세금 환급 앱, 진짜 이득일까?">
 <meta property="og:url" content="https://junseongparkk.github.io/hwangup-geudaero/fees.html">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#FFFFFF">
+<meta name="twitter:title" content="수수료 근거표 — 환급 그대로">
+<meta name="twitter:description" content="환급 앱별 수수료 근거표. 공공 앱은 수수료 없음, 민간 앱은 공식 약관 확인 전까지 요율 확인 중으로 표시합니다.">
+<meta name="twitter:image" content="https://junseongparkk.github.io/hwangup-geudaero/assets/og-thumbnail.png">
+<meta name="theme-color" content="#000000">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="assets/fonts/sans-subset.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/sans-bold-subset.woff2" as="font" type="font/woff2" crossorigin>
@@ -25,13 +29,13 @@
 <body>
 <a class="skip" href="#main">본문으로 건너뛰기</a>
 <header class="masthead"><span class="scroll-progress" aria-hidden="true"></span><div class="masthead-in"><a class="wordmark" href="index.html"><span class="wm-mark" aria-hidden="true"><svg viewBox="0 0 32 32" width="22" height="22" focusable="false"><rect width="32" height="32" rx="8" fill="#0071E3"/><rect x="8" y="17" width="4" height="8" rx="1.5" fill="#FFFFFF"/><rect x="14" y="13" width="4" height="12" rx="1.5" fill="#FFFFFF"/><rect x="20" y="8" width="4" height="17" rx="1.5" fill="#FFFFFF"/></svg></span>환급 그대로</a><nav aria-label="주요 메뉴"><a href="index.html">계산기</a><a href="c/software-finance-tax.html#questions">질문 4</a><a href="c/software-finance-tax.html#apps">앱 10</a><a href="fees.html" aria-current="page">수수료 근거</a><a href="about.html">소개</a></nav></div></header>
-<div class="notice-strip" role="note"><div class="notice-strip-in"><strong>미리보기 시드</strong><span>2026-52주 공개 페이지에서 확인한 값과, API 키 연결 전 합성한 시드 값(답변 원문·AI별 내역)을 구분해 표시합니다. GENRANK_API_KEY 연결 빌드에서 실제 API 응답으로 대체됩니다.</span></div></div>
+<div class="notice-strip" role="note"><div class="notice-strip-in"><strong>미리보기 시드</strong><span>2026-52주 공개 페이지에서 확인한 값은 그대로 두고, 답변 원문과 AI별 내역은 시드로 채워 둔 상태입니다. GENRANK_API_KEY를 연결하면 실제 API 응답으로 바뀝니다.</span></div></div>
 <main id="main">
 <nav class="crumbs" aria-label="위치"><a href="index.html">계산기</a><span aria-hidden="true">›</span><span aria-current="page">수수료 근거표</span></nav>
 <header class="page-head">
   <p class="overline">수수료 근거</p>
   <h1>수수료 근거표</h1>
-  <p class="lede">앱마다 수수료가 붙는지, 붙는다면 요율이 얼마인지 적은 표입니다. 요율은 각 사 공식 약관·요금 페이지에서 원문을 확인하기 전까지 비워 두고 ‘확인 중’으로 표시합니다.</p>
+  <p class="lede">앱마다 수수료가 붙는지, 붙으면 얼마인지 적어 둔 표입니다. 요율은 각 사 공식 약관·요금 페이지에서 원문을 확인하기 전까지 비워 두고 ‘확인 중’으로 표시합니다.</p>
 </header>
 <section class="band-full band-dark fee-band" aria-labelledby="f-dark-title">
   <div class="band-in">
@@ -75,7 +79,7 @@
   <p class="formula" data-reveal>수수료 = ceil(환급액 × 요율)</p>
   <p class="sec-desc" data-reveal>수수료 = ceil(환급액 × 요율). 각 사에 최소 수수료나 구간별 규칙이 있으면 그 규칙을 그대로 적용한다.</p>
   <ul class="rule-list" data-reveal>
-    <li>요율이 확인되지 않은 앱은 금액을 계산하지 않습니다. 계산기에서 요율을 직접 입력하면 가정 계산만 보여 드립니다.</li>
+    <li>요율이 확인되지 않은 앱은 금액을 계산하지 않습니다. 계산기에서 요율을 직접 입력하면 가정 계산만 보여 줍니다.</li>
     <li>직접 입력한 요율은 이 사이트가 확인한 값이 아니며, 결과에 ‘직접 입력’으로 표시됩니다.</li>
     <li>부정적인 형용사 없이 사실·숫자·링크만 적습니다.</li>
     <li>각 사에 최소 수수료나 구간별 규칙이 있으면 확인 후 그 규칙을 그대로 옮깁니다.</li>
