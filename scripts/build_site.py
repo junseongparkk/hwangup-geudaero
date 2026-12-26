@@ -243,6 +243,21 @@ def highlight_text(text: str, snippets) -> str:
     return "".join(f"<mark>{esc(s)}</mark>" if m else esc(s) for s, m in parts if s)
 
 
+def score_ruler(score: float, tone: str) -> str:
+    """히어로 점수 눈금자 — 0–100 스케일 · 1px 베이스라인 · 4px 규칙선 · 마이크로 틱."""
+    pct = max(0.0, min(100.0, float(score)))
+    ticks = []
+    for i in range(21):
+        cls = ' class="maj"' if i % 5 == 0 else ""
+        ticks.append(f'<i{cls} style="left:{i * 5}%"></i>')
+    return (f'<span class="sc-ruler" aria-hidden="true">'
+            f'<span class="sc-track"><span class="sc-bar-fill {tone}" style="--sx:{pct / 100:.3f}"></span>'
+            f'<span class="sc-needle" style="left:{pct:.1f}%"></span></span>'
+            f'<span class="sc-ticks">{"".join(ticks)}</span>'
+            f'<span class="sc-labels"><b>0</b><b>25</b><b>50</b><b>75</b><b>100</b></span>'
+            f'</span>')
+
+
 # --------------------------------------------------------------------------- 홈
 def home_body(v) -> tuple[str, str]:
     q1_slug = v["primary_question_slug"]
@@ -265,44 +280,41 @@ def home_body(v) -> tuple[str, str]:
 
     hero_stage = ""
     if pub_top and priv_top and pub_top.get("score") is not None and priv_top.get("score") is not None:
-        hi = max(float(pub_top["score"]), float(priv_top["score"])) or 1.0
-        pub_sx = max(0.04, float(pub_top["score"]) / hi)
-        priv_sx = max(0.04, float(priv_top["score"]) / hi)
         diff = abs(float(pub_top["score"]) - float(priv_top["score"]))
-        streak_pill = f'<span class="metric-pill">{st["weeks"]}주 연속 같은 1·2·3위</span>' if st else ""
+        streak_item = f'<span class="foot-item">{st["weeks"]}주 연속 같은 1·2·3위</span>' if st else ""
         hero_stage = f"""<div class="hero-stage" role="group" aria-label="같은 질문에서 공공 무료 1위와 민간 유료 1위 비교">
         <div class="stage-top">
-          <span class="stage-kicker">같은 질문 · AI {n_ai}곳의 답 {dv["total"]}개</span>
-          <span class="stage-gap">+{fmt1(diff)}점 격차</span>
+          <span class="stage-kicker"><span class="stage-idx">01</span>같은 질문 · AI {n_ai}곳의 답 {dv["total"]}개</span>
+          <span class="stage-gap"><span class="sg-num">+{fmt1(diff)}</span>점 격차</span>
         </div>
         <div class="stage-cards">
           <article class="stage-card stage-card-public">
-            <p class="sc-label">공공 무료 1위</p>
+            <p class="sc-label"><i class="sc-dot" aria-hidden="true"></i>공공 무료 1위</p>
             <p class="sc-name">{esc(pub_top["name"])}</p>
             <p class="sc-score-row"><span class="sc-score hf-num" data-count="{fmt1(pub_top["score"])}" data-decimals="1">{fmt1(pub_top["score"])}</span><span class="sc-unit">점</span></p>
-            <span class="sc-bar" aria-hidden="true"><span class="sc-bar-fill" style="--sx:{pub_sx:.3f}"></span></span>
+            {score_ruler(pub_top["score"], "pub")}
             <p class="sc-fee"><span>수수료</span><strong class="is-free">0원</strong></p>
           </article>
-          <div class="stage-vs" aria-hidden="true">VS</div>
           <article class="stage-card stage-card-private">
-            <p class="sc-label">민간 유료 1위</p>
+            <p class="sc-label"><i class="sc-dot" aria-hidden="true"></i>민간 유료 1위</p>
             <p class="sc-name">{esc(priv_top["name"])}</p>
             <p class="sc-score-row"><span class="sc-score" data-count="{fmt1(priv_top["score"])}" data-decimals="1">{fmt1(priv_top["score"])}</span><span class="sc-unit">점</span></p>
-            <span class="sc-bar" aria-hidden="true"><span class="sc-bar-fill" style="--sx:{priv_sx:.3f}"></span></span>
+            {score_ruler(priv_top["score"], "priv")}
             <p class="sc-fee"><span>수수료</span><strong class="is-pending">확인 중</strong></p>
           </article>
         </div>
         <div class="stage-foot">
-          <span class="metric-pill"><span class="mp-free">0원</span> vs <span class="mp-pending">확인 중</span></span>
-          <span class="metric-pill">{dv["total"]}개 AI 답변 실측</span>
-          {streak_pill}
+          <span class="foot-item"><span class="mp-free">0원</span> vs <span class="mp-pending">확인 중</span></span>
+          <span class="foot-item">{dv["total"]}개 AI 답변 실측</span>
+          {streak_item}
         </div>
       </div>"""
 
     hero = f"""<section class="band-full hero" aria-labelledby="hero-title">
+  <div class="hero-grid" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span></div>
   <div class="band-in hero-in">
     <div class="hero-copy" data-hero-copy>
-      <p class="overline">GenRank.com · {esc(v["week_label"])} · 세금 환급 조회</p>
+      <p class="overline"><span class="ov-k">GenRank.com</span><i aria-hidden="true"></i><span>{esc(v["week_label"])}</span><i aria-hidden="true"></i><span>세금 환급 조회</span></p>
       <h1 id="hero-title">환급금,<br>수수료에 깎이지 않게.</h1>
       <p class="lede">{esc(hero_lede)}</p>
       {hero_stage}

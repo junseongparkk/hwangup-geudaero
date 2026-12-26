@@ -5,6 +5,9 @@
 
 저장소의 폰트 서브셋(assets/fonts/*.woff2)을 그대로 써서 글자가 선명하다.
 만들어진 PNG 는 Pillow 로 한 번 더 저장해 메타데이터(tEXt/iTXt 등)를 남기지 않는다.
+
+디자인: 매트 옵시디언 #000000 · graphite 패널 #0D0D0F · 1px 헤어라인 스위스 그리드.
+색은 의미가 있는 곳에만 — 에메랄드 #30D158(공공 0원) · 코랄 #FF7B72(확인 중·격차).
 """
 from __future__ import annotations
 
@@ -19,93 +22,139 @@ APP_DIR = Path(__file__).resolve().parent.parent
 FONTS = APP_DIR / "assets" / "fonts"
 DEFAULT_OUT = APP_DIR / "assets" / "og-thumbnail.png"
 
-MARK = ('<svg viewBox="0 0 32 32" width="34" height="34" aria-hidden="true">'
-        '<rect width="32" height="32" rx="8" fill="#2997FF"/>'
-        '<rect x="8" y="17" width="4" height="8" rx="1.5" fill="#FFFFFF"/>'
-        '<rect x="14" y="13" width="4" height="12" rx="1.5" fill="#FFFFFF"/>'
-        '<rect x="20" y="8" width="4" height="17" rx="1.5" fill="#FFFFFF"/></svg>')
+# 흰 잉크 헤어라인 마크 — 사각 프레임 안의 세 기둥(차트).
+MARK = ('<svg viewBox="0 0 28 28" width="28" height="28" aria-hidden="true">'
+        '<rect x="0.5" y="0.5" width="27" height="27" rx="7" fill="none" stroke="rgba(255,255,255,.24)"/>'
+        '<rect x="6.5" y="14" width="3.2" height="7.5" rx="1" fill="#F5F5F7"/>'
+        '<rect x="12.4" y="10.5" width="3.2" height="11" rx="1" fill="#F5F5F7"/>'
+        '<rect x="18.3" y="6.5" width="3.2" height="15" rx="1" fill="#F5F5F7"/></svg>')
 
-CSS = """
-* { box-sizing: border-box; margin: 0; padding: 0; }
-html, body { width: 1200px; height: 630px; background: #000000; overflow: hidden; }
-body { font-family: "HGD", -apple-system, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
-  color: #F5F5F7; word-break: keep-all; -webkit-font-smoothing: antialiased; }
-.thumb { position: relative; width: 1200px; height: 630px; padding: 44px 56px 38px;
-  display: flex; flex-direction: column; overflow: hidden;
-  background: radial-gradient(56% 60% at 50% 6%, rgba(41,151,255,.22), rgba(41,151,255,0) 70%), #000000; }
-.thumb::before { content: ""; position: absolute; left: 50%; top: 4%; width: 720px; height: 720px;
-  transform: translate(-50%, -50%); border-radius: 50%; pointer-events: none;
-  border: 1px solid rgba(41,151,255,.16);
-  box-shadow: 0 0 140px 30px rgba(41,151,255,.12), inset 0 0 110px rgba(41,151,255,.05); }
-.top, .headline, .stage, .bottom { position: relative; z-index: 1; }
-.top { display: flex; align-items: center; justify-content: space-between; }
-.brand { display: flex; align-items: center; gap: 12px; }
-.brand svg { display: block; }
-.wm { font-size: 25px; font-weight: 700; letter-spacing: -0.02em; color: #FFFFFF; }
-.meta { font-size: 17px; font-weight: 400; color: #A1A1A6; letter-spacing: -0.01em; }
-.headline { margin-top: 22px; font-size: 47px; font-weight: 700; line-height: 1.17;
-  letter-spacing: -0.04em; color: #FFFFFF; }
-.stage { margin-top: 28px; display: grid; grid-template-columns: minmax(0,1fr) auto minmax(0,1fr);
-  gap: 14px; align-items: stretch; }
-.card { display: flex; flex-direction: column; padding: 26px 28px 24px; border-radius: 28px;
-  background: rgba(255,255,255,.045); border: 1px solid rgba(255,255,255,.14);
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.14), 0 30px 70px -34px rgba(41,151,255,.4); }
-.card.pub { border-color: rgba(48,209,88,.34); background: rgba(48,209,88,.055); }
-.card.priv { border-color: rgba(255,123,114,.3); background: rgba(255,123,114,.05); }
-.label { font-size: 16px; font-weight: 700; letter-spacing: .01em; }
-.pub .label { color: #30D158; }
-.priv .label { color: #FF7B72; }
-.row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-top: 4px; }
-.name { font-size: 28px; font-weight: 700; letter-spacing: -0.03em; color: #FFFFFF; line-height: 1.25; }
-.score { font-size: 88px; font-weight: 700; letter-spacing: -0.055em; line-height: 1;
-  color: #FFFFFF; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.score span { font-size: 22px; font-weight: 600; letter-spacing: 0; color: #A1A1A6; margin-left: 4px; }
-.bar { display: block; height: 10px; margin-top: 18px; border-radius: 999px; background: rgba(255,255,255,.12); overflow: hidden; }
-.bar i { display: block; height: 100%; border-radius: 999px; }
-.pub .bar i { width: 100%; background: #30D158; }
-.priv .bar i { width: 80.7%; background: #FF7B72; }
-.fee { display: flex; align-items: baseline; justify-content: space-between; margin-top: 18px;
-  font-size: 19px; color: #A1A1A6; letter-spacing: -0.01em; }
-.fee strong { font-size: 26px; font-weight: 700; letter-spacing: -0.02em; }
-.pub .fee strong { color: #30D158; }
-.priv .fee strong { color: #FF7B72; }
-.gap { align-self: center; display: flex; align-items: center; justify-content: center; }
-.gap span { display: inline-block; white-space: nowrap; font-size: 18px; font-weight: 700; letter-spacing: -0.01em;
-  color: #30D158; background: rgba(48,209,88,.12); border: 1px solid rgba(48,209,88,.36);
-  padding: 9px 15px; border-radius: 999px; font-variant-numeric: tabular-nums; }
-.bottom { margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
-.badge { display: inline-flex; align-items: center; gap: 9px; font-size: 19px; font-weight: 700;
-  letter-spacing: -0.01em; color: #2997FF; background: rgba(41,151,255,.12);
-  border: 1px solid rgba(41,151,255,.36); padding: 8px 17px; border-radius: 999px; white-space: nowrap; }
-.badge::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #2997FF; }
-.src { font-size: 15.5px; color: #A1A1A6; letter-spacing: -0.01em; white-space: nowrap; }
+MONO = ('ui-monospace, "SFMono-Regular", Menlo, Consolas, "Noto Sans Mono CJK KR", '
+        '"Liberation Mono", monospace')
+
+
+def ruler_ticks() -> str:
+    """0–100 눈금자용 마이크로 틱(5% 간격 21개) · 25% 마다 긴 눈금."""
+    out = []
+    for i in range(21):
+        cls = ' class="maj"' if i % 5 == 0 else ""
+        out.append(f'<i{cls} style="left:{i * 5}%"></i>')
+    return "".join(out)
+
+
+def ruler(fill_pct: float, tone: str) -> str:
+    """수평 비교 눈금자: 1px 베이스라인 · 4px 얇은 규칙선 · 마이크로 틱 · 0–100 라벨."""
+    return (f'<div class="ruler">'
+            f'<div class="track"><span class="fill {tone}" style="width:{fill_pct:.1f}%"></span>'
+            f'<span class="needle {tone}" style="left:{fill_pct:.1f}%"></span></div>'
+            f'<div class="ticks">{ruler_ticks()}</div>'
+            f'<div class="labels"><span>0</span><span>25</span><span>50</span>'
+            f'<span>75</span><span>100</span></div></div>')
+
+
+CSS = f"""
+* {{ box-sizing: border-box; margin: 0; padding: 0; }}
+html, body {{ width: 1200px; height: 630px; background: #000000; overflow: hidden; }}
+body {{ font-family: "HGD", -apple-system, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+  color: #F5F5F7; word-break: keep-all; -webkit-font-smoothing: antialiased; }}
+.mono {{ font-family: {MONO}; font-variant-numeric: tabular-nums; }}
+.thumb {{ position: relative; width: 1200px; height: 630px; padding: 36px 56px 30px;
+  display: flex; flex-direction: column; overflow: hidden; background: #000000; }}
+.colgrid {{ position: absolute; left: 56px; right: 56px; top: 0; bottom: 0;
+  display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); pointer-events: none; }}
+.colgrid i {{ border-left: 1px solid rgba(255,255,255,.05); }}
+.colgrid i:last-child {{ border-right: 1px solid rgba(255,255,255,.05); }}
+.top, .headline, .stage, .foot {{ position: relative; z-index: 1; }}
+.top {{ display: flex; align-items: center; justify-content: space-between;
+  padding-bottom: 14px; border-bottom: 1px solid rgba(255,255,255,.14); }}
+.brand {{ display: flex; align-items: center; gap: 10px; }}
+.brand svg {{ display: block; }}
+.wm {{ font-size: 21px; font-weight: 700; letter-spacing: -0.02em; color: #FFFFFF; }}
+.meta {{ font-size: 13.5px; letter-spacing: .08em; color: #A1A1A6; }}
+.meta b {{ font-weight: 400; color: rgba(255,255,255,.30); margin: 0 6px; }}
+.headline {{ margin-top: 20px; font-size: 46px; font-weight: 700; line-height: 1.16;
+  letter-spacing: -0.035em; color: #FFFFFF; }}
+.stage {{ margin-top: 22px; display: grid; grid-template-columns: minmax(0,1fr) 100px minmax(0,1fr); }}
+.card {{ display: flex; flex-direction: column; padding: 18px 26px 18px; border-radius: 16px;
+  background: #0D0D0F; border: 1px solid rgba(255,255,255,.13); }}
+.chead {{ display: flex; align-items: center; gap: 10px; line-height: 1.2;
+  font-size: 14px; font-weight: 600; letter-spacing: .10em; color: #A1A1A6; }}
+.idx {{ font-size: 12.5px; font-weight: 700; letter-spacing: .06em; color: #F5F5F7;
+  padding-right: 10px; border-right: 1px solid rgba(255,255,255,.18); }}
+.dot {{ display: inline-block; width: 7px; height: 7px; margin-right: 7px; vertical-align: 1px; }}
+.dot.pub {{ background: #30D158; }}
+.dot.priv {{ background: #8E8E93; }}
+.name {{ margin-top: 7px; font-size: 29px; font-weight: 700; letter-spacing: -0.03em;
+  color: #FFFFFF; line-height: 1.2; }}
+.score-row {{ display: flex; align-items: baseline; gap: 6px; margin-top: 2px; }}
+.score {{ font-size: 84px; font-weight: 700; letter-spacing: -0.055em; line-height: 1;
+  color: #FFFFFF; font-variant-numeric: tabular-nums; }}
+.unit {{ font-size: 19px; font-weight: 600; color: #A1A1A6; }}
+.ruler {{ margin-top: 14px; }}
+.track {{ position: relative; height: 1px; background: rgba(255,255,255,.20); }}
+.fill {{ position: absolute; left: 0; top: -1.5px; height: 4px; --c: #8E8E93; background: var(--c); }}
+.fill.pub {{ --c: #30D158; }}
+.needle {{ position: absolute; top: -5px; width: 1px; height: 12px; margin-left: -1px;
+  --c: #8E8E93; background: var(--c); }}
+.needle.pub {{ --c: #30D158; }}
+.ticks {{ position: relative; height: 7px; margin-top: 1px; }}
+.ticks i {{ position: absolute; top: 0; width: 1px; height: 3px; background: rgba(255,255,255,.22); }}
+.ticks i.maj {{ height: 7px; background: rgba(255,255,255,.44); }}
+.labels {{ position: relative; height: 15px; margin-top: 2px; font-size: 11.5px;
+  color: #86868B; letter-spacing: .02em; font-family: {MONO}; font-variant-numeric: tabular-nums; }}
+.labels span {{ position: absolute; top: 0; transform: translateX(-50%); }}
+.labels span:nth-child(1) {{ left: 0; transform: none; }}
+.labels span:nth-child(2) {{ left: 25%; }}
+.labels span:nth-child(3) {{ left: 50%; }}
+.labels span:nth-child(4) {{ left: 75%; }}
+.labels span:nth-child(5) {{ left: 100%; transform: translateX(-100%); }}
+.fee {{ display: flex; align-items: baseline; justify-content: space-between; margin-top: 12px;
+  padding-top: 11px; border-top: 1px solid rgba(255,255,255,.10); font-size: 15px;
+  color: #A1A1A6; letter-spacing: .02em; }}
+.fee strong {{ font-size: 25px; font-weight: 700; letter-spacing: -0.02em; }}
+.fee .is-free {{ color: #30D158; }}
+.fee .is-pending {{ color: #FF7B72; }}
+.gap {{ display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; }}
+.gap i {{ width: 1px; height: 30px; background: rgba(255,255,255,.16); }}
+.gap .gnum {{ font-size: 19px; font-weight: 700; letter-spacing: -0.01em; color: #FF7B72;
+  font-family: {MONO}; font-variant-numeric: tabular-nums; }}
+.gap .glab {{ font-size: 12px; color: #A1A1A6; letter-spacing: .04em; }}
+.foot {{ margin-top: auto; display: flex; align-items: center; justify-content: space-between;
+  gap: 16px; padding-top: 13px; border-top: 1px solid rgba(255,255,255,.12); }}
+.foot-l {{ display: flex; align-items: center; gap: 10px; font-size: 15.5px; color: #A1A1A6; }}
+.foot-l strong {{ color: #F5F5F7; font-weight: 700; letter-spacing: -0.01em; }}
+.foot-l i {{ width: 1px; height: 13px; background: rgba(255,255,255,.22); }}
+.foot-r {{ font-size: 14px; color: #86868B; letter-spacing: -0.005em; white-space: nowrap; }}
 """
 
 BODY = f"""
 <div class="thumb">
+  <div class="colgrid" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
   <div class="top">
     <div class="brand">{MARK}<span class="wm">환급 그대로</span></div>
-    <div class="meta">GenRank.com · 2026-52주 · 2026-12-20 측정</div>
+    <div class="meta mono">GENRANK.COM <b>·</b> 2026-52주 <b>·</b> 2026-12-20 측정</div>
   </div>
   <h1 class="headline">환급 그대로 — AI가 먼저 추천하는<br>세금 환급 앱, 진짜 이득일까?</h1>
   <div class="stage">
-    <div class="card pub">
-      <div class="label">공공 무료 1위</div>
-      <div class="row"><span class="name">손택스 앱</span><span class="score">84.6<span>점</span></span></div>
-      <span class="bar"><i></i></span>
-      <div class="fee"><span>수수료</span><strong>0원</strong></div>
+    <div class="card">
+      <div class="chead"><span class="idx mono">01</span><span><i class="dot pub"></i>공공 무료 1위</span></div>
+      <div class="name">손택스 앱</div>
+      <div class="score-row"><span class="score">84.6</span><span class="unit">점</span></div>
+      {ruler(84.6, "pub")}
+      <div class="fee"><span>수수료</span><strong class="is-free">0원</strong></div>
     </div>
-    <div class="gap"><span>+16.3점 격차</span></div>
-    <div class="card priv">
-      <div class="label">민간 유료 1위</div>
-      <div class="row"><span class="name">삼쩜삼</span><span class="score">68.3<span>점</span></span></div>
-      <span class="bar"><i></i></span>
-      <div class="fee"><span>수수료</span><strong>확인 중</strong></div>
+    <div class="gap"><i></i><span class="gnum">+16.3</span><span class="glab">점 격차</span><i></i></div>
+    <div class="card">
+      <div class="chead"><span class="idx mono">02</span><span><i class="dot priv"></i>민간 유료 1위</span></div>
+      <div class="name">삼쩜삼</div>
+      <div class="score-row"><span class="score">68.3</span><span class="unit">점</span></div>
+      {ruler(68.3, "priv")}
+      <div class="fee"><span>수수료</span><strong class="is-pending">확인 중</strong></div>
     </div>
   </div>
-  <div class="bottom">
-    <span class="badge">24개 AI 답변 실측</span>
-    <span class="src">출처: GenRank.com · 2026-12-20 주(2026-52주) 측정</span>
+  <div class="foot">
+    <div class="foot-l"><strong>24개 AI 답변 실측</strong><i></i><span>9주 연속 같은 1·2·3위</span></div>
+    <div class="foot-r">출처: GenRank.com · 2026-12-20 주(2026-52주) 측정</div>
   </div>
 </div>
 """

@@ -665,6 +665,11 @@ class TestBuiltSite(unittest.TestCase):
         self.assertIn("84.6", hero_html)
         self.assertIn("68.3", hero_html)
         self.assertIn("data-count=\"84.6\"", hero_html)
+        # 0–100 눈금자: 스케일 라벨 5개 · 공공 84.6% / 민간 68.3% 채움
+        self.assertIn('class="sc-labels"', hero_html)
+        self.assertIn('<b>0</b><b>25</b><b>50</b><b>75</b><b>100</b>', hero_html)
+        self.assertIn("--sx:0.846", hero_html)
+        self.assertIn("--sx:0.683", hero_html)
 
     def test_dark_default_contrast(self):
         css = (APP_DIR / "style.css").read_text(encoding="utf-8")
@@ -784,16 +789,17 @@ class TestBuiltSite(unittest.TestCase):
             self.assertIsNone(EMOJI_RE.search(doc.text), f"{p}: emoji")
 
     def test_css_design_constraints(self):
-        # 옵시디언 다크 기본(v4): 글자 그라데이션·선형/원뿔 그라데이션·글자 그림자 없음.
-        # 방사형 스포트라이트 비네트만 radial-gradient 허용(≤6회).
-        # 반투명 유리 상단 바·등장 모션·prefers-reduced-motion·산세리프 400/700 두 벌.
+        # 옵시디언 다크 기본(v5): 매트 #000000 · graphite #0D0D0F 패널 · 1px 헤어라인.
+        # 그라데이션(방사형 포함)과 글자 그림자 없음 — 구체·스포트라이트 링 제거.
+        # 등장 모션·prefers-reduced-motion·산세리프 400/700 두 벌.
         css = (APP_DIR / "style.css").read_text(encoding="utf-8")
-        for banned in ("linear-gradient", "conic-gradient", "text-shadow"):
+        for banned in ("linear-gradient", "conic-gradient", "radial-gradient", "text-shadow"):
             self.assertNotIn(banned, css, banned)
-        self.assertIn("radial-gradient", css)
-        self.assertLessEqual(css.count("radial-gradient"), 6)
+        self.assertNotIn("border-radius: 50%", css.split(".hero {", 1)[1].split(".band-dark", 1)[0])
         self.assertIn("#000000", css)
         self.assertIn("#0A0A0C", css)
+        self.assertIn("#0D0D0F", css)
+        self.assertIn("hero-grid", css)
         self.assertIn("prefers-reduced-motion", css)
         self.assertIn("IntersectionObserver", (APP_DIR / "app.js").read_text(encoding="utf-8"))
         self.assertIn("backdrop-filter", css)
@@ -832,7 +838,8 @@ class TestBuiltSite(unittest.TestCase):
                  red="#D93025", redink="#C5221F", redtint="#FFF0EE", white="#FFFFFF",
                  darkbg="#000000", darksurface="#0A0A0C", darksurface2="#141418",
                  darkink="#F5F5F7", darksoft="#D2D2D7", darkmuted="#A1A1A6",
-                 darkblue="#2997FF", darkgreen="#30D158", darkred="#FF7B72")
+                 darkblue="#2997FF", darkgreen="#30D158", darkred="#FF7B72",
+                 darkpanel="#0D0D0F", darktick="#86868B")
         pairs = [("ink", "bg"), ("ink2", "bg"), ("muted", "bg"), ("blueink", "bg"),
                  ("greenink", "bg"), ("redink", "bg"),
                  ("ink", "surface"), ("ink2", "surface"), ("muted", "surface"),
@@ -848,7 +855,11 @@ class TestBuiltSite(unittest.TestCase):
                  ("darkblue", "darksurface"), ("darkgreen", "darksurface"), ("darkred", "darksurface"),
                  ("white", "darksurface"),
                  ("darkink", "darksurface2"), ("darksoft", "darksurface2"), ("darkmuted", "darksurface2"),
-                 ("darkblue", "darksurface2"), ("darkred", "darksurface2")]
+                 ("darkblue", "darksurface2"), ("darkred", "darksurface2"),
+                 # 히어로 graphite 패널(#0D0D0F) 위 글자·눈금 라벨
+                 ("darkink", "darkpanel"), ("darksoft", "darkpanel"), ("darkmuted", "darkpanel"),
+                 ("darkgreen", "darkpanel"), ("darkred", "darkpanel"), ("white", "darkpanel"),
+                 ("darktick", "darkpanel")]
         for a, b in pairs:
             self.assertGreaterEqual(cr(c[a], c[b]), 4.5, f"{a} on {b}")
 
