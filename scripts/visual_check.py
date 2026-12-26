@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
-"""Playwright 레이아웃·시각 점검 — 폭 7종 가로 넘침 0, 겹치는 글자 0, 계산기 동작, 스크린샷 저장.
+"""Playwright 레이아웃·시각·스크롤 모션 점검 — 폭 7종 가로 넘침 0, 겹치는 글자 0, 계산기 동작 100%, 모션 확인, 스크린샷.
 
     python3 scripts/visual_check.py
-    python3 scripts/visual_check.py --screenshots-only   # 대표 스크린샷만 다시 찍기
+    python3 scripts/visual_check.py --skip-matrix --no-shots   # 계산기·모션만 빠르게
 
 - app/ 폴더를 로컬 HTTP 로 띄워(상대 경로·폰트 로딩을 실제와 같게) 검사한다.
+- 스크린샷은 페이지를 끝까지 훑어 등장 모션·카운트업·막대 성장을 모두 끝낸 '드러난 상태'에서 찍는다.
+- 모션은 `prefers-reduced-motion: reduce` 와 JS 없는 HTML 을 해치지 않는 방식(app.js 가 html.js 를 붙일 때만)이다.
 - 결과: screenshots/visual_report.json, screenshots/*.png
-- 넘침·겹침·콘솔 오류·동작 불일치가 하나라도 있으면 종료 코드 1.
+- 넘침·겹침·콘솔 오류·동작·모션 불일치가 하나라도 있으면 종료 코드 1.
 """
 from __future__ import annotations
 
@@ -17,6 +19,7 @@ import json
 import socketserver
 import sys
 import threading
+import time
 from pathlib import Path
 
 # pip install playwright && playwright install chromium 필요
@@ -74,6 +77,8 @@ OVERLAP_JS = r"""
     if (!el) continue;
     if (el.closest('script, style, noscript, [aria-hidden="true"], details:not([open]), .sr-only')) continue;
     if (el.classList && el.classList.contains('skip')) continue;
+    // 아직 등장 전(스크롤 전)이라 일부러 숨겨 둔 글자는 화면에 보이지 않는다
+    if (el.closest('[data-reveal]:not(.is-in)')) continue;
     const cs = getComputedStyle(el);
     if (cs.display === 'none' || cs.visibility === 'hidden' || parseFloat(cs.opacity) === 0) continue;
     const range = document.createRange();
@@ -111,6 +116,25 @@ OVERLAP_JS = r"""
 }
 """
 
+# 페이지를 위→아래로 훑어 IntersectionObserver 등장을 모두 발동시키고 맨 위로 돌아온다.
+REVEAL_SCROLL_JS = r"""
+async () => {
+  const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+  const h = document.documentElement.scrollHeight;
+  const vh = window.innerHeight;
+  const step = Math.max(220, Math.floor(vh * 0.72));
+  for (let y = 0; y < h; y += step) {
+    window.scrollTo({ top: y, behavior: 'instant' });
+    await sleep(70);
+  }
+  window.scrollTo({ top: h, behavior: 'instant' });
+  await sleep(200);
+  window.scrollTo({ top: 0, behavior: 'instant' });
+  await sleep(140);
+  return document.querySelectorAll('[data-reveal]').length;
+}
+"""
+
 
 class QuietHandler(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *args, **kwargs):
@@ -134,6 +158,30 @@ def discover_pages() -> list[str]:
     return pages
 
 
+def stable_text(page, selector: str, timeout: float = 2500.0) -> str:
+    """부드럽게 굴러가는 숫자(rAF 트윈)가 멈춘 뒤의 글자를 읽는다 — 같은 값 3번 연속이면 완료."""
+    deadline = time.time() + timeout / 1000.0
+    prev2 = prev = None
+    cur = page.inner_text(selector)
+    while time.time() < deadline:
+        cur = page.inner_text(selector)
+        if cur == prev == prev2:
+            return cur
+        prev2, prev = prev, cur
+        page.wait_for_timeout(70)
+    return cur
+
+
+def reveal_whole_page(page) -> None:
+    """등장 모션·카운트업·막대 성장을 페이지 전체에서 끝낸 상태로 만든다(scroll-behavior: smooth 무시하고 즉시 이동)."""
+    page.evaluate(REVEAL_SCROLL_JS)
+    try:
+        page.wait_for_function("document.querySelectorAll('[data-reveal]:not(.is-in)').length === 0", timeout=4000)
+    except Exception:
+        pass
+    page.wait_for_timeout(1750)
+
+
 def run_visual(do_matrix=True, do_shots=True) -> dict:
     SHOT_DIR.mkdir(parents=True, exist_ok=True)
     pages = discover_pages()
@@ -143,7 +191,7 @@ def run_visual(do_matrix=True, do_shots=True) -> dict:
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     base = f"http://127.0.0.1:{port}/"
     report = {"pages": pages, "widths": WIDTHS, "overflow": [], "overlaps": [], "console_errors": [],
-              "interactions": {}, "screenshots": [], "pass": True}
+              "interactions": {}, "motion": {}, "screenshots": [], "pass": True}
 
     with sync_playwright() as p:
         browser = p.chromium.launch()
@@ -152,6 +200,7 @@ def run_visual(do_matrix=True, do_shots=True) -> dict:
             page = browser.new_page()
             errs = []
             page.on("console", lambda m: errs.append(m.text) if m.type == "error" else None)
+            page.on("pageerror", lambda e: errs.append("pageerror: " + str(e)))
             for w in WIDTHS:
                 page.set_viewport_size({"width": w, "height": MOBILE_H if w < 700 else DESKTOP_H})
                 for path in pages:
@@ -171,37 +220,38 @@ def run_visual(do_matrix=True, do_shots=True) -> dict:
                         report["console_errors"].append({"path": path, "width": w, "errors": errs[:5]})
             page.close()
 
-        # ---------------- 계산기·필터 동작 ----------------
+        # ---------------- 계산기·필터 동작 (부드러운 숫자 트윈이 멈춘 뒤 읽는다) ----------------
         page = browser.new_page(viewport={"width": 390, "height": MOBILE_H})
         errs = []
         page.on("console", lambda m: errs.append(m.text) if m.type == "error" else None)
+        page.on("pageerror", lambda e: errs.append("pageerror: " + str(e)))
         page.goto(base + "index.html", wait_until="load")
         page.evaluate("document.fonts.ready")
         inter = {}
-        inter["initial_whole"] = page.inner_text("#result-whole")
-        inter["initial_fee_line"] = page.inner_text("#result-fee-line")
+        inter["initial_whole"] = stable_text(page, "#result-whole")
+        inter["initial_fee_line"] = stable_text(page, "#result-fee-line")
         page.fill("#amount", "500000")
-        inter["after_amount_whole"] = page.inner_text("#result-whole")
+        inter["after_amount_whole"] = stable_text(page, "#result-whole")
         page.select_option("#app-select", "sontax-app")
-        inter["sontax_fee_line"] = page.inner_text("#result-fee-line")
+        inter["sontax_fee_line"] = stable_text(page, "#result-fee-line")
         inter["sontax_hypo_hidden"] = page.evaluate("document.getElementById('hypo-box').hidden")
         page.select_option("#app-select", "samjjomsam")
         page.fill("#hypo-rate", "10")
-        inter["hypo_fee_line"] = page.inner_text("#result-fee-line")
-        inter["hypo_net"] = page.inner_text("#result-net")
+        inter["hypo_fee_line"] = stable_text(page, "#result-fee-line")
+        inter["hypo_net"] = stable_text(page, "#result-net")
         page.click("#hypo-clear")
-        inter["cleared_fee_line"] = page.inner_text("#result-fee-line")
+        inter["cleared_fee_line"] = stable_text(page, "#result-fee-line")
         # 앱 알약 버튼 · 금액 빠른 선택 · 슬라이더
         page.click('.app-pill[data-app="sontax-app"]')
-        inter["pill_sontax_fee_line"] = page.inner_text("#result-fee-line")
+        inter["pill_sontax_fee_line"] = stable_text(page, "#result-fee-line")
         inter["pill_sontax_select"] = page.eval_on_selector("#app-select", "el => el.value")
         inter["pill_sontax_pressed"] = page.get_attribute('.app-pill[data-app="sontax-app"]', "aria-pressed")
         page.click('.app-pill[data-app="samjjomsam"]')
         inter["pill_sam_select"] = page.eval_on_selector("#app-select", "el => el.value")
         page.click('.q-amt[data-amount="1000000"]')
-        inter["quick_whole"] = page.inner_text("#result-whole")
+        inter["quick_whole"] = stable_text(page, "#result-whole")
         page.evaluate("() => { const r = document.getElementById('amount-range'); r.value = '700000'; r.dispatchEvent(new Event('input', {bubbles:true})); }")
-        inter["slider_whole"] = page.inner_text("#result-whole")
+        inter["slider_whole"] = stable_text(page, "#result-whole")
         inter["slider_amount"] = page.input_value("#amount")
         # 필터
         page.click('.filter .chip[data-filter="private"]')
@@ -233,27 +283,127 @@ def run_visual(do_matrix=True, do_shots=True) -> dict:
         }
         report["interaction_checks"] = checks
 
-        # ---------------- 대표 스크린샷 ----------------
+        # ---------------- 스크롤 모션 점검 ----------------
+        mpage = browser.new_page(viewport={"width": 1280, "height": DESKTOP_H})
+        merrs = []
+        mpage.on("console", lambda m: merrs.append(m.text) if m.type == "error" else None)
+        mpage.on("pageerror", lambda e: merrs.append("pageerror: " + str(e)))
+        mpage.goto(base + "index.html", wait_until="load")
+        mpage.evaluate("document.fonts.ready")
+        mpage.wait_for_timeout(220)
+        motion = {}
+        motion["nav_starts_light"] = not mpage.evaluate("document.querySelector('.masthead').classList.contains('is-dark')")
+        mpage.evaluate(REVEAL_SCROLL_JS)
+        try:
+            mpage.wait_for_function("document.querySelectorAll('[data-reveal]:not(.is-in)').length === 0", timeout=4000)
+        except Exception:
+            pass
+        mpage.wait_for_timeout(1750)
+        motion["reveal_total"] = mpage.evaluate("document.querySelectorAll('[data-reveal]').length")
+        motion["reveal_done"] = mpage.evaluate("document.querySelectorAll('[data-reveal].is-in').length")
+        motion["count_total"] = mpage.evaluate("document.querySelectorAll('[data-count]').length")
+        motion["count_done"] = mpage.evaluate("document.querySelectorAll('[data-count][data-counted=\"1\"]').length")
+        motion["hero_stat_final"] = mpage.evaluate("(document.querySelector('.hero .hf-num') || {textContent:''}).textContent.trim()")
+        # 문서 중간에서 2px 진행선이 문서 비율만큼 자란다
+        mpage.evaluate("() => { const h = document.documentElement.scrollHeight - window.innerHeight; window.scrollTo({ top: Math.round(h * 0.5), behavior: 'instant' }); }")
+        mpage.wait_for_timeout(220)
+        motion["progress_scale"] = mpage.evaluate("(() => { const t = getComputedStyle(document.querySelector('.scroll-progress')).transform; const m = new DOMMatrixReadOnly(t === 'none' ? undefined : t); return Math.round(m.a * 1000) / 1000; })()")
+        # 히어로 패럴랙스(스크롤 연동 이동·축소·페이드)
+        mpage.evaluate("window.scrollTo({ top: 320, behavior: 'instant' })")
+        mpage.wait_for_timeout(180)
+        motion["hero_parallax_opacity"] = mpage.evaluate("parseFloat(document.querySelector('[data-hero-copy]').style.opacity || '1')")
+        motion["hero_parallax_transform"] = mpage.evaluate("document.querySelector('[data-hero-copy]').style.transform || ''")
+        # 스토리 왼쪽 제목이 스크롤 중 상단에 붙어 있다
+        mpage.evaluate("() => { const el = document.querySelector('#story'); const top = el.getBoundingClientRect().top + window.pageYOffset; window.scrollTo({ top: top + 260, behavior: 'instant' }); }")
+        mpage.wait_for_timeout(200)
+        motion["sticky_story_top"] = mpage.evaluate("Math.round(document.querySelector('.story-head').getBoundingClientRect().top)")
+        # 다크 밴드가 내비게이션 아래에 들어오면 내비게이션이 어두워진다
+        mpage.evaluate("() => { const el = document.querySelector('.band-dark'); const top = el.getBoundingClientRect().top + window.pageYOffset; window.scrollTo({ top: top + 6, behavior: 'instant' }); }")
+        mpage.wait_for_timeout(420)
+        motion["nav_dark_over_obsidian"] = mpage.evaluate("document.querySelector('.masthead').classList.contains('is-dark')")
+        mpage.evaluate("window.scrollTo({ top: 0, behavior: 'instant' })")
+        mpage.wait_for_timeout(420)
+        motion["nav_light_again"] = not mpage.evaluate("document.querySelector('.masthead').classList.contains('is-dark')")
+        hits = mpage.evaluate(OVERLAP_JS)
+        motion["revealed_overlap_hits"] = len(hits)
+        motion["console_errors"] = merrs
+        report["motion"] = motion
+        mpage.close()
+
+        # prefers-reduced-motion: reduce 에서는 모든 내용이 처음부터 보이고 숫자는 최종값 그대로
+        rpage = browser.new_page(viewport={"width": 1280, "height": DESKTOP_H}, reduced_motion="reduce")
+        rpage.goto(base + "index.html", wait_until="load")
+        rpage.evaluate("document.fonts.ready")
+        rpage.wait_for_timeout(320)
+        motion["reduce_reveal_opacity"] = rpage.evaluate("getComputedStyle(document.querySelector('.insight-head')).opacity")
+        motion["reduce_hero_num"] = rpage.evaluate("document.querySelector('.hero .hf-num').textContent.trim()")
+        motion["reduce_bar_transform"] = rpage.evaluate("getComputedStyle(document.querySelector('#rank-ledger .ledger-row:nth-child(2) .l-bar-fill')).transform")
+        rpage.close()
+
+        # JS 없이도 HTML 이 그대로 읽힌다(등장 모션은 html.js 가 있을 때만)
+        nctx = browser.new_context(java_script_enabled=False, viewport={"width": 1280, "height": DESKTOP_H})
+        npage = nctx.new_page()
+        npage.goto(base + "index.html", wait_until="load")
+        npage.wait_for_timeout(200)
+        motion["nojs_reveal_opacity"] = npage.evaluate("getComputedStyle(document.querySelector('.insight-head')).opacity")
+        motion["nojs_text_ok"] = npage.evaluate("document.body.innerText.includes('84.6') && document.body.innerText.includes('300,000') && document.body.innerText.includes('68.3')")
+        nctx.close()
+        report["motion"] = motion
+
+        motion_checks = {
+            "nav_starts_light": motion["nav_starts_light"] is True,
+            "reveal_all_in": motion["reveal_total"] > 0 and motion["reveal_done"] == motion["reveal_total"],
+            "count_up_done": motion["count_total"] > 0 and motion["count_done"] == motion["count_total"],
+            "hero_stat_final": motion["hero_stat_final"] == "84.6",
+            "hero_parallax": motion["hero_parallax_opacity"] < 0.95 and "scale(" in motion["hero_parallax_transform"],
+            "sticky_head_pinned": abs(motion["sticky_story_top"] - 92) <= 3,
+            "progress_hairline": isinstance(motion["progress_scale"], (int, float)) and motion["progress_scale"] > 0.2,
+            "nav_dark_over_obsidian": motion["nav_dark_over_obsidian"] is True,
+            "nav_light_again": motion["nav_light_again"] is True,
+            "revealed_overlap_zero_1280": motion["revealed_overlap_hits"] == 0,
+            "reduced_motion_respected": (motion["reduce_reveal_opacity"] == "1" and motion["reduce_hero_num"] == "84.6"
+                                         and abs(float(str(motion["reduce_bar_transform"]).split("(")[1].split(",")[0]) - 0.807) < 0.02),
+            "nojs_stays_readable": motion["nojs_reveal_opacity"] == "1" and motion["nojs_text_ok"] is True,
+            "no_motion_console_errors": not merrs,
+        }
+        report["motion_checks"] = motion_checks
+
+        # ---------------- 대표 스크린샷 (드러난 상태) ----------------
         if do_shots:
             shots = [
-                ("index.html", 1280, DESKTOP_H, "desktop-home-1280.png", True),
-                ("index.html", 390, MOBILE_H, "mobile-home-390.png", True),
-                ("index.html", 320, MOBILE_H, "mobile-home-320.png", True),
-                ("q/finance-tax-best-general.html", 390, MOBILE_H, "mobile-question-390.png", True),
-                ("q/finance-tax-best-general.html", 1280, DESKTOP_H, "desktop-question-1280.png", False),
-                ("app/samjjomsam.html", 390, MOBILE_H, "mobile-app-390.png", True),
-                ("app/sontax-app.html", 1280, DESKTOP_H, "desktop-app-1280.png", False),
-                ("c/software-finance-tax.html", 1280, DESKTOP_H, "desktop-category-1280.png", True),
-                ("c/software-finance-tax.html", 390, MOBILE_H, "mobile-category-390.png", True),
-                ("fees.html", 1280, DESKTOP_H, "desktop-fees-1280.png", True),
-                ("fees.html", 390, MOBILE_H, "mobile-fees-390.png", True),
-                ("about.html", 1280, DESKTOP_H, "desktop-about-1280.png", False),
+                ("index.html", 1280, DESKTOP_H, "desktop-home-1280.png", True, None),
+                ("index.html", 390, MOBILE_H, "mobile-home-390.png", True, None),
+                ("index.html", 320, MOBILE_H, "mobile-home-320.png", True, None),
+                ("q/finance-tax-best-general.html", 390, MOBILE_H, "mobile-question-390.png", True, None),
+                ("q/finance-tax-best-general.html", 1280, DESKTOP_H, "desktop-question-1280.png", False, None),
+                ("app/samjjomsam.html", 390, MOBILE_H, "mobile-app-390.png", True, None),
+                ("app/sontax-app.html", 1280, DESKTOP_H, "desktop-app-1280.png", False, None),
+                ("c/software-finance-tax.html", 1280, DESKTOP_H, "desktop-category-1280.png", True, None),
+                ("c/software-finance-tax.html", 390, MOBILE_H, "mobile-category-390.png", True, None),
+                ("fees.html", 1280, DESKTOP_H, "desktop-fees-1280.png", True, None),
+                ("fees.html", 390, MOBILE_H, "mobile-fees-390.png", True, None),
+                ("about.html", 1280, DESKTOP_H, "desktop-about-1280.png", False, None),
+                # 스크롤로 드러난 밴드 단면 (검사용)
+                ("index.html", 1280, DESKTOP_H, "desktop-home-insight-1280.png", False, "#insight"),
+                ("index.html", 1280, DESKTOP_H, "desktop-home-simulator-1280.png", False, "#simulator"),
+                ("index.html", 1280, DESKTOP_H, "desktop-home-story-1280.png", False, "#story"),
+                ("index.html", 1280, DESKTOP_H, "desktop-home-ranking-1280.png", False, "#ranking"),
+                ("index.html", 390, MOBILE_H, "mobile-home-insight-390.png", False, "#insight"),
+                ("q/finance-tax-best-general.html", 1280, DESKTOP_H, "desktop-question-dark-1280.png", False, ".q-facts"),
+                ("app/samjjomsam.html", 1280, DESKTOP_H, "desktop-app-fee-1280.png", False, ".fee-band"),
             ]
-            for path, w, h, fname, full in shots:
+            for path, w, h, fname, full, selector in shots:
                 pg = browser.new_page(viewport={"width": w, "height": h})
                 pg.goto(base + path, wait_until="load")
                 pg.evaluate("document.fonts.ready")
                 pg.wait_for_timeout(120)
+                reveal_whole_page(pg)
+                if selector:
+                    pg.evaluate("(sel) => { const el = document.querySelector(sel); if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.pageYOffset - 58, behavior: 'instant' }); }", selector)
+                    pg.wait_for_timeout(320)
+                else:
+                    pg.evaluate("window.scrollTo({ top: 0, behavior: 'instant' })")
+                    pg.wait_for_timeout(220)
                 pg.screenshot(path=str(SHOT_DIR / fname), full_page=full)
                 report["screenshots"].append(fname)
                 pg.close()
@@ -262,21 +412,24 @@ def run_visual(do_matrix=True, do_shots=True) -> dict:
     srv.shutdown()
 
     report["pass"] = bool(not report["overflow"] and not report["overlaps"] and not report["console_errors"]
-                          and all(report.get("interaction_checks", {}).values()))
+                          and all(report.get("interaction_checks", {}).values())
+                          and all(report.get("motion_checks", {}).values()))
     (SHOT_DIR / "visual_report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     return report
 
 
 def main():
-    ap = argparse.ArgumentParser(description="Playwright 시각·레이아웃 점검")
+    ap = argparse.ArgumentParser(description="Playwright 시각·레이아웃·모션 점검")
     ap.add_argument("--skip-matrix", action="store_true", help="폭 매트릭스(넘침·겹침)를 건너뜀")
     ap.add_argument("--no-shots", action="store_true", help="스크린샷을 저장하지 않음")
     args = ap.parse_args()
     rep = run_visual(do_matrix=not args.skip_matrix, do_shots=not args.no_shots)
-    print(f"pages: {len(rep['pages'])} · widths: {rep['widths']}")
+    print(f"pages: {len(rep['pages'])} · widths: {len(rep['widths'])}")
     print(f"overflow findings: {len(rep['overflow'])} · overlap findings: {len(rep['overlaps'])} · console errors: {len(rep['console_errors'])}")
     for key, ok in rep.get("interaction_checks", {}).items():
         print(f"  [{'OK' if ok else 'FAIL'}] {key}")
+    for key, ok in rep.get("motion_checks", {}).items():
+        print(f"  [{'OK' if ok else 'FAIL'}] motion:{key}")
     if rep["overflow"]:
         for item in rep["overflow"][:6]:
             print("  OVERFLOW", item["path"], item["width"], item["scrollWidth"], ">", item["innerWidth"], item["offenders"][:2])

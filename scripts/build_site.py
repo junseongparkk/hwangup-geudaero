@@ -4,7 +4,9 @@
     python3 scripts/build_site.py            # data/index.json 의 latest 주로 빌드
     python3 scripts/build_site.py --out /tmp/x --no-og --no-fonts   # 테스트용
 
-JS 없이 첫 HTML 에 핵심 숫자·문장이 들어간다. 모든 내부 링크는 상대 경로(GitHub Pages 프로젝트 주소 호환).
+JS 없이 첫 HTML 에 핵심 숫자·문장이 들어간다(모션·카운트업은 app.js 가 html.js 일 때만). 모든 내부 링크는 상대 경로.
+v3 — Apple 제품 페이지식 스크롤 스토리텔링: 흰 히어로 → 검정 옵시디언 핵심 숫자 밴드 → #F5F5F7 벤토 시뮬레이터
+→ 왼쪽 제목 고정(sticky) 스토리 → 스크롤에 따라 자라나는 가로 막대 순위표. 하위 페이지에도 같은 다크 밴드 리듬.
 """
 from __future__ import annotations
 
@@ -46,11 +48,12 @@ def fmt_weight(w) -> str:
 
 
 # --------------------------------------------------------------------------- 공통 조각
-def source_line(v, url, extra=None) -> str:
+def source_line(v, url, extra=None, dark: bool = False) -> str:
     """데이터 옆에 붙는 출처 줄 — '출처: GenRank.com' 과 측정 주, 원 페이지 링크가 한 줄에."""
     extra_html = "".join(extra or [])
     link_label = "GenRank에서 보기"
-    return (f'<p class="source-line"><span class="source-strong">출처: GenRank.com</span>'
+    cls = "source-line source-line-dark" if dark else "source-line"
+    return (f'<p class="{cls}"><span class="source-strong">출처: GenRank.com</span>'
             f'<span class="sep" aria-hidden="true">·</span><span>{esc(v["week"])} 주({esc(v["week_label"])}) 측정</span>'
             f'<span class="sep" aria-hidden="true">·</span><a href="{esc(url)}" rel="noopener">{link_label}</a>{extra_html}</p>')
 
@@ -77,7 +80,7 @@ def masthead(rel: str, active: str) -> str:
     for key, label, href in NAV:
         cur = ' aria-current="page"' if key == active else ""
         links.append(f'<a href="{rel}{href}"{cur}>{label}</a>')
-    return (f'<header class="masthead"><div class="masthead-in">'
+    return (f'<header class="masthead"><span class="scroll-progress" aria-hidden="true"></span><div class="masthead-in">'
             f'<a class="wordmark" href="{rel}index.html">{WM_MARK}환급 그대로</a>'
             f'<nav aria-label="주요 메뉴">{"".join(links)}</nav></div></header>')
 
@@ -167,7 +170,7 @@ def page_html(v, *, path: str, title: str, desc: str, og: str, body: str, active
 
 
 # --------------------------------------------------------------------------- 원장(순위표) 조각
-def ledger_row(r, rel: str, link_prefix: str = "app/", max_score=None) -> str:
+def ledger_row(r, rel: str, link_prefix: str = "app/", max_score=None, index: int = 0) -> str:
     kind = r.get("kind")
     tag = f'<span class="tag tag-{kind}">{TAG_TEXT[kind]}</span>' if kind in TAG_TEXT else ""
     if r.get("local_slug"):
@@ -186,15 +189,19 @@ def ledger_row(r, rel: str, link_prefix: str = "app/", max_score=None) -> str:
     if not meta_bits and r.get("previous_rank") is not None:
         meta_bits.append("전주와 같은 순위" if r["previous_rank"] == r["rank"] else f'전주 {r["previous_rank"]}위')
     meta_html = f'<span class="l-meta">{" · ".join(meta_bits)}</span>' if meta_bits else ""
+    delay = min(index, 9) * 55
     bar_html = ""
     if r.get("score") is not None and max_score:
         val = float(r["score"])
         pct = round(max(1.5, min(100.0, val / float(max_score) * 100.0)), 1) if val > 0 else 0.0
         bar_html = (f'<span class="l-bar" aria-hidden="true">'
-                    f'<span class="l-bar-fill" style="width:{pct}%"></span></span>')
-    score_html = (f'<span class="l-score">{fmt1(r["score"])}</span>' if r.get("score") is not None
-                  else '<span class="l-score l-score-empty" aria-label="점수 없음">—</span>')
-    return (f'<li class="ledger-row" data-kind="{kind or "none"}">{opener}'
+                    f'<span class="l-bar-fill" style="--sx:{pct / 100:.4f}"></span></span>')
+    if r.get("score") is not None:
+        score_html = (f'<span class="l-score" data-count="{fmt1(r["score"])}" data-decimals="1">'
+                      f'{fmt1(r["score"])}</span>')
+    else:
+        score_html = '<span class="l-score l-score-empty" aria-label="점수 없음">—</span>'
+    return (f'<li class="ledger-row" data-kind="{kind or "none"}" data-reveal style="--reveal-delay:{delay}ms">{opener}'
             f'<span class="l-rank">{r["rank"]}</span>'
             f'<span class="l-main"><span class="l-name">{esc(r["name"])} {tag}</span>'
             f'{meta_html}{bar_html}</span>'
@@ -205,8 +212,8 @@ def ledger_html(rows, rel: str, link_prefix: str = "app/", id: str | None = None
     id_attr = f' id="{id}"' if id else ""
     scores = [float(r["score"]) for r in rows if r.get("score") is not None]
     max_score = max(scores) if scores else None
-    return (f'<ol class="ledger"{id_attr}>'
-            + "".join(ledger_row(r, rel, link_prefix, max_score) for r in rows) + "</ol>")
+    return (f'<ol class="ledger" data-reveal-group{id_attr}>'
+            + "".join(ledger_row(r, rel, link_prefix, max_score, i) for i, r in enumerate(rows)) + "</ol>")
 
 
 def highlight_text(text: str, snippets) -> str:
@@ -237,16 +244,109 @@ def home_body(v) -> tuple[str, str]:
     top = q1["rows"][0] if q1["rows"] else None
     dv = q1["derived"]
     n_pub, n_priv = v["counts"]["public"], v["counts"]["private"]
+    n_ai = len(v["models"])
     seed = v["source"] == "seed"
+    rows = q1["rows"]
 
+    pub_best = [r for r in rows if r.get("kind") == "public" and r.get("score") is not None]
+    priv_best = [r for r in rows if r.get("kind") == "private" and r.get("score") is not None]
+    pub_top = max(pub_best, key=lambda r: r["score"]) if pub_best else None
+    priv_top = max(priv_best, key=lambda r: r["score"]) if priv_best else None
+
+    # ---- 1. 히어로 (흰 캔버스 · 큰 활자) ----
     facts = []
     if top:
+        score_html = (f'<span class="hf-sub">{top["mentions"]}/{top["trials"]}답 · </span>'
+                      f'<span class="hf-num" data-count="{fmt1(top["score"])}" data-decimals="1">{fmt1(top["score"])}</span>'
+                      if top.get("score") is not None else f'<span class="hf-sub">{top["mentions"]}/{top["trials"]}답</span>')
         facts.append('<li><span class="hf-k">AI 1위</span><span class="hf-v">'
-                     f'{esc(top["name"])} <span class="hf-sub">{top["mentions"]}/{top["trials"]}답 · {fmt1(top["score"])}</span></span></li>')
-    facts.append('<li><span class="hf-k">24답 중 수수료를 말한 답</span>'
-                 f'<span class="hf-v">{dv["fee_mentioned"]}개 <span class="hf-sub">/ {dv["total"]}답</span> {seed_chip(seed)}</span></li>')
-    facts.append(f'<li><span class="hf-k">민간 앱 {n_priv}곳 수수료율</span><span class="hf-v">확인 중</span></li>')
+                     f'{esc(top["name"])} {score_html}</span></li>')
+    facts.append(f'<li><span class="hf-k">{dv["total"]}답 중 수수료를 말한 답</span>'
+                 f'<span class="hf-v"><span class="hf-num" data-count="{dv["fee_mentioned"]}">{dv["fee_mentioned"]}</span>개 '
+                 f'<span class="hf-sub">/ {dv["total"]}답</span> {seed_chip(seed)}</span></li>')
+    facts.append(f'<li><span class="hf-k">민간 앱 {n_priv}곳 수수료율</span>'
+                 '<span class="hf-v">확인 중 <span class="hf-sub">공식 약관 원문 확인 전</span></span></li>')
 
+    hero_lede = ("예상 환급액을 넣으면, AI 6곳이 1위로 꼽은 무료 앱으로 받을 때와 "
+                 "수수료가 붙는 민간 앱에 맡길 때의 차이를 계산해 보여 드립니다.")
+
+    hero = f"""<section class="band-full hero" aria-labelledby="hero-title">
+  <div class="band-in hero-in">
+    <div class="hero-copy" data-hero-copy>
+      <p class="overline">GenRank.com · {esc(v["week_label"])} · 세금 환급 조회</p>
+      <h1 id="hero-title">환급금,<br>수수료에 깎이지 않게.</h1>
+      <p class="lede">{esc(hero_lede)}</p>
+      <ul class="hero-facts">{"".join(facts)}</ul>
+    </div>
+    <a class="scroll-cue" href="#insight" aria-label="핵심 숫자로 이동"><span class="scroll-cue-text">스크롤</span><span class="scroll-cue-line" aria-hidden="true"></span></a>
+  </div>
+</section>"""
+
+    # ---- 2. 옵시디언 다크 핵심 숫자 밴드 ----
+    if pub_top and priv_top and pub_top.get("score") is not None and priv_top.get("score") is not None:
+        hi = max(float(pub_top["score"]), float(priv_top["score"])) or 1.0
+        pub_sx = max(0.04, float(pub_top["score"]) / hi)
+        priv_sx = max(0.04, float(priv_top["score"]) / hi)
+        diff = abs(float(pub_top["score"]) - float(priv_top["score"]))
+        same_mentions = (pub_top.get("mentions") is not None and pub_top.get("mentions") == priv_top.get("mentions")
+                         and pub_top.get("trials") == priv_top.get("trials"))
+        versus_note = (f'점수 차 {fmt1(diff)}점. 두 앱 모두 {pub_top["trials"]}답 중 {pub_top["mentions"]}답에 나왔습니다.'
+                       if same_mentions else f'점수 차 {fmt1(diff)}점.')
+        stat_pub = (f'<article class="stat-tile" data-reveal>'
+                    f'<p class="stat-label">공공 무료 1위</p>'
+                    f'<p class="stat-name">{esc(pub_top["name"])}</p>'
+                    f'<p class="stat-num"><span data-count="{fmt1(pub_top["score"])}" data-decimals="1">{fmt1(pub_top["score"])}</span></p>'
+                    f'<p class="stat-sub">AI {n_ai}곳 점수 · {pub_top["mentions"]}/{pub_top["trials"]}답 · 수수료 0원</p>'
+                    f'</article>')
+        stat_priv = (f'<article class="stat-tile" data-reveal style="--reveal-delay:90ms">'
+                     f'<p class="stat-label">민간 유료 1위</p>'
+                     f'<p class="stat-name">{esc(priv_top["name"])}</p>'
+                     f'<p class="stat-num"><span data-count="{fmt1(priv_top["score"])}" data-decimals="1">{fmt1(priv_top["score"])}</span></p>'
+                     f'<p class="stat-sub">AI {n_ai}곳 점수 · {priv_top["mentions"]}/{priv_top["trials"]}답 · 수수료율 확인 중</p>'
+                     f'</article>')
+        stat_zero = (f'<article class="stat-tile stat-tile-zero" data-reveal style="--reveal-delay:180ms">'
+                     f'<p class="stat-label">공공 앱 {n_pub}곳 수수료</p>'
+                     f'<p class="stat-num">0<span class="stat-unit">원</span></p>'
+                     f'<p class="stat-sub">국세청·행정안전부 공개 서비스</p>'
+                     f'</article>')
+        insight_desc = (f'질문 「{q1["text"]}」의 {v["week_label"]} GenRank.com 점수입니다. '
+                        f'공공 무료 1위 {pub_top["name"]} {fmt1(pub_top["score"])}점과 민간 유료 1위 {priv_top["name"]} '
+                        f'{fmt1(priv_top["score"])}점 — {fmt1(diff)}점 차이입니다. '
+                        '민간 앱의 수수료율은 공식 약관에서 원문을 확인하기 전까지 계산하지 않습니다.')
+        insight_body = f"""    <div class="insight-head" data-reveal>
+      <p class="sec-no sec-no-dark">01 · 핵심 숫자</p>
+      <h2 id="insight-title">같은 질문에서<br>무료 1위와 유료 1위.</h2>
+      <p class="sec-desc">{esc(insight_desc)}</p>
+    </div>
+    <div class="insight-stats">{stat_pub}{stat_priv}{stat_zero}</div>
+    <div class="versus" data-reveal style="--reveal-delay:80ms">
+      <div class="versus-row">
+        <span class="v-name">{esc(pub_top["name"])} <span class="tag tag-public">공공</span></span>
+        <span class="v-track" aria-hidden="true"><span class="v-fill v-fill-public" style="--sx:{pub_sx:.3f}"></span></span>
+        <span class="v-score">{fmt1(pub_top["score"])}</span>
+      </div>
+      <div class="versus-row">
+        <span class="v-name">{esc(priv_top["name"])} <span class="tag tag-private">민간</span></span>
+        <span class="v-track" aria-hidden="true"><span class="v-fill v-fill-private" style="--sx:{priv_sx:.3f}"></span></span>
+        <span class="v-score">{fmt1(priv_top["score"])}</span>
+      </div>
+      <p class="versus-note">{esc(versus_note)}</p>
+    </div>
+    <p class="insight-cta" data-reveal><a href="#simulator">내 환급액으로 차이 계산하기 →</a></p>
+    {source_line(v, q1["genrank_url"], dark=True)}"""
+    else:
+        insight_body = f"""    <div class="insight-head" data-reveal>
+      <p class="sec-no sec-no-dark">01 · 핵심 숫자</p>
+      <h2 id="insight-title">같은 질문에서<br>무료 1위와 유료 1위.</h2>
+    </div>
+    {source_line(v, q1["genrank_url"], dark=True)}"""
+    insight_band = f"""<section class="band-full band-dark insight" id="insight" aria-labelledby="insight-title">
+  <div class="band-in insight-in">
+{insight_body}
+  </div>
+</section>"""
+
+    # ---- 시뮬레이터 데이터 ----
     options = []
     default_slug = None
     for b in v["brands"]:
@@ -277,9 +377,6 @@ def home_body(v) -> tuple[str, str]:
         },
     }
 
-    hero_lede = ("예상 환급액을 넣으면, AI 6곳이 1위로 꼽은 무료 앱으로 받을 때와 "
-                 "수수료가 붙는 민간 앱에 맡길 때의 차이를 계산해 보여 드립니다.")
-
     if default_is_public:
         d_fee_line = "수수료 0원 — 그대로 받습니다"
         d_net = "공공기관 공개 서비스입니다."
@@ -302,33 +399,30 @@ def home_body(v) -> tuple[str, str]:
     quick_btns = "".join(
         f'<button type="button" class="q-amt" data-amount="{amt}">{label}</button>' for amt, label in QUICK_AMOUNTS)
 
-    hero = f"""<section class="hero" aria-labelledby="hero-title">
-  <div class="hero-copy">
-    <p class="overline">GenRank.com · {esc(v["week_label"])} · 세금 환급 조회</p>
-    <h1 id="hero-title">환급금,<br>수수료에 깎이지 않게.</h1>
-    <p class="lede">{esc(hero_lede)}</p>
-    <ul class="hero-facts">{"".join(facts)}</ul>
-  </div>
-  <form class="notice" id="calc-form" novalidate aria-label="환급액 계산기">
-    <div class="notice-head">
-      <p class="notice-kicker">환급 통지서 시뮬레이터</p>
-      <p class="notice-no">제 {esc(v["week_label"])}호 · {esc(v["week"])} 측정</p>
-    </div>
-    <div class="sim-grid">
-      <div class="sim-controls">
+    # ---- 3. 벤토 시뮬레이터 밴드 (#F5F5F7) ----
+    form_html = f"""<form class="bento" id="calc-form" novalidate aria-label="환급액 계산기">
+      <div class="bento-bar" data-reveal>
+        <p class="notice-kicker">환급 통지서 시뮬레이터</p>
+        <p class="notice-no">제 {esc(v["week_label"])}호 · {esc(v["week"])} 측정</p>
+      </div>
+      <div class="bento-tile tile-amount" data-reveal style="--reveal-delay:70ms">
         <div class="field field-amount">
-          <label for="amount">예상 환급액</label>
+          <div class="tile-top">
+            <label for="amount" class="tile-label">예상 환급액</label>
+            <p class="help" id="amount-help">숫자만 넣거나 슬라이더를 움직이면 바로 다시 계산됩니다.</p>
+          </div>
           <div class="amount-box">
             <input id="amount" name="amount" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" value="300,000" aria-describedby="amount-help">
             <span class="unit">원</span>
           </div>
           <input class="amount-slider" id="amount-range" type="range" min="0" max="2000000" step="10000" value="300000" aria-label="예상 환급액 조절">
           <div class="amount-quick" role="group" aria-label="금액 빠른 선택">{quick_btns}</div>
-          <p class="help" id="amount-help">숫자만 넣거나 슬라이더를 움직이면 바로 다시 계산됩니다.</p>
         </div>
+      </div>
+      <div class="bento-tile tile-app" data-reveal style="--reveal-delay:140ms">
         <div class="field field-app">
           <div class="app-pick-head">
-            <label for="app-select">내가 쓰려던 앱</label>
+            <label for="app-select" class="tile-label">내가 쓰려던 앱</label>
             <select id="app-select" name="app" aria-label="전체 앱 목록에서 고르기">{"".join(options)}</select>
           </div>
           <div class="app-pills">
@@ -341,36 +435,94 @@ def home_body(v) -> tuple[str, str]:
           </div>
         </div>
       </div>
-      <div class="sim-result">
-        <div class="result-primary">
-          <p class="r-label">그대로 받는 금액 <span class="r-sub">{esc(top["name"]) if top else "손택스 앱"} · 국세청 · 수수료 0원</span></p>
-          <p class="r-amount"><span id="result-whole">300,000</span><span class="won">원</span></p>
-        </div>
-        <hr class="rule">
-        <div class="result-compare" aria-live="polite">
-          <p class="r-label">선택한 앱으로 받으면 — <span id="result-app-name">{esc(default_brand["name"])}</span> <span class="tag tag-{d_kind}" id="result-app-tag">{esc(d_tag)}</span></p>
-          <p class="r-fee {d_fee_cls}" id="result-fee-line">{esc(d_fee_line)}</p>
-          <p class="r-net" id="result-net">{esc(d_net)}</p>
-          <div class="hypo" id="hypo-box"{hypo_hidden}>
-            <label for="hypo-rate">요율을 직접 알고 있다면 (%)</label>
-            <div class="hypo-row">
-              <input id="hypo-rate" type="text" inputmode="decimal" autocomplete="off" placeholder="예: 10">
-              <button type="button" class="btn-mini" id="hypo-clear">지우기</button>
+      <div class="bento-tile tile-result" data-reveal style="--reveal-delay:180ms">
+        <div class="sim-result" id="sim-result">
+          <div class="result-primary">
+            <p class="r-label">그대로 받는 금액 <span class="r-sub">{esc(top["name"]) if top else "손택스 앱"} · 국세청 · 수수료 0원</span></p>
+            <p class="r-amount"><span id="result-whole">300,000</span><span class="won">원</span></p>
+          </div>
+          <hr class="rule">
+          <div class="result-compare" aria-live="polite">
+            <p class="r-label">선택한 앱으로 받으면 — <span id="result-app-name">{esc(default_brand["name"])}</span> <span class="tag tag-{d_kind}" id="result-app-tag">{esc(d_tag)}</span></p>
+            <p class="r-fee {d_fee_cls}" id="result-fee-line">{esc(d_fee_line)}</p>
+            <p class="r-net" id="result-net">{esc(d_net)}</p>
+            <div class="hypo" id="hypo-box"{hypo_hidden}>
+              <label for="hypo-rate">요율을 직접 알고 있다면 (%)</label>
+              <div class="hypo-row">
+                <input id="hypo-rate" type="text" inputmode="decimal" autocomplete="off" placeholder="예: 10">
+                <button type="button" class="btn-mini" id="hypo-clear">지우기</button>
+              </div>
+              <p class="help">직접 입력한 요율은 이 사이트가 확인한 값이 아닙니다. 계산식: 수수료 = 올림(환급액 × 요율).</p>
             </div>
-            <p class="help">직접 입력한 요율은 이 사이트가 확인한 값이 아닙니다. 계산식: 수수료 = 올림(환급액 × 요율).</p>
           </div>
         </div>
       </div>
+      <div class="bento-tile tile-foot" data-reveal style="--reveal-delay:230ms">
+        <div class="notice-actions">
+          <a class="btn btn-primary" href="{CLEAR_GOV_URL}" rel="noopener" target="_blank">국세청 홈택스(손택스)에서 받기</a>
+          <a class="btn btn-quiet" href="c/software-finance-tax.html#apps">앱 10곳 비교하기 →</a>
+        </div>
+        {source_line(v, q1["genrank_url"])}
+      </div>
+    </form>"""
+
+    simulator_band = f"""<section class="band-full band-soft simulator" id="simulator" aria-labelledby="sim-title">
+  <div class="band-in">
+    <div class="section-head section-head-center" data-reveal>
+      <p class="sec-no">02 · 시뮬레이터</p>
+      <h2 id="sim-title">환급액을 넣어 보세요.<br>차이가 바로 보입니다.</h2>
+      <p class="sec-desc">금액을 바꾸거나 앱을 고르면 그대로 받는 금액과 선택한 앱으로 받았을 때의 금액이 바로 다시 계산됩니다. 민간 앱의 요율은 확인 전까지 계산하지 않고 ‘확인 중’으로 둡니다.</p>
     </div>
-    <div class="notice-actions">
-      <a class="btn btn-primary" href="{CLEAR_GOV_URL}" rel="noopener" target="_blank">국세청 홈택스(손택스)에서 받기</a>
-      <a class="btn btn-quiet" href="c/software-finance-tax.html#apps">앱 10곳 비교하기 →</a>
-    </div>
-    {source_line(v, q1["genrank_url"])}
-  </form>
+    {form_html}
+  </div>
 </section>"""
 
-    # ---- 순위 + 편향 탐색기 ----
+    # ---- 4. 스토리 밴드 (왼쪽 고정 제목 + 오른쪽 카드) ----
+    panel = v.get("panel") or []
+    panel_lead = f'{panel[0]["name"]} {panel[0]["weight_percent"]}%' if panel else "패널 가중치"
+    answers_per_q = n_ai * 4
+    pub_names = " · ".join(b["name"] for b in v["brands"] if b["kind"] == "public")
+    priv_names = " · ".join(b["name"] for b in v["brands"] if b["kind"] == "private")
+    st = v.get("streak") or {}
+    cards = []
+    cards.append(f"""<article class="story-card" data-reveal>
+        <p class="story-step">01</p>
+        <h3>AI {n_ai}곳이 4회씩, 질문마다 {answers_per_q}답</h3>
+        <p class="story-text">GenRank.com 패널 {n_ai}곳이 질문마다 4회씩 답하고, 패널 가중치를 곱해 점수를 매깁니다. 가중치가 가장 큰 곳은 {esc(panel_lead)}입니다.</p>
+        <p class="story-figure"><span data-count="{answers_per_q}">{answers_per_q}</span><span class="story-unit">답</span></p>
+      </article>""")
+    cards.append(f"""<article class="story-card" data-reveal>
+        <p class="story-step">02</p>
+        <h3>{dv["fee_mentioned"]}답이 수수료를 말했습니다</h3>
+        <p class="story-text">질문 「{esc(q1["text"])}」의 {esc(v["week_label"])} 답변 {dv["total"]}개에서 ‘수수료 · 성공보수 · 수수료율 · %’가 나온 답을 셌습니다. ‘무료 · 공짜 · 수수료 없 · 0원’을 말한 답은 {dv["free_mentioned"]}개입니다. {seed_chip(seed)}</p>
+        <p class="story-figure"><span data-count="{dv["fee_mentioned"]}">{dv["fee_mentioned"]}</span><span class="story-unit"> / {dv["total"]}답</span></p>
+      </article>""")
+    cards.append(f"""<article class="story-card" data-reveal>
+        <p class="story-step">03</p>
+        <h3>무료 {n_pub}곳과 민간 {n_priv}곳</h3>
+        <p class="story-text">공공 앱 {n_pub}곳은 {esc(pub_names)} — 국세청·행정안전부가 직접 운영하는 공개 서비스입니다. 민간 앱 {n_priv}곳은 {esc(priv_names)} — 요율은 공식 약관 원문을 확인하기 전까지 ‘확인 중’으로 두고 금액을 계산하지 않습니다.</p>
+      </article>""")
+    if st:
+        cards.append(f"""<article class="story-card" data-reveal>
+        <p class="story-step">04</p>
+        <h3>{st["weeks"]}주 연속 같은 1·2·3위</h3>
+        <p class="story-text">{esc(" · ".join(st["top3"]))} 상위 3곳이 {esc(st["from_week"])}부터 {st["weeks"]}주 연속 같은 자리입니다.</p>
+        <p class="story-figure"><span data-count="{st["weeks"]}">{st["weeks"]}</span><span class="story-unit">주</span></p>
+      </article>""")
+    story_band = f"""<section class="band-full band-story" id="story" aria-labelledby="story-title">
+  <div class="band-in story-layout">
+    <div class="story-head" data-reveal>
+      <p class="sec-no">03 · 읽는 순서</p>
+      <h2 id="story-title">왜 1위를<br>무료라고 했을까.</h2>
+      <p class="sec-desc">AI {n_ai}곳이 질문에 답한 방식과, 그 안에서 수수료가 나온 횟수를 그대로 셌습니다.</p>
+    </div>
+    <div class="story-cards">
+      {"".join(cards)}
+    </div>
+  </div>
+</section>"""
+
+    # ---- 5. 순위 무대 (스크롤에 따라 자라는 가로 막대) ----
     strip = []
     for r in q1["rows"]:
         cls = "s-public" if r.get("kind") == "public" else ("s-private" if r.get("kind") == "private" else "s-none")
@@ -380,64 +532,68 @@ def home_body(v) -> tuple[str, str]:
     strip_label = f"1위부터 10위까지 — 공공 {pub_ranks}위, 민간 {priv_ranks}위" if q1["rows"] else "순위 없음"
 
     ranking_section = f"""<section class="section" id="ranking" aria-labelledby="rank-title">
-  <div class="section-head">
-    <p class="sec-no">01</p>
-    <h2 id="rank-title">AI 6곳이 꼽은 환급 조회 앱 10곳</h2>
-    <p class="sec-desc">질문 「{esc(q1["text"])}」의 {esc(v["week_label"])} 순위입니다. 1위는 무료 공공 앱이고, 2위 이하에는 민간 앱이 섞여 있습니다. 공공·민간으로 걸러 볼 수 있습니다.</p>
+  <div class="ranking-wrap">
+    <div class="rank-side">
+      <div class="section-head" data-reveal>
+        <p class="sec-no">04 · 순위</p>
+        <h2 id="rank-title">AI 6곳이 꼽은 환급 조회 앱 10곳</h2>
+        <p class="sec-desc">질문 「{esc(q1["text"])}」의 {esc(v["week_label"])} 순위입니다. 1위는 무료 공공 앱이고, 2위 이하에는 민간 앱이 섞여 있습니다. 공공·민간으로 걸러 볼 수 있습니다.</p>
+      </div>
+      <div class="strip-wrap" data-reveal style="--reveal-delay:70ms">
+        <p class="strip-title">순위 자리 1–10 · 운영 주체</p>
+        <div class="strip" role="img" aria-label="{esc(strip_label)}">{"".join(strip)}</div>
+        <p class="strip-legend"><span class="lg-dot lg-public" aria-hidden="true"></span>공공 — 수수료 없음
+          <span class="lg-dot lg-private" aria-hidden="true"></span>민간 — 요율 확인 중</p>
+      </div>
+      <div class="filter" role="group" aria-label="운영 주체로 거르기" data-reveal style="--reveal-delay:130ms">
+        <button type="button" class="chip is-on" data-filter="all" aria-pressed="true">전체 {len(q1["rows"])}</button>
+        <button type="button" class="chip" data-filter="public" aria-pressed="false">공공 무료 {n_pub}</button>
+        <button type="button" class="chip" data-filter="private" aria-pressed="false">민간 유료 {n_priv}</button>
+      </div>
+    </div>
+    <div class="rank-main">
+      {ledger_html(q1["rows"], "", "app/", id="rank-ledger")}
+      <p class="ledger-caption">점수는 GenRank.com 점수(가중 합)이고 ±는 표준편차입니다. ‘23/24답’은 AI 6곳이 4회씩 답한 24답 중 그 앱을 언급한 답의 수입니다.</p>
+      {source_line(v, q1["genrank_url"], [' · <a href="c/software-finance-tax.html">카테고리 페이지</a>'])}
+    </div>
   </div>
-  <div class="strip-wrap">
-    <p class="strip-title">순위 자리 1–10 · 운영 주체</p>
-    <div class="strip" role="img" aria-label="{esc(strip_label)}">{"".join(strip)}</div>
-    <p class="strip-legend"><span class="lg-dot lg-public" aria-hidden="true"></span>공공 — 수수료 없음
-      <span class="lg-dot lg-private" aria-hidden="true"></span>민간 — 요율 확인 중</p>
-  </div>
-  <div class="filter" role="group" aria-label="운영 주체로 거르기">
-    <button type="button" class="chip is-on" data-filter="all" aria-pressed="true">전체 {len(q1["rows"])}</button>
-    <button type="button" class="chip" data-filter="public" aria-pressed="false">공공 무료 {n_pub}</button>
-    <button type="button" class="chip" data-filter="private" aria-pressed="false">민간 유료 {n_priv}</button>
-  </div>
-  {ledger_html(q1["rows"], "", "app/", id="rank-ledger")}
-  <p class="ledger-caption">점수는 GenRank.com 점수(가중 합)이고 ±는 표준편차입니다. ‘23/24답’은 AI 6곳이 4회씩 답한 24답 중 그 앱을 언급한 답의 수입니다.</p>
-  {source_line(v, q1["genrank_url"], [' · <a href="c/software-finance-tax.html">카테고리 페이지</a>'])}
 </section>"""
 
-    # ---- 질문 목록 ----
+    # ---- 6. 질문 목록 ----
     q_items = []
     for i, q in enumerate(v["questions"], start=1):
         top3 = ", ".join(r["name"] for r in q["rows"][:3]) if q["rows"] else "순위 준비 중"
         extra = f'{q["derived"]["fee_mentioned"]}/{q["derived"]["total"]}답' if q["derived"]["total"] else "답변 준비 중"
         q_items.append(
-            f'<li><a href="q/{esc(q["slug"])}.html">'
+            f'<li data-reveal style="--reveal-delay:{min(i - 1, 6) * 55}ms"><a href="q/{esc(q["slug"])}.html">'
             f'<span class="idx">{i:02d}</span>'
             f'<span class="idx-main"><strong>{esc(q["text"])}</strong>'
             f'<small>상위 3 · {esc(top3)} · 24답 중 수수료 언급 {extra}{" " + seed_chip(seed) if seed else ""}</small></span>'
             f'<span class="idx-go" aria-hidden="true">→</span></a></li>')
     questions_section = f"""<section class="section" id="questions" aria-labelledby="q-title">
-  <div class="section-head">
-    <p class="sec-no">02</p>
+  <div class="section-head" data-reveal>
+    <p class="sec-no">05 · 질문</p>
     <h2 id="q-title">GenRank 질문 4개</h2>
     <p class="sec-desc">카테고리 「{esc(v["category"]["name_ko"])}」의 질문마다 AI 6곳이 4회씩 답한 24답을 모았습니다. 질문 페이지에서 순위와 답변 원문을 함께 볼 수 있습니다.</p>
   </div>
   <ol class="index-list">{"".join(q_items)}</ol>
 </section>"""
 
-    # ---- 수수료 요약 ----
-    pub_names = " · ".join(b["name"] for b in v["brands"] if b["kind"] == "public")
-    priv_names = " · ".join(b["name"] for b in v["brands"] if b["kind"] == "private")
+    # ---- 7. 수수료 요약 ----
     fees_section = f"""<section class="section" id="fees" aria-labelledby="fees-title">
-  <div class="section-head">
-    <p class="sec-no">03</p>
+  <div class="section-head" data-reveal>
+    <p class="sec-no">06 · 수수료</p>
     <h2 id="fees-title">수수료는 어디까지 확인했나</h2>
     <p class="sec-desc">공공 앱 {n_pub}곳은 국세청·행정안전부가 직접 운영하는 공개 서비스입니다. 민간 앱 {n_priv}곳의 요율은 공식 약관에서 원문을 확인하기 전까지 계산하지 않고 ‘확인 중’으로 둡니다.</p>
   </div>
-  <dl class="fact-rows">
-    <div class="fact-row"><dt>공공 앱 {n_pub}곳</dt><dd>수수료 없음 · {esc(pub_names)}</dd></div>
-    <div class="fact-row"><dt>민간 앱 {n_priv}곳</dt><dd>요율 확인 중 · {esc(priv_names)}</dd></div>
+  <dl class="fact-rows" data-reveal-group>
+    <div class="fact-row" data-reveal><dt>공공 앱 {n_pub}곳</dt><dd>수수료 없음 · {esc(pub_names)}</dd></div>
+    <div class="fact-row" data-reveal style="--reveal-delay:70ms"><dt>민간 앱 {n_priv}곳</dt><dd>요율 확인 중 · {esc(priv_names)}</dd></div>
   </dl>
-  <p class="more-link"><a href="fees.html">수수료 근거표 전체 보기 →</a></p>
+  <p class="more-link" data-reveal><a href="fees.html">수수료 근거표 전체 보기 →</a></p>
 </section>"""
 
-    body = hero + ranking_section + questions_section + fees_section
+    body = hero + insight_band + simulator_band + story_band + ranking_section + questions_section + fees_section
     data_json = json.dumps(calc_data, ensure_ascii=False).replace("</", "<\\/")
     extra_end = f'<script id="calc-data" type="application/json">{data_json}</script>'
     return body, extra_end
@@ -450,6 +606,7 @@ def question_body(v, q) -> str:
     dv = q["derived"]
     status = q["status"]
     status_ko = STATUS_KO.get(status, status)
+    n_ai = len(v["models"])
 
     parts = []
     # breadcrumb
@@ -471,13 +628,25 @@ def question_body(v, q) -> str:
         parts.append(f'<div class="notice-box" role="note"><strong>종료된 질문입니다.</strong> '
                      f'이 질문은 측정이 끝났습니다.{rb_html} 아래 수치는 마지막 측정 주 기준입니다.</div>')
 
-    # 요약
-    parts.append(f"""<section class="facts" aria-label="질문 요약">
-  <dl class="fact-rows fact-big">
-    <div class="fact-row"><dt>수수료를 말한 답</dt><dd><span class="big-num">{dv["fee_mentioned"]}</span><span class="of"> / {dv["total"]}답</span> {seed_chip(seed)}</dd></div>
-    <div class="fact-row"><dt>무료를 말한 답</dt><dd><span class="big-num">{dv["free_mentioned"]}</span><span class="of"> / {dv["total"]}답</span> {seed_chip(seed)}</dd></div>
-  </dl>
-  <p class="fact-note">답변 원문에 ‘수수료 · 성공보수 · 수수료율 · %’ 중 하나라도 나오면 ‘수수료를 말한 답’으로 셉니다. ‘무료 · 공짜 · 수수료 없 · 0원’은 ‘무료를 말한 답’입니다. <a href="{rel}about.html#rules">집계 규칙</a></p>
+    # 요약 — 옵시디언 다크 밴드
+    parts.append(f"""<section class="band-full band-dark q-facts" aria-label="질문 요약">
+  <div class="band-in">
+    <div class="dark-stats">
+      <div class="dark-stat" data-reveal>
+        <p class="dark-k">수수료를 말한 답</p>
+        <p class="dark-big"><span data-count="{dv["fee_mentioned"]}">{dv["fee_mentioned"]}</span><span class="dark-of"> / {dv["total"]}답</span> {seed_chip(seed)}</p>
+      </div>
+      <div class="dark-stat" data-reveal style="--reveal-delay:100ms">
+        <p class="dark-k">무료를 말한 답</p>
+        <p class="dark-big"><span data-count="{dv["free_mentioned"]}">{dv["free_mentioned"]}</span><span class="dark-of"> / {dv["total"]}답</span> {seed_chip(seed)}</p>
+      </div>
+      <div class="dark-stat" data-reveal style="--reveal-delay:200ms">
+        <p class="dark-k">답하는 AI 서피스</p>
+        <p class="dark-big">{n_ai}<span class="dark-of">곳 × 4회</span></p>
+      </div>
+    </div>
+    <p class="fact-note fact-note-dark">답변 원문에 ‘수수료 · 성공보수 · 수수료율 · %’ 중 하나라도 나오면 ‘수수료를 말한 답’으로 셉니다. ‘무료 · 공짜 · 수수료 없 · 0원’은 ‘무료를 말한 답’입니다. <a href="{rel}about.html#rules">집계 규칙</a></p>
+  </div>
 </section>""")
 
     # 순위
@@ -493,7 +662,7 @@ def question_body(v, q) -> str:
     else:
         rank_desc = f'{esc(v["week_label"])} · 공개 페이지에서 확인한 상위 {len(q["rows"])}개 이름입니다. 점수·언급 수는 API 연결 후 표시합니다.'
     parts.append(f"""<section class="section" aria-labelledby="q-rank-title">
-  <div class="section-head">
+  <div class="section-head" data-reveal>
     <p class="sec-no">01</p>
     <h2 id="q-rank-title">이 질문의 앱 순위</h2>
     <p class="sec-desc">{rank_desc}</p>
@@ -513,12 +682,12 @@ def question_body(v, q) -> str:
         f'<td>{m.get("answers", 0)}</td><td>{m.get("fee_mentioned", 0)}</td><td>{m.get("free_mentioned", 0)}</td></tr>'
         for m in bm)
     parts.append(f"""<section class="section" aria-labelledby="q-ai-title">
-  <div class="section-head">
+  <div class="section-head" data-reveal>
     <p class="sec-no">02</p>
     <h2 id="q-ai-title">AI 서피스별 답변 {seed_chip(seed)}</h2>
     <p class="sec-desc">GenRank.com 패널 6곳이 질문마다 4회씩 답합니다. 가중치는 GenRank.com {esc(v["week_label"])} 패널 값입니다.</p>
   </div>
-  <div class="table-wrap">
+  <div class="table-wrap" data-reveal>
   <table class="data-table">
     <thead><tr><th scope="col">AI 서피스</th><th scope="col">가중치</th><th scope="col">답변</th><th scope="col">수수료 언급</th><th scope="col">무료 언급</th></tr></thead>
     <tbody>{rows_html}</tbody>
@@ -538,6 +707,7 @@ def question_body(v, q) -> str:
         order = [m["model_id"] for m in v["models"]] + [mid for mid in by_model if mid not in {m["model_id"] for m in v["models"]}]
         name_of = {m["model_id"]: m["name"] for m in v["models"]}
         first_open = True
+        g_idx = 0
         for mid in order:
             rs = by_model.get(mid, [])
             if not rs:
@@ -556,13 +726,14 @@ def question_body(v, q) -> str:
             open_attr = " open" if first_open else ""
             first_open = False
             answers_html.append(
-                f'<details class="answer-group"{open_attr}><summary><span class="ag-name">{esc(name_of.get(mid, mid))}</span>'
+                f'<details class="answer-group" data-reveal style="--reveal-delay:{min(g_idx, 5) * 55}ms"{open_attr}><summary><span class="ag-name">{esc(name_of.get(mid, mid))}</span>'
                 f'<span class="ag-meta">{len(rs)}답 · 수수료 언급 {k}</span></summary>'
                 f'<ol class="answers">{"".join(li)}</ol></details>')
+            g_idx += 1
     answer_note = ("시드 예시 답변입니다 — GENRANK_API_KEY 연결 빌드에서 실제 API 원문으로 대체됩니다."
                    if seed else "GenRank.com API의 responses[].response_text 원문을 그대로 싣고, 수수료·무료 문장에 표시를 했습니다.")
     parts.append(f"""<section class="section" aria-labelledby="q-ans-title">
-  <div class="section-head">
+  <div class="section-head" data-reveal>
     <p class="sec-no">03</p>
     <h2 id="q-ans-title">24답 원문</h2>
     <p class="sec-desc">{answer_note}</p>
@@ -576,7 +747,6 @@ def question_body(v, q) -> str:
 def brand_body(v, b) -> str:
     rel = "../"
     fee = b.get("fee") or {}
-    q1 = b.get("q1")
     cat_row = b.get("category_rank")
     kind = b["kind"]
     kind_label = KIND_LABEL[kind]
@@ -617,11 +787,11 @@ def brand_body(v, b) -> str:
         rows.append(f'<div class="fact-row"><dt><a href="{rel}q/{esc(a["slug"])}.html">「{esc(a["text"])}」</a></dt>'
                     f'<dd>{esc(" · ".join(bits))}</dd></div>')
     if rows:
-        pos_html = f'<dl class="fact-rows">{"".join(rows)}</dl>'
+        pos_html = f'<dl class="fact-rows" data-reveal>{"".join(rows)}</dl>'
     else:
         pos_html = '<p class="empty-note">확인된 질문 순위에 이 앱이 아직 없습니다.</p>'
     parts.append(f"""<section class="section" aria-labelledby="b-pos-title">
-  <div class="section-head">
+  <div class="section-head" data-reveal>
     <p class="sec-no">01</p>
     <h2 id="b-pos-title">AI 추천에서의 자리</h2>
     <p class="sec-desc">이 앱이 나온 질문과 순위입니다. 점수와 표준편차는 GenRank.com이 공개한 값입니다.</p>
@@ -630,7 +800,7 @@ def brand_body(v, b) -> str:
   {source_line(v, q_first_url(v))}
 </section>""")
 
-    # 수수료
+    # 수수료 — 옵시디언 다크 밴드
     status = fee.get("fee_status", "needs_verification")
     if status == "public_free":
         fee_head = "수수료 없음"
@@ -639,19 +809,26 @@ def brand_body(v, b) -> str:
         if fee.get("evidence_url"):
             ev_link = (f'<p class="fee-evidence">근거 페이지: <a href="{esc(fee["evidence_url"])}" rel="noopener" target="_blank">'
                        f'{esc(fee.get("evidence_title") or fee["evidence_url"])}</a> · 확인일 {esc(fee.get("checked_at") or "확인 전")}</p>')
+        fee_big = "0원"
     else:
         fee_head = "수수료율 확인 중"
         fee_sub = "민간 앱 · 공식 약관 확인 전"
         ev_link = ""
-    parts.append(f"""<section class="section" id="fee" aria-labelledby="b-fee-title">
-  <div class="section-head">
-    <p class="sec-no">02</p>
-    <h2 id="b-fee-title">수수료</h2>
+        fee_big = "확인 중"
+    fee_line_sub = f"{fee_head} · {fee_sub}" if fee_sub else fee_head
+    parts.append(f"""<section class="band-full band-dark fee-band" id="fee" aria-labelledby="b-fee-title">
+  <div class="band-in fee-band-grid">
+    <div class="fee-band-head" data-reveal>
+      <p class="sec-no sec-no-dark">02 · 수수료</p>
+      <h2 id="b-fee-title" class="fee-band-title">수수료</h2>
+      <p class="fee-headline fee-headline-dark">{esc(fee_big)}<span class="fee-headline-sub">{esc(fee_line_sub)}</span></p>
+    </div>
+    <div class="fee-band-body" data-reveal style="--reveal-delay:120ms">
+      <p class="fee-note fee-note-dark">{esc(fee.get("verification_note", ""))}</p>
+      {ev_link}
+      <p class="more-link more-link-dark"><a href="{rel}fees.html">수수료 근거표에서 보기 →</a></p>
+    </div>
   </div>
-  <p class="fee-headline">{esc(fee_head)} <span class="fee-sub">{esc(fee_sub)}</span></p>
-  <p class="fee-note">{esc(fee.get("verification_note", ""))}</p>
-  {ev_link}
-  <p class="more-link"><a href="{rel}fees.html">수수료 근거표에서 보기 →</a></p>
 </section>""")
 
     # AI별 언급
@@ -662,12 +839,12 @@ def brand_body(v, b) -> str:
         win = v.get("q1_window") or {}
         win_txt = (f'{win["from_week"]} ~ {win["to_week"]} 4주 창' if win.get("from_week") and win.get("to_week") else "4주 창")
         pm = f"""<section class="section" aria-labelledby="b-pm-title">
-  <div class="section-head">
+  <div class="section-head" data-reveal>
     <p class="sec-no">03</p>
     <h2 id="b-pm-title">AI 서피스별 언급 {seed_chip(v["source"] == "seed")}</h2>
     <p class="sec-desc">질문 「{esc(next(q["text"] for q in v["questions"] if q["slug"] == v["primary_question_slug"]))}」의 {esc(win_txt)} 셀입니다.</p>
   </div>
-  <div class="table-wrap">
+  <div class="table-wrap" data-reveal>
   <table class="data-table data-table-narrow">
     <thead><tr><th scope="col">AI 서피스</th><th scope="col">시도</th><th scope="col">언급</th></tr></thead>
     <tbody>{pm_rows}</tbody>
@@ -690,26 +867,56 @@ def q_first_url(v) -> str:
 def category_body(v) -> str:
     rel = "../"
     c = v["category"]
-    seed = v["source"] == "seed"
     parts = []
     parts.append(f'<nav class="crumbs" aria-label="위치"><a href="{rel}index.html">계산기</a>'
                  f'<span aria-hidden="true">›</span><span aria-current="page">{esc(c["name_ko"])}</span></nav>')
-    streak_html = ""
-    st = v.get("streak")
-    if st:
-        streak_html = (f'<p class="streak"><span class="streak-k">연속 기록</span> {esc(" · ".join(st["top3"]))} 상위 3곳이 '
-                       f'{esc(st["from_week"])}부터 {st["weeks"]}주 연속 같은 자리입니다.</p>')
     parts.append(f"""<header class="page-head">
   <p class="overline">카테고리 · {esc(c["key"])}</p>
   <h1>{esc(c["name_ko"])}</h1>
   <p class="page-meta">질문 {c["questions"]}개 · 브랜드 {v["category_total"] or c["brands"]}곳 · {esc(v["week_label"])} · 방법론 v{esc(v["methodology_version"])}</p>
-  {streak_html}
   {source_line(v, c["genrank_url"])}
 </header>""")
 
+    # 상위 3 + 연속 기록 — 옵시디언 다크 밴드
+    st = v.get("streak")
+    top3 = v["category_ranking"][:3]
+    tiles = []
+    for i, r in enumerate(top3):
+        kind = r.get("kind")
+        tag = f'<span class="tag tag-{kind}">{TAG_TEXT[kind]}</span>' if kind in TAG_TEXT else ""
+        if r.get("score") is not None:
+            num_html = f'<span data-count="{fmt1(r["score"])}" data-decimals="1">{fmt1(r["score"])}</span>'
+        else:
+            num_html = "—"
+        tiles.append(
+            f'<article class="stat-tile" data-reveal style="--reveal-delay:{i * 90}ms">'
+            f'<p class="stat-label">{r["rank"]}위</p>'
+            f'<p class="stat-name">{esc(r["name"])} {tag}</p>'
+            f'<p class="stat-num">{num_html}</p>'
+            f'<p class="stat-sub">카테고리 점수 · {esc(v["week_label"])} · 가중 합</p>'
+            '</article>')
+    streak_html = ""
+    if st:
+        streak_html = (f'<p class="streak streak-dark" data-reveal><span class="streak-k">연속 기록</span> '
+                       f'{esc(" · ".join(st["top3"]))} 상위 3곳이 {esc(st["from_week"])}부터 '
+                       f'{st["weeks"]}주 연속 같은 자리입니다.</p>')
+    band_title = f'상위 3곳이<br>{st["weeks"]}주 연속 같은 자리입니다.' if st else '카테고리 상위 3곳'
+    if tiles:
+        parts.append(f"""<section class="band-full band-dark cat-band" aria-labelledby="cat-band-title">
+  <div class="band-in">
+    <div class="cat-band-head" data-reveal>
+      <p class="sec-no sec-no-dark">카테고리 상위</p>
+      <h2 id="cat-band-title">{band_title}</h2>
+      {streak_html}
+    </div>
+    <div class="insight-stats">{''.join(tiles)}</div>
+    {source_line(v, c["genrank_url"], dark=True)}
+  </div>
+</section>""")
+
     top_rows = v["category_ranking"][:10]
     parts.append(f"""<section class="section" id="rank" aria-labelledby="c-rank-title">
-  <div class="section-head">
+  <div class="section-head" data-reveal>
     <p class="sec-no">01</p>
     <h2 id="c-rank-title">카테고리 순위 상위 {len(top_rows)}</h2>
     <p class="sec-desc">카테고리 「{esc(c["name_ko"])}」의 {esc(v["week_label"])} 순위입니다. 점수는 GenRank.com 점수(가중 합)입니다.</p>
@@ -720,13 +927,13 @@ def category_body(v) -> str:
 
     q_items = []
     for i, q in enumerate(v["questions"], start=1):
-        top3 = ", ".join(r["name"] for r in q["rows"][:3]) if q["rows"] else "순위 준비 중"
+        top3_names = ", ".join(r["name"] for r in q["rows"][:3]) if q["rows"] else "순위 준비 중"
         q_items.append(
-            f'<li><a href="{rel}q/{esc(q["slug"])}.html"><span class="idx">{i:02d}</span>'
+            f'<li data-reveal style="--reveal-delay:{min(i - 1, 6) * 55}ms"><a href="{rel}q/{esc(q["slug"])}.html"><span class="idx">{i:02d}</span>'
             f'<span class="idx-main"><strong>{esc(q["text"])}</strong>'
-            f'<small>상위 3 · {esc(top3)}</small></span><span class="idx-go" aria-hidden="true">→</span></a></li>')
+            f'<small>상위 3 · {esc(top3_names)}</small></span><span class="idx-go" aria-hidden="true">→</span></a></li>')
     parts.append(f"""<section class="section" id="questions" aria-labelledby="c-q-title">
-  <div class="section-head">
+  <div class="section-head" data-reveal>
     <p class="sec-no">02</p>
     <h2 id="c-q-title">질문 {len(v["questions"])}개</h2>
   </div>
@@ -734,7 +941,7 @@ def category_body(v) -> str:
 </section>""")
 
     app_items = []
-    for b in sorted(v["brands"], key=lambda x: ((x.get("q1") or {}).get("rank") or 99)):
+    for i, b in enumerate(sorted(v["brands"], key=lambda x: ((x.get("q1") or {}).get("rank") or 99))):
         rank = (b.get("q1") or {}).get("rank")
         kind = b["kind"]
         meta_bits = [KIND_LABEL[kind]]
@@ -743,11 +950,11 @@ def category_body(v) -> str:
         if rank:
             meta_bits.append(f"AI {rank}위")
         app_items.append(
-            f'<li><a href="{rel}app/{esc(b["slug"])}.html"><span class="idx">{rank if rank else "–"}</span>'
+            f'<li data-reveal style="--reveal-delay:{min(i, 6) * 45}ms"><a href="{rel}app/{esc(b["slug"])}.html"><span class="idx">{rank if rank else "–"}</span>'
             f'<span class="idx-main"><strong>{esc(b["name"])} <span class="tag tag-{kind}">{TAG_TEXT[kind]}</span></strong>'
             f'<small>{esc(" · ".join(meta_bits))}</small></span><span class="idx-go" aria-hidden="true">→</span></a></li>')
     parts.append(f"""<section class="section" id="apps" aria-labelledby="c-apps-title">
-  <div class="section-head">
+  <div class="section-head" data-reveal>
     <p class="sec-no">03</p>
     <h2 id="c-apps-title">앱 {len(v["brands"])}곳</h2>
     <p class="sec-desc">질문 「{esc(v["questions"][0]["text"])}」 상위 10곳의 앱 페이지입니다.</p>
@@ -759,12 +966,12 @@ def category_body(v) -> str:
         f'<tr><th scope="row">{esc(p["name"])}</th><td>{p["weight_percent"]}%</td></tr>' for p in v.get("panel", []))
     if panel_rows:
         parts.append(f"""<section class="section" id="panel" aria-labelledby="c-panel-title">
-  <div class="section-head">
+  <div class="section-head" data-reveal>
     <p class="sec-no">04</p>
     <h2 id="c-panel-title">AI 패널 6곳과 가중치</h2>
     <p class="sec-desc">GenRank.com이 {esc(v["week_label"])} 점수에 적용한 패널입니다.</p>
   </div>
-  <div class="table-wrap">
+  <div class="table-wrap" data-reveal>
   <table class="data-table data-table-narrow">
     <thead><tr><th scope="col">AI 서피스</th><th scope="col">가중치</th></tr></thead>
     <tbody>{panel_rows}</tbody>
@@ -780,8 +987,10 @@ def category_body(v) -> str:
 def fees_body(v) -> str:
     rel = ""
     fees = v["fees"]
+    n_pub = sum(1 for b in v["brands"] if b["kind"] == "public")
+    n_priv = sum(1 for b in v["brands"] if b["kind"] == "private")
     items = []
-    for b in v["brands"]:
+    for i, b in enumerate(v["brands"]):
         fee = b.get("fee") or {}
         status = fee.get("fee_status", "needs_verification")
         kind = b["kind"]
@@ -796,7 +1005,7 @@ def fees_body(v) -> str:
             ev = "—"
         checked = esc(fee.get("checked_at") or "확인 전")
         items.append(
-            f'<li class="fee-item">'
+            f'<li class="fee-item" data-reveal style="--reveal-delay:{min(i, 6) * 45}ms">'
             f'<div class="fee-item-head">'
             f'<a class="fee-name" href="app/{esc(b["slug"])}.html">{esc(b["name"])}</a>'
             f'<span class="tag tag-{kind}">{TAG_TEXT[kind]}</span>'
@@ -815,16 +1024,48 @@ def fees_body(v) -> str:
   <h1>수수료 근거표</h1>
   <p class="lede">앱마다 수수료가 붙는지, 붙는다면 요율이 얼마인지 적은 표입니다. 요율은 각 사 공식 약관·요금 페이지에서 원문을 확인하기 전까지 비워 두고 ‘확인 중’으로 표시합니다.</p>
 </header>
+<section class="band-full band-dark fee-band" aria-labelledby="f-dark-title">
+  <div class="band-in">
+    <div class="cat-band-head" data-reveal>
+      <p class="sec-no sec-no-dark">수수료 한 줄 요약</p>
+      <h2 id="f-dark-title">공공 {n_pub}곳은 0원,<br>민간 {n_priv}곳은 확인 중.</h2>
+    </div>
+    <div class="dark-stats">
+      <div class="dark-stat" data-reveal>
+        <p class="dark-k">공공 앱</p>
+        <p class="dark-big"><span data-count="{n_pub}">{n_pub}</span><span class="dark-of">곳</span></p>
+        <p class="dark-sub">수수료 0원 · 국세청·행정안전부 공개 서비스</p>
+      </div>
+      <div class="dark-stat" data-reveal style="--reveal-delay:100ms">
+        <p class="dark-k">민간 앱</p>
+        <p class="dark-big"><span data-count="{n_priv}">{n_priv}</span><span class="dark-of">곳</span></p>
+        <p class="dark-sub">요율 확인 중 · 공식 약관 원문 확인 전</p>
+      </div>
+      <div class="dark-stat" data-reveal style="--reveal-delay:200ms">
+        <p class="dark-k">민간 요율 확인</p>
+        <p class="dark-big">0<span class="dark-of">건</span></p>
+        <p class="dark-sub">원문을 확인하면 요율·링크·확인일을 함께 적습니다</p>
+      </div>
+    </div>
+  </div>
+</section>
 <section class="section" aria-labelledby="f-table-title">
-  <h2 id="f-table-title" class="sr-only">앱별 수수료 근거</h2>
-  <ol class="fee-list">{"".join(items)}</ol>
+  <div class="section-head" data-reveal>
+    <p class="sec-no">01</p>
+    <h2 id="f-table-title" class="h2-line">앱별 수수료 근거</h2>
+    <p class="sec-desc">공공 앱 {n_pub}곳은 0원, 민간 앱 {n_priv}곳은 요율 확인 중입니다.</p>
+  </div>
+  <ol class="fee-list" data-reveal-group>{"".join(items)}</ol>
   <p class="table-note">‘확인 전’은 이 사이트가 아직 공식 원문을 확인하지 않았다는 뜻입니다. 확인되면 요율·원문 링크·확인일을 함께 적습니다.</p>
 </section>
 <section class="section" aria-labelledby="f-formula-title">
-  <h2 id="f-formula-title" class="h2-line">계산식</h2>
-  <p class="formula">수수료 = ceil(환급액 × 요율)</p>
-  <p class="sec-desc">{esc(fees.get("formula", ""))}</p>
-  <ul class="rule-list">
+  <div class="section-head" data-reveal>
+    <p class="sec-no">02</p>
+    <h2 id="f-formula-title" class="h2-line">계산식</h2>
+  </div>
+  <p class="formula" data-reveal>수수료 = ceil(환급액 × 요율)</p>
+  <p class="sec-desc" data-reveal>{esc(fees.get("formula", ""))}</p>
+  <ul class="rule-list" data-reveal>
     <li>요율이 확인되지 않은 앱은 금액을 계산하지 않습니다. 계산기에서 요율을 직접 입력하면 가정 계산만 보여 드립니다.</li>
     <li>직접 입력한 요율은 이 사이트가 확인한 값이 아니며, 결과에 ‘직접 입력’으로 표시됩니다.</li>
     <li>부정적인 형용사 없이 사실·숫자·링크만 적습니다.</li>
@@ -841,6 +1082,8 @@ def about_body(v) -> str:
     rel = ""
     seed = v["source"] == "seed"
     rules = v["derived"].get("rules", {})
+    n_q = v["category"]["questions"]
+    n_ai = len(v["models"])
     api_paths = [
         ("GET /runs?language=ko", "가장 최근 완료된 측정 주(week_start) 확인"),
         ("GET /categories?language=ko&q=세금", "카테고리 key 확인"),
@@ -863,12 +1106,35 @@ def about_body(v) -> str:
   <p class="lede">환급금, 수수료에 깎이지 않게. 예상 환급액 하나로 AI 6곳이 1위로 꼽은 무료 앱과 수수료가 붙는 민간 앱의 차이를 계산해 보여 드리는 정적 웹사이트입니다.</p>
 </header>
 
-<section class="section" aria-labelledby="a-what-title">
+<section class="band-full band-dark" aria-labelledby="a-dark-title">
+  <div class="band-in">
+    <div class="cat-band-head" data-reveal>
+      <p class="sec-no sec-no-dark">숫자로 보는 이 사이트</p>
+      <h2 id="a-dark-title">질문 {n_q}개, AI {n_ai}곳,<br>질문마다 {n_ai * 4}답.</h2>
+    </div>
+    <div class="dark-stats">
+      <div class="dark-stat" data-reveal>
+        <p class="dark-k">질문</p>
+        <p class="dark-big"><span data-count="{n_q}">{n_q}</span><span class="dark-of">개</span></p>
+      </div>
+      <div class="dark-stat" data-reveal style="--reveal-delay:100ms">
+        <p class="dark-k">AI 서피스</p>
+        <p class="dark-big"><span data-count="{n_ai}">{n_ai}</span><span class="dark-of">곳</span></p>
+      </div>
+      <div class="dark-stat" data-reveal style="--reveal-delay:200ms">
+        <p class="dark-k">질문마다 답변</p>
+        <p class="dark-big"><span data-count="{n_ai * 4}">{n_ai * 4}</span><span class="dark-of">답</span></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="a-what-title" data-reveal>
   <h2 id="a-what-title" class="h2-line">무엇을 하나</h2>
   <p class="body-p">1월은 연말정산 환급금을 조회하는 시즌입니다. AI에게 “세금 환급 조회해 주는 앱 뭐가 있어?”라고 물으면 상위에 국세청 손택스 앱과 민간 환급 앱이 함께 나옵니다. 이 사이트는 그 순위를 GenRank.com 데이터로 그대로 보여 주고, 환급액을 넣었을 때 무료 앱으로 받을 금액과 민간 앱에 맡길 때의 차이를 계산합니다. 민간 앱의 수수료율은 공식 약관에서 확인되기 전까지 계산하지 않고 ‘확인 중’으로 표시합니다.</p>
 </section>
 
-<section class="section" aria-labelledby="a-data-title">
+<section class="section" aria-labelledby="a-data-title" data-reveal>
   <h2 id="a-data-title" class="h2-line">데이터</h2>
   <dl class="fact-rows">
     <div class="fact-row"><dt>측정 주</dt><dd>{esc(v["week"])} 주({esc(v["week_label"])}) · 방법론 v{esc(v["methodology_version"])}</dd></div>
@@ -879,13 +1145,13 @@ def about_body(v) -> str:
   <p class="body-p">모든 순위·점수·언급 수의 출처는 GenRank.com 입니다. 화면에 보이는 데이터 옆에는 측정 주와 그 데이터가 나온 GenRank 페이지 링크를 함께 둡니다. GenRank.com 약관 3조에 따라 출처로 GenRank.com을 밝히고, 지수를 그대로 다시 배포하지 않습니다.</p>
 </section>
 
-<section class="section" aria-labelledby="a-api-title">
+<section class="section" aria-labelledby="a-api-title" data-reveal>
   <h2 id="a-api-title" class="h2-line">쓰는 API 경로 (GenRank API v2)</h2>
   <ul class="api-list">{api_rows}</ul>
   <p class="table-note">키는 서버(Actions)의 환경변수 <code>GENRANK_API_KEY</code> 로만 읽고 저장소·화면에 남기지 않습니다.</p>
 </section>
 
-<section class="section" id="rules" aria-labelledby="a-rules-title">
+<section class="section" id="rules" aria-labelledby="a-rules-title" data-reveal>
   <h2 id="a-rules-title" class="h2-line">수수료를 말한 답 세는 규칙</h2>
   <p class="body-p">질문마다 AI 6곳이 4회씩 답한 원문 24개에서 아래 정규식으로 찾습니다. 답변 하나에 한 번이라도 나오면 그 답변을 언급으로 셉니다.</p>
   <pre class="formula formula-code">수수료 언급  {esc(rules.get("fee_pattern", ""))}
@@ -893,18 +1159,18 @@ def about_body(v) -> str:
   <p class="body-p">수치가 낮거나 0이면 0 그대로 보여 드립니다. “AI가 수수료를 말하지 않는다”는 식의 주장 없이, 센 개수와 규칙만 표시합니다.</p>
 </section>
 
-<section class="section" aria-labelledby="a-update-title">
+<section class="section" aria-labelledby="a-update-title" data-reveal>
   <h2 id="a-update-title" class="h2-line">갱신과 안정성</h2>
   <ul class="rule-list">
     <li>주 1회, 월요일 07:00 KST 에 새 측정 주를 읽어 정적 페이지를 다시 만듭니다. 일요일은 API 한도가 낮아 피합니다.</li>
     <li>매 요청에 ETag 를 보내 바뀐 것만 다시 받고, 응답 JSON 은 data/{{측정 주}}/ 에 저장해 오프라인에서도 사이트를 재생성할 수 있습니다.</li>
     <li>수집이 실패하면(키 없음·401·429·503·응답 형식 불일치) 직전 저장본으로 사이트를 유지하고 화면 위에 ‘이번 주 자동 갱신 지연’을 표시합니다.</li>
     <li>질문이 종료(retired)되면 질문 페이지에 종료 안내와 후속 질문을 표시합니다. 답변이 비어 있으면 ‘저장된 답변이 아직 없습니다’를 표시합니다.</li>
-    <li>화면에 보이는 스크립트는 계산기·필터용 자체 스크립트 하나뿐이며 외부 스크립트는 없습니다.</li>
+    <li>화면에 보이는 스크립트는 계산기·필터·스크롤 모션용 자체 스크립트 하나뿐이며 외부 스크립트는 없습니다.</li>
   </ul>
 </section>
 
-<section class="section" aria-labelledby="a-limit-title">
+<section class="section" aria-labelledby="a-limit-title" data-reveal>
   <h2 id="a-limit-title" class="h2-line">한계</h2>
   <ul class="rule-list">
     <li>민간 앱의 수수료율은 아직 공식 원문을 확인하지 않았습니다. 확인되기 전까지 민간 앱의 수수료 금액은 계산하지 않습니다.</li>

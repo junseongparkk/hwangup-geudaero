@@ -53,6 +53,27 @@
     "fonts": "HGD Sans:loaded, HGD Sans:loaded",
     "console_errors": []
   },
+  "motion": {
+    "nav_starts_light": true,
+    "reveal_total": 39,
+    "reveal_done": 39,
+    "count_total": 17,
+    "count_done": 17,
+    "hero_stat_final": "84.6",
+    "progress_scale": 0.5,
+    "hero_parallax_opacity": 0.73,
+    "hero_parallax_transform": "translate3d(0px, 19.71px, 0px) scale(0.9859)",
+    "sticky_story_top": 92,
+    "nav_dark_over_obsidian": true,
+    "nav_light_again": true,
+    "revealed_overlap_hits": 0,
+    "console_errors": [],
+    "reduce_reveal_opacity": "1",
+    "reduce_hero_num": "84.6",
+    "reduce_bar_transform": "matrix(0.807, 0, 0, 1, 0, 0)",
+    "nojs_reveal_opacity": "1",
+    "nojs_text_ok": true
+  },
   "screenshots": [
     "desktop-home-1280.png",
     "mobile-home-390.png",
@@ -65,7 +86,14 @@
     "mobile-category-390.png",
     "desktop-fees-1280.png",
     "mobile-fees-390.png",
-    "desktop-about-1280.png"
+    "desktop-about-1280.png",
+    "desktop-home-insight-1280.png",
+    "desktop-home-simulator-1280.png",
+    "desktop-home-story-1280.png",
+    "desktop-home-ranking-1280.png",
+    "mobile-home-insight-390.png",
+    "desktop-question-dark-1280.png",
+    "desktop-app-fee-1280.png"
   ],
   "pass": true,
   "interaction_checks": {
@@ -82,5 +110,20 @@
     "slider_amount": true,
     "no_console_errors": true,
     "fonts_loaded": true
+  },
+  "motion_checks": {
+    "nav_starts_light": true,
+    "reveal_all_in": true,
+    "count_up_done": true,
+    "hero_stat_final": true,
+    "hero_parallax": true,
+    "sticky_head_pinned": true,
+    "progress_hairline": true,
+    "nav_dark_over_obsidian": true,
+    "nav_light_again": true,
+    "revealed_overlap_zero_1280": true,
+    "reduced_motion_respected": true,
+    "nojs_stays_readable": true,
+    "no_motion_console_errors": true
   }
 }

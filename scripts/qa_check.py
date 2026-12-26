@@ -709,10 +709,18 @@ class TestBuiltSite(unittest.TestCase):
             self.assertIsNone(EMOJI_RE.search(doc.text), f"{p}: emoji")
 
     def test_css_design_constraints(self):
-        # Apple Keynote minimal: 그라데이션·글자 그림자 없음, 반투명 유리 상단 바 허용, 산세리프 400/700 두 벌.
+        # Apple 제품 페이지 v3: 글자 그라데이션·선형/원뿔 그라데이션·글자 그림자 없음.
+        # 옵시디언 다크 밴드(#000000 / #0A0A0C)의 방사형 스포트라이트 비네트만 radial-gradient 허용(≤6회).
+        # 반투명 유리 상단 바·등장 모션·prefers-reduced-motion·산세리프 400/700 두 벌.
         css = (APP_DIR / "style.css").read_text(encoding="utf-8")
-        for banned in ("linear-gradient", "radial-gradient", "conic-gradient", "text-shadow"):
+        for banned in ("linear-gradient", "conic-gradient", "text-shadow"):
             self.assertNotIn(banned, css, banned)
+        self.assertIn("radial-gradient", css)
+        self.assertLessEqual(css.count("radial-gradient"), 6)
+        self.assertIn("#000000", css)
+        self.assertIn("#0A0A0C", css)
+        self.assertIn("prefers-reduced-motion", css)
+        self.assertIn("IntersectionObserver", (APP_DIR / "app.js").read_text(encoding="utf-8"))
         self.assertIn("backdrop-filter", css)
         self.assertIn("@font-face", css)
         self.assertEqual(css.count("@font-face"), 2)
@@ -746,7 +754,10 @@ class TestBuiltSite(unittest.TestCase):
         c = dict(bg="#FFFFFF", surface="#F5F5F7", surface2="#E8E8ED", ink="#1D1D1F", ink2="#424245",
                  muted="#6E6E73", blue="#0071E3", blueink="#0066CC", bluetint="#E8F2FD",
                  green="#16A34A", greenink="#166534", greentint="#DCFCE7",
-                 red="#D93025", redink="#C5221F", redtint="#FFF0EE", white="#FFFFFF")
+                 red="#D93025", redink="#C5221F", redtint="#FFF0EE", white="#FFFFFF",
+                 darkbg="#000000", darksurface="#0A0A0C", darksurface2="#141418",
+                 darkink="#F5F5F7", darksoft="#D2D2D7", darkmuted="#A1A1A6",
+                 darkblue="#66B2FF", darkgreen="#30D158", darkred="#FF7B72")
         pairs = [("ink", "bg"), ("ink2", "bg"), ("muted", "bg"), ("blueink", "bg"),
                  ("greenink", "bg"), ("redink", "bg"),
                  ("ink", "surface"), ("ink2", "surface"), ("muted", "surface"),
@@ -754,7 +765,15 @@ class TestBuiltSite(unittest.TestCase):
                  ("ink", "surface2"), ("ink2", "surface2"), ("blueink", "surface2"),
                  ("white", "blue"), ("white", "ink"),
                  ("greenink", "greentint"), ("blueink", "bluetint"), ("ink", "bluetint"),
-                 ("redink", "redtint"), ("ink", "greentint")]
+                 ("redink", "redtint"), ("ink", "greentint"),
+                 # 옵시디언 다크 밴드(#000000) 와 다크 타일(#0A0A0C) 위 글자
+                 ("darkink", "darkbg"), ("darksoft", "darkbg"), ("darkmuted", "darkbg"),
+                 ("darkblue", "darkbg"), ("darkgreen", "darkbg"), ("darkred", "darkbg"), ("white", "darkbg"),
+                 ("darkink", "darksurface"), ("darksoft", "darksurface"), ("darkmuted", "darksurface"),
+                 ("darkblue", "darksurface"), ("darkgreen", "darksurface"), ("darkred", "darksurface"),
+                 ("white", "darksurface"),
+                 ("darkink", "darksurface2"), ("darksoft", "darksurface2"), ("darkmuted", "darksurface2"),
+                 ("darkblue", "darksurface2"), ("darkred", "darksurface2")]
         for a, b in pairs:
             self.assertGreaterEqual(cr(c[a], c[b]), 4.5, f"{a} on {b}")
 
