@@ -1,0 +1,70 @@
+{
+  "meta": {
+    "api_version": "v2",
+    "language": "ko",
+    "scope": "national",
+    "region_id": null,
+    "methodology_version": "7.3",
+    "week_start": null,
+    "measured_at": null,
+    "generated_at": "2026-12-28T04:40:38.434Z"
+  },
+  "entities": [
+    {
+      "id": "15609b7d-c821-4446-86dc-a2eb28f16aa6",
+      "slug": "스마트위택스",
+      "name": "스마트위택스",
+      "type": "mobile app",
+      "aliases": [
+        "스마트위택스",
+        "스마트 위택스"
+      ],
+      "website": null,
+      "region_id": null,
+      "parent_entity_id": null,
+      "categories": [
+        {
+          "key": "software-finance-tax",
+          "name_ko": "세금 신고 소프트웨어",
+          "name_en": "Tax Preparation Software",
+          "name_ja": "確定申告・税務ソフト",
+          "level": 3,
+          "geo_mode": null
+        }
+      ],
+      "score_summary": {
+        "inclusion_rate_4w": 0.2083,
+        "trials_4w": 24,
+        "mentions_4w": 5,
+        "questions": 1
+      },
+      "match": {
+        "kind": "exact",
+        "score": 1
+      }
+    },
+    {
+      "id": "81335883-2827-4a05-8f16-68543a2441ed",
+      "slug": "스마트택스",
+      "name": "스마트택스",
+      "type": "service",
+      "aliases": [
+        "스마트택스"
+      ],
+      "website": null,
+      "region_id": null,
+      "parent_entity_id": null,
+      "categories": [],
+      "score_summary": {
+        "inclusion_rate_4w": null,
+        "trials_4w": 0,
+        "mentions_4w": 0,
+        "questions": 0
+      },
+      "match": {
+        "kind": "sound",
+        "score": 0.56
+      }
+    }
+  ]
+}

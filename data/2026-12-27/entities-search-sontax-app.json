@@ -1,0 +1,108 @@
+{
+  "meta": {
+    "api_version": "v2",
+    "language": "ko",
+    "scope": "national",
+    "region_id": null,
+    "methodology_version": "7.3",
+    "week_start": null,
+    "measured_at": null,
+    "generated_at": "2026-12-28T04:40:06.351Z"
+  },
+  "entities": [
+    {
+      "id": "cfa064a9-061b-4584-b7cd-00e7a26731a6",
+      "slug": "손택스-앱",
+      "name": "손택스 앱",
+      "type": "mobile application",
+      "aliases": [
+        "손택스 앱",
+        "손택스(국세청)",
+        "국세청 손택스 '세금비서'",
+        "국세청 손택스",
+        "손택스(Sontax)",
+        "손택스",
+        "국세청 공식 세금 신고 ‘손택스’"
+      ],
+      "website": null,
+      "region_id": null,
+      "parent_entity_id": null,
+      "categories": [
+        {
+          "key": "software-finance-tax",
+          "name_ko": "세금 신고 소프트웨어",
+          "name_en": "Tax Preparation Software",
+          "name_ja": "確定申告・税務ソフト",
+          "level": 3,
+          "geo_mode": null
+        },
+        {
+          "key": "services-professional-accounting",
+          "name_ko": "세무회계 사무소",
+          "name_en": "Accounting & Tax Services",
+          "name_ja": "税理士・会計事務所",
+          "level": 3,
+          "geo_mode": null
+        },
+        {
+          "key": "software-finance-accounting",
+          "name_ko": "회계 소프트웨어",
+          "name_en": "Accounting Software",
+          "name_ja": "会計ソフト",
+          "level": 3,
+          "geo_mode": null
+        },
+        {
+          "key": "software-industry",
+          "name_ko": "산업별 전문 소프트웨어",
+          "name_en": "Vertical Industry Software",
+          "name_ja": "業種別ソフトウェア",
+          "level": 2,
+          "geo_mode": null
+        }
+      ],
+      "score_summary": {
+        "inclusion_rate_4w": 0.4078,
+        "trials_4w": 179,
+        "mentions_4w": 73,
+        "questions": 9
+      },
+      "match": {
+        "kind": "exact",
+        "score": 1
+      }
+    },
+    {
+      "id": "848c2c6e-9dd2-4e0c-b625-04a0479702ed",
+      "slug": "산타고-sup",
+      "name": "산타고 SUP",
+      "type": "paddleboard brand",
+      "aliases": [
+        "산타고 SUP"
+      ],
+      "website": null,
+      "region_id": null,
+      "parent_entity_id": null,
+      "categories": [
+        {
+          "key": "products-sports-water",
+          "name_ko": "수상 스포츠 장비",
+          "name_en": "Water Sports Gear",
+          "name_ja": "マリンスポーツ・水泳用品",
+          "level": 3,
+          "geo_mode": null
+        }
+      ],
+      "score_summary": {
+        "inclusion_rate_4w": 0.0833,
+        "trials_4w": 24,
+        "mentions_4w": 2,
+        "questions": 1
+      },
+      "match": {
+        "kind": "sound",
+        "score": 0.48
+      }
+    }
+  ]
+}

@@ -1,0 +1,1324 @@
+{
+  "meta": {
+    "api_version": "v2",
+    "language": "ko",
+    "scope": "national",
+    "region_id": null,
+    "methodology_version": "7.3",
+    "week_start": "2026-12-27",
+    "measured_at": null,
+    "generated_at": "2026-12-28T04:40:50.060Z"
+  },
+  "entity": {
+    "id": "86f66ee2-9326-4999-b07e-4cd5a8bc86aa",
+    "slug": "카카오페이",
+    "name": "카카오페이",
+    "type": "fintech app",
+    "description": "카카오가 운영하는 모바일 기반의 간편결제 및 금융 서비스 플랫폼으로, 송금, 결제, 보험 등을 제공합니다.",
+    "aliases": [
+      "카카오페이",
+      "카카오페이 (Kakao Pay)",
+      "카카오페이 (KakaoPay)",
+      "Kakao Pay",
+      "카카오페이 (Kakaopay)",
+      "KakaoPay"
+    ],
+    "website": null,
+    "region_id": null,
+    "parent_entity_id": null,
+    "region": null,
+    "parent": null,
+    "categories": [
+      {
+        "key": "services-financial-loans",
+        "name_ko": "대출 서비스",
+        "name_en": "Loans & Lending",
+        "name_ja": "ローン・カードローン",
+        "level": 3,
+        "geo_mode": null
+      },
+      {
+        "key": "services-financial-payments",
+        "name_ko": "결제 서비스",
+        "name_en": "Payment Services",
+        "name_ja": "決済サービス",
+        "level": 3,
+        "geo_mode": null
+      },
+      {
+        "key": "services-logistics-courier",
+        "name_ko": "택배 및 퀵서비스",
+        "name_en": "Courier & Parcel Delivery",
+        "name_ja": "宅配便・配送サービス",
+        "level": 3,
+        "geo_mode": null
+      },
+      {
+        "key": "services-financial-insurance",
+        "name_ko": "보험",
+        "name_en": "Insurance",
+        "name_ja": "保険",
+        "level": 3,
+        "geo_mode": null
+      },
+      {
+        "key": "software-finance-budgeting",
+        "name_ko": "가계부 및 개인 재무 앱",
+        "name_en": "Budgeting & Personal Finance Apps",
+        "name_ja": "家計簿・資産管理アプリ",
+        "level": 3,
+        "geo_mode": null
+      },
+      {
+        "key": "services-financial-mortgage",
+        "name_ko": "주택담보대출 기관",
+        "name_en": "Mortgage Lenders",
+        "name_ja": "住宅ローン",
+        "level": 3,
+        "geo_mode": null
+      },
+      {
+        "key": "services-financial",
+        "name_ko": "금융 서비스",
+        "name_en": "Financial Services",
+        "name_ja": "金融サービス",
+        "level": 2,
+        "geo_mode": null
+      },
+      {
+        "key": "software-ecommerce",
+        "name_ko": "이커머스 및 쇼핑",
+        "name_en": "E-commerce & Shopping",
+        "name_ja": "EC・ショッピング",
+        "level": 2,
+        "geo_mode": null
+      },
+      {
+        "key": "services-financial-advisors",
+        "name_ko": "재무설계 및 자산관리",
+        "name_en": "Financial Advisors",
+        "name_ja": "ファイナンシャルプランナー・資産運用相談",
+        "level": 3,
+        "geo_mode": null
+      },
+      {
+        "key": "products-food-frozen",
+        "name_ko": "아이스크림 및 빙과",
+        "name_en": "Ice Cream & Frozen Desserts",
+        "name_ja": "アイスクリーム",
+        "level": 3,
+        "geo_mode": null
+      },
+      {
+        "key": "software-ecommerce-sitebuilders",
+        "name_ko": "웹사이트 빌더",
+        "name_en": "Website Builders",
+        "name_ja": "ホームページ作成ツール",
+        "level": 3,
+        "geo_mode": null
+      },
+      {
+        "key": "services-financial-insurance-agents",
+        "name_ko": "보험 대리점",
+        "name_en": "Insurance Agencies",
+        "name_ja": "保険代理店・保険相談窓口",
+        "level": 3,
+        "geo_mode": null
+      },
+      {
+        "key": "services-financial-investing",
+        "name_ko": "투자 및 증권",
+        "name_en": "Investment & Brokerage",
+        "name_ja": "証券会社・投資サービス",
+        "level": 3,
+        "geo_mode": null
+      },
+      {
+        "key": "services-travel-car-rental",
+        "name_ko": "렌터카",
+        "name_en": "Car Rental Services",
+        "name_ja": "レンタカー・カーシェア",
+        "level": 3,
+        "geo_mode": null
+      },
+      {
+        "key": "software-finance-tax",
+        "name_ko": "세금 신고 소프트웨어",
+        "name_en": "Tax Preparation Software",
+        "name_ja": "確定申告・税務ソフト",
+        "level": 3,
+        "geo_mode": null
+      },
+      {
+        "key": "services-travel-booking",
+        "name_ko": "여행사 및 예약 플랫폼",
+        "name_en": "Travel Agencies & Booking Platforms",
+        "name_ja": "旅行会社・旅行予約サイト",
+        "level": 3,
+        "geo_mode": null
+      },
+      {
+        "key": "software-finance",
+        "name_ko": "재무 및 회계 소프트웨어",
+        "name_en": "Finance & Accounting Software",
+        "name_ja": "会計・財務ソフト",
+        "level": 2,
+        "geo_mode": null
+      },
+      {
+        "key": "orgs-brands",
+        "name_ko": "브랜드",
+        "name_en": "Brands",
+        "name_ja": "ブランド",
+        "level": 2,
+        "geo_mode": null
+      },
+      {
+        "key": "software-industry",
+        "name_ko": "산업별 전문 소프트웨어",
+        "name_en": "Vertical Industry Software",
+        "name_ja": "業種別ソフトウェア",
+        "level": 2,
+        "geo_mode": null
+      },
+      {
+        "key": "services-logistics",
+        "name_ko": "이사 및 물류 서비스",
+        "name_en": "Moving & Logistics Services",
+        "name_ja": "引越し・物流",
+        "level": 2,
+        "geo_mode": null
+      },
+      {
+        "key": "software",
+        "name_ko": "소프트웨어 및 디지털 제품",
+        "name_en": "Software & Digital Products",
+        "name_ja": "ソフトウェア・デジタルサービス",
+        "level": 1,
+        "geo_mode": null
+      }
+    ],
+    "score_summary": {
+      "inclusion_rate_4w": 0.1783,
+      "trials_4w": 701,
+      "mentions_4w": 125,
+      "questions": 39
+    },
+    "site": null
+  },
+  "categories": [
+    {
+      "key": "services-financial-payments",
+      "name_ko": "결제 서비스",
+      "name_en": "Payment Services",
+      "name_ja": "決済サービス",
+      "level": 3,
+      "geo_mode": null,
+      "rank": 2,
+      "total": 86,
+      "score": 105.3722,
+      "mentions_4w": 39,
+      "questions": 4
+    },
+    {
+      "key": "services-financial-insurance-agents",
+      "name_ko": "보험 대리점",
+      "name_en": "Insurance Agencies",
+      "name_ja": "保険代理店・保険相談窓口",
+      "level": 3,
+      "geo_mode": null,
+      "rank": 14,
+      "total": 40,
+      "score": 26.4268,
+      "mentions_4w": 3,
+      "questions": 1
+    },
+    {
+      "key": "services-financial-loans",
+      "name_ko": "대출 서비스",
+      "name_en": "Loans & Lending",
+      "name_ja": "ローン・カードローン",
+      "level": 3,
+      "geo_mode": null,
+      "rank": 15,
+      "total": 97,
+      "score": 52.8912,
+      "mentions_4w": 23,
+      "questions": 6
+    },
+    {
+      "key": "software-finance-budgeting",
+      "name_ko": "가계부 및 개인 재무 앱",
+      "name_en": "Budgeting & Personal Finance Apps",
+      "name_ja": "家計簿・資産管理アプリ",
+      "level": 3,
+      "geo_mode": null,
+      "rank": 20,
+      "total": 105,
+      "score": 17.8505,
+      "mentions_4w": 9,
+      "questions": 2
+    },
+    {
+      "key": "services-financial-mortgage",
+      "name_ko": "주택담보대출 기관",
+      "name_en": "Mortgage Lenders",
+      "name_ja": "住宅ローン",
+      "level": 3,
+      "geo_mode": null,
+      "rank": 20,
+      "total": 35,
+      "score": 21.7154,
+      "mentions_4w": 2,
+      "questions": 2
+    },
+    {
+      "key": "software-finance-tax",
+      "name_ko": "세금 신고 소프트웨어",
+      "name_en": "Tax Preparation Software",
+      "name_ja": "確定申告・税務ソフト",
+      "level": 3,
+      "geo_mode": null,
+      "rank": 21,
+      "total": 94,
+      "score": 11.5215,
+      "mentions_4w": 4,
+      "questions": 1
+    },
+    {
+      "key": "services-financial",
+      "name_ko": "금융 서비스",
+      "name_en": "Financial Services",
+      "name_ja": "金融サービス",
+      "level": 2,
+      "geo_mode": null,
+      "rank": 24,
+      "total": 711,
+      "score": 209.4228,
+      "mentions_4w": 70,
+      "questions": 16
+    },
+    {
+      "key": "services-logistics-courier",
+      "name_ko": "택배 및 퀵서비스",
+      "name_en": "Courier & Parcel Delivery",
+      "name_ja": "宅配便・配送サービス",
+      "level": 3,
+      "geo_mode": null,
+      "rank": 35,
+      "total": 102,
+      "score": 9.8996,
+      "mentions_4w": 6,
+      "questions": 3
+    },
+    {
+      "key": "software-finance",
+      "name_ko": "재무 및 회계 소프트웨어",
+      "name_en": "Finance & Accounting Software",
+      "name_ja": "会計・財務ソフト",
+      "level": 2,
+      "geo_mode": null,
+      "rank": 42,
+      "total": 430,
+      "score": 50.4573,
+      "mentions_4w": 21,
+      "questions": 4
+    },
+    {
+      "key": "services-financial-insurance",
+      "name_ko": "보험",
+      "name_en": "Insurance",
+      "name_ja": "保険",
+      "level": 3,
+      "geo_mode": null,
+      "rank": 60,
+      "total": 76,
+      "score": 3.0172,
+      "mentions_4w": 2,
+      "questions": 2
+    },
+    {
+      "key": "services-travel-booking",
+      "name_ko": "여행사 및 예약 플랫폼",
+      "name_en": "Travel Agencies & Booking Platforms",
+      "name_ja": "旅行会社・旅行予約サイト",
+      "level": 3,
+      "geo_mode": null,
+      "rank": 92,
+      "total": 111,
+      "score": 1.8922,
+      "mentions_4w": 1,
+      "questions": 1
+    },
+    {
+      "key": "services-logistics",
+      "name_ko": "이사 및 물류 서비스",
+      "name_en": "Moving & Logistics Services",
+      "name_ja": "引越し・物流",
+      "level": 2,
+      "geo_mode": null,
+      "rank": 104,
+      "total": 359,
+      "score": 9.8996,
+      "mentions_4w": 6,
+      "questions": 3
+    },
+    {
+      "key": "software-ecommerce-sitebuilders",
+      "name_ko": "웹사이트 빌더",
+      "name_en": "Website Builders",
+      "name_ja": "ホームページ作成ツール",
+      "level": 3,
+      "geo_mode": null,
+      "rank": 107,
+      "total": 107,
+      "score": 1.084,
+      "mentions_4w": 1,
+      "questions": 1
+    },
+    {
+      "key": "services-travel-car-rental",
+      "name_ko": "렌터카",
+      "name_en": "Car Rental Services",
+      "name_ja": "レンタカー・カーシェア",
+      "level": 3,
+      "geo_mode": null,
+      "rank": 135,
+      "total": 137,
+      "score": 1.084,
+      "mentions_4w": 1,
+      "questions": 1
+    },
+    {
+      "key": "services",
+      "name_ko": "서비스",
+      "name_en": "Services",
+      "name_ja": "サービス",
+      "level": 1,
+      "geo_mode": null,
+      "rank": 136,
+      "total": 28187,
+      "score": 222.2986,
+      "mentions_4w": 78,
+      "questions": 21
+    },
+    {
+      "key": "orgs-brands",
+      "name_ko": "브랜드",
+      "name_en": "Brands",
+      "name_ja": "ブランド",
+      "level": 2,
+      "geo_mode": null,
+      "rank": 151,
+      "total": 418,
+      "score": 4.7877,
+      "mentions_4w": 2,
+      "questions": 1
+    },
+    {
+      "key": "software-industry",
+      "name_ko": "산업별 전문 소프트웨어",
+      "name_en": "Vertical Industry Software",
+      "name_ja": "業種別ソフトウェア",
+      "level": 2,
+      "geo_mode": null,
+      "rank": 418,
+      "total": 899,
+      "score": 4.8541,
+      "mentions_4w": 2,
+      "questions": 1
+    },
+    {
+      "key": "software-ecommerce",
+      "name_ko": "이커머스 및 쇼핑",
+      "name_en": "E-commerce & Shopping",
+      "name_ja": "EC・ショッピング",
+      "level": 2,
+      "geo_mode": null,
+      "rank": 433,
+      "total": 822,
+      "score": 3.4108,
+      "mentions_4w": 2,
+      "questions": 2
+    },
+    {
+      "key": "products-food-frozen",
+      "name_ko": "아이스크림 및 빙과",
+      "name_en": "Ice Cream & Frozen Desserts",
+      "name_ja": "アイスクリーム",
+      "level": 3,
+      "geo_mode": null,
+      "rank": 533,
+      "total": 556,
+      "score": 1.1022,
+      "mentions_4w": 1,
+      "questions": 1
+    },
+    {
+      "key": "software",
+      "name_ko": "소프트웨어 및 디지털 제품",
+      "name_en": "Software & Digital Products",
+      "name_ja": "ソフトウェア・デジタルサービス",
+      "level": 1,
+      "geo_mode": null,
+      "rank": 708,
+      "total": 8402,
+      "score": 60.5604,
+      "mentions_4w": 26,
+      "questions": 8
+    },
+    {
+      "key": "services-travel",
+      "name_ko": "여행 및 교통",
+      "name_en": "Travel & Transportation",
+      "name_ja": "旅行・交通",
+      "level": 2,
+      "geo_mode": null,
+      "rank": 900,
+      "total": 1598,
+      "score": 2.9762,
+      "mentions_4w": 2,
+      "questions": 2
+    },
+    {
+      "key": "organizations",
+      "name_ko": "조직",
+      "name_en": "Organizations",
+      "name_ja": "組織・団体",
+      "level": 1,
+      "geo_mode": null,
+      "rank": 938,
+      "total": 2069,
+      "score": 4.7877,
+      "mentions_4w": 2,
+      "questions": 1
+    },
+    {
+      "key": "products-food",
+      "name_ko": "식품 및 음료",
+      "name_en": "Food & Beverages",
+      "name_ja": "食品・飲料",
+      "level": 2,
+      "geo_mode": null,
+      "rank": 6974,
+      "total": 7226,
+      "score": 1.1022,
+      "mentions_4w": 1,
+      "questions": 1
+    },
+    {
+      "key": "products",
+      "name_ko": "제품",
+      "name_en": "Products",
+      "name_ja": "製品",
+      "level": 1,
+      "geo_mode": null,
+      "rank": 52204,
+      "total": 54869,
+      "score": 1.1022,
+      "mentions_4w": 1,
+      "questions": 1
+    }
+  ],
+  "questions": [
+    {
+      "slug": "digital-payment-services-ko",
+      "text": "가장 좋은 간편결제 서비스는?",
+      "status": "active",
+      "from_week": "2026-12-06",
+      "to_week": "2026-12-27",
+      "inclusion_rate_4w": 1,
+      "mean_rank": 2.54,
+      "models": [
+        {
+          "model_id": "anthropic/claude-haiku-5.5",
+          "trials": 4,
+          "mentions": 4,
+          "mean_rank": 2,
+          "cited": null
+        },
+        {
+          "model_id": "google/gemini-3.5-flash-lite",
+          "trials": 4,
+          "mentions": 4,
+          "mean_rank": 3.5,
+          "cited": null
+        },
+        {
+          "model_id": "openai/gpt-6-luna",
+          "trials": 4,
+          "mentions": 4,
+          "mean_rank": 3,
+          "cited": null
+        },
+        {
+          "model_id": "serpapi/google-ai-overview",
+          "trials": 4,
+          "mentions": 4,
+          "mean_rank": 2.5,
+          "cited": null
+        },
+        {
+          "model_id": "serpapi/naver-ai-mode",
+          "trials": 4,
+          "mentions": 4,
+          "mean_rank": 2.25,
+          "cited": null
+        },
+        {
+          "model_id": "serpapi/naver-ai-overview",
+          "trials": 4,
+          "mentions": 4,
+          "mean_rank": 2,
+          "cited": null
+        }
+      ]
+    },
+    {
+      "slug": "financial-best-general-3",
+      "text": "요즘 많이 쓰는 핀테크 서비스 뭐 있어?",
+      "status": "retired",
+      "from_week": "2026-10-04",
+      "to_week": "2026-10-25",
+      "inclusion_rate_4w": 1,
+      "mean_rank": 3.25,
+      "models": [
+        {
+          "model_id": "anthropic/claude-haiku-5.5",
+          "trials": 1,
+          "mentions": 1,
+          "mean_rank": 2,
+          "cited": null
+        },
+        {
+          "model_id": "google/gemini-3.6-flash",
+          "trials": 1,
+          "mentions": 1,
+          "mean_rank": 8,
+          "cited": null
+        },
+        {
+          "model_id": "openai/gpt-6-luna",
+          "trials": 1,
+          "mentions": 1,
+          "mean_rank": 3,
+          "cited": null
+        },
+        {
+          "model_id": "serpapi/bing-copilot",
+          "trials": 1,
+          "mentions": 1,
+          "mean_rank": 2,
+          "cited": null
+        },
+        {
+          "model_id": "serpapi/google-ai-mode",
+          "trials": 1,
+          "mentions": 1,
+          "mean_rank": 2,
+          "cited": null
+        },
+        {
+          "model_id": "serpapi/google-ai-overview",
+          "trials": 1,
+          "mentions": 1,
+          "mean_rank": 2,
+          "cited": null
+        },
+        {
+          "model_id": "serpapi/naver-ai-mode",
+          "trials": 1,
+          "mentions": 1,
+          "mean_rank": 1,
+          "cited": null
+        },
+        {
+          "model_id": "serpapi/naver-ai-overview",
+          "trials": 1,
+          "mentions": 1,
+          "mean_rank": 6,
+          "cited": null
+        }
+      ]
+    },
+    {
+      "slug": "peer-peer-payment-apps-ko",
+      "text": "개인 간 송금에 가장 좋은 앱은?",
+      "status": "retired",
+      "from_week": "2026-09-06",
+      "to_week": "2026-09-27",
+      "inclusion_rate_4w": 0.6667,
+      "mean_rank": 2,
+      "models": [
+        {
+          "model_id": "anthropic/claude-sonnet-5",
+          "trials": 1,
+          "mentions": 1,
+          "mean_rank": 2,
+          "cited": null
+        },
+        {
+          "model_id": "google/gemini-3.7-flash",
+          "trials": 1,
+          "mentions": 1,
+          "mean_rank": 2,
+          "cited": null
+        },
+        {
+          "model_id": "openai/gpt-5.6-luna",
+          "trials": 1,
+          "mentions": 0,
+          "mean_rank": null,
+          "cited": null
+        }
+      ]
+    },
+    {
+      "slug": "payment-platforms-online-businesses-ko",
+      "text": "온라인 사업자에게 가장 좋은 결제 플랫폼은?",
+      "status": "retired",
+      "from_week": "2026-09-06",
+      "to_week": "2026-09-27",
+      "inclusion_rate_4w": 0.6667,
+      "mean_rank": 9,
+      "models": [
+        {
+          "model_id": "anthropic/claude-sonnet-5",
+          "trials": 1,
+          "mentions": 1,
+          "mean_rank": 8,
+          "cited": null
+        },
+        {
+          "model_id": "google/gemini-3.7-flash",
+          "trials": 1,
+          "mentions": 1,
+          "mean_rank": 10,
+          "cited": null
+        },
+        {
+          "model_id": "openai/gpt-5.6-luna",
+          "trials": 1,
+          "mentions": 0,
+          "mean_rank": null,
+          "cited": null
+        }
+      ]
+    },
+    {
+      "slug": "lenders-personal-loans-ko",
+      "text": "개인 대출에 가장 좋은 금융사는?",
+      "status": "retired",
+      "from_week": "2026-09-06",
+      "to_week": "2026-09-27",
+      "inclusion_rate_4w": 0.6667,
+      "mean_rank": 18,
+      "models": [
+        {
+          "model_id": "anthropic/claude-sonnet-5",
+          "trials": 1,
+          "mentions": 1,
+          "mean_rank": 15,
+          "cited": null
+        },
+        {
+          "model_id": "google/gemini-3.7-flash",
+          "trials": 1,
+          "mentions": 1,
+          "mean_rank": 21,
+          "cited": null
+        },
+        {
+          "model_id": "openai/gpt-5.6-luna",
+          "trials": 1,
+          "mentions": 0,
+          "mean_rank": null,
+          "cited": null
+        }
+      ]
+    },
+    {
+      "slug": "financial-loans-best-general-2",
+      "text": "대출 비교 앱 어디가 좋아?",
+      "status": "active",
+      "from_week": "2026-12-06",
+      "to_week": "2026-12-27",
+      "inclusion_rate_4w": 0.5417,
+      "mean_rank": 3,
+      "models": [
+        {
+          "model_id": "anthropic/claude-haiku-5.5",
+          "trials": 4,
+          "mentions": 1,
+          "mean_rank": 3,
+          "cited": null
+        },
+        {
+          "model_id": "google/gemini-3.5-flash-lite",
+          "trials": 4,
+          "mentions": 4,
+          "mean_rank": 3.25,
+          "cited": null
+        },
+        {
+          "model_id": "openai/gpt-6-luna",
+          "trials": 4,
+          "mentions": 0,
+          "mean_rank": null,
+          "cited": null
+        },
+        {
+          "model_id": "serpapi/google-ai-overview",
+          "trials": 4,
+          "mentions": 3,
+          "mean_rank": 2.33,
+          "cited": null
+        },
+        {
+          "model_id": "serpapi/naver-ai-mode",
+          "trials": 4,
+          "mentions": 2,
+          "mean_rank": 2,
+          "cited": null
+        },
+        {
+          "model_id": "serpapi/naver-ai-overview",
+          "trials": 4,
+          "mentions": 3,
+          "mean_rank": 4,
+          "cited": null
+        }
+      ]
+    },
+    {
+      "slug": "insurance-comparison-consulting-services",
+      "text": "여러 보험사 상품 비교해서 상담해 주는 서비스 추천해 줘",
+      "status": "active",
+      "from_week": "2026-12-06",
+      "to_week": "2026-12-27",
+      "inclusion_rate_4w": 0.5,
+      "mean_rank": 5,
+      "models": [
+        {
+          "model_id": "anthropic/claude-haiku-5.5",
+          "trials": 1,
+          "mentions": 1,
+          "mean_rank": 7,
+          "cited": null
+        },
+        {
+          "model_id": "google/gemini-3.5-flash-lite",
+          "trials": 1,
+          "mentions": 1,
+          "mean_rank": 3,
+          "cited": null
+        },
+        {
+          "model_id": "openai/gpt-6-luna",
+          "trials": 1,
+          "mentions": 0,
+          "mean_rank": null,
+          "cited": null
+        },
+        {
+          "model_id": "serpapi/google-ai-overview",
+          "trials": 1,
+          "mentions": 1,
+          "mean_rank": 5,
+          "cited": null
+        },
+        {
+          "model_id": "serpapi/naver-ai-mode",
+          "trials": 1,
+          "mentions": 0,
+          "mean_rank": null,
+          "cited": null
+        },
+        {
+          "model_id": "serpapi/naver-ai-overview",
+          "trials": 1,
+          "mentions": 0,
+          "mean_rank": null,
+          "cited": null
+        }
+      ]
+    },
+    {
+      "slug": "financial-payments-best-general",
+      "text": "쇼핑몰 PG사 어디가 좋아?",
+      "status": "active",
+      "from_week": "2026-12-06",
+      "to_week": "2026-12-27",
+      "inclusion_rate_4w": 0.4583,
+      "mean_rank": 6.55,
+      "models": [
+        {
+          "model_id": "anthropic/claude-haiku-5.5",
+          "trials": 4,
+          "mentions": 2,
+          "mean_rank": 4.5,
+          "cited": null
+        },
+        {
+          "model_id": "google/gemini-3.5-flash-lite",
+          "trials": 4,
+          "mentions": 3,
+          "mean_rank": 8.67,
+          "cited": null
+        },
+        {
+          "model_id": "openai/gpt-6-luna",
+          "trials": 4,
+          "mentions": 0,
+          "mean_rank": null,
+          "cited": null
+        },
+        {
+          "model_id": "serpapi/google-ai-overview",
+          "trials": 4,
+          "mentions": 2,
+          "mean_rank": 9,
+          "cited": null
+        },
+        {
+          "model_id": "serpapi/naver-ai-mode",
+          "trials": 4,
+          "mentions": 2,
+          "mean_rank": 5.5,
+          "cited": null
+        },
+        {
+          "model_id": "serpapi/naver-ai-overview",
+          "trials": 4,
+          "mentions": 2,
+          "mean_rank": 4,
+          "cited": null
+        }
+      ]
+    },
+    {
+      "slug": "personal-finance-apps-ko",
+      "text": "가장 좋은 개인 자산관리 앱은?",
+      "status": "active",
+      "from_week": "2026-12-06",
+      "to_week": "2026-12-27",
+      "inclusion_rate_4w": 0.3333,
+      "mean_rank": 3.25,
+      "models": [
+        {
+          "model_id": "anthropic/claude-haiku-5.5",
+          "trials": 4,
+          "mentions": 0,
+          "mean_rank": null,
+          "cited": null
+        },
+        {
+          "model_id": "google/gemini-3.5-flash-lite",
+          "trials": 4,
+          "mentions": 0,
+          "mean_rank": null,
+          "cited": null
+        },
+        {
+          "model_id": "openai/gpt-6-luna",
+          "trials": 4,
+          "mentions": 1,
+          "mean_rank": 3,
+          "cited": null
+        },
+        {
+          "model_id": "serpapi/google-ai-overview",
+          "trials": 4,
+          "mentions": 1,
+          "mean_rank": 3,
+          "cited": null
+        },
+        {
+          "model_id": "serpapi/naver-ai-mode",
+          "trials": 4,
+          "mentions": 3,
+          "mean_rank": 3.33,
+          "cited": null
+        },
+        {
+          "model_id": "serpapi/naver-ai-overview",
+          "trials": 4,
+          "mentions": 3,
+          "mean_rank": 3.33,
+          "cited": null
+        }
+      ]
+    },
+    {
+      "slug": "finance-budgeting-best-general-2",
+      "text": "흩어진 계좌랑 카드 한 번에 볼 수 있는 자산관리 앱은?",
+      "status": "active",
+      "from_week": "2026-12-06",
+      "to_week": "2026-12-27",
+      "inclusion_rate_4w": 0.3333,
+      "mean_rank": 3.5,
+      "models": [
+        {
+          "model_id": "anthropic/claude-haiku-5.5",
+          "trials": 4,
+          "mentions": 0,
+          "mean_rank": null,
+          "cited": null
+        },
+        {
+          "model_id": "google/gemini-3.5-flash-lite",
+          "trials": 4,
+          "mentions": 4,
+          "mean_rank": 3,
+          "cited": null
+        },
+        {
+          "model_id": "openai/gpt-6-luna",
+          "trials": 4,
+          "mentions": 0,
+          "mean_rank": null,
+          "cited": null
+        },
+        {
+          "model_id": "serpapi/google-ai-overview",
+          "trials": 4,
+          "mentions": 2,
+          "mean_rank": 4,
+          "cited": null
+        },
+        {
+          "model_id": "serpapi/naver-ai-mode",
+          "trials": 4,
+          "mentions": 2,
+          "mean_rank": 4,
+          "cited": null
+        },
+        {
+          "model_id": "serpapi/naver-ai-overview",
+          "trials": 4,
+          "mentions": 0,
+          "mean_rank": null,
+          "cited": null
+        }
+      ]
+    }
+  ],
+  "co_mentions": [
+    {
+      "id": "a49055f8-dfb0-416f-957a-6f2eb7d31138",
+      "slug": "naver-pay",
+      "name": "Naver Pay",
+      "answers": 72,
+      "questions": 20,
+      "surfaces": 6
+    },
+    {
+      "id": "62e00628-9161-4799-8e8f-e80dee2d37f7",
+      "slug": "토스",
+      "name": "토스",
+      "answers": 53,
+      "questions": 18,
+      "surfaces": 5
+    },
+    {
+      "id": "d5c4ab0d-abcc-4511-b0c4-2d3e9be950d4",
+      "slug": "뱅크샐러드",
+      "name": "뱅크샐러드",
+      "answers": 27,
+      "questions": 9,
+      "surfaces": 4
+    },
+    {
+      "id": "63e8b194-f57b-4f79-a9bf-f342aa8c29d8",
+      "slug": "토스페이",
+      "name": "토스페이",
+      "answers": 27,
+      "questions": 2,
+      "surfaces": 6
+    },
+    {
+      "id": "72bcfb52-fbde-458a-bd34-ac5d76281284",
+      "slug": "핀다",
+      "name": "핀다",
+      "answers": 18,
+      "questions": 4,
+      "surfaces": 5
+    },
+    {
+      "id": "3fd168d7-9c58-4d81-a3d2-0d4b5a41006d",
+      "slug": "삼성페이",
+      "name": "삼성페이",
+      "answers": 18,
+      "questions": 1,
+      "surfaces": 6
+    },
+    {
+      "id": "cd526481-cb06-4376-8182-6acb7403a602",
+      "slug": "케이뱅크",
+      "name": "케이뱅크",
+      "answers": 14,
+      "questions": 8,
+      "surfaces": 3
+    },
+    {
+      "id": "7d573252-0971-4734-8fb0-c13df0fa9fc9",
+      "slug": "뱅크몰",
+      "name": "뱅크몰",
+      "answers": 14,
+      "questions": 4,
+      "surfaces": 4
+    },
+    {
+      "id": "464e06a7-2980-4235-a45d-6ada4eb120aa",
+      "slug": "apple-pay",
+      "name": "Apple Pay",
+      "answers": 13,
+      "questions": 1,
+      "surfaces": 5
+    },
+    {
+      "id": "4c9cd6ee-3039-42c5-a3c4-dfe6f8085d94",
+      "slug": "카카오뱅크",
+      "name": "카카오뱅크",
+      "answers": 12,
+      "questions": 7,
+      "surfaces": 4
+    }
+  ],
+  "sources": [
+    {
+      "domain": "blog.naver.com",
+      "type": "portal",
+      "answers": 25,
+      "questions": 7,
+      "surfaces": 3
+    },
+    {
+      "domain": "youtube.com",
+      "type": "social",
+      "answers": 15,
+      "questions": 9,
+      "surfaces": 2
+    },
+    {
+      "domain": "m.blog.naver.com",
+      "type": "portal",
+      "answers": 11,
+      "questions": 8,
+      "surfaces": 1
+    },
+    {
+      "domain": "apps.apple.com",
+      "type": "directory",
+      "answers": 10,
+      "questions": 3,
+      "surfaces": 3
+    },
+    {
+      "domain": "bank-mall.co.kr",
+      "type": "other",
+      "answers": 10,
+      "questions": 3,
+      "surfaces": 3
+    },
+    {
+      "domain": "loan.pay.naver.com",
+      "type": "portal",
+      "answers": 10,
+      "questions": 4,
+      "surfaces": 2
+    },
+    {
+      "domain": "pay.naver.com",
+      "type": "portal",
+      "answers": 8,
+      "questions": 5,
+      "surfaces": 1
+    },
+    {
+      "domain": "blog.portone.io",
+      "type": "other",
+      "answers": 7,
+      "questions": 2,
+      "surfaces": 3
+    },
+    {
+      "domain": "banksalad.com",
+      "type": "other",
+      "answers": 6,
+      "questions": 5,
+      "surfaces": 2
+    },
+    {
+      "domain": "chungoose.kr",
+      "type": "other",
+      "answers": 6,
+      "questions": 2,
+      "surfaces": 3
+    }
+  ],
+  "regions": [],
+  "trend": [
+    {
+      "category": {
+        "key": "services-financial-payments",
+        "name_ko": "결제 서비스",
+        "name_en": "Payment Services",
+        "name_ja": "決済サービス",
+        "level": 3,
+        "geo_mode": null
+      },
+      "points": [
+        {
+          "week_start": "2026-12-06",
+          "methodology_version": "7.0",
+          "rank": 3,
+          "total": 94
+        },
+        {
+          "week_start": "2026-12-13",
+          "methodology_version": "7.1",
+          "rank": 2,
+          "total": 95
+        },
+        {
+          "week_start": "2026-12-20",
+          "methodology_version": "7.2",
+          "rank": 2,
+          "total": 96
+        },
+        {
+          "week_start": "2026-12-27",
+          "methodology_version": "7.3",
+          "rank": 2,
+          "total": 86
+        }
+      ]
+    },
+    {
+      "category": {
+        "key": "services-financial-insurance-agents",
+        "name_ko": "보험 대리점",
+        "name_en": "Insurance Agencies",
+        "name_ja": "保険代理店・保険相談窓口",
+        "level": 3,
+        "geo_mode": null
+      },
+      "points": [
+        {
+          "week_start": "2026-12-27",
+          "methodology_version": "7.3",
+          "rank": 14,
+          "total": 40
+        }
+      ]
+    },
+    {
+      "category": {
+        "key": "services-financial-loans",
+        "name_ko": "대출 서비스",
+        "name_en": "Loans & Lending",
+        "name_ja": "ローン・カードローン",
+        "level": 3,
+        "geo_mode": null
+      },
+      "points": [
+        {
+          "week_start": "2026-12-06",
+          "methodology_version": "7.0",
+          "rank": 15,
+          "total": 112
+        },
+        {
+          "week_start": "2026-12-13",
+          "methodology_version": "7.1",
+          "rank": 13,
+          "total": 107
+        },
+        {
+          "week_start": "2026-12-20",
+          "methodology_version": "7.2",
+          "rank": 13,
+          "total": 99
+        },
+        {
+          "week_start": "2026-12-27",
+          "methodology_version": "7.3",
+          "rank": 15,
+          "total": 97
+        }
+      ]
+    }
+  ],
+  "runs": [
+    {
+      "id": "244fe5df-c29a-4ff1-b91b-587316979908",
+      "week_start": "2026-12-27",
+      "scope": "national",
+      "language": "ko",
+      "trigger_type": "manual",
+      "status": "failed",
+      "questions_total": 3,
+      "questions_completed": 0,
+      "started_at": "2026-12-27T18:01:22.725009+00:00",
+      "completed_at": null,
+      "routes": {
+        "batch": 0,
+        "direct": 0,
+        "openrouter": 6
+      }
+    },
+    {
+      "id": "e8c787a3-21b4-4abf-bd0e-cc07c11897cf",
+      "week_start": "2026-12-27",
+      "scope": "national",
+      "language": "ko",
+      "trigger_type": "scheduled",
+      "status": "completed",
+      "questions_total": 500,
+      "questions_completed": 500,
+      "started_at": "2026-12-27T13:00:13.007095+00:00",
+      "completed_at": "2026-12-27T13:15:17.011899+00:00",
+      "routes": {
+        "batch": 0,
+        "direct": 2500,
+        "openrouter": 500
+      }
+    },
+    {
+      "id": "1bc83040-ed46-4b02-b541-5e011d9175a6",
+      "week_start": "2026-12-27",
+      "scope": "national",
+      "language": "ko",
+      "trigger_type": "scheduled",
+      "status": "completed",
+      "questions_total": 2939,
+      "questions_completed": 2939,
+      "started_at": "2026-12-26T15:10:09.603421+00:00",
+      "completed_at": "2026-12-26T16:29:18.411565+00:00",
+      "routes": {
+        "batch": 0,
+        "direct": 14695,
+        "openrouter": 2939
+      }
+    },
+    {
+      "id": "28667522-4104-43ce-851a-42b1b7158589",
+      "week_start": "2026-12-20",
+      "scope": "national",
+      "language": "ko",
+      "trigger_type": "scheduled",
+      "status": "completed",
+      "questions_total": 2938,
+      "questions_completed": 2938,
+      "started_at": "2026-12-19T15:10:08.153446+00:00",
+      "completed_at": "2026-12-19T16:32:51.590323+00:00",
+      "routes": {
+        "batch": 0,
+        "direct": 14690,
+        "openrouter": 2938
+      }
+    }
+  ],
+  "partial": []
+}

@@ -1,0 +1,222 @@
+{
+  "meta": {
+    "api_version": "v2",
+    "language": "ko",
+    "scope": "national",
+    "region_id": null,
+    "methodology_version": "7.3",
+    "week_start": null,
+    "measured_at": null,
+    "generated_at": "2026-12-28T04:40:10.903Z"
+  },
+  "entities": [
+    {
+      "id": "a8728ba2-954d-4707-8388-c352576da533",
+      "slug": "삼쩜삼",
+      "name": "삼쩜삼",
+      "type": "tax service",
+      "aliases": [
+        "삼쩜삼",
+        "삼쩜삼 (Samjeomsam)",
+        "Samjeomsam",
+        "삼쩜삼 (세무파트너 연결)",
+        "3o3",
+        "삼쩜삼 (3.3)",
+        "Samjoomsam",
+        "삼쩜삼 (자비스앤빌런즈)",
+        "Samjjomsam"
+      ],
+      "website": "3o3.co.kr",
+      "region_id": null,
+      "parent_entity_id": null,
+      "categories": [
+        {
+          "key": "services-professional-accounting",
+          "name_ko": "세무회계 사무소",
+          "name_en": "Accounting & Tax Services",
+          "name_ja": "税理士・会計事務所",
+          "level": 3,
+          "geo_mode": null
+        },
+        {
+          "key": "software-finance-tax",
+          "name_ko": "세금 신고 소프트웨어",
+          "name_en": "Tax Preparation Software",
+          "name_ja": "確定申告・税務ソフト",
+          "level": 3,
+          "geo_mode": null
+        },
+        {
+          "key": "software-industry",
+          "name_ko": "산업별 전문 소프트웨어",
+          "name_en": "Vertical Industry Software",
+          "name_ja": "業種別ソフトウェア",
+          "level": 2,
+          "geo_mode": null
+        },
+        {
+          "key": "software-finance-accounting",
+          "name_ko": "회계 소프트웨어",
+          "name_en": "Accounting Software",
+          "name_ja": "会計ソフト",
+          "level": 3,
+          "geo_mode": null
+        },
+        {
+          "key": "software-ai-automation",
+          "name_ko": "자동화 도구",
+          "name_en": "Automation Tools",
+          "name_ja": "業務自動化ツール",
+          "level": 3,
+          "geo_mode": null
+        }
+      ],
+      "score_summary": {
+        "inclusion_rate_4w": 0.3346,
+        "trials_4w": 269,
+        "mentions_4w": 90,
+        "questions": 18
+      },
+      "match": {
+        "kind": "exact",
+        "score": 1
+      }
+    },
+    {
+      "id": "636d7df7-e0e6-4a4c-b5d1-d6514960fc69",
+      "slug": "삼쩜삼-biz",
+      "name": "삼쩜삼 Biz",
+      "type": "software",
+      "aliases": [
+        "삼쩜삼 Biz"
+      ],
+      "website": null,
+      "region_id": null,
+      "parent_entity_id": null,
+      "categories": [
+        {
+          "key": "software-finance",
+          "name_ko": "재무 및 회계 소프트웨어",
+          "name_en": "Finance & Accounting Software",
+          "name_ja": "会計・財務ソフト",
+          "level": 2,
+          "geo_mode": null
+        },
+        {
+          "key": "software-finance-accounting",
+          "name_ko": "회계 소프트웨어",
+          "name_en": "Accounting Software",
+          "name_ja": "会計ソフト",
+          "level": 3,
+          "geo_mode": null
+        }
+      ],
+      "score_summary": {
+        "inclusion_rate_4w": 0.0417,
+        "trials_4w": 48,
+        "mentions_4w": 2,
+        "questions": 2
+      },
+      "match": {
+        "kind": "name",
+        "score": 0.9
+      }
+    },
+    {
+      "id": "f3d59a95-a414-4c57-938b-786ce973d14d",
+      "slug": "삼쩜삼-개인사업자-세무-서비스",
+      "name": "삼쩜삼 (개인사업자 세무 서비스)",
+      "type": "tax service",
+      "aliases": [
+        "삼쩜삼 (개인사업자 세무 서비스)"
+      ],
+      "website": null,
+      "region_id": null,
+      "parent_entity_id": null,
+      "categories": [
+        {
+          "key": "software-finance-tax",
+          "name_ko": "세금 신고 소프트웨어",
+          "name_en": "Tax Preparation Software",
+          "name_ja": "確定申告・税務ソフト",
+          "level": 3,
+          "geo_mode": null
+        }
+      ],
+      "score_summary": {
+        "inclusion_rate_4w": 0.0417,
+        "trials_4w": 24,
+        "mentions_4w": 1,
+        "questions": 1
+      },
+      "match": {
+        "kind": "name",
+        "score": 0.9
+      }
+    },
+    {
+      "id": "fb7d5f9e-d0ad-4a2c-8e5d-97f8c8e82c96",
+      "slug": "삼쩜삼-세무파트너-신고",
+      "name": "삼쩜삼 세무파트너 신고",
+      "type": "tax filing service",
+      "aliases": [
+        "삼쩜삼 세무파트너 신고"
+      ],
+      "website": null,
+      "region_id": null,
+      "parent_entity_id": null,
+      "categories": [
+        {
+          "key": "software-finance-tax",
+          "name_ko": "세금 신고 소프트웨어",
+          "name_en": "Tax Preparation Software",
+          "name_ja": "確定申告・税務ソフト",
+          "level": 3,
+          "geo_mode": null
+        }
+      ],
+      "score_summary": {
+        "inclusion_rate_4w": 0.0417,
+        "trials_4w": 24,
+        "mentions_4w": 1,
+        "questions": 1
+      },
+      "match": {
+        "kind": "name",
+        "score": 0.9
+      }
+    },
+    {
+      "id": "efe020a5-eb0d-45c2-8bcd-301ae4e97540",
+      "slug": "삼쩜삼캠퍼스",
+      "name": "삼쩜삼캠퍼스",
+      "type": "education platform",
+      "aliases": [
+        "삼쩜삼캠퍼스"
+      ],
+      "website": null,
+      "region_id": null,
+      "parent_entity_id": null,
+      "categories": [
+        {
+          "key": "services-education-online",
+          "name_ko": "인터넷 강의",
+          "name_en": "Online Courses",
+          "name_ja": "オンライン講座",
+          "level": 3,
+          "geo_mode": null
+        }
+      ],
+      "score_summary": {
+        "inclusion_rate_4w": 0.1667,
+        "trials_4w": 6,
+        "mentions_4w": 1,
+        "questions": 1
+      },
+      "match": {
+        "kind": "name",
+        "score": 0.9
+      }
+    }
+  ]
+}

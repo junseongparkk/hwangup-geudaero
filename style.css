@@ -303,6 +303,7 @@ main > .band-full + .section { border-top: 0; }
 .sc-fee strong { font-weight: 700; font-size: 1.1rem; letter-spacing: -0.01em; }
 .sc-fee .is-free { color: var(--green-ink); }
 .sc-fee .is-pending { color: var(--red-ink); }
+.sc-fee .is-range { color: var(--dark-blue); }
 .stage-foot {
   display: flex; flex-wrap: wrap; align-items: center; gap: 6px 0;
   padding: 0 24px; border-top: 1px solid rgba(255, 255, 255, .10);
@@ -315,6 +316,7 @@ main > .band-full + .section { border-top: 0; }
 .foot-item + .foot-item { margin-left: 18px; padding-left: 18px; border-left: 1px solid rgba(255, 255, 255, .10); }
 .foot-item .mp-free { color: var(--green-ink); font-weight: 700; }
 .foot-item .mp-pending { color: var(--red-ink); font-weight: 700; }
+.foot-item .mp-range { color: var(--dark-blue); font-weight: 700; }
 
 .scroll-cue {
   display: inline-flex; flex-direction: column; align-items: center; gap: 6px;
@@ -436,6 +438,9 @@ main > .band-full + .section { border-top: 0; }
 .band-dark .fee-note, .band-dark .fee-note-dark { color: var(--dark-soft); font-size: 15px; line-height: 1.66; margin: 0 0 10px; }
 .fee-note-dark { color: var(--dark-soft); font-size: 15px; line-height: 1.66; margin: 0 0 10px; }
 .band-dark .fee-evidence { color: var(--dark-muted); }
+.band-dark .fee-evidence a { color: var(--dark-blue); }
+.fee-band .rule-list { color: var(--dark-soft); font-size: 13.5px; line-height: 1.6; margin: 6px 0 12px; padding-left: 1.1rem; }
+.fee-band .rule-list li { margin-bottom: 5px; }
 .band-dark .more-link-dark { margin-top: 16px; }
 .band-dark .more-link-dark a { color: var(--dark-blue); text-decoration: none; }
 .band-dark .more-link-dark a:hover { text-decoration: underline; text-underline-offset: 4px; }
@@ -571,7 +576,11 @@ select#app-select:focus-visible { outline: 2px solid #2997FF; outline-offset: 2p
 .r-fee.is-pending { color: var(--dark-red); }
 .r-fee.is-free { color: var(--dark-green); }
 .r-fee.is-hypo { color: #FFFFFF; }
+.r-fee.is-range { color: #FFFFFF; }
+.r-fee.is-fixed { color: #FFFFFF; }
 .r-net { margin: 8px 0 0; font-size: 13px; color: var(--dark-muted); line-height: 1.55; }
+.r-basis { margin: 6px 0 0; font-size: 12px; color: var(--dark-muted); line-height: 1.55; overflow-wrap: anywhere; }
+.r-basis[hidden] { display: none; }
 
 .hypo { margin-top: auto; padding-top: 16px; border-top: 1px solid rgba(255, 255, 255, .16); }
 .result-compare .hypo { margin-top: 16px; }

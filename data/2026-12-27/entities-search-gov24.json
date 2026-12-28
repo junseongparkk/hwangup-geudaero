@@ -1,0 +1,213 @@
+{
+  "meta": {
+    "api_version": "v2",
+    "language": "ko",
+    "scope": "national",
+    "region_id": null,
+    "methodology_version": "7.3",
+    "week_start": null,
+    "measured_at": null,
+    "generated_at": "2026-12-28T04:40:29.344Z"
+  },
+  "entities": [
+    {
+      "id": "ecc56ddd-2433-4d0e-90ba-f918ba36e764",
+      "slug": "정부24",
+      "name": "정부24",
+      "type": "government portal",
+      "aliases": [
+        "정부24",
+        "정부 24"
+      ],
+      "website": null,
+      "region_id": null,
+      "parent_entity_id": null,
+      "categories": [
+        {
+          "key": "digital-identities",
+          "name_ko": "디지털 신원 및 접근 관리 도구",
+          "name_en": "Digital Identity & Access Tools",
+          "name_ja": "デジタルID・本人確認ツール",
+          "level": 3,
+          "geo_mode": null
+        },
+        {
+          "key": "software",
+          "name_ko": "소프트웨어 및 디지털 제품",
+          "name_en": "Software & Digital Products",
+          "name_ja": "ソフトウェア・デジタルサービス",
+          "level": 1,
+          "geo_mode": null
+        },
+        {
+          "key": "software-lifestyle-realestate",
+          "name_ko": "부동산 앱",
+          "name_en": "Real Estate Apps",
+          "name_ja": "不動産アプリ・物件検索サイト",
+          "level": 3,
+          "geo_mode": null
+        },
+        {
+          "key": "software-lifestyle",
+          "name_ko": "라이프스타일 및 유틸리티",
+          "name_en": "Lifestyle & Utility",
+          "name_ja": "生活・便利アプリ",
+          "level": 2,
+          "geo_mode": null
+        },
+        {
+          "key": "software-finance-tax",
+          "name_ko": "세금 신고 소프트웨어",
+          "name_en": "Tax Preparation Software",
+          "name_ja": "確定申告・税務ソフト",
+          "level": 3,
+          "geo_mode": null
+        },
+        {
+          "key": "services-health-fertility",
+          "name_ko": "난임병원",
+          "name_en": "Fertility Clinics",
+          "name_ja": "不妊治療",
+          "level": 3,
+          "geo_mode": null
+        },
+        {
+          "key": "software-productivity-esign",
+          "name_ko": "전자계약",
+          "name_en": "E-signature",
+          "name_ja": "電子契約サービス",
+          "level": 3,
+          "geo_mode": null
+        },
+        {
+          "key": "services-care-babysitting",
+          "name_ko": "베이비시터 및 아이돌봄",
+          "name_en": "Babysitting Services",
+          "name_ja": "ベビーシッター",
+          "level": 3,
+          "geo_mode": null
+        }
+      ],
+      "score_summary": {
+        "inclusion_rate_4w": 0.1149,
+        "trials_4w": 174,
+        "mentions_4w": 20,
+        "questions": 9
+      },
+      "match": {
+        "kind": "exact",
+        "score": 1
+      }
+    },
+    {
+      "id": "b7fd2177-b588-43cd-8f23-d0d63074c1cc",
+      "slug": "정부24-온동네-돌봄",
+      "name": "정부24 온동네 돌봄",
+      "type": "government childcare service portal",
+      "aliases": [
+        "정부24 온동네 돌봄"
+      ],
+      "website": null,
+      "region_id": null,
+      "parent_entity_id": null,
+      "categories": [
+        {
+          "key": "services-care",
+          "name_ko": "돌봄 서비스",
+          "name_en": "Family & Senior Care Services",
+          "name_ja": "介護・子育て支援サービス",
+          "level": 2,
+          "geo_mode": null
+        }
+      ],
+      "score_summary": {
+        "inclusion_rate_4w": 0.125,
+        "trials_4w": 24,
+        "mentions_4w": 3,
+        "questions": 1
+      },
+      "match": {
+        "kind": "name",
+        "score": 0.9
+      }
+    },
+    {
+      "id": "76065c63-e660-49dc-9b21-2af5957b391f",
+      "slug": "정부24-온종일-돌봄-원스톱-서비스",
+      "name": "정부24 온종일 돌봄 원스톱 서비스",
+      "type": "service",
+      "aliases": [
+        "정부24 온종일 돌봄 원스톱 서비스"
+      ],
+      "website": null,
+      "region_id": null,
+      "parent_entity_id": null,
+      "categories": [
+        {
+          "key": "services-care",
+          "name_ko": "돌봄 서비스",
+          "name_en": "Family & Senior Care Services",
+          "name_ja": "介護・子育て支援サービス",
+          "level": 2,
+          "geo_mode": null
+        }
+      ],
+      "score_summary": {
+        "inclusion_rate_4w": 0.3333,
+        "trials_4w": 3,
+        "mentions_4w": 1,
+        "questions": 1
+      },
+      "match": {
+        "kind": "name",
+        "score": 0.9
+      }
+    },
+    {
+      "id": "252d8767-b22f-4852-9b77-b673b1d8af51",
+      "slug": "정부24-간편인증",
+      "name": "정부24 간편인증",
+      "type": "service",
+      "aliases": [
+        "정부24 간편인증"
+      ],
+      "website": null,
+      "region_id": null,
+      "parent_entity_id": null,
+      "categories": [],
+      "score_summary": {
+        "inclusion_rate_4w": null,
+        "trials_4w": 0,
+        "mentions_4w": 0,
+        "questions": 0
+      },
+      "match": {
+        "kind": "name",
+        "score": 0.9
+      }
+    },
+    {
+      "id": "21f2f528-8c9d-4a2d-b36f-6685df1aee5f",
+      "slug": "정부24-모바일-전자증명서",
+      "name": "정부24 모바일 전자증명서",
+      "type": "service",
+      "aliases": [
+        "정부24 모바일 전자증명서"
+      ],
+      "website": null,
+      "region_id": null,
+      "parent_entity_id": null,
+      "categories": [],
+      "score_summary": {
+        "inclusion_rate_4w": null,
+        "trials_4w": 0,
+        "mentions_4w": 0,
+        "questions": 0
+      },
+      "match": {
+        "kind": "name",
+        "score": 0.9
+      }
+    }
+  ]
+}

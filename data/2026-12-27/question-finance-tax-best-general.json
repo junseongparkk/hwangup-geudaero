@@ -1,0 +1,2326 @@
+{
+  "meta": {
+    "api_version": "v2",
+    "language": "ko",
+    "scope": "national",
+    "region_id": null,
+    "methodology_version": "7.3",
+    "week_start": "2026-12-27",
+    "measured_at": "2026-12-26T16:06:42.927+00:00",
+    "generated_at": "2026-12-28T04:39:57.289Z"
+  },
+  "question": {
+    "id": "b55f5ea9-95bd-4915-84bb-f045320d0a1f",
+    "slug": "finance-tax-best-general",
+    "text": "세금 환급 조회해 주는 앱 뭐가 있어?",
+    "status": "active",
+    "replaced_by": null,
+    "region_id": null,
+    "intent": "best",
+    "topic": null,
+    "categories": [
+      "software-finance-tax"
+    ]
+  },
+  "week_start": "2026-12-27",
+  "methodology_version": "7.3",
+  "models": [
+    {
+      "model_id": "anthropic/claude-haiku-5.5",
+      "name": "Claude Haiku 5.5",
+      "provider": "Anthropic",
+      "weight": 0.19,
+      "web_search": true,
+      "collection": "api"
+    },
+    {
+      "model_id": "google/gemini-3.5-flash-lite",
+      "name": "Gemini 3.5 Flash-Lite",
+      "provider": "Google",
+      "weight": 0.16,
+      "web_search": true,
+      "collection": "api"
+    },
+    {
+      "model_id": "openai/gpt-6-luna",
+      "name": "GPT-6 Luna",
+      "provider": "OpenAI",
+      "weight": 0.25,
+      "web_search": true,
+      "collection": "api"
+    },
+    {
+      "model_id": "serpapi/google-ai-overview",
+      "name": "Google AI Overviews",
+      "provider": "Google",
+      "weight": 0.09,
+      "web_search": true,
+      "collection": "api"
+    },
+    {
+      "model_id": "serpapi/naver-ai-mode",
+      "name": "Naver AI Tab",
+      "provider": "Naver",
+      "weight": 0.08,
+      "web_search": true,
+      "collection": "api"
+    },
+    {
+      "model_id": "serpapi/naver-ai-overview",
+      "name": "Naver AI Briefing",
+      "provider": "Naver",
+      "weight": 0.23,
+      "web_search": true,
+      "collection": "api"
+    }
+  ],
+  "responses": [
+    {
+      "model_id": "anthropic/claude-haiku-5.5",
+      "measured_at": "2026-12-26T16:06:13.912+00:00",
+      "week_start": "2026-12-27",
+      "route": "direct",
+      "search_location": null,
+      "response_text": "주요 앱과 서비스는 아래와 같습니다.\n\n**1. 국세청 손택스 앱 (공식, 가장 추천)**\n- 앱에서 '연말정산 간소화' 메뉴를 누른 뒤 공제 자료를 확인하고, 하단의 예상세액 계산 버튼을 누르면 예상 환급액을 볼 수 있습니다. 총급여만 입력하면 됩니다.\n- 간편인증으로 로그인하면 자동으로 데이터가 불러와집니다.\n- 계산 결과에서 '차감징수세액' 항목이 마이너스(-)로 표기되면 해당 금액만큼 환급을 받게 되고, 플러스(+)라면 세금을 추가로 납부해야 합니다.\n\n**2. 홈택스 (PC)**\n- My홈택스 버튼을 누른 뒤 '연말정산·지급명세서' → '지급명세서 등 제출내역' 메뉴로 들어가면 회사가 제출한 결과를 확인할 수 있습니다. 회사 처리가 끝난 뒤의 금액이 실제 환급액에 가깝습니다.\n\n**3. 민간 핀테크 앱 (토스, 삼쩜삼, 카카오페이 등)**\n- 한 자료에서는 토스, 삼쩜삼 등 핀테크 앱을 활용한 환급금 조회 방법을 소개하고 있습니다. 간편인증으로 빠르게 예상액을 볼 수 있다는 점이 장점입니다. 다만 개인정보 제공 범위와 수수료 여부는 가입 전에 직접 확인하시는 게 좋습니다.\n\n**4. 연말정산 환급금 조회 앱 (앱스토어 등)**\n- 앱스토어에 연말정산 간소화 서비스, 연말정산 환급금 모의계산기 기능을 제공하는 앱들이 있습니다. 민간 개발 앱이므로 정보의 최신성과 신뢰도는 공식 앱보다 낮을 수 있습니다.\n\n**참고 사항**\n- 오늘이 12월 말이라 지금 조회되는 금액은 **2025년 소득분 기준**이거나 미리보기 수준일 가능성이 높습니다. 간소화 자료는 보통 1월 중순 이후 열리고, 최종 결정세액은 3월 10일 이후 확인할 수 있다는 안내도 있습니다. 정확한 일정은 해마다 달라질 수 있으니 국세청 공지를 확인하세요.\n- 중도 퇴사나 이직을 했다면 전 직장의 원천징수영수증이 합산되지 않으면 나중에 세금을 더 낼 수 있으니 앱 금액만 믿지 말고 확인이 필요합니다.\n\n가장 정확하고 안전한 방법은 **국세청 손택스 앱이나 홈택스**를 쓰는 것입니다. 편의성을 원하시면 토스나 삼쩜삼도 함께 써볼 수 있습니다.",
+      "entities": [
+        {
+          "id": "cfa064a9-061b-4584-b7cd-00e7a26731a6",
+          "slug": "손택스-앱",
+          "name": "손택스 앱",
+          "rank": 1,
+          "role": "answer"
+        },
+        {
+          "id": "3bbb96e7-d064-4afd-a3e0-c992e18de205",
+          "slug": "홈택스",
+          "name": "홈택스",
+          "rank": 2,
+          "role": "answer"
+        },
+        {
+          "id": "62e00628-9161-4799-8e8f-e80dee2d37f7",
+          "slug": "토스",
+          "name": "토스",
+          "rank": 3,
+          "role": "answer"
+        },
+        {
+          "id": "a8728ba2-954d-4707-8388-c352576da533",
+          "slug": "삼쩜삼",
+          "name": "삼쩜삼",
+          "rank": 4,
+          "role": "answer"
+        },
+        {
+          "id": "86f66ee2-9326-4999-b07e-4cd5a8bc86aa",
+          "slug": "카카오페이",
+          "name": "카카오페이",
+          "rank": 5,
+          "role": "answer"
+        },
+        {
+          "id": "8ff1192a-c631-4e90-8413-e2d0993f3ed5",
+          "slug": "앱스토어",
+          "name": "앱스토어",
+          "rank": 6,
+          "role": "answer"
+        }
+      ],
+      "citations": [
+        {
+          "url": "https://antpick.mycafe24.com/2026-tax-refund-check/",
+          "domain": "antpick.mycafe24.com",
+          "title": "2026 연말정산 환급금 조회! 홈택스로 1분 만에 확인하기 (모바일 가능) - antpick",
+          "type": "other"
+        },
+        {
+          "url": "https://daonjoyful.com/2026%EB%85%84-%EC%97%B0%EB%A7%90%EC%A0%95%EC%82%B0-%ED%99%98%EA%B8%89%EA%B8%88-%EC%A1%B0%ED%9A%8C-%EB%B0%A9%EB%B2%95-%EB%B0%8F-%EC%A7%80%EA%B8%89%EC%9D%BC-%ED%99%95%EC%9D%B8-%EB%AA%A8%EB%B0%94/",
+          "domain": "daonjoyful.com",
+          "title": "2026년 연말정산 환급금 조회 방법 및 지급일 확인 (모바일 간소화 가이드) - 다온조이풀",
+          "type": "other"
+        },
+        {
+          "url": "https://financialwook.co.kr/year-end-tax-settlement-refund-estimate-2026/",
+          "domain": "financialwook.co.kr",
+          "title": "2026 연말정산 환급금 예상금액 및 조기지급 확인 방법",
+          "type": "other"
+        },
+        {
+          "url": "https://infoarounds.com/%EA%B2%BD%EC%A0%9C%EC%A0%95%EB%B3%B4/2026-year-end-tax-refund-preview-apps/",
+          "domain": "infoarounds.com",
+          "title": "2026 연말정산 환급금 조회: 1월 15일 전 '미리보기'로 내 돈 확인하는 법",
+          "type": "other"
+        },
+        {
+          "url": "https://apps.apple.com/us/app/id6444873820",
+          "domain": "apps.apple.com",
+          "title": "연말정산 환급금 조회",
+          "type": "directory"
+        },
+        {
+          "url": "https://reviewvill.com/2026/07/09/2026-%EC%97%B0%EB%A7%90%EC%A0%95%EC%82%B0-%ED%99%98%EA%B8%89%EA%B8%88-%EC%A1%B0%ED%9A%8C-%EB%B0%8F-%EC%A0%88%EC%84%B8-%EA%BF%80%ED%8C%81-%EA%B0%80%EC%9D%B4%EB%93%9C/",
+          "domain": "reviewvill.com",
+          "title": "2026 연말정산 환급금 조회 및 절세 꿀팁 가이드",
+          "type": "other"
+        }
+      ],
+      "status": "ok"
+    },
+    {
+      "model_id": "google/gemini-3.5-flash-lite",
+      "measured_at": "2026-12-26T16:06:22.406+00:00",
+      "week_start": "2026-12-27",
+      "route": "openrouter",
+      "search_location": null,
+      "response_text": "숨은 세금 환급금을 조회하고 신청할 수 있도록 도와주는 대표적인 민간 앱들은 다음과 같습니다. 대부분 최근 **5개년(최대 5년 전)** 동안 놓친 종합소득세나 감면 혜택 등을 조회하는 기능을 제공합니다.\n\n---\n\n### 1. 삼쩜삼 (가장 대표적)\n* **특징:** 누적 가입자가 가장 많은 대한민국 대표 세금 환급/신고 도움 서비스입니다. 프리랜서, 알바, 투잡러뿐만 아니라 개인사업자나 최근에는 병원비 환급, 정부 미환급금 조회 기능까지 종합적으로 지원합니다.\n* **조회 가능 항목:** 최근 5년간의 미환급 세금, 월세 세액공제, 병원비(실손의료보험 연계) 등\n\n### 2. 덧셈 (덧셈컴퍼니)\n* **특징:** 근로자, 알바, 프리랜서, 개인사업자 모두를 아우르는 세금 신고·환급 플랫폼입니다. 제휴된 전문 세무사들의 검토를 거쳐 숨은 공제 및 감면 혜택(중소기업 취업자 소득세 감면 등)을 찾아줍니다.\n* **조회 가능 항목:** 5개년 치 종합소득세, 월세 환급, 연금계좌 세액공제, 사업자 세액감면 등\n\n### 3. 토스 (Toss) / 네이버 페이 등 종합 금융 앱\n* **특징:** 독립된 세금 환급 앱은 아니지만, 토스나 네이버페이 같은 대형 플랫폼 내에 **'숨은 환급금 찾기'** 또는 **'세금 환급 조회'** 기능이 제휴 형태로 탑재되어 있습니다. \n* **장점:** 이미 깔려있는 앱을 활용할 수 있어 별도의 회원가입이나 앱 설치 번거로움이 적고 안전하게 조회가 가능합니다.\n\n---\n\n💡 **참고사항 (이용 시 팁)**\n* 민간 환급 앱들은 국세청 홈택스 데이터를 연동하여 간편하게 예상 환급액을 보여줍니다. 조・조회 자체는 무료인 경우가 많으나, **실제로 환급을 신청(신고 대행)해 최종 돌려받을 때는 수수료(서비스 이용료)**가 발생합니다.\n* 수수료가 아깝거나 본인이 직접 홈택스/손택스를 통해 경정청구(지난 세금 바로잡기)나 신고를 진행하고 싶다면, 앱에서 대략적인 환급 가능 여부만 확인한 뒤 **국세청 홈택스 공식 홈페이지**에서 직접 처리하는 방법도 있습니다.",
+      "entities": [
+        {
+          "id": "a8728ba2-954d-4707-8388-c352576da533",
+          "slug": "삼쩜삼",
+          "name": "삼쩜삼",
+          "rank": 1,
+          "role": "answer"
+        },
+        {
+          "id": "a999b315-715f-4a98-a582-4ce8e529fc15",
+          "slug": "덧셈-세금-환급-앱",
+          "name": "덧셈 (세금 환급 앱)",
+          "rank": 2,
+          "role": "answer"
+        },
+        {
+          "id": "62e00628-9161-4799-8e8f-e80dee2d37f7",
+          "slug": "토스",
+          "name": "토스",
+          "rank": 3,
+          "role": "answer"
+        },
+        {
+          "id": "a49055f8-dfb0-416f-957a-6f2eb7d31138",
+          "slug": "naver-pay",
+          "name": "Naver Pay",
+          "rank": 4,
+          "role": "answer"
+        },
+        {
+          "id": "3bbb96e7-d064-4afd-a3e0-c992e18de205",
+          "slug": "홈택스",
+          "name": "홈택스",
+          "rank": 5,
+          "role": "answer"
+        },
+        {
+          "id": "cfa064a9-061b-4584-b7cd-00e7a26731a6",
+          "slug": "손택스-앱",
+          "name": "손택스 앱",
+          "rank": 6,
+          "role": "answer"
+        }
+      ],
+      "citations": [
+        {
+          "url": "https://3o3.inblog.io/post-d144911a-36e6-4591-a529-688d6290008e",
+          "domain": "3o3.inblog.io",
+          "title": "inblog.io",
+          "type": "other"
+        },
+        {
+          "url": "https://apps.apple.com/kr/app/%EC%82%BC%EC%A9%9C%EC%82%BC-%EC%84%B8%EA%B8%88-%EB%B3%91%EC%9B%90%EB%B9%84-%ED%99%98%EA%B8%89-%EC%A0%95%EB%B6%80-%ED%98%9C%ED%83%9D-%EC%95%B1%ED%85%8C%ED%81%AC/id1584600717",
+          "domain": "apps.apple.com",
+          "title": "apple.com",
+          "type": "directory"
+        },
+        {
+          "url": "https://play.google.com/store/apps/details?id=biz.pluscompany.plus&hl=ln",
+          "domain": "play.google.com",
+          "title": "google.com",
+          "type": "directory"
+        },
+        {
+          "url": "https://biz.sbs.co.kr/article/20000347644",
+          "domain": "biz.sbs.co.kr",
+          "title": "sbs.co.kr",
+          "type": "media"
+        },
+        {
+          "url": "https://app.3o3.co.kr/",
+          "domain": "app.3o3.co.kr",
+          "title": "3o3.co.kr",
+          "type": "other"
+        }
+      ],
+      "status": "ok"
+    },
+    {
+      "model_id": "openai/gpt-6-luna",
+      "measured_at": "2026-12-26T16:06:13.138+00:00",
+      "week_start": "2026-12-27",
+      "route": "direct",
+      "search_location": null,
+      "response_text": "있어요. **어떤 환급금을 찾는지**에 따라 앱이 달라요.\n\n- **손택스(국세청 홈택스)**: 이미 발생한 **국세 환급금**을 공식적으로 조회할 때 좋아요. 앱에서 `납부·고지·환급금 → 국세환급 → 환급금 상세조회`로 확인할 수 있어요. ([play.google.com](https://play.google.com/store/apps/details?gl=KR&hl=ko&id=kr.go.nts.android&utm_source=openai))\n- **삼쩜삼**: 종합소득세 등에서 놓친 환급액이 있는지 간편하게 확인하고, 신고 도움을 받을 때 이용할 수 있어요. 신고를 진행하기 전 **이용료나 수수료를 확인**하세요. ([play.google.com](https://play.google.com/store/apps/details?hl=ko&id=co.jobis.szs&utm_source=openai))\n- **토스**: 앱의 `전체 → 세금 → 숨은 환급액 찾기`에서 환급 가능액을 확인할 수 있어요. 예상액과 실제 환급액은 다를 수 있어요. ([support.toss.im](https://support.toss.im/faq/5765?from=365&page=1&utm_source=openai))\n- **스마트 위택스**: 자동차세·지방소득세 같은 **지방세 환급금** 조회·신청용이에요. ([goyang.go.kr](https://www.goyang.go.kr/www/www02/www02_5/www02_5_4.jsp?utm_source=openai))\n\n**우선 무료로 직접 확인하고 싶다면 손택스**, 최근 몇 년간 놓친 종합소득세 환급 가능성까지 간편히 살펴보고 싶다면 삼쩜삼이나 토스를 비교해 보면 돼요.",
+      "entities": [
+        {
+          "id": "cfa064a9-061b-4584-b7cd-00e7a26731a6",
+          "slug": "손택스-앱",
+          "name": "손택스 앱",
+          "rank": 1,
+          "role": "answer"
+        },
+        {
+          "id": "a8728ba2-954d-4707-8388-c352576da533",
+          "slug": "삼쩜삼",
+          "name": "삼쩜삼",
+          "rank": 2,
+          "role": "answer"
+        },
+        {
+          "id": "62e00628-9161-4799-8e8f-e80dee2d37f7",
+          "slug": "토스",
+          "name": "토스",
+          "rank": 3,
+          "role": "answer"
+        },
+        {
+          "id": "15609b7d-c821-4446-86dc-a2eb28f16aa6",
+          "slug": "스마트위택스",
+          "name": "스마트위택스",
+          "rank": 4,
+          "role": "answer"
+        }
+      ],
+      "citations": [
+        {
+          "url": "https://play.google.com/store/apps/details?gl=KR&hl=ko&id=kr.go.nts.android",
+          "domain": "play.google.com",
+          "title": "국세청 홈택스 - Google Play 앱",
+          "type": "directory"
+        },
+        {
+          "url": "https://play.google.com/store/apps/details?hl=ko&id=co.jobis.szs",
+          "domain": "play.google.com",
+          "title": "삼쩜삼 - 세금/병원비 환급, 정부 혜택, 앱테크 - Google Play 앱",
+          "type": "directory"
+        },
+        {
+          "url": "https://support.toss.im/faq/5765?from=365&page=1",
+          "domain": "support.toss.im",
+          "title": "숨은 환급액 찾기는 어떤 서비스인가요? - Toss",
+          "type": "other"
+        },
+        {
+          "url": "https://www.goyang.go.kr/www/www02/www02_5/www02_5_4.jsp",
+          "domain": "goyang.go.kr",
+          "title": "지방세 환급금 조회·신청 : 고양특례시청 > 전자민원 > 온라인민원 > 지방세 환급금 조회·신청",
+          "type": "public"
+        }
+      ],
+      "status": "ok"
+    },
+    {
+      "model_id": "serpapi/google-ai-overview",
+      "measured_at": "2026-12-26T16:06:16.362+00:00",
+      "week_start": "2026-12-27",
+      "route": "direct",
+      "search_location": null,
+      "response_text": "세금 환급금을 조회하고 신청할 수 있는 앱은 크게 수수료가 없는 공식·연계 앱과 세무 신고를 대행해 주는 민간 세무 앱으로 나뉩니다. 가장 먼저 수수료 부담이 없는 공식 경로를 이용해 보시는 것을 권해드립니다.\n\n## 1. 수수료 없는 공식 및 연계 앱 (추천)\n\n별도의 이용료 없이 미수령 환급금 조회부터 종합소득세 환급 신청까지 한 번에 처리할 수 있습니다.\n\n- (홈택스 앱). 국세청 공식 모바일 앱으로 가장 정확하게 환급금을 확인할 수 있습니다. 앱 실행 후 메인 화면의 '원클릭 환급 신고'를 누르면 최대 5년 치 종합소득세 환급액을 조회하고 수수료 없이 바로 신고할 수 있으며, [납부·고지·환급 > 국세환급금 찾기] 메뉴에서 찾아가지 않은 미수령 세금도 확인할 수 있습니다.\n\n- 정부24. 행정안전부 공식 앱으로, 검색창에 '미환급금 찾기'를 입력하면 국세뿐만 아니라 지방세, 건강보험료, 국민연금 과오납금까지 한 번에 조회할 수 있습니다.\n\n- 금융 및 빅테크 연계 앱 (네이버페이, 토스, 주요 은행 앱 등). 정부의 디지털 서비스 개방 정책에 따라 기존에 쓰던 금융 앱에서도 공공 환급금 조회가 가능합니다. 네이버페이(Npay 마이비즈)의 '내 환급금 찾기', 토스의 '숨은 환급액 찾기', KB스타뱅킹·신한SOL·NH올원뱅크·삼성월렛 등의 공공서비스 메뉴에서 국세 미수령 환급금을 무료로 조회할 수 있습니다.\n\n## 2. 민간 세무 신고 대행 앱\n\n복잡한 경비 처리나 세액 공제 항목을 자동으로 계산해 주지만, 실제 환급 신청 시 일정 비율의 이용 수수료가 발생합니다.\n\n- 삼쩜삼. 프리랜서, 아르바이트생 등 종합소득세 신고 대상자의 최근 5년 치 예상 환급액을 간편하게 계산해 줍니다. 조회 자체는 무료이지만 환급 대행 신청 시 수수료가 부과됩니다.\n\n- (혜움) / 세이브잇. 개인사업자나 프리랜서를 대상으로 과거에 과다 납부한 세금(경정청구)을 분석해 찾아주는 서비스로, 역시 환급액에 따라 수수료가 발생합니다.\n\n## 주요 서비스 한눈에 비교\n\n구분 | 대표 앱 | 수수료 | 주요 특징\n\n국세청 공식 | 손택스(홈택스) | 무료 | 가장 정확하며 과다 환급에 따른 가산세 위험이 적음\n\n통합 공공 | 정부24 | 무료 | 국세 외 지방세, 4대 보험 미환급금까지 동시 조회 가능\n\n금융 연계 | 네이버페이, 토스 등 | 무료 | 별도 공공 앱 설치 없이 평소 쓰던 앱에서 간편 조회\n\n민간 대행 | 삼쩜삼, 더낸세금 | 유료 | 세무 지식이 없어도 공제 항목을 자동 계산해 주나 수수료 발생\n\n💡 이용 팁: 민간 앱에서 예상 환급액을 먼저 무료로 조회해 본 뒤, 돌려받을 금액이 있다면 국세청 손택스('원클릭 환급 신고')에 접속해 수수료 0원으로 직접 신청하는 것이 가장 유리합니다. 또한 국세 환급금은 발생일로부터 5년이 지나면 국고로 귀속되므로 주기적으로 확인해 보시는 것이 좋습니다.",
+      "entities": [
+        {
+          "id": "3bbb96e7-d064-4afd-a3e0-c992e18de205",
+          "slug": "홈택스",
+          "name": "홈택스",
+          "rank": 1,
+          "role": "answer"
+        },
+        {
+          "id": "ecc56ddd-2433-4d0e-90ba-f918ba36e764",
+          "slug": "정부24",
+          "name": "정부24",
+          "rank": 2,
+          "role": "answer"
+        },
+        {
+          "id": "a49055f8-dfb0-416f-957a-6f2eb7d31138",
+          "slug": "naver-pay",
+          "name": "Naver Pay",
+          "rank": 3,
+          "role": "answer"
+        },
+        {
+          "id": "c1113314-6ee7-46fe-bda4-970e8ab375bd",
+          "slug": "npay-마이비즈",
+          "name": "Npay 마이비즈",
+          "rank": 4,
+          "role": "answer"
+        },
+        {
+          "id": "62e00628-9161-4799-8e8f-e80dee2d37f7",
+          "slug": "토스",
+          "name": "토스",
+          "rank": 5,
+          "role": "answer"
+        },
+        {
+          "id": "657ce8cf-53a8-4f26-8c19-7f33ef557786",
+          "slug": "kb스타뱅킹",
+          "name": "KB스타뱅킹",
+          "rank": 6,
+          "role": "answer"
+        },
+        {
+          "id": "d5eddbcf-37d1-4d0b-8548-bde8a336ca85",
+          "slug": "신한-sol뱅크",
+          "name": "신한 SOL뱅크",
+          "rank": 7,
+          "role": "answer"
+        },
+        {
+          "id": "01e485da-8daa-4439-bb43-f1158f9223f9",
+          "slug": "nh올원뱅크",
+          "name": "NH올원뱅크",
+          "rank": 8,
+          "role": "answer"
+        },
+        {
+          "id": "351a489f-25e9-4a18-a283-e06bd5f347a8",
+          "slug": "삼성월렛",
+          "name": "삼성월렛",
+          "rank": 9,
+          "role": "answer"
+        },
+        {
+          "id": "a8728ba2-954d-4707-8388-c352576da533",
+          "slug": "삼쩜삼",
+          "name": "삼쩜삼",
+          "rank": 10,
+          "role": "answer"
+        },
+        {
+          "id": "57c8aac7-bf0a-4535-a605-5692f4968a87",
+          "slug": "세무법인-혜움",
+          "name": "세무법인 혜움",
+          "rank": 11,
+          "role": "answer"
+        },
+        {
+          "id": "ceab1d45-618a-4c08-89d0-e79bf67f5209",
+          "slug": "세이브잇",
+          "name": "세이브잇",
+          "rank": 12,
+          "role": "answer"
+        },
+        {
+          "id": "cfa064a9-061b-4584-b7cd-00e7a26731a6",
+          "slug": "손택스-앱",
+          "name": "손택스 앱",
+          "rank": 13,
+          "role": "answer"
+        },
+        {
+          "id": "2c315762-de92-4729-85e5-50cdb37c870e",
+          "slug": "더낸세금",
+          "name": "더낸세금",
+          "rank": 14,
+          "role": "answer"
+        }
+      ],
+      "citations": [
+        {
+          "url": "https://www.korea.kr/news/reporterView.do?newsId=148945368",
+          "domain": "korea.kr",
+          "title": "앱 하나로 끝낸 내 돈 찾기, 진짜 가능하다고요? - 국민이 말하는 정책",
+          "type": "other"
+        },
+        {
+          "url": "https://blog.naver.com/barrie7/224290551452?viewType=pc",
+          "domain": "blog.naver.com",
+          "title": "2026 종합소득세 환급금 조회! 홈택스 삼쩜삼 토스 수수료 비교로 똑똑 ...",
+          "type": "portal"
+        },
+        {
+          "url": "https://3o3.inblog.io/post-d144911a-36e6-4591-a529-688d6290008e",
+          "domain": "3o3.inblog.io",
+          "title": "세금 환급 앱 비교 비교: 공식 경로와 민간 도움 서비스 선택 기준",
+          "type": "other"
+        },
+        {
+          "url": "https://openservice.go.kr/refundInquiry",
+          "domain": "openservice.go.kr",
+          "title": "국세 미수령 환급금 조회",
+          "type": "public"
+        },
+        {
+          "url": "https://news.kbs.co.kr/news/view.do?ncd=8215166",
+          "domain": "news.kbs.co.kr",
+          "title": "국세청 '원클릭' 세금 환급, 민간 앱과 다른 점은?",
+          "type": "media"
+        },
+        {
+          "url": "https://consultant.re.kr/cn/ceovitamin/data/view.php?seq=707",
+          "domain": "consultant.re.kr",
+          "title": "국세청 '원클릭 환급' 서비스로 5년치 숨은 환급금 찾기",
+          "type": "public"
+        },
+        {
+          "url": "https://mybiz.pay.naver.com/contentsGuide/242",
+          "domain": "mybiz.pay.naver.com",
+          "title": "혹시 나도? 돌려받지 못한 부가세 환급금 있는지 확인해보세요",
+          "type": "portal"
+        },
+        {
+          "url": "https://3o3.inblog.io/post-6d1fcc00-53c2-4185-8760-2e4f0be8a17a",
+          "domain": "3o3.inblog.io",
+          "title": "세금 환급 앱 비교 후기 - 삼쩜삼 공식 블로그",
+          "type": "other"
+        },
+        {
+          "url": "https://pongpong-hailey.tistory.com/308",
+          "domain": "pongpong-hailey.tistory.com",
+          "title": "[직장인 필독] 2026 숨은 환급금 조회 BEST 4! 3분 만에 100만원 꽁돈 ...",
+          "type": "portal"
+        },
+        {
+          "url": "https://app.3o3.co.kr/",
+          "domain": "app.3o3.co.kr",
+          "title": "삼쩜삼",
+          "type": "other"
+        },
+        {
+          "url": "https://m.blog.naver.com/yuni-log/223439405611",
+          "domain": "m.blog.naver.com",
+          "title": "[꿀팁] 세금 환급 어플 비교 및 수수료 무료 (손택스, 삼쩜삼, 세이브잇 ...",
+          "type": "portal"
+        },
+        {
+          "url": "https://www.buzzvil.com/resources/6EHPmVoQXhcwojVmF0yknw",
+          "domain": "buzzvil.com",
+          "title": "앱 파헤치기(1) - '삼쩜삼', 세금 환급앱이 고객을 묶어두는 법",
+          "type": "other"
+        },
+        {
+          "url": "https://www.heumtax.com/contents/posts/2025-tax-refund-vs-service",
+          "domain": "heumtax.com",
+          "title": "2026 종합소득세 환급금 조회: 국세청 원클릭 VS 혜움 더낸세금 완벽 ...",
+          "type": "other"
+        }
+      ],
+      "status": "ok"
+    },
+    {
+      "model_id": "serpapi/naver-ai-mode",
+      "measured_at": "2026-12-26T16:06:42.927+00:00",
+      "week_start": "2026-12-27",
+      "route": "direct",
+      "search_location": null,
+      "response_text": "미수령 세금 환급금은 국세청 **손택스**에서 국세를, [행정안전부](https://www.mois.go.kr) **[위택스](https://www.wetax.go.kr)**에서 지방세를 조회할 수 있어요. **[정부24](https://plus.gov.kr)**에서는 국세와 지방세 환급금을 함께 조회할 수 있으며, 삼쩜삼 같은 민간 앱은 환급 신고를 도와주지만 수수료가 붙을 수 있습니다. [1, 2, 3]\n\n### 공식 앱별 국세·지방세 환급금 조회 방법\n\n#### 손택스: 국세 환급금 조회 및 계좌 등록\n\n손택스에 로그인한 뒤 **전체메뉴 → 납부·고지·환급 → 국세환급금 찾기**로 들어가면 미수령 국세 환급금을 조회할 수 있어요. **전체메뉴 → 신청·제출 → 국세환급금 계좌개설(변경) 신고**에서 본인 명의 계좌를 등록하면, 앞으로 생기는 국세 환급금을 해당 계좌로 받을 수 있습니다. [4]\n\n#### [위택스](https://www.wetax.go.kr): 지방세 환급금 조회 및 사전 계좌 신고\n\n[위택스](https://www.wetax.go.kr)에서는 **지방세 환급금** 메뉴를 찾아 조회할 수 있어요. 환급계좌를 미리 신고해 두면 이후 발생하는 지방세 환급금을 별도 신청 없이 받을 수 있습니다. [5, 6]\n\n#### [정부24](https://plus.gov.kr): 국세와 지방세 통합 조회\n\n[정부24](https://plus.gov.kr) 앱이나 홈페이지에서 **‘미환급금 찾기’**를 검색해 들어가세요. 조회 항목에서 국세와 지방세 환급금을 선택하고 **통합조회**를 누르면, 환급 대상 금액이 있을 때 화면 안내에 따라 신청할 수 있습니다. [7]\n\n### 민간 앱의 조회 기능과 수수료 특징\n\n#### 피클: 사업자 세금 환급 조회\n\n피클에서는 **‘비즈넵 환급’**을 검색해 전용 조회 화면으로 이동할 수 있어요. 개인사업자와 법인사업자는 카카오나 네이버 간편인증 후 최근 5년간의 세금 신고 데이터를 바탕으로 예상 환급액을 확인할 수 있습니다. **예상액 확인은 무료**이고, 실제 환급이 완료될 때 수수료가 부과돼요. [8]\n\n#### 삼쩜삼과 토스: 종합 환급금 관리 서비스\n\n**삼쩜삼**은 세금 환급뿐 아니라 병원비 환급과 정부 혜택 알림도 제공하는 앱이에요. **토스**는 은행 앱에서 국세 미환급금을 조회할 수 있습니다. 다만 토스의 구체적인 수수료 조건은 확인한 자료에 나오지 않으므로, 환급 신청 전에 앱에서 비용과 계약 조건을 확인하는 편이 좋아요. [9, 3]\n\n민간 앱을 이용할 때는 환급액뿐만 아니라 실제 지불해야 하는 수수료를 미리 비교해 보는 것이 경제적이에요.\n삼쩜삼이나 토스 같은 서비스의 구체적인 수수료 체계나 이용 후기를 찾아드릴까요?\n\n[1] [5년 지나면 나라에 귀속? 국세·지방세 미수령 환급금 1분 무료 조회법 (정부24·홈택스·위택스)](https://blog.naver.com/gongsig_note/224526746075)\n[2] [\"환급금 절반 가까이가 수수료?\" 세금 환급 앱 쓰기 전 홈택스에서 먼저 볼 것](https://blog.naver.com/jisik365lab/224508275705)\n[3] [삼쩜삼 - 세금/병원비 환급, 정부 혜택, 앱테크](https://play.google.com/store/apps/details?id=co.jobis.szs)\n[4] [어르신도 혼자 쉽게! 2026년 미수령 세금 환급금 조회·계좌 등록·경정청구 방법 (손택스·홈택스)](https://blog.naver.com/dnfiddk244/224527746828)\n[5] [내 이름으로 찾아가지 않은 세금 환급금, 이 세 곳은 조회해 보셨나요?](https://blog.naver.com/hyetaek-alarm/224512133289)\n[6] [[늦기 전에 5분 고수] 세금 미환급금 조회 | 국세는 홈택스, 지방세는 위택스에서 5년 안에](https://blog.naver.com/dkemf0715/224512878942)\n[7] [세금 미환급금 조회 및 신청, 1분안에](https://blog.naver.com/daily_life_anchorage/224524493073)\n[8] [‘피클’서 세금 환급 조회 가능해졌다](https://zdnet.co.kr/view/?no=20261221083455)\n[9] [국세 미환급금 조회, 최근 5년 안 찾아간 세금 홈택스·정부24·민간 앱에서 무료 확인](https://blog.naver.com/minyoungcci/224524725468)\n\nAI 답변으로 정확하지 않은 정보가 포함될 수 있어요.",
+      "entities": [
+        {
+          "id": "cfa064a9-061b-4584-b7cd-00e7a26731a6",
+          "slug": "손택스-앱",
+          "name": "손택스 앱",
+          "rank": 1,
+          "role": "answer"
+        },
+        {
+          "id": "25ca691f-889c-42a4-9af4-7b6111b0e90c",
+          "slug": "위택스",
+          "name": "위택스",
+          "rank": 2,
+          "role": "answer"
+        },
+        {
+          "id": "ecc56ddd-2433-4d0e-90ba-f918ba36e764",
+          "slug": "정부24",
+          "name": "정부24",
+          "rank": 3,
+          "role": "answer"
+        },
+        {
+          "id": "a8728ba2-954d-4707-8388-c352576da533",
+          "slug": "삼쩜삼",
+          "name": "삼쩜삼",
+          "rank": 4,
+          "role": "answer"
+        },
+        {
+          "id": "d6c85aa0-2615-4f70-b95d-e9bc7607bae4",
+          "slug": "피클-세금-환급-조회-앱",
+          "name": "피클 (세금 환급 조회 앱)",
+          "rank": 5,
+          "role": "answer"
+        },
+        {
+          "id": "114a2ef5-4293-465b-91d7-ea8788e266b9",
+          "slug": "비즈넵-환급",
+          "name": "비즈넵 환급",
+          "rank": 6,
+          "role": "answer"
+        },
+        {
+          "id": "62e00628-9161-4799-8e8f-e80dee2d37f7",
+          "slug": "토스",
+          "name": "토스",
+          "rank": 7,
+          "role": "answer"
+        }
+      ],
+      "citations": [
+        {
+          "url": "https://blog.naver.com/gongsig_note/224526746075",
+          "domain": "blog.naver.com",
+          "title": "5년 지나면 나라에 귀속? 국세·지방세 미수령 환급금 1분 무료 조회법 (정부24·홈택스·위택스)",
+          "type": "portal"
+        },
+        {
+          "url": "https://blog.naver.com/jisik365lab/224508275705",
+          "domain": "blog.naver.com",
+          "title": "\"환급금 절반 가까이가 수수료?\" 세금 환급 앱 쓰기 전 홈택스에서 먼저 볼 것",
+          "type": "portal"
+        },
+        {
+          "url": "https://play.google.com/store/apps/details?id=co.jobis.szs",
+          "domain": "play.google.com",
+          "title": "삼쩜삼 - 세금/병원비 환급, 정부 혜택, 앱테크",
+          "type": "directory"
+        },
+        {
+          "url": "https://blog.naver.com/dnfiddk244/224527746828",
+          "domain": "blog.naver.com",
+          "title": "어르신도 혼자 쉽게! 2026년 미수령 세금 환급금 조회·계좌 등록·경정청구 방법 (손택스·홈택스)",
+          "type": "portal"
+        },
+        {
+          "url": "https://blog.naver.com/hyetaek-alarm/224512133289",
+          "domain": "blog.naver.com",
+          "title": "내 이름으로 찾아가지 않은 세금 환급금, 이 세 곳은 조회해 보셨나요?",
+          "type": "portal"
+        },
+        {
+          "url": "https://blog.naver.com/dkemf0715/224512878942",
+          "domain": "blog.naver.com",
+          "title": "[늦기 전에 5분 고수] 세금 미환급금 조회 | 국세는 홈택스, 지방세는 위택스에서 5년 안에",
+          "type": "portal"
+        },
+        {
+          "url": "https://blog.naver.com/daily_life_anchorage/224524493073",
+          "domain": "blog.naver.com",
+          "title": "세금 미환급금 조회 및 신청, 1분안에",
+          "type": "portal"
+        },
+        {
+          "url": "https://zdnet.co.kr/view/?no=20261221083455",
+          "domain": "zdnet.co.kr",
+          "title": "‘피클’서 세금 환급 조회 가능해졌다",
+          "type": "media"
+        },
+        {
+          "url": "https://blog.naver.com/minyoungcci/224524725468",
+          "domain": "blog.naver.com",
+          "title": "국세 미환급금 조회, 최근 5년 안 찾아간 세금 홈택스·정부24·민간 앱에서 무료 확인",
+          "type": "portal"
+        },
+        {
+          "url": "https://www.mois.go.kr/",
+          "domain": "mois.go.kr",
+          "title": "행정안전부",
+          "type": "public"
+        },
+        {
+          "url": "https://www.wetax.go.kr/",
+          "domain": "wetax.go.kr",
+          "title": "위택스",
+          "type": "public"
+        },
+        {
+          "url": "https://plus.gov.kr/",
+          "domain": "plus.gov.kr",
+          "title": "정부24",
+          "type": "other"
+        }
+      ],
+      "status": "ok"
+    },
+    {
+      "model_id": "serpapi/naver-ai-overview",
+      "measured_at": "2026-12-26T16:06:10.333+00:00",
+      "week_start": "2026-12-27",
+      "route": "direct",
+      "search_location": null,
+      "response_text": "세금 환급금 조회를 위해서는 국세청에서 제공하는 공식적인 방법과 민간 앱을 이용하는 방법이 있으며, 수수료 유무와 조회 범위에 차이가 있습니다.\n\n### 세금 환급금 조회 및 신청 방법 비교[1] [3]\n\n| 구분 | 주요 서비스 | 수수료 | 조회/신청 특징 |\n|---|---|---|---|\n| 국세청 공식 | 홈택스 / 손택스 | 무료 (수수료 0원) | 최대 5년 치 환급금 조회 가능, 직접 신고 필요 |\n| 민간 앱 | 삼쩜삼 등 | 환급액의 10 \\~ 20% 수준 | 환급액 조회는 무료이나, 신고 대행 시 수수료 발생 |\n| 기타 | 토스 등 | 조회는 무료이나, 신고 시 수수료 발생 가능 | 경정청구 성격의 환급 가능성을 찾아주는 서비스 제공 |\n\n### 주요 서비스별 특징\n\n*   국세청 홈택스나 손택스 앱을 이용하면 수수료 없이 미수령 국세 환급금을 조회하고 신청할 수 있으며, 이는 개인정보 유출 걱정이 적다는 장점이 있습니다.[3] [4]\n*   민간 서비스의 경우, 종합소득세 환급액 조회 자체는 무료일 수 있으나, 신고 대행을 이용할 경우 환급액의 일정 비율을 수수료로 지불하게 됩니다.[1] [3]\n*   환급금은 국세청이 입금하며, 기한 후 신고를 통해 과거 5년 치의 환급 가능 여부를 확인하고 신청할 수 있습니다.[3] [10]\n*   지방세 환급금은 국세와는 별개로 위택스나 서울시 ETAX 등을 통해 조회 및 신청해야 합니다.[8]",
+      "entities": [
+        {
+          "id": "3bbb96e7-d064-4afd-a3e0-c992e18de205",
+          "slug": "홈택스",
+          "name": "홈택스",
+          "rank": 1,
+          "role": "answer"
+        },
+        {
+          "id": "cfa064a9-061b-4584-b7cd-00e7a26731a6",
+          "slug": "손택스-앱",
+          "name": "손택스 앱",
+          "rank": 2,
+          "role": "answer"
+        },
+        {
+          "id": "a8728ba2-954d-4707-8388-c352576da533",
+          "slug": "삼쩜삼",
+          "name": "삼쩜삼",
+          "rank": 3,
+          "role": "answer"
+        },
+        {
+          "id": "62e00628-9161-4799-8e8f-e80dee2d37f7",
+          "slug": "토스",
+          "name": "토스",
+          "rank": 4,
+          "role": "answer"
+        },
+        {
+          "id": "25ca691f-889c-42a4-9af4-7b6111b0e90c",
+          "slug": "위택스",
+          "name": "위택스",
+          "rank": 5,
+          "role": "answer"
+        },
+        {
+          "id": "18a07ff3-d29a-47d9-98f7-2a03acb232de",
+          "slug": "서울시-etax",
+          "name": "서울시 ETAX",
+          "rank": 6,
+          "role": "answer"
+        }
+      ],
+      "citations": [
+        {
+          "url": "https://blog.naver.com/ballog365/224525210624",
+          "domain": "blog.naver.com",
+          "title": "삼쩜삼 수수료 환급액 10~20%, 홈택스 원클릭은 무료일까?",
+          "type": "portal"
+        },
+        {
+          "url": "https://blog.naver.com/fantagister2/224469512064",
+          "domain": "blog.naver.com",
+          "title": "삼쩜삼 수수료 아끼는 국세청 숨은 환급금 5분 무료 조회법",
+          "type": "portal"
+        },
+        {
+          "url": "https://shinyoh.co.kr/%EC%88%A8%EC%9D%80-%ED%99%98%EA%B8%89%EA%B8%88-%EC%B0%BE%EA%B8%B0-%EC%96%B4%ED%94%8C-%EB%B9%84%EA%B5%90-%EA%B5%AD%EC%84%B8%EC%B2%AD-%ED%99%88%ED%83%9D%EC%8A%A4-%ED%86%A0%EC%8A%A4-%EC%88%98%EC%88%98/",
+          "domain": "shinyoh.co.kr",
+          "title": "숨은 환급금 찾기 어플 비교 국세청 홈택스 토스 수수료 차이 - 스펙드라이브",
+          "type": "other"
+        },
+        {
+          "url": "https://event.affluentneighbor.com/tax-refund/",
+          "domain": "event.affluentneighbor.com",
+          "title": "국세·지방세 환급금 찾기",
+          "type": "other"
+        },
+        {
+          "url": "https://inponanumi100.blogspot.com/2026/10/tax-refund-late-5years.html",
+          "domain": "inponanumi100.blogspot.com",
+          "title": "기한 후 환급 서비스, 신고 안 한 5년 치 세금 환급금 한 번에 조회하는 법 | 인포나누미",
+          "type": "portal"
+        }
+      ],
+      "status": "ok"
+    }
+  ],
+  "cells_4w": {
+    "from_week": "2026-12-06",
+    "to_week": "2026-12-27",
+    "cells": [
+      {
+        "entity_id": "01d70acb-bec1-4225-bb4a-106a58ef8e88",
+        "model_id": "anthropic/claude-haiku-5.5",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "01e485da-8daa-4439-bb43-f1158f9223f9",
+        "model_id": "anthropic/claude-haiku-5.5",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "0a3a5124-1fa5-4322-a510-07e0136ad6c2",
+        "model_id": "anthropic/claude-haiku-5.5",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "0ccd79f0-95df-4ebd-95bd-043163bdb755",
+        "model_id": "anthropic/claude-haiku-5.5",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "114a2ef5-4293-465b-91d7-ea8788e266b9",
+        "model_id": "anthropic/claude-haiku-5.5",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "15609b7d-c821-4446-86dc-a2eb28f16aa6",
+        "model_id": "anthropic/claude-haiku-5.5",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "18a07ff3-d29a-47d9-98f7-2a03acb232de",
+        "model_id": "anthropic/claude-haiku-5.5",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "214f7b4c-9138-4a8c-a157-e7eaed5933af",
+        "model_id": "anthropic/claude-haiku-5.5",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "25ca691f-889c-42a4-9af4-7b6111b0e90c",
+        "model_id": "anthropic/claude-haiku-5.5",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "2c315762-de92-4729-85e5-50cdb37c870e",
+        "model_id": "anthropic/claude-haiku-5.5",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "351a489f-25e9-4a18-a283-e06bd5f347a8",
+        "model_id": "anthropic/claude-haiku-5.5",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "3bbb96e7-d064-4afd-a3e0-c992e18de205",
+        "model_id": "anthropic/claude-haiku-5.5",
+        "trials": 4,
+        "mentions": 4,
+        "mean_rank": 3,
+        "cited": null
+      },
+      {
+        "entity_id": "47fada7e-d9b0-4e78-9aa6-9a83478545cd",
+        "model_id": "anthropic/claude-haiku-5.5",
+        "trials": 4,
+        "mentions": 1,
+        "mean_rank": 3,
+        "cited": null
+      },
+      {
+        "entity_id": "57c8aac7-bf0a-4535-a605-5692f4968a87",
+        "model_id": "anthropic/claude-haiku-5.5",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "62e00628-9161-4799-8e8f-e80dee2d37f7",
+        "model_id": "anthropic/claude-haiku-5.5",
+        "trials": 4,
+        "mentions": 4,
+        "mean_rank": 2.75,
+        "cited": null
+      },
+      {
+        "entity_id": "657ce8cf-53a8-4f26-8c19-7f33ef557786",
+        "model_id": "anthropic/claude-haiku-5.5",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "86f66ee2-9326-4999-b07e-4cd5a8bc86aa",
+        "model_id": "anthropic/claude-haiku-5.5",
+        "trials": 4,
+        "mentions": 4,
+        "mean_rank": 4.5,
+        "cited": null
+      },
+      {
+        "entity_id": "8ff1192a-c631-4e90-8413-e2d0993f3ed5",
+        "model_id": "anthropic/claude-haiku-5.5",
+        "trials": 4,
+        "mentions": 1,
+        "mean_rank": 6,
+        "cited": null
+      },
+      {
+        "entity_id": "91a60232-d59c-49c2-9238-daacc721c825",
+        "model_id": "anthropic/claude-haiku-5.5",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "a49055f8-dfb0-416f-957a-6f2eb7d31138",
+        "model_id": "anthropic/claude-haiku-5.5",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "a8728ba2-954d-4707-8388-c352576da533",
+        "model_id": "anthropic/claude-haiku-5.5",
+        "trials": 4,
+        "mentions": 4,
+        "mean_rank": 4.5,
+        "cited": null
+      },
+      {
+        "entity_id": "a999b315-715f-4a98-a582-4ce8e529fc15",
+        "model_id": "anthropic/claude-haiku-5.5",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "c1113314-6ee7-46fe-bda4-970e8ab375bd",
+        "model_id": "anthropic/claude-haiku-5.5",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "ceab1d45-618a-4c08-89d0-e79bf67f5209",
+        "model_id": "anthropic/claude-haiku-5.5",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "cfa064a9-061b-4584-b7cd-00e7a26731a6",
+        "model_id": "anthropic/claude-haiku-5.5",
+        "trials": 4,
+        "mentions": 4,
+        "mean_rank": 1,
+        "cited": null
+      },
+      {
+        "entity_id": "d5c4ab0d-abcc-4511-b0c4-2d3e9be950d4",
+        "model_id": "anthropic/claude-haiku-5.5",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "d5eddbcf-37d1-4d0b-8548-bde8a336ca85",
+        "model_id": "anthropic/claude-haiku-5.5",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "d6c85aa0-2615-4f70-b95d-e9bc7607bae4",
+        "model_id": "anthropic/claude-haiku-5.5",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "defee71b-8161-46fc-b811-e79b956da44e",
+        "model_id": "anthropic/claude-haiku-5.5",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "ecc56ddd-2433-4d0e-90ba-f918ba36e764",
+        "model_id": "anthropic/claude-haiku-5.5",
+        "trials": 4,
+        "mentions": 1,
+        "mean_rank": 6,
+        "cited": null
+      },
+      {
+        "entity_id": "01d70acb-bec1-4225-bb4a-106a58ef8e88",
+        "model_id": "google/gemini-3.5-flash-lite",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "01e485da-8daa-4439-bb43-f1158f9223f9",
+        "model_id": "google/gemini-3.5-flash-lite",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "0a3a5124-1fa5-4322-a510-07e0136ad6c2",
+        "model_id": "google/gemini-3.5-flash-lite",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "0ccd79f0-95df-4ebd-95bd-043163bdb755",
+        "model_id": "google/gemini-3.5-flash-lite",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "114a2ef5-4293-465b-91d7-ea8788e266b9",
+        "model_id": "google/gemini-3.5-flash-lite",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "15609b7d-c821-4446-86dc-a2eb28f16aa6",
+        "model_id": "google/gemini-3.5-flash-lite",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "18a07ff3-d29a-47d9-98f7-2a03acb232de",
+        "model_id": "google/gemini-3.5-flash-lite",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "214f7b4c-9138-4a8c-a157-e7eaed5933af",
+        "model_id": "google/gemini-3.5-flash-lite",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "25ca691f-889c-42a4-9af4-7b6111b0e90c",
+        "model_id": "google/gemini-3.5-flash-lite",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "2c315762-de92-4729-85e5-50cdb37c870e",
+        "model_id": "google/gemini-3.5-flash-lite",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "351a489f-25e9-4a18-a283-e06bd5f347a8",
+        "model_id": "google/gemini-3.5-flash-lite",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "3bbb96e7-d064-4afd-a3e0-c992e18de205",
+        "model_id": "google/gemini-3.5-flash-lite",
+        "trials": 4,
+        "mentions": 3,
+        "mean_rank": 4,
+        "cited": null
+      },
+      {
+        "entity_id": "47fada7e-d9b0-4e78-9aa6-9a83478545cd",
+        "model_id": "google/gemini-3.5-flash-lite",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "57c8aac7-bf0a-4535-a605-5692f4968a87",
+        "model_id": "google/gemini-3.5-flash-lite",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "62e00628-9161-4799-8e8f-e80dee2d37f7",
+        "model_id": "google/gemini-3.5-flash-lite",
+        "trials": 4,
+        "mentions": 2,
+        "mean_rank": 2.5,
+        "cited": null
+      },
+      {
+        "entity_id": "657ce8cf-53a8-4f26-8c19-7f33ef557786",
+        "model_id": "google/gemini-3.5-flash-lite",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "86f66ee2-9326-4999-b07e-4cd5a8bc86aa",
+        "model_id": "google/gemini-3.5-flash-lite",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "8ff1192a-c631-4e90-8413-e2d0993f3ed5",
+        "model_id": "google/gemini-3.5-flash-lite",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "91a60232-d59c-49c2-9238-daacc721c825",
+        "model_id": "google/gemini-3.5-flash-lite",
+        "trials": 4,
+        "mentions": 1,
+        "mean_rank": 4,
+        "cited": null
+      },
+      {
+        "entity_id": "a49055f8-dfb0-416f-957a-6f2eb7d31138",
+        "model_id": "google/gemini-3.5-flash-lite",
+        "trials": 4,
+        "mentions": 1,
+        "mean_rank": 4,
+        "cited": null
+      },
+      {
+        "entity_id": "a8728ba2-954d-4707-8388-c352576da533",
+        "model_id": "google/gemini-3.5-flash-lite",
+        "trials": 4,
+        "mentions": 4,
+        "mean_rank": 1,
+        "cited": null
+      },
+      {
+        "entity_id": "a999b315-715f-4a98-a582-4ce8e529fc15",
+        "model_id": "google/gemini-3.5-flash-lite",
+        "trials": 4,
+        "mentions": 2,
+        "mean_rank": 2.5,
+        "cited": null
+      },
+      {
+        "entity_id": "c1113314-6ee7-46fe-bda4-970e8ab375bd",
+        "model_id": "google/gemini-3.5-flash-lite",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "ceab1d45-618a-4c08-89d0-e79bf67f5209",
+        "model_id": "google/gemini-3.5-flash-lite",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "cfa064a9-061b-4584-b7cd-00e7a26731a6",
+        "model_id": "google/gemini-3.5-flash-lite",
+        "trials": 4,
+        "mentions": 4,
+        "mean_rank": 4,
+        "cited": null
+      },
+      {
+        "entity_id": "d5c4ab0d-abcc-4511-b0c4-2d3e9be950d4",
+        "model_id": "google/gemini-3.5-flash-lite",
+        "trials": 4,
+        "mentions": 1,
+        "mean_rank": 3,
+        "cited": null
+      },
+      {
+        "entity_id": "d5eddbcf-37d1-4d0b-8548-bde8a336ca85",
+        "model_id": "google/gemini-3.5-flash-lite",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "d6c85aa0-2615-4f70-b95d-e9bc7607bae4",
+        "model_id": "google/gemini-3.5-flash-lite",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "defee71b-8161-46fc-b811-e79b956da44e",
+        "model_id": "google/gemini-3.5-flash-lite",
+        "trials": 4,
+        "mentions": 1,
+        "mean_rank": 4,
+        "cited": null
+      },
+      {
+        "entity_id": "ecc56ddd-2433-4d0e-90ba-f918ba36e764",
+        "model_id": "google/gemini-3.5-flash-lite",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "01d70acb-bec1-4225-bb4a-106a58ef8e88",
+        "model_id": "openai/gpt-6-luna",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "01e485da-8daa-4439-bb43-f1158f9223f9",
+        "model_id": "openai/gpt-6-luna",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "0a3a5124-1fa5-4322-a510-07e0136ad6c2",
+        "model_id": "openai/gpt-6-luna",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "0ccd79f0-95df-4ebd-95bd-043163bdb755",
+        "model_id": "openai/gpt-6-luna",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "114a2ef5-4293-465b-91d7-ea8788e266b9",
+        "model_id": "openai/gpt-6-luna",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "15609b7d-c821-4446-86dc-a2eb28f16aa6",
+        "model_id": "openai/gpt-6-luna",
+        "trials": 4,
+        "mentions": 2,
+        "mean_rank": 4.5,
+        "cited": null
+      },
+      {
+        "entity_id": "18a07ff3-d29a-47d9-98f7-2a03acb232de",
+        "model_id": "openai/gpt-6-luna",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "214f7b4c-9138-4a8c-a157-e7eaed5933af",
+        "model_id": "openai/gpt-6-luna",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "25ca691f-889c-42a4-9af4-7b6111b0e90c",
+        "model_id": "openai/gpt-6-luna",
+        "trials": 4,
+        "mentions": 2,
+        "mean_rank": 4.5,
+        "cited": null
+      },
+      {
+        "entity_id": "2c315762-de92-4729-85e5-50cdb37c870e",
+        "model_id": "openai/gpt-6-luna",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "351a489f-25e9-4a18-a283-e06bd5f347a8",
+        "model_id": "openai/gpt-6-luna",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "3bbb96e7-d064-4afd-a3e0-c992e18de205",
+        "model_id": "openai/gpt-6-luna",
+        "trials": 4,
+        "mentions": 1,
+        "mean_rank": 1,
+        "cited": null
+      },
+      {
+        "entity_id": "47fada7e-d9b0-4e78-9aa6-9a83478545cd",
+        "model_id": "openai/gpt-6-luna",
+        "trials": 4,
+        "mentions": 1,
+        "mean_rank": 4,
+        "cited": null
+      },
+      {
+        "entity_id": "57c8aac7-bf0a-4535-a605-5692f4968a87",
+        "model_id": "openai/gpt-6-luna",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "62e00628-9161-4799-8e8f-e80dee2d37f7",
+        "model_id": "openai/gpt-6-luna",
+        "trials": 4,
+        "mentions": 4,
+        "mean_rank": 2.75,
+        "cited": null
+      },
+      {
+        "entity_id": "657ce8cf-53a8-4f26-8c19-7f33ef557786",
+        "model_id": "openai/gpt-6-luna",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "86f66ee2-9326-4999-b07e-4cd5a8bc86aa",
+        "model_id": "openai/gpt-6-luna",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "8ff1192a-c631-4e90-8413-e2d0993f3ed5",
+        "model_id": "openai/gpt-6-luna",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "91a60232-d59c-49c2-9238-daacc721c825",
+        "model_id": "openai/gpt-6-luna",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "a49055f8-dfb0-416f-957a-6f2eb7d31138",
+        "model_id": "openai/gpt-6-luna",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "a8728ba2-954d-4707-8388-c352576da533",
+        "model_id": "openai/gpt-6-luna",
+        "trials": 4,
+        "mentions": 4,
+        "mean_rank": 2.25,
+        "cited": null
+      },
+      {
+        "entity_id": "a999b315-715f-4a98-a582-4ce8e529fc15",
+        "model_id": "openai/gpt-6-luna",
+        "trials": 4,
+        "mentions": 1,
+        "mean_rank": 4,
+        "cited": null
+      },
+      {
+        "entity_id": "c1113314-6ee7-46fe-bda4-970e8ab375bd",
+        "model_id": "openai/gpt-6-luna",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "ceab1d45-618a-4c08-89d0-e79bf67f5209",
+        "model_id": "openai/gpt-6-luna",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "cfa064a9-061b-4584-b7cd-00e7a26731a6",
+        "model_id": "openai/gpt-6-luna",
+        "trials": 4,
+        "mentions": 3,
+        "mean_rank": 1,
+        "cited": null
+      },
+      {
+        "entity_id": "d5c4ab0d-abcc-4511-b0c4-2d3e9be950d4",
+        "model_id": "openai/gpt-6-luna",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "d5eddbcf-37d1-4d0b-8548-bde8a336ca85",
+        "model_id": "openai/gpt-6-luna",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "d6c85aa0-2615-4f70-b95d-e9bc7607bae4",
+        "model_id": "openai/gpt-6-luna",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "defee71b-8161-46fc-b811-e79b956da44e",
+        "model_id": "openai/gpt-6-luna",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "ecc56ddd-2433-4d0e-90ba-f918ba36e764",
+        "model_id": "openai/gpt-6-luna",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "01d70acb-bec1-4225-bb4a-106a58ef8e88",
+        "model_id": "serpapi/google-ai-overview",
+        "trials": 4,
+        "mentions": 1,
+        "mean_rank": 10,
+        "cited": null
+      },
+      {
+        "entity_id": "01e485da-8daa-4439-bb43-f1158f9223f9",
+        "model_id": "serpapi/google-ai-overview",
+        "trials": 4,
+        "mentions": 3,
+        "mean_rank": 9,
+        "cited": null
+      },
+      {
+        "entity_id": "0a3a5124-1fa5-4322-a510-07e0136ad6c2",
+        "model_id": "serpapi/google-ai-overview",
+        "trials": 4,
+        "mentions": 1,
+        "mean_rank": 9,
+        "cited": null
+      },
+      {
+        "entity_id": "0ccd79f0-95df-4ebd-95bd-043163bdb755",
+        "model_id": "serpapi/google-ai-overview",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "114a2ef5-4293-465b-91d7-ea8788e266b9",
+        "model_id": "serpapi/google-ai-overview",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "15609b7d-c821-4446-86dc-a2eb28f16aa6",
+        "model_id": "serpapi/google-ai-overview",
+        "trials": 4,
+        "mentions": 1,
+        "mean_rank": 2,
+        "cited": null
+      },
+      {
+        "entity_id": "18a07ff3-d29a-47d9-98f7-2a03acb232de",
+        "model_id": "serpapi/google-ai-overview",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "214f7b4c-9138-4a8c-a157-e7eaed5933af",
+        "model_id": "serpapi/google-ai-overview",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "25ca691f-889c-42a4-9af4-7b6111b0e90c",
+        "model_id": "serpapi/google-ai-overview",
+        "trials": 4,
+        "mentions": 1,
+        "mean_rank": 3,
+        "cited": null
+      },
+      {
+        "entity_id": "2c315762-de92-4729-85e5-50cdb37c870e",
+        "model_id": "serpapi/google-ai-overview",
+        "trials": 4,
+        "mentions": 2,
+        "mean_rank": 10,
+        "cited": null
+      },
+      {
+        "entity_id": "351a489f-25e9-4a18-a283-e06bd5f347a8",
+        "model_id": "serpapi/google-ai-overview",
+        "trials": 4,
+        "mentions": 2,
+        "mean_rank": 11,
+        "cited": null
+      },
+      {
+        "entity_id": "3bbb96e7-d064-4afd-a3e0-c992e18de205",
+        "model_id": "serpapi/google-ai-overview",
+        "trials": 4,
+        "mentions": 3,
+        "mean_rank": 4,
+        "cited": null
+      },
+      {
+        "entity_id": "47fada7e-d9b0-4e78-9aa6-9a83478545cd",
+        "model_id": "serpapi/google-ai-overview",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "57c8aac7-bf0a-4535-a605-5692f4968a87",
+        "model_id": "serpapi/google-ai-overview",
+        "trials": 4,
+        "mentions": 2,
+        "mean_rank": 9,
+        "cited": null
+      },
+      {
+        "entity_id": "62e00628-9161-4799-8e8f-e80dee2d37f7",
+        "model_id": "serpapi/google-ai-overview",
+        "trials": 4,
+        "mentions": 4,
+        "mean_rank": 4.5,
+        "cited": null
+      },
+      {
+        "entity_id": "657ce8cf-53a8-4f26-8c19-7f33ef557786",
+        "model_id": "serpapi/google-ai-overview",
+        "trials": 4,
+        "mentions": 4,
+        "mean_rank": 6.5,
+        "cited": null
+      },
+      {
+        "entity_id": "86f66ee2-9326-4999-b07e-4cd5a8bc86aa",
+        "model_id": "serpapi/google-ai-overview",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "8ff1192a-c631-4e90-8413-e2d0993f3ed5",
+        "model_id": "serpapi/google-ai-overview",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "91a60232-d59c-49c2-9238-daacc721c825",
+        "model_id": "serpapi/google-ai-overview",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "a49055f8-dfb0-416f-957a-6f2eb7d31138",
+        "model_id": "serpapi/google-ai-overview",
+        "trials": 4,
+        "mentions": 4,
+        "mean_rank": 7,
+        "cited": null
+      },
+      {
+        "entity_id": "a8728ba2-954d-4707-8388-c352576da533",
+        "model_id": "serpapi/google-ai-overview",
+        "trials": 4,
+        "mentions": 4,
+        "mean_rank": 6.75,
+        "cited": null
+      },
+      {
+        "entity_id": "a999b315-715f-4a98-a582-4ce8e529fc15",
+        "model_id": "serpapi/google-ai-overview",
+        "trials": 4,
+        "mentions": 1,
+        "mean_rank": 11,
+        "cited": null
+      },
+      {
+        "entity_id": "c1113314-6ee7-46fe-bda4-970e8ab375bd",
+        "model_id": "serpapi/google-ai-overview",
+        "trials": 4,
+        "mentions": 1,
+        "mean_rank": 4,
+        "cited": null
+      },
+      {
+        "entity_id": "ceab1d45-618a-4c08-89d0-e79bf67f5209",
+        "model_id": "serpapi/google-ai-overview",
+        "trials": 4,
+        "mentions": 2,
+        "mean_rank": 8.5,
+        "cited": null
+      },
+      {
+        "entity_id": "cfa064a9-061b-4584-b7cd-00e7a26731a6",
+        "model_id": "serpapi/google-ai-overview",
+        "trials": 4,
+        "mentions": 4,
+        "mean_rank": 4,
+        "cited": null
+      },
+      {
+        "entity_id": "d5c4ab0d-abcc-4511-b0c4-2d3e9be950d4",
+        "model_id": "serpapi/google-ai-overview",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "d5eddbcf-37d1-4d0b-8548-bde8a336ca85",
+        "model_id": "serpapi/google-ai-overview",
+        "trials": 4,
+        "mentions": 4,
+        "mean_rank": 7.5,
+        "cited": null
+      },
+      {
+        "entity_id": "d6c85aa0-2615-4f70-b95d-e9bc7607bae4",
+        "model_id": "serpapi/google-ai-overview",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "defee71b-8161-46fc-b811-e79b956da44e",
+        "model_id": "serpapi/google-ai-overview",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "ecc56ddd-2433-4d0e-90ba-f918ba36e764",
+        "model_id": "serpapi/google-ai-overview",
+        "trials": 4,
+        "mentions": 3,
+        "mean_rank": 2.33,
+        "cited": null
+      },
+      {
+        "entity_id": "01d70acb-bec1-4225-bb4a-106a58ef8e88",
+        "model_id": "serpapi/naver-ai-mode",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "01e485da-8daa-4439-bb43-f1158f9223f9",
+        "model_id": "serpapi/naver-ai-mode",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "0a3a5124-1fa5-4322-a510-07e0136ad6c2",
+        "model_id": "serpapi/naver-ai-mode",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "0ccd79f0-95df-4ebd-95bd-043163bdb755",
+        "model_id": "serpapi/naver-ai-mode",
+        "trials": 4,
+        "mentions": 1,
+        "mean_rank": 6,
+        "cited": null
+      },
+      {
+        "entity_id": "114a2ef5-4293-465b-91d7-ea8788e266b9",
+        "model_id": "serpapi/naver-ai-mode",
+        "trials": 4,
+        "mentions": 1,
+        "mean_rank": 6,
+        "cited": null
+      },
+      {
+        "entity_id": "15609b7d-c821-4446-86dc-a2eb28f16aa6",
+        "model_id": "serpapi/naver-ai-mode",
+        "trials": 4,
+        "mentions": 1,
+        "mean_rank": 3,
+        "cited": null
+      },
+      {
+        "entity_id": "18a07ff3-d29a-47d9-98f7-2a03acb232de",
+        "model_id": "serpapi/naver-ai-mode",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "214f7b4c-9138-4a8c-a157-e7eaed5933af",
+        "model_id": "serpapi/naver-ai-mode",
+        "trials": 4,
+        "mentions": 2,
+        "mean_rank": 4,
+        "cited": null
+      },
+      {
+        "entity_id": "25ca691f-889c-42a4-9af4-7b6111b0e90c",
+        "model_id": "serpapi/naver-ai-mode",
+        "trials": 4,
+        "mentions": 3,
+        "mean_rank": 3.33,
+        "cited": null
+      },
+      {
+        "entity_id": "2c315762-de92-4729-85e5-50cdb37c870e",
+        "model_id": "serpapi/naver-ai-mode",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "351a489f-25e9-4a18-a283-e06bd5f347a8",
+        "model_id": "serpapi/naver-ai-mode",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "3bbb96e7-d064-4afd-a3e0-c992e18de205",
+        "model_id": "serpapi/naver-ai-mode",
+        "trials": 4,
+        "mentions": 1,
+        "mean_rank": 2,
+        "cited": null
+      },
+      {
+        "entity_id": "47fada7e-d9b0-4e78-9aa6-9a83478545cd",
+        "model_id": "serpapi/naver-ai-mode",
+        "trials": 4,
+        "mentions": 1,
+        "mean_rank": 4,
+        "cited": null
+      },
+      {
+        "entity_id": "57c8aac7-bf0a-4535-a605-5692f4968a87",
+        "model_id": "serpapi/naver-ai-mode",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "62e00628-9161-4799-8e8f-e80dee2d37f7",
+        "model_id": "serpapi/naver-ai-mode",
+        "trials": 4,
+        "mentions": 2,
+        "mean_rank": 5.5,
+        "cited": null
+      },
+      {
+        "entity_id": "657ce8cf-53a8-4f26-8c19-7f33ef557786",
+        "model_id": "serpapi/naver-ai-mode",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "86f66ee2-9326-4999-b07e-4cd5a8bc86aa",
+        "model_id": "serpapi/naver-ai-mode",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "8ff1192a-c631-4e90-8413-e2d0993f3ed5",
+        "model_id": "serpapi/naver-ai-mode",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "91a60232-d59c-49c2-9238-daacc721c825",
+        "model_id": "serpapi/naver-ai-mode",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "a49055f8-dfb0-416f-957a-6f2eb7d31138",
+        "model_id": "serpapi/naver-ai-mode",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "a8728ba2-954d-4707-8388-c352576da533",
+        "model_id": "serpapi/naver-ai-mode",
+        "trials": 4,
+        "mentions": 3,
+        "mean_rank": 4.33,
+        "cited": null
+      },
+      {
+        "entity_id": "a999b315-715f-4a98-a582-4ce8e529fc15",
+        "model_id": "serpapi/naver-ai-mode",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "c1113314-6ee7-46fe-bda4-970e8ab375bd",
+        "model_id": "serpapi/naver-ai-mode",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "ceab1d45-618a-4c08-89d0-e79bf67f5209",
+        "model_id": "serpapi/naver-ai-mode",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "cfa064a9-061b-4584-b7cd-00e7a26731a6",
+        "model_id": "serpapi/naver-ai-mode",
+        "trials": 4,
+        "mentions": 4,
+        "mean_rank": 1,
+        "cited": null
+      },
+      {
+        "entity_id": "d5c4ab0d-abcc-4511-b0c4-2d3e9be950d4",
+        "model_id": "serpapi/naver-ai-mode",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "d5eddbcf-37d1-4d0b-8548-bde8a336ca85",
+        "model_id": "serpapi/naver-ai-mode",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "d6c85aa0-2615-4f70-b95d-e9bc7607bae4",
+        "model_id": "serpapi/naver-ai-mode",
+        "trials": 4,
+        "mentions": 1,
+        "mean_rank": 5,
+        "cited": null
+      },
+      {
+        "entity_id": "defee71b-8161-46fc-b811-e79b956da44e",
+        "model_id": "serpapi/naver-ai-mode",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "ecc56ddd-2433-4d0e-90ba-f918ba36e764",
+        "model_id": "serpapi/naver-ai-mode",
+        "trials": 4,
+        "mentions": 2,
+        "mean_rank": 2.5,
+        "cited": null
+      },
+      {
+        "entity_id": "01d70acb-bec1-4225-bb4a-106a58ef8e88",
+        "model_id": "serpapi/naver-ai-overview",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "01e485da-8daa-4439-bb43-f1158f9223f9",
+        "model_id": "serpapi/naver-ai-overview",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "0a3a5124-1fa5-4322-a510-07e0136ad6c2",
+        "model_id": "serpapi/naver-ai-overview",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "0ccd79f0-95df-4ebd-95bd-043163bdb755",
+        "model_id": "serpapi/naver-ai-overview",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "114a2ef5-4293-465b-91d7-ea8788e266b9",
+        "model_id": "serpapi/naver-ai-overview",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "15609b7d-c821-4446-86dc-a2eb28f16aa6",
+        "model_id": "serpapi/naver-ai-overview",
+        "trials": 4,
+        "mentions": 1,
+        "mean_rank": 6,
+        "cited": null
+      },
+      {
+        "entity_id": "18a07ff3-d29a-47d9-98f7-2a03acb232de",
+        "model_id": "serpapi/naver-ai-overview",
+        "trials": 4,
+        "mentions": 1,
+        "mean_rank": 6,
+        "cited": null
+      },
+      {
+        "entity_id": "214f7b4c-9138-4a8c-a157-e7eaed5933af",
+        "model_id": "serpapi/naver-ai-overview",
+        "trials": 4,
+        "mentions": 1,
+        "mean_rank": 5,
+        "cited": null
+      },
+      {
+        "entity_id": "25ca691f-889c-42a4-9af4-7b6111b0e90c",
+        "model_id": "serpapi/naver-ai-overview",
+        "trials": 4,
+        "mentions": 2,
+        "mean_rank": 4,
+        "cited": null
+      },
+      {
+        "entity_id": "2c315762-de92-4729-85e5-50cdb37c870e",
+        "model_id": "serpapi/naver-ai-overview",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "351a489f-25e9-4a18-a283-e06bd5f347a8",
+        "model_id": "serpapi/naver-ai-overview",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "3bbb96e7-d064-4afd-a3e0-c992e18de205",
+        "model_id": "serpapi/naver-ai-overview",
+        "trials": 4,
+        "mentions": 4,
+        "mean_rank": 1,
+        "cited": null
+      },
+      {
+        "entity_id": "47fada7e-d9b0-4e78-9aa6-9a83478545cd",
+        "model_id": "serpapi/naver-ai-overview",
+        "trials": 4,
+        "mentions": 2,
+        "mean_rank": 4.5,
+        "cited": null
+      },
+      {
+        "entity_id": "57c8aac7-bf0a-4535-a605-5692f4968a87",
+        "model_id": "serpapi/naver-ai-overview",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "62e00628-9161-4799-8e8f-e80dee2d37f7",
+        "model_id": "serpapi/naver-ai-overview",
+        "trials": 4,
+        "mentions": 2,
+        "mean_rank": 4.5,
+        "cited": null
+      },
+      {
+        "entity_id": "657ce8cf-53a8-4f26-8c19-7f33ef557786",
+        "model_id": "serpapi/naver-ai-overview",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "86f66ee2-9326-4999-b07e-4cd5a8bc86aa",
+        "model_id": "serpapi/naver-ai-overview",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "8ff1192a-c631-4e90-8413-e2d0993f3ed5",
+        "model_id": "serpapi/naver-ai-overview",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "91a60232-d59c-49c2-9238-daacc721c825",
+        "model_id": "serpapi/naver-ai-overview",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "a49055f8-dfb0-416f-957a-6f2eb7d31138",
+        "model_id": "serpapi/naver-ai-overview",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "a8728ba2-954d-4707-8388-c352576da533",
+        "model_id": "serpapi/naver-ai-overview",
+        "trials": 4,
+        "mentions": 4,
+        "mean_rank": 3.5,
+        "cited": null
+      },
+      {
+        "entity_id": "a999b315-715f-4a98-a582-4ce8e529fc15",
+        "model_id": "serpapi/naver-ai-overview",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "c1113314-6ee7-46fe-bda4-970e8ab375bd",
+        "model_id": "serpapi/naver-ai-overview",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "ceab1d45-618a-4c08-89d0-e79bf67f5209",
+        "model_id": "serpapi/naver-ai-overview",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "cfa064a9-061b-4584-b7cd-00e7a26731a6",
+        "model_id": "serpapi/naver-ai-overview",
+        "trials": 4,
+        "mentions": 4,
+        "mean_rank": 2,
+        "cited": null
+      },
+      {
+        "entity_id": "d5c4ab0d-abcc-4511-b0c4-2d3e9be950d4",
+        "model_id": "serpapi/naver-ai-overview",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "d5eddbcf-37d1-4d0b-8548-bde8a336ca85",
+        "model_id": "serpapi/naver-ai-overview",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "d6c85aa0-2615-4f70-b95d-e9bc7607bae4",
+        "model_id": "serpapi/naver-ai-overview",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "defee71b-8161-46fc-b811-e79b956da44e",
+        "model_id": "serpapi/naver-ai-overview",
+        "trials": 4,
+        "mentions": 1,
+        "mean_rank": 6,
+        "cited": null
+      },
+      {
+        "entity_id": "ecc56ddd-2433-4d0e-90ba-f918ba36e764",
+        "model_id": "serpapi/naver-ai-overview",
+        "trials": 4,
+        "mentions": 1,
+        "mean_rank": 3,
+        "cited": null
+      }
+    ]
+  },
+  "entities": [
+    {
+      "id": "01e485da-8daa-4439-bb43-f1158f9223f9",
+      "slug": "nh올원뱅크",
+      "name": "NH올원뱅크"
+    },
+    {
+      "id": "114a2ef5-4293-465b-91d7-ea8788e266b9",
+      "slug": "비즈넵-환급",
+      "name": "비즈넵 환급"
+    },
+    {
+      "id": "15609b7d-c821-4446-86dc-a2eb28f16aa6",
+      "slug": "스마트위택스",
+      "name": "스마트위택스"
+    },
+    {
+      "id": "18a07ff3-d29a-47d9-98f7-2a03acb232de",
+      "slug": "서울시-etax",
+      "name": "서울시 ETAX"
+    },
+    {
+      "id": "25ca691f-889c-42a4-9af4-7b6111b0e90c",
+      "slug": "위택스",
+      "name": "위택스"
+    },
+    {
+      "id": "2c315762-de92-4729-85e5-50cdb37c870e",
+      "slug": "더낸세금",
+      "name": "더낸세금"
+    },
+    {
+      "id": "351a489f-25e9-4a18-a283-e06bd5f347a8",
+      "slug": "삼성월렛",
+      "name": "삼성월렛"
+    },
+    {
+      "id": "3bbb96e7-d064-4afd-a3e0-c992e18de205",
+      "slug": "홈택스",
+      "name": "홈택스"
+    },
+    {
+      "id": "57c8aac7-bf0a-4535-a605-5692f4968a87",
+      "slug": "세무법인-혜움",
+      "name": "세무법인 혜움"
+    },
+    {
+      "id": "62e00628-9161-4799-8e8f-e80dee2d37f7",
+      "slug": "토스",
+      "name": "토스"
+    },
+    {
+      "id": "657ce8cf-53a8-4f26-8c19-7f33ef557786",
+      "slug": "kb스타뱅킹",
+      "name": "KB스타뱅킹"
+    },
+    {
+      "id": "86f66ee2-9326-4999-b07e-4cd5a8bc86aa",
+      "slug": "카카오페이",
+      "name": "카카오페이"
+    },
+    {
+      "id": "8ff1192a-c631-4e90-8413-e2d0993f3ed5",
+      "slug": "앱스토어",
+      "name": "앱스토어"
+    },
+    {
+      "id": "a49055f8-dfb0-416f-957a-6f2eb7d31138",
+      "slug": "naver-pay",
+      "name": "Naver Pay"
+    },
+    {
+      "id": "a8728ba2-954d-4707-8388-c352576da533",
+      "slug": "삼쩜삼",
+      "name": "삼쩜삼"
+    },
+    {
+      "id": "a999b315-715f-4a98-a582-4ce8e529fc15",
+      "slug": "덧셈-세금-환급-앱",
+      "name": "덧셈 (세금 환급 앱)"
+    },
+    {
+      "id": "c1113314-6ee7-46fe-bda4-970e8ab375bd",
+      "slug": "npay-마이비즈",
+      "name": "Npay 마이비즈"
+    },
+    {
+      "id": "ceab1d45-618a-4c08-89d0-e79bf67f5209",
+      "slug": "세이브잇",
+      "name": "세이브잇"
+    },
+    {
+      "id": "cfa064a9-061b-4584-b7cd-00e7a26731a6",
+      "slug": "손택스-앱",
+      "name": "손택스 앱"
+    },
+    {
+      "id": "d5eddbcf-37d1-4d0b-8548-bde8a336ca85",
+      "slug": "신한-sol뱅크",
+      "name": "신한 SOL뱅크"
+    },
+    {
+      "id": "d6c85aa0-2615-4f70-b95d-e9bc7607bae4",
+      "slug": "피클-세금-환급-조회-앱",
+      "name": "피클 (세금 환급 조회 앱)"
+    },
+    {
+      "id": "ecc56ddd-2433-4d0e-90ba-f918ba36e764",
+      "slug": "정부24",
+      "name": "정부24"
+    },
+    {
+      "id": "01d70acb-bec1-4225-bb4a-106a58ef8e88",
+      "slug": "우리won뱅킹",
+      "name": "우리WON뱅킹"
+    },
+    {
+      "id": "0a3a5124-1fa5-4322-a510-07e0136ad6c2",
+      "slug": "우체국뱅킹",
+      "name": "우체국뱅킹"
+    },
+    {
+      "id": "0ccd79f0-95df-4ebd-95bd-043163bdb755",
+      "slug": "서울-이택스",
+      "name": "서울 이택스"
+    },
+    {
+      "id": "214f7b4c-9138-4a8c-a157-e7eaed5933af",
+      "slug": "세이브택스",
+      "name": "세이브택스"
+    },
+    {
+      "id": "47fada7e-d9b0-4e78-9aa6-9a83478545cd",
+      "slug": "토스인컴-세무-서비스",
+      "name": "토스인컴 (세무 서비스)"
+    },
+    {
+      "id": "91a60232-d59c-49c2-9238-daacc721c825",
+      "slug": "ssem",
+      "name": "SSEM"
+    },
+    {
+      "id": "d5c4ab0d-abcc-4511-b0c4-2d3e9be950d4",
+      "slug": "뱅크샐러드",
+      "name": "뱅크샐러드"
+    },
+    {
+      "id": "defee71b-8161-46fc-b811-e79b956da44e",
+      "slug": "비즈넵",
+      "name": "비즈넵"
+    }
+  ]
+}

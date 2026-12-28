@@ -1,0 +1,87 @@
+{
+  "meta": {
+    "api_version": "v2",
+    "language": "ko",
+    "scope": "national",
+    "region_id": null,
+    "methodology_version": "7.3",
+    "week_start": null,
+    "measured_at": null,
+    "generated_at": "2026-12-28T04:39:41.472Z"
+  },
+  "total": 2,
+  "categories": [
+    {
+      "key": "software-finance-tax",
+      "name_ko": "세금 신고 소프트웨어",
+      "name_en": "Tax Preparation Software",
+      "name_ja": "確定申告・税務ソフト",
+      "level": 3,
+      "geo_mode": null,
+      "parent_key": "software-finance",
+      "questions": 4,
+      "regional_questions": 0,
+      "brands": 94,
+      "leaders": [
+        {
+          "id": "cfa064a9-061b-4584-b7cd-00e7a26731a6",
+          "slug": "손택스-앱",
+          "name": "손택스 앱",
+          "score": 189.1334
+        },
+        {
+          "id": "a8728ba2-954d-4707-8388-c352576da533",
+          "slug": "삼쩜삼",
+          "name": "삼쩜삼",
+          "score": 171.3757
+        },
+        {
+          "id": "3bbb96e7-d064-4afd-a3e0-c992e18de205",
+          "slug": "홈택스",
+          "name": "홈택스",
+          "score": 154.7419
+        }
+      ],
+      "match": {
+        "kind": "name",
+        "score": 0.8
+      }
+    },
+    {
+      "key": "services-professional-accounting",
+      "name_ko": "세무회계 사무소",
+      "name_en": "Accounting & Tax Services",
+      "name_ja": "税理士・会計事務所",
+      "level": 3,
+      "geo_mode": null,
+      "parent_key": "services-professional",
+      "questions": 8,
+      "regional_questions": 49,
+      "brands": 268,
+      "leaders": [
+        {
+          "id": "0161be90-2de0-4d71-a6ab-25b60a177524",
+          "slug": "찾아줘세무사",
+          "name": "찾아줘세무사",
+          "score": 87.0395
+        },
+        {
+          "id": "282131dc-7d40-4f43-9bb2-df6cc8826fe5",
+          "slug": "세무통",
+          "name": "세무통",
+          "score": 81.752
+        },
+        {
+          "id": "57c8aac7-bf0a-4535-a605-5692f4968a87",
+          "slug": "세무법인-혜움",
+          "name": "세무법인 혜움",
+          "score": 80.1351
+        }
+      ],
+      "match": {
+        "kind": "question",
+        "score": 0.42000000000000004
+      }
+    }
+  ]
+}

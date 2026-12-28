@@ -1,0 +1,402 @@
+{
+  "meta": {
+    "api_version": "v2",
+    "language": "ko",
+    "scope": "national",
+    "region_id": null,
+    "methodology_version": "7.3",
+    "week_start": null,
+    "measured_at": null,
+    "generated_at": "2026-12-28T04:40:20.203Z"
+  },
+  "entities": [
+    {
+      "id": "62e00628-9161-4799-8e8f-e80dee2d37f7",
+      "slug": "토스",
+      "name": "토스",
+      "type": "financial super app",
+      "aliases": [
+        "토스",
+        "토스 만보기",
+        "Toss",
+        "토스 (만보기)",
+        "토스(Toss)",
+        "토스 앱",
+        "토스 (Toss - 만보기)",
+        "토스 (Toss)",
+        "토스 (Toss/비바리퍼블리카)",
+        "toss.im"
+      ],
+      "website": "toss.im",
+      "region_id": null,
+      "parent_entity_id": null,
+      "categories": [
+        {
+          "key": "services-financial-loans",
+          "name_ko": "대출 서비스",
+          "name_en": "Loans & Lending",
+          "name_ja": "ローン・カードローン",
+          "level": 3,
+          "geo_mode": null
+        },
+        {
+          "key": "software-finance-budgeting",
+          "name_ko": "가계부 및 개인 재무 앱",
+          "name_en": "Budgeting & Personal Finance Apps",
+          "name_ja": "家計簿・資産管理アプリ",
+          "level": 3,
+          "geo_mode": null
+        },
+        {
+          "key": "services-logistics-courier",
+          "name_ko": "택배 및 퀵서비스",
+          "name_en": "Courier & Parcel Delivery",
+          "name_ja": "宅配便・配送サービス",
+          "level": 3,
+          "geo_mode": null
+        },
+        {
+          "key": "services-financial",
+          "name_ko": "금융 서비스",
+          "name_en": "Financial Services",
+          "name_ja": "金融サービス",
+          "level": 2,
+          "geo_mode": null
+        },
+        {
+          "key": "services-financial-investing",
+          "name_ko": "투자 및 증권",
+          "name_en": "Investment & Brokerage",
+          "name_ja": "証券会社・投資サービス",
+          "level": 3,
+          "geo_mode": null
+        },
+        {
+          "key": "services-financial-insurance",
+          "name_ko": "보험",
+          "name_en": "Insurance",
+          "name_ja": "保険",
+          "level": 3,
+          "geo_mode": null
+        },
+        {
+          "key": "services-travel-booking",
+          "name_ko": "여행사 및 예약 플랫폼",
+          "name_en": "Travel Agencies & Booking Platforms",
+          "name_ja": "旅行会社・旅行予約サイト",
+          "level": 3,
+          "geo_mode": null
+        },
+        {
+          "key": "software-finance",
+          "name_ko": "재무 및 회계 소프트웨어",
+          "name_en": "Finance & Accounting Software",
+          "name_ja": "会計・財務ソフト",
+          "level": 2,
+          "geo_mode": null
+        },
+        {
+          "key": "services-financial-mortgage",
+          "name_ko": "주택담보대출 기관",
+          "name_en": "Mortgage Lenders",
+          "name_ja": "住宅ローン",
+          "level": 3,
+          "geo_mode": null
+        },
+        {
+          "key": "software-finance-tax",
+          "name_ko": "세금 신고 소프트웨어",
+          "name_en": "Tax Preparation Software",
+          "name_ja": "確定申告・税務ソフト",
+          "level": 3,
+          "geo_mode": null
+        },
+        {
+          "key": "services-financial-payments",
+          "name_ko": "결제 서비스",
+          "name_en": "Payment Services",
+          "name_ja": "決済サービス",
+          "level": 3,
+          "geo_mode": null
+        },
+        {
+          "key": "digital-identities",
+          "name_ko": "디지털 신원 및 접근 관리 도구",
+          "name_en": "Digital Identity & Access Tools",
+          "name_ja": "デジタルID・本人確認ツール",
+          "level": 3,
+          "geo_mode": null
+        },
+        {
+          "key": "services-professional-accounting",
+          "name_ko": "세무회계 사무소",
+          "name_en": "Accounting & Tax Services",
+          "name_ja": "税理士・会計事務所",
+          "level": 3,
+          "geo_mode": null
+        },
+        {
+          "key": "services-pets",
+          "name_ko": "반려동물 서비스",
+          "name_en": "Pet Services",
+          "name_ja": "ペットサービス",
+          "level": 2,
+          "geo_mode": null
+        },
+        {
+          "key": "software-productivity",
+          "name_ko": "생산성 및 비즈니스",
+          "name_en": "Productivity & Business",
+          "name_ja": "仕事効率化・ビジネスツール",
+          "level": 2,
+          "geo_mode": null
+        },
+        {
+          "key": "software-health-nutrition",
+          "name_ko": "영양 및 식단 관리 앱",
+          "name_en": "Nutrition & Diet Tracking Apps",
+          "name_ja": "食事管理・栄養管理アプリ",
+          "level": 3,
+          "geo_mode": null
+        },
+        {
+          "key": "software-lifestyle",
+          "name_ko": "라이프스타일 및 유틸리티",
+          "name_en": "Lifestyle & Utility",
+          "name_ja": "生活・便利アプリ",
+          "level": 2,
+          "geo_mode": null
+        },
+        {
+          "key": "software-health-fitness",
+          "name_ko": "피트니스 및 운동 앱",
+          "name_en": "Fitness & Workout Apps",
+          "name_ja": "フィットネス・運動アプリ",
+          "level": 3,
+          "geo_mode": null
+        },
+        {
+          "key": "services-financial-advisors",
+          "name_ko": "재무설계 및 자산관리",
+          "name_en": "Financial Advisors",
+          "name_ja": "ファイナンシャルプランナー・資産運用相談",
+          "level": 3,
+          "geo_mode": null
+        },
+        {
+          "key": "services-financial-points",
+          "name_ko": "포인트 서비스",
+          "name_en": "Loyalty Point Programs",
+          "name_ja": "ポイントサービス",
+          "level": 3,
+          "geo_mode": null
+        },
+        {
+          "key": "software-marketing-ads",
+          "name_ko": "디지털 광고 플랫폼",
+          "name_en": "Digital Advertising Platforms",
+          "name_ja": "Web広告・広告プラットフォーム",
+          "level": 3,
+          "geo_mode": null
+        },
+        {
+          "key": "services-realestate",
+          "name_ko": "부동산 서비스",
+          "name_en": "Real Estate Services",
+          "name_ja": "不動産サービス",
+          "level": 2,
+          "geo_mode": null
+        },
+        {
+          "key": "services-logistics",
+          "name_ko": "이사 및 물류 서비스",
+          "name_en": "Moving & Logistics Services",
+          "name_ja": "引越し・物流",
+          "level": 2,
+          "geo_mode": null
+        },
+        {
+          "key": "services-subscription",
+          "name_ko": "멤버십 및 구독 박스",
+          "name_en": "Memberships & Subscription Boxes",
+          "name_ja": "サブスク・定期便",
+          "level": 2,
+          "geo_mode": null
+        },
+        {
+          "key": "services",
+          "name_ko": "서비스",
+          "name_en": "Services",
+          "name_ja": "サービス",
+          "level": 1,
+          "geo_mode": null
+        },
+        {
+          "key": "services-financial-insurance-agents",
+          "name_ko": "보험 대리점",
+          "name_en": "Insurance Agencies",
+          "name_ja": "保険代理店・保険相談窓口",
+          "level": 3,
+          "geo_mode": null
+        },
+        {
+          "key": "services-financial-banks",
+          "name_ko": "은행 및 뱅킹",
+          "name_en": "Banks & Banking",
+          "name_ja": "銀行",
+          "level": 3,
+          "geo_mode": null
+        },
+        {
+          "key": "software",
+          "name_ko": "소프트웨어 및 디지털 제품",
+          "name_en": "Software & Digital Products",
+          "name_ja": "ソフトウェア・デジタルサービス",
+          "level": 1,
+          "geo_mode": null
+        }
+      ],
+      "score_summary": {
+        "inclusion_rate_4w": 0.2785,
+        "trials_4w": 1034,
+        "mentions_4w": 288,
+        "questions": 57
+      },
+      "match": {
+        "kind": "exact",
+        "score": 1
+      }
+    },
+    {
+      "id": "460f1b79-9c0e-4e60-bd88-61cd4ca18829",
+      "slug": "토스-숨은-환급액-찾기",
+      "name": "토스 '숨은 환급액 찾기'",
+      "type": "service",
+      "aliases": [
+        "토스 '숨은 환급액 찾기'",
+        "토스 세금 환급 서비스"
+      ],
+      "website": null,
+      "region_id": null,
+      "parent_entity_id": null,
+      "categories": [
+        {
+          "key": "software-finance-tax",
+          "name_ko": "세금 신고 소프트웨어",
+          "name_en": "Tax Preparation Software",
+          "name_ja": "確定申告・税務ソフト",
+          "level": 3,
+          "geo_mode": null
+        }
+      ],
+      "score_summary": {
+        "inclusion_rate_4w": 0.3333,
+        "trials_4w": 3,
+        "mentions_4w": 1,
+        "questions": 1
+      },
+      "match": {
+        "kind": "name",
+        "score": 0.9
+      }
+    },
+    {
+      "id": "53cd86e1-fb3c-43a1-886c-af2a5232d2e1",
+      "slug": "토스-세이브잇",
+      "name": "토스 (세이브잇)",
+      "type": "financial service",
+      "aliases": [
+        "토스 (세이브잇)",
+        "토스 세이브잇"
+      ],
+      "website": null,
+      "region_id": null,
+      "parent_entity_id": null,
+      "categories": [
+        {
+          "key": "software-finance-tax",
+          "name_ko": "세금 신고 소프트웨어",
+          "name_en": "Tax Preparation Software",
+          "name_ja": "確定申告・税務ソフト",
+          "level": 3,
+          "geo_mode": null
+        }
+      ],
+      "score_summary": {
+        "inclusion_rate_4w": 0.0417,
+        "trials_4w": 24,
+        "mentions_4w": 1,
+        "questions": 1
+      },
+      "match": {
+        "kind": "name",
+        "score": 0.9
+      }
+    },
+    {
+      "id": "60ca8bd8-3e9d-4023-b442-2edd42ae6511",
+      "slug": "토스-인터넷은행",
+      "name": "토스 (인터넷은행)",
+      "type": "financial services platform",
+      "aliases": [
+        "토스 (인터넷은행)"
+      ],
+      "website": null,
+      "region_id": null,
+      "parent_entity_id": null,
+      "categories": [
+        {
+          "key": "services-financial-investing",
+          "name_ko": "투자 및 증권",
+          "name_en": "Investment & Brokerage",
+          "name_ja": "証券会社・投資サービス",
+          "level": 3,
+          "geo_mode": null
+        }
+      ],
+      "score_summary": {
+        "inclusion_rate_4w": 0.0417,
+        "trials_4w": 24,
+        "mentions_4w": 1,
+        "questions": 1
+      },
+      "match": {
+        "kind": "name",
+        "score": 0.9
+      }
+    },
+    {
+      "id": "18e0b7c5-720a-4e61-a387-045ad6d6b65c",
+      "slug": "토스-product",
+      "name": "토스 (제품)",
+      "type": "brand",
+      "aliases": [
+        "토스 (product)",
+        "토스"
+      ],
+      "website": null,
+      "region_id": null,
+      "parent_entity_id": null,
+      "categories": [
+        {
+          "key": "software-ecommerce-pos",
+          "name_ko": "POS 및 리테일 소프트웨어",
+          "name_en": "POS & Retail Software",
+          "name_ja": "POSレジ・店舗システム",
+          "level": 3,
+          "geo_mode": null
+        }
+      ],
+      "score_summary": {
+        "inclusion_rate_4w": 0.0417,
+        "trials_4w": 24,
+        "mentions_4w": 1,
+        "questions": 1
+      },
+      "match": {
+        "kind": "name",
+        "score": 0.9
+      }
+    }
+  ]
+}

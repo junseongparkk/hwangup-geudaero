@@ -1,0 +1,140 @@
+{
+  "meta": {
+    "api_version": "v2",
+    "language": "ko",
+    "scope": "national",
+    "region_id": null,
+    "methodology_version": "7.3",
+    "week_start": null,
+    "measured_at": null,
+    "generated_at": "2026-12-28T04:40:43.079Z"
+  },
+  "entities": [
+    {
+      "id": "8602002c-3603-4f8a-9c71-415f8da212d4",
+      "slug": "덧셈",
+      "name": "덧셈",
+      "type": "mobile app",
+      "aliases": [
+        "덧셈"
+      ],
+      "website": null,
+      "region_id": null,
+      "parent_entity_id": null,
+      "categories": [],
+      "score_summary": {
+        "inclusion_rate_4w": null,
+        "trials_4w": 0,
+        "mentions_4w": 0,
+        "questions": 0
+      },
+      "match": {
+        "kind": "exact",
+        "score": 1
+      }
+    },
+    {
+      "id": "a999b315-715f-4a98-a582-4ce8e529fc15",
+      "slug": "덧셈-세금-환급-앱",
+      "name": "덧셈 (세금 환급 앱)",
+      "type": "mobile app",
+      "aliases": [
+        "덧셈 (세금 환급 앱)",
+        "덧셈"
+      ],
+      "website": "pluscompany.kr",
+      "region_id": null,
+      "parent_entity_id": null,
+      "categories": [
+        {
+          "key": "software-finance-tax",
+          "name_ko": "세금 신고 소프트웨어",
+          "name_en": "Tax Preparation Software",
+          "name_ja": "確定申告・税務ソフト",
+          "level": 3,
+          "geo_mode": null
+        }
+      ],
+      "score_summary": {
+        "inclusion_rate_4w": 0.1667,
+        "trials_4w": 24,
+        "mentions_4w": 4,
+        "questions": 1
+      },
+      "match": {
+        "kind": "name",
+        "score": 0.9
+      }
+    },
+    {
+      "id": "b32116c1-44dc-438d-9c94-cfc14684bf66",
+      "slug": "덧셈-조명-브랜드",
+      "name": "덧셈 (조명 브랜드)",
+      "type": "lighting brand",
+      "aliases": [
+        "덧셈 (조명 브랜드)",
+        "덧셈"
+      ],
+      "website": null,
+      "region_id": null,
+      "parent_entity_id": null,
+      "categories": [],
+      "score_summary": {
+        "inclusion_rate_4w": null,
+        "trials_4w": 0,
+        "mentions_4w": 0,
+        "questions": 0
+      },
+      "match": {
+        "kind": "name",
+        "score": 0.9
+      }
+    },
+    {
+      "id": "e4d6a33e-28f6-4ff1-a7ab-02fa6d64a176",
+      "slug": "더따숨",
+      "name": "더따숨",
+      "type": "eye compress brand",
+      "aliases": [
+        "더따숨"
+      ],
+      "website": null,
+      "region_id": null,
+      "parent_entity_id": null,
+      "categories": [],
+      "score_summary": {
+        "inclusion_rate_4w": null,
+        "trials_4w": 0,
+        "mentions_4w": 0,
+        "questions": 0
+      },
+      "match": {
+        "kind": "sound",
+        "score": 0.571
+      }
+    },
+    {
+      "id": "d5ada967-a126-4aa3-a628-e56ff394c15f",
+      "slug": "디디샘",
+      "name": "디디샘",
+      "type": "software",
+      "aliases": [
+        "디디샘"
+      ],
+      "website": null,
+      "region_id": null,
+      "parent_entity_id": null,
+      "categories": [],
+      "score_summary": {
+        "inclusion_rate_4w": null,
+        "trials_4w": 0,
+        "mentions_4w": 0,
+        "questions": 0
+      },
+      "match": {
+        "kind": "sound",
+        "score": 0.571
+      }
+    }
+  ]
+}

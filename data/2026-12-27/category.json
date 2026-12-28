@@ -1,0 +1,69 @@
+{
+  "meta": {
+    "api_version": "v2",
+    "language": "ko",
+    "scope": "national",
+    "region_id": null,
+    "methodology_version": "7.3",
+    "week_start": "2026-12-27",
+    "measured_at": null,
+    "generated_at": "2026-12-28T04:39:43.290Z"
+  },
+  "category": {
+    "key": "software-finance-tax",
+    "name_ko": "세금 신고 소프트웨어",
+    "name_en": "Tax Preparation Software",
+    "name_ja": "確定申告・税務ソフト",
+    "level": 3,
+    "geo_mode": null,
+    "parent_key": "software-finance",
+    "questions": 4,
+    "regional_questions": 0,
+    "brands": 94,
+    "leaders": [
+      {
+        "id": "cfa064a9-061b-4584-b7cd-00e7a26731a6",
+        "slug": "손택스-앱",
+        "name": "손택스 앱",
+        "score": 189.1334
+      },
+      {
+        "id": "a8728ba2-954d-4707-8388-c352576da533",
+        "slug": "삼쩜삼",
+        "name": "삼쩜삼",
+        "score": 171.3757
+      },
+      {
+        "id": "3bbb96e7-d064-4afd-a3e0-c992e18de205",
+        "slug": "홈택스",
+        "name": "홈택스",
+        "score": 154.7419
+      }
+    ],
+    "match": null
+  },
+  "ancestors": [
+    {
+      "key": "software",
+      "name_ko": "소프트웨어 및 디지털 제품",
+      "name_en": "Software & Digital Products",
+      "name_ja": "ソフトウェア・デジタルサービス",
+      "level": 1,
+      "geo_mode": null
+    },
+    {
+      "key": "software-finance",
+      "name_ko": "재무 및 회계 소프트웨어",
+      "name_en": "Finance & Accounting Software",
+      "name_ja": "会計・財務ソフト",
+      "level": 2,
+      "geo_mode": null
+    }
+  ],
+  "children": [],
+  "rollup": {
+    "weeks_measured": 11,
+    "latest_week": "2026-12-27",
+    "methodology_version": "7.3"
+  }
+}

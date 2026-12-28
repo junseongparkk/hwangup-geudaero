@@ -1,0 +1,149 @@
+{
+  "meta": {
+    "api_version": "v2",
+    "language": "ko",
+    "scope": "national",
+    "region_id": null,
+    "methodology_version": "7.3",
+    "week_start": null,
+    "measured_at": null,
+    "generated_at": "2026-12-28T04:40:45.307Z"
+  },
+  "entity": {
+    "id": "8602002c-3603-4f8a-9c71-415f8da212d4",
+    "slug": "덧셈",
+    "name": "덧셈",
+    "type": "mobile app",
+    "description": "사용자가 일상 속 다양한 지출을 간편하게 기록하고 관리할 수 있도록 설계된 모바일 가계부 앱입니다.",
+    "aliases": [
+      "덧셈"
+    ],
+    "website": null,
+    "region_id": null,
+    "parent_entity_id": null,
+    "region": null,
+    "parent": null,
+    "categories": [],
+    "score_summary": {
+      "inclusion_rate_4w": null,
+      "trials_4w": 0,
+      "mentions_4w": 0,
+      "questions": 0
+    },
+    "site": null
+  },
+  "categories": [],
+  "questions": [],
+  "co_mentions": [],
+  "sources": [],
+  "regions": [],
+  "trend": [
+    {
+      "category": {
+        "key": "software-finance-tax",
+        "name_ko": "세금 신고 소프트웨어",
+        "name_en": "Tax Preparation Software",
+        "name_ja": "確定申告・税務ソフト",
+        "level": 3,
+        "geo_mode": null
+      },
+      "points": [
+        {
+          "week_start": "2026-11-01",
+          "methodology_version": "4.2",
+          "rank": 37,
+          "total": 86
+        },
+        {
+          "week_start": "2026-11-08",
+          "methodology_version": "4.2",
+          "rank": 48,
+          "total": 107
+        },
+        {
+          "week_start": "2026-11-15",
+          "methodology_version": "4.3",
+          "rank": 49,
+          "total": 121
+        },
+        {
+          "week_start": "2026-11-22",
+          "methodology_version": "4.3",
+          "rank": 48,
+          "total": 110
+        }
+      ]
+    }
+  ],
+  "runs": [
+    {
+      "id": "244fe5df-c29a-4ff1-b91b-587316979908",
+      "week_start": "2026-12-27",
+      "scope": "national",
+      "language": "ko",
+      "trigger_type": "manual",
+      "status": "failed",
+      "questions_total": 3,
+      "questions_completed": 0,
+      "started_at": "2026-12-27T18:01:22.725009+00:00",
+      "completed_at": null,
+      "routes": {
+        "batch": 0,
+        "direct": 0,
+        "openrouter": 6
+      }
+    },
+    {
+      "id": "e8c787a3-21b4-4abf-bd0e-cc07c11897cf",
+      "week_start": "2026-12-27",
+      "scope": "national",
+      "language": "ko",
+      "trigger_type": "scheduled",
+      "status": "completed",
+      "questions_total": 500,
+      "questions_completed": 500,
+      "started_at": "2026-12-27T13:00:13.007095+00:00",
+      "completed_at": "2026-12-27T13:15:17.011899+00:00",
+      "routes": {
+        "batch": 0,
+        "direct": 2500,
+        "openrouter": 500
+      }
+    },
+    {
+      "id": "1bc83040-ed46-4b02-b541-5e011d9175a6",
+      "week_start": "2026-12-27",
+      "scope": "national",
+      "language": "ko",
+      "trigger_type": "scheduled",
+      "status": "completed",
+      "questions_total": 2939,
+      "questions_completed": 2939,
+      "started_at": "2026-12-26T15:10:09.603421+00:00",
+      "completed_at": "2026-12-26T16:29:18.411565+00:00",
+      "routes": {
+        "batch": 0,
+        "direct": 14695,
+        "openrouter": 2939
+      }
+    },
+    {
+      "id": "28667522-4104-43ce-851a-42b1b7158589",
+      "week_start": "2026-12-20",
+      "scope": "national",
+      "language": "ko",
+      "trigger_type": "scheduled",
+      "status": "completed",
+      "questions_total": 2938,
+      "questions_completed": 2938,
+      "started_at": "2026-12-19T15:10:08.153446+00:00",
+      "completed_at": "2026-12-19T16:32:51.590323+00:00",
+      "routes": {
+        "batch": 0,
+        "direct": 14690,
+        "openrouter": 2938
+      }
+    }
+  ],
+  "partial": []
+}

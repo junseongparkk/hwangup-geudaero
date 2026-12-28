@@ -1,0 +1,988 @@
+{
+  "meta": {
+    "api_version": "v2",
+    "language": "ko",
+    "scope": "national",
+    "region_id": null,
+    "methodology_version": "7.3",
+    "week_start": "2026-12-27",
+    "measured_at": null,
+    "generated_at": "2026-12-28T04:40:08.756Z"
+  },
+  "entity": {
+    "id": "cfa064a9-061b-4584-b7cd-00e7a26731a6",
+    "slug": "손택스-앱",
+    "name": "손택스 앱",
+    "type": "mobile application",
+    "description": "국세청에서 제공하는 모바일 애플리케이션으로, 세금 신고 및 납부 등 다양한 국세 민원 서비스를 제공합니다.",
+    "aliases": [
+      "손택스 앱",
+      "손택스(국세청)",
+      "국세청 손택스 '세금비서'",
+      "국세청 손택스",
+      "손택스(Sontax)",
+      "손택스",
+      "국세청 공식 세금 신고 ‘손택스’"
+    ],
+    "website": null,
+    "region_id": null,
+    "parent_entity_id": null,
+    "region": null,
+    "parent": null,
+    "categories": [
+      {
+        "key": "software-finance-tax",
+        "name_ko": "세금 신고 소프트웨어",
+        "name_en": "Tax Preparation Software",
+        "name_ja": "確定申告・税務ソフト",
+        "level": 3,
+        "geo_mode": null
+      },
+      {
+        "key": "services-professional-accounting",
+        "name_ko": "세무회계 사무소",
+        "name_en": "Accounting & Tax Services",
+        "name_ja": "税理士・会計事務所",
+        "level": 3,
+        "geo_mode": null
+      },
+      {
+        "key": "software-finance-accounting",
+        "name_ko": "회계 소프트웨어",
+        "name_en": "Accounting Software",
+        "name_ja": "会計ソフト",
+        "level": 3,
+        "geo_mode": null
+      },
+      {
+        "key": "software-industry",
+        "name_ko": "산업별 전문 소프트웨어",
+        "name_en": "Vertical Industry Software",
+        "name_ja": "業種別ソフトウェア",
+        "level": 2,
+        "geo_mode": null
+      }
+    ],
+    "score_summary": {
+      "inclusion_rate_4w": 0.4078,
+      "trials_4w": 179,
+      "mentions_4w": 73,
+      "questions": 9
+    },
+    "site": null
+  },
+  "categories": [
+    {
+      "key": "software-finance-tax",
+      "name_ko": "세금 신고 소프트웨어",
+      "name_en": "Tax Preparation Software",
+      "name_ja": "確定申告・税務ソフト",
+      "level": 3,
+      "geo_mode": null,
+      "rank": 1,
+      "total": 94,
+      "score": 189.1334,
+      "mentions_4w": 57,
+      "questions": 3
+    },
+    {
+      "key": "software-finance",
+      "name_ko": "재무 및 회계 소프트웨어",
+      "name_en": "Finance & Accounting Software",
+      "name_ja": "会計・財務ソフト",
+      "level": 2,
+      "geo_mode": null,
+      "rank": 10,
+      "total": 430,
+      "score": 200.2759,
+      "mentions_4w": 61,
+      "questions": 4
+    },
+    {
+      "key": "software-finance-accounting",
+      "name_ko": "회계 소프트웨어",
+      "name_en": "Accounting Software",
+      "name_ja": "会計ソフト",
+      "level": 3,
+      "geo_mode": null,
+      "rank": 32,
+      "total": 125,
+      "score": 11.1425,
+      "mentions_4w": 4,
+      "questions": 1
+    },
+    {
+      "key": "services-professional-accounting",
+      "name_ko": "세무회계 사무소",
+      "name_en": "Accounting & Tax Services",
+      "name_ja": "税理士・会計事務所",
+      "level": 3,
+      "geo_mode": null,
+      "rank": 41,
+      "total": 268,
+      "score": 13.9209,
+      "mentions_4w": 4,
+      "questions": 2
+    },
+    {
+      "key": "software",
+      "name_ko": "소프트웨어 및 디지털 제품",
+      "name_en": "Software & Digital Products",
+      "name_ja": "ソフトウェア・デジタルサービス",
+      "level": 1,
+      "geo_mode": null,
+      "rank": 144,
+      "total": 8402,
+      "score": 215.6561,
+      "mentions_4w": 66,
+      "questions": 5
+    },
+    {
+      "key": "software-industry",
+      "name_ko": "산업별 전문 소프트웨어",
+      "name_en": "Vertical Industry Software",
+      "name_ja": "業種別ソフトウェア",
+      "level": 2,
+      "geo_mode": null,
+      "rank": 170,
+      "total": 899,
+      "score": 15.3802,
+      "mentions_4w": 5,
+      "questions": 1
+    },
+    {
+      "key": "services-professional",
+      "name_ko": "전문 서비스",
+      "name_en": "Professional Services",
+      "name_ja": "専門サービス",
+      "level": 2,
+      "geo_mode": null,
+      "rank": 369,
+      "total": 2298,
+      "score": 13.9209,
+      "mentions_4w": 4,
+      "questions": 2
+    },
+    {
+      "key": "services",
+      "name_ko": "서비스",
+      "name_en": "Services",
+      "name_ja": "サービス",
+      "level": 1,
+      "geo_mode": null,
+      "rank": 4448,
+      "total": 28187,
+      "score": 13.9209,
+      "mentions_4w": 4,
+      "questions": 2
+    }
+  ],
+  "questions": [
+    {
+      "slug": "finance-tax-best-general",
+      "text": "세금 환급 조회해 주는 앱 뭐가 있어?",
+      "status": "active",
+      "from_week": "2026-12-06",
+      "to_week": "2026-12-27",
+      "inclusion_rate_4w": 0.9583,
+      "mean_rank": 2.22,
+      "models": [
+        {
+          "model_id": "anthropic/claude-haiku-5.5",
+          "trials": 4,
+          "mentions": 4,
+          "mean_rank": 1,
+          "cited": null
+        },
+        {
+          "model_id": "google/gemini-3.5-flash-lite",
+          "trials": 4,
+          "mentions": 4,
+          "mean_rank": 4,
+          "cited": null
+        },
+        {
+          "model_id": "openai/gpt-6-luna",
+          "trials": 4,
+          "mentions": 3,
+          "mean_rank": 1,
+          "cited": null
+        },
+        {
+          "model_id": "serpapi/google-ai-overview",
+          "trials": 4,
+          "mentions": 4,
+          "mean_rank": 4,
+          "cited": null
+        },
+        {
+          "model_id": "serpapi/naver-ai-mode",
+          "trials": 4,
+          "mentions": 4,
+          "mean_rank": 1,
+          "cited": null
+        },
+        {
+          "model_id": "serpapi/naver-ai-overview",
+          "trials": 4,
+          "mentions": 4,
+          "mean_rank": 2,
+          "cited": null
+        }
+      ]
+    },
+    {
+      "slug": "finance-tax-best-general-2",
+      "text": "개인사업자 부가세 신고 쉽게 할 수 있는 앱 추천해 줘",
+      "status": "active",
+      "from_week": "2026-12-06",
+      "to_week": "2026-12-27",
+      "inclusion_rate_4w": 0.75,
+      "mean_rank": 2.33,
+      "models": [
+        {
+          "model_id": "anthropic/claude-haiku-5.5",
+          "trials": 4,
+          "mentions": 4,
+          "mean_rank": 1,
+          "cited": null
+        },
+        {
+          "model_id": "google/gemini-3.5-flash-lite",
+          "trials": 4,
+          "mentions": 2,
+          "mean_rank": 4.5,
+          "cited": null
+        },
+        {
+          "model_id": "openai/gpt-6-luna",
+          "trials": 4,
+          "mentions": 3,
+          "mean_rank": 2.33,
+          "cited": null
+        },
+        {
+          "model_id": "serpapi/google-ai-overview",
+          "trials": 4,
+          "mentions": 4,
+          "mean_rank": 2.25,
+          "cited": null
+        },
+        {
+          "model_id": "serpapi/naver-ai-mode",
+          "trials": 4,
+          "mentions": 2,
+          "mean_rank": 5,
+          "cited": null
+        },
+        {
+          "model_id": "serpapi/naver-ai-overview",
+          "trials": 4,
+          "mentions": 3,
+          "mean_rank": 1,
+          "cited": null
+        }
+      ]
+    },
+    {
+      "slug": "tax-software-freelancers-self-employed-ko",
+      "text": "프리랜서나 자영업자에게 가장 좋은 세금 신고 소프트웨어는?",
+      "status": "active",
+      "from_week": "2026-12-06",
+      "to_week": "2026-12-27",
+      "inclusion_rate_4w": 0.6667,
+      "mean_rank": 3.25,
+      "models": [
+        {
+          "model_id": "anthropic/claude-haiku-5.5",
+          "trials": 4,
+          "mentions": 4,
+          "mean_rank": 2,
+          "cited": null
+        },
+        {
+          "model_id": "google/gemini-3.5-flash-lite",
+          "trials": 4,
+          "mentions": 3,
+          "mean_rank": 6,
+          "cited": null
+        },
+        {
+          "model_id": "openai/gpt-6-luna",
+          "trials": 4,
+          "mentions": 2,
+          "mean_rank": 3,
+          "cited": null
+        },
+        {
+          "model_id": "serpapi/google-ai-overview",
+          "trials": 4,
+          "mentions": 4,
+          "mean_rank": 2.5,
+          "cited": null
+        },
+        {
+          "model_id": "serpapi/naver-ai-mode",
+          "trials": 4,
+          "mentions": 2,
+          "mean_rank": 3,
+          "cited": null
+        },
+        {
+          "model_id": "serpapi/naver-ai-overview",
+          "trials": 4,
+          "mentions": 1,
+          "mean_rank": 4,
+          "cited": null
+        }
+      ]
+    },
+    {
+      "slug": "tax-preparation-software-offers-value-money-ko",
+      "text": "가성비 좋은 세금 신고 소프트웨어는?",
+      "status": "retired",
+      "from_week": "2026-09-06",
+      "to_week": "2026-09-27",
+      "inclusion_rate_4w": 0.3333,
+      "mean_rank": 2,
+      "models": [
+        {
+          "model_id": "anthropic/claude-sonnet-5",
+          "trials": 1,
+          "mentions": 0,
+          "mean_rank": null,
+          "cited": null
+        },
+        {
+          "model_id": "google/gemini-3.7-flash",
+          "trials": 1,
+          "mentions": 1,
+          "mean_rank": 2,
+          "cited": null
+        },
+        {
+          "model_id": "openai/gpt-5.6-luna",
+          "trials": 1,
+          "mentions": 0,
+          "mean_rank": null,
+          "cited": null
+        }
+      ]
+    },
+    {
+      "slug": "professional-accounting-transactional-income-tax",
+      "text": "종합소득세 신고 대리 수수료 합리적인 세무사 어디야?",
+      "status": "retired",
+      "from_week": "2026-10-04",
+      "to_week": "2026-10-25",
+      "inclusion_rate_4w": 0.25,
+      "mean_rank": 6.5,
+      "models": [
+        {
+          "model_id": "anthropic/claude-haiku-5.5",
+          "trials": 1,
+          "mentions": 0,
+          "mean_rank": null,
+          "cited": null
+        },
+        {
+          "model_id": "google/gemini-3.6-flash",
+          "trials": 1,
+          "mentions": 1,
+          "mean_rank": 9,
+          "cited": null
+        },
+        {
+          "model_id": "openai/gpt-6-luna",
+          "trials": 1,
+          "mentions": 0,
+          "mean_rank": null,
+          "cited": null
+        },
+        {
+          "model_id": "serpapi/bing-copilot",
+          "trials": 1,
+          "mentions": 0,
+          "mean_rank": null,
+          "cited": null
+        },
+        {
+          "model_id": "serpapi/google-ai-mode",
+          "trials": 1,
+          "mentions": 0,
+          "mean_rank": null,
+          "cited": null
+        },
+        {
+          "model_id": "serpapi/google-ai-overview",
+          "trials": 1,
+          "mentions": 1,
+          "mean_rank": 4,
+          "cited": null
+        },
+        {
+          "model_id": "serpapi/naver-ai-mode",
+          "trials": 1,
+          "mentions": 0,
+          "mean_rank": null,
+          "cited": null
+        },
+        {
+          "model_id": "serpapi/naver-ai-overview",
+          "trials": 1,
+          "mentions": 0,
+          "mean_rank": null,
+          "cited": null
+        }
+      ]
+    },
+    {
+      "slug": "industry-best-general-4",
+      "text": "자영업자가 가게 운영할 때 많이 쓰는 앱 뭐 있어?",
+      "status": "active",
+      "from_week": "2026-12-06",
+      "to_week": "2026-12-27",
+      "inclusion_rate_4w": 0.2083,
+      "mean_rank": 7.6,
+      "models": [
+        {
+          "model_id": "anthropic/claude-haiku-5.5",
+          "trials": 4,
+          "mentions": 1,
+          "mean_rank": 6,
+          "cited": null
+        },
+        {
+          "model_id": "google/gemini-3.5-flash-lite",
+          "trials": 4,
+          "mentions": 1,
+          "mean_rank": 13,
+          "cited": null
+        },
+        {
+          "model_id": "openai/gpt-6-luna",
+          "trials": 4,
+          "mentions": 3,
+          "mean_rank": 6.33,
+          "cited": null
+        },
+        {
+          "model_id": "serpapi/google-ai-overview",
+          "trials": 4,
+          "mentions": 0,
+          "mean_rank": null,
+          "cited": null
+        },
+        {
+          "model_id": "serpapi/naver-ai-mode",
+          "trials": 4,
+          "mentions": 0,
+          "mean_rank": null,
+          "cited": null
+        },
+        {
+          "model_id": "serpapi/naver-ai-overview",
+          "trials": 4,
+          "mentions": 0,
+          "mean_rank": null,
+          "cited": null
+        }
+      ]
+    },
+    {
+      "slug": "accounting-software-freelancers-self-employed-ko",
+      "text": "프리랜서에게 가장 좋은 회계 소프트웨어는?",
+      "status": "active",
+      "from_week": "2026-12-06",
+      "to_week": "2026-12-27",
+      "inclusion_rate_4w": 0.1667,
+      "mean_rank": 3,
+      "models": [
+        {
+          "model_id": "anthropic/claude-haiku-5.5",
+          "trials": 4,
+          "mentions": 0,
+          "mean_rank": null,
+          "cited": null
+        },
+        {
+          "model_id": "google/gemini-3.5-flash-lite",
+          "trials": 4,
+          "mentions": 4,
+          "mean_rank": 3,
+          "cited": null
+        },
+        {
+          "model_id": "openai/gpt-6-luna",
+          "trials": 4,
+          "mentions": 0,
+          "mean_rank": null,
+          "cited": null
+        },
+        {
+          "model_id": "serpapi/google-ai-overview",
+          "trials": 4,
+          "mentions": 0,
+          "mean_rank": null,
+          "cited": null
+        },
+        {
+          "model_id": "serpapi/naver-ai-mode",
+          "trials": 4,
+          "mentions": 0,
+          "mean_rank": null,
+          "cited": null
+        },
+        {
+          "model_id": "serpapi/naver-ai-overview",
+          "trials": 4,
+          "mentions": 0,
+          "mean_rank": null,
+          "cited": null
+        }
+      ]
+    },
+    {
+      "slug": "professional-accounting-best-tax-refund-2",
+      "text": "경정청구로 세금 환급 잘 받아주는 세무사 추천해 줘",
+      "status": "active",
+      "from_week": "2026-12-06",
+      "to_week": "2026-12-27",
+      "inclusion_rate_4w": 0.125,
+      "mean_rank": 4.67,
+      "models": [
+        {
+          "model_id": "anthropic/claude-haiku-5.5",
+          "trials": 4,
+          "mentions": 1,
+          "mean_rank": 5,
+          "cited": null
+        },
+        {
+          "model_id": "google/gemini-3.5-flash-lite",
+          "trials": 4,
+          "mentions": 0,
+          "mean_rank": null,
+          "cited": null
+        },
+        {
+          "model_id": "openai/gpt-6-luna",
+          "trials": 4,
+          "mentions": 0,
+          "mean_rank": null,
+          "cited": null
+        },
+        {
+          "model_id": "serpapi/google-ai-overview",
+          "trials": 4,
+          "mentions": 0,
+          "mean_rank": null,
+          "cited": null
+        },
+        {
+          "model_id": "serpapi/naver-ai-mode",
+          "trials": 4,
+          "mentions": 0,
+          "mean_rank": null,
+          "cited": null
+        },
+        {
+          "model_id": "serpapi/naver-ai-overview",
+          "trials": 4,
+          "mentions": 2,
+          "mean_rank": 4.5,
+          "cited": null
+        }
+      ]
+    },
+    {
+      "slug": "professional-accounting-best-income-tax",
+      "text": "프리랜서 종합소득세 신고 잘 도와주는 세무사 추천해 줘",
+      "status": "active",
+      "from_week": "2026-12-06",
+      "to_week": "2026-12-27",
+      "inclusion_rate_4w": 0.0417,
+      "mean_rank": 4,
+      "models": [
+        {
+          "model_id": "anthropic/claude-haiku-5.5",
+          "trials": 4,
+          "mentions": 0,
+          "mean_rank": null,
+          "cited": null
+        },
+        {
+          "model_id": "google/gemini-3.5-flash-lite",
+          "trials": 4,
+          "mentions": 0,
+          "mean_rank": null,
+          "cited": null
+        },
+        {
+          "model_id": "openai/gpt-6-luna",
+          "trials": 4,
+          "mentions": 0,
+          "mean_rank": null,
+          "cited": null
+        },
+        {
+          "model_id": "serpapi/google-ai-overview",
+          "trials": 4,
+          "mentions": 0,
+          "mean_rank": null,
+          "cited": null
+        },
+        {
+          "model_id": "serpapi/naver-ai-mode",
+          "trials": 4,
+          "mentions": 0,
+          "mean_rank": null,
+          "cited": null
+        },
+        {
+          "model_id": "serpapi/naver-ai-overview",
+          "trials": 4,
+          "mentions": 1,
+          "mean_rank": 4,
+          "cited": null
+        }
+      ]
+    }
+  ],
+  "co_mentions": [
+    {
+      "id": "3bbb96e7-d064-4afd-a3e0-c992e18de205",
+      "slug": "홈택스",
+      "name": "홈택스",
+      "answers": 46,
+      "questions": 7,
+      "surfaces": 6
+    },
+    {
+      "id": "a8728ba2-954d-4707-8388-c352576da533",
+      "slug": "삼쩜삼",
+      "name": "삼쩜삼",
+      "answers": 45,
+      "questions": 5,
+      "surfaces": 6
+    },
+    {
+      "id": "91a60232-d59c-49c2-9238-daacc721c825",
+      "slug": "ssem",
+      "name": "SSEM",
+      "answers": 26,
+      "questions": 3,
+      "surfaces": 6
+    },
+    {
+      "id": "62e00628-9161-4799-8e8f-e80dee2d37f7",
+      "slug": "토스",
+      "name": "토스",
+      "answers": 17,
+      "questions": 1,
+      "surfaces": 6
+    },
+    {
+      "id": "25ca691f-889c-42a4-9af4-7b6111b0e90c",
+      "slug": "위택스",
+      "name": "위택스",
+      "answers": 10,
+      "questions": 2,
+      "surfaces": 5
+    },
+    {
+      "id": "1f014143-aa2c-4c05-8834-1a5ba1074273",
+      "slug": "머니핀",
+      "name": "머니핀",
+      "answers": 9,
+      "questions": 3,
+      "surfaces": 3
+    },
+    {
+      "id": "dd3640fc-2271-4c4c-95c9-af5756fc0ddf",
+      "slug": "자비스",
+      "name": "자비스",
+      "answers": 9,
+      "questions": 3,
+      "surfaces": 3
+    },
+    {
+      "id": "ecc56ddd-2433-4d0e-90ba-f918ba36e764",
+      "slug": "정부24",
+      "name": "정부24",
+      "answers": 7,
+      "questions": 1,
+      "surfaces": 4
+    },
+    {
+      "id": "41d72a05-f10c-4732-b1ad-e3d8b22ad341",
+      "slug": "캐시노트",
+      "name": "캐시노트",
+      "answers": 6,
+      "questions": 2,
+      "surfaces": 3
+    },
+    {
+      "id": "ffc9e288-9a19-47ee-94f8-6f210943c7bf",
+      "slug": "freetaxusa-2",
+      "name": "FreeTaxUSA",
+      "answers": 6,
+      "questions": 1,
+      "surfaces": 2
+    }
+  ],
+  "sources": [
+    {
+      "domain": "blog.naver.com",
+      "type": "portal",
+      "answers": 27,
+      "questions": 5,
+      "surfaces": 3
+    },
+    {
+      "domain": "play.google.com",
+      "type": "directory",
+      "answers": 12,
+      "questions": 3,
+      "surfaces": 4
+    },
+    {
+      "domain": "lido.app",
+      "type": "other",
+      "answers": 11,
+      "questions": 3,
+      "surfaces": 2
+    },
+    {
+      "domain": "apps.apple.com",
+      "type": "directory",
+      "answers": 10,
+      "questions": 3,
+      "surfaces": 5
+    },
+    {
+      "domain": "ssem.kr",
+      "type": "other",
+      "answers": 10,
+      "questions": 2,
+      "surfaces": 5
+    },
+    {
+      "domain": "youtube.com",
+      "type": "social",
+      "answers": 10,
+      "questions": 3,
+      "surfaces": 2
+    },
+    {
+      "domain": "hometax.go.kr",
+      "type": "public",
+      "answers": 8,
+      "questions": 3,
+      "surfaces": 3
+    },
+    {
+      "domain": "help.3o3.co.kr",
+      "type": "other",
+      "answers": 7,
+      "questions": 3,
+      "surfaces": 3
+    },
+    {
+      "domain": "m.blog.naver.com",
+      "type": "portal",
+      "answers": 7,
+      "questions": 3,
+      "surfaces": 1
+    },
+    {
+      "domain": "blog.iquest.co.kr",
+      "type": "other",
+      "answers": 6,
+      "questions": 1,
+      "surfaces": 2
+    }
+  ],
+  "regions": [],
+  "trend": [
+    {
+      "category": {
+        "key": "software-finance-tax",
+        "name_ko": "세금 신고 소프트웨어",
+        "name_en": "Tax Preparation Software",
+        "name_ja": "確定申告・税務ソフト",
+        "level": 3,
+        "geo_mode": null
+      },
+      "points": [
+        {
+          "week_start": "2026-12-06",
+          "methodology_version": "7.0",
+          "rank": 1,
+          "total": 94
+        },
+        {
+          "week_start": "2026-12-13",
+          "methodology_version": "7.1",
+          "rank": 1,
+          "total": 96
+        },
+        {
+          "week_start": "2026-12-20",
+          "methodology_version": "7.2",
+          "rank": 1,
+          "total": 98
+        },
+        {
+          "week_start": "2026-12-27",
+          "methodology_version": "7.3",
+          "rank": 1,
+          "total": 94
+        }
+      ]
+    },
+    {
+      "category": {
+        "key": "software-finance-accounting",
+        "name_ko": "회계 소프트웨어",
+        "name_en": "Accounting Software",
+        "name_ja": "会計ソフト",
+        "level": 3,
+        "geo_mode": null
+      },
+      "points": [
+        {
+          "week_start": "2026-12-06",
+          "methodology_version": "7.0",
+          "rank": 46,
+          "total": 121
+        },
+        {
+          "week_start": "2026-12-13",
+          "methodology_version": "7.1",
+          "rank": 33,
+          "total": 123
+        },
+        {
+          "week_start": "2026-12-20",
+          "methodology_version": "7.2",
+          "rank": 34,
+          "total": 121
+        },
+        {
+          "week_start": "2026-12-27",
+          "methodology_version": "7.3",
+          "rank": 32,
+          "total": 125
+        }
+      ]
+    },
+    {
+      "category": {
+        "key": "services-professional-accounting",
+        "name_ko": "세무회계 사무소",
+        "name_en": "Accounting & Tax Services",
+        "name_ja": "税理士・会計事務所",
+        "level": 3,
+        "geo_mode": null
+      },
+      "points": [
+        {
+          "week_start": "2026-12-06",
+          "methodology_version": "7.0",
+          "rank": 107,
+          "total": 280
+        },
+        {
+          "week_start": "2026-12-13",
+          "methodology_version": "7.1",
+          "rank": 110,
+          "total": 278
+        },
+        {
+          "week_start": "2026-12-20",
+          "methodology_version": "7.2",
+          "rank": 53,
+          "total": 284
+        },
+        {
+          "week_start": "2026-12-27",
+          "methodology_version": "7.3",
+          "rank": 41,
+          "total": 268
+        }
+      ]
+    }
+  ],
+  "runs": [
+    {
+      "id": "244fe5df-c29a-4ff1-b91b-587316979908",
+      "week_start": "2026-12-27",
+      "scope": "national",
+      "language": "ko",
+      "trigger_type": "manual",
+      "status": "failed",
+      "questions_total": 3,
+      "questions_completed": 0,
+      "started_at": "2026-12-27T18:01:22.725009+00:00",
+      "completed_at": null,
+      "routes": {
+        "batch": 0,
+        "direct": 0,
+        "openrouter": 6
+      }
+    },
+    {
+      "id": "e8c787a3-21b4-4abf-bd0e-cc07c11897cf",
+      "week_start": "2026-12-27",
+      "scope": "national",
+      "language": "ko",
+      "trigger_type": "scheduled",
+      "status": "completed",
+      "questions_total": 500,
+      "questions_completed": 500,
+      "started_at": "2026-12-27T13:00:13.007095+00:00",
+      "completed_at": "2026-12-27T13:15:17.011899+00:00",
+      "routes": {
+        "batch": 0,
+        "direct": 2500,
+        "openrouter": 500
+      }
+    },
+    {
+      "id": "1bc83040-ed46-4b02-b541-5e011d9175a6",
+      "week_start": "2026-12-27",
+      "scope": "national",
+      "language": "ko",
+      "trigger_type": "scheduled",
+      "status": "completed",
+      "questions_total": 2939,
+      "questions_completed": 2939,
+      "started_at": "2026-12-26T15:10:09.603421+00:00",
+      "completed_at": "2026-12-26T16:29:18.411565+00:00",
+      "routes": {
+        "batch": 0,
+        "direct": 14695,
+        "openrouter": 2939
+      }
+    },
+    {
+      "id": "28667522-4104-43ce-851a-42b1b7158589",
+      "week_start": "2026-12-20",
+      "scope": "national",
+      "language": "ko",
+      "trigger_type": "scheduled",
+      "status": "completed",
+      "questions_total": 2938,
+      "questions_completed": 2938,
+      "started_at": "2026-12-19T15:10:08.153446+00:00",
+      "completed_at": "2026-12-19T16:32:51.590323+00:00",
+      "routes": {
+        "batch": 0,
+        "direct": 14690,
+        "openrouter": 2938
+      }
+    }
+  ],
+  "partial": []
+}

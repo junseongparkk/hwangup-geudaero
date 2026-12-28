@@ -236,11 +236,30 @@ def run_visual(do_matrix=True, do_shots=True) -> dict:
         inter["sontax_fee_line"] = stable_text(page, "#result-fee-line")
         inter["sontax_hypo_hidden"] = page.evaluate("document.getElementById('hypo-box').hidden")
         page.select_option("#app-select", "samjjomsam")
+        inter["range_fee_line"] = stable_text(page, "#result-fee-line")
+        inter["range_net"] = stable_text(page, "#result-net")
+        inter["range_basis"] = stable_text(page, "#result-basis")
         page.fill("#hypo-rate", "10")
         inter["hypo_fee_line"] = stable_text(page, "#result-fee-line")
         inter["hypo_net"] = stable_text(page, "#result-net")
         page.click("#hypo-clear")
         inter["cleared_fee_line"] = stable_text(page, "#result-fee-line")
+        inter["cleared_net"] = stable_text(page, "#result-net")
+        # 범위형·부가세 별도·미확인 앱 각각의 계산 결과
+        page.select_option("#app-select", "toss-income")
+        inter["toss_income_fee_line"] = stable_text(page, "#result-fee-line")
+        inter["toss_income_net"] = stable_text(page, "#result-net")
+        page.select_option("#app-select", "deotsum")
+        inter["deotsum_fee_line"] = stable_text(page, "#result-fee-line")
+        inter["deotsum_net"] = stable_text(page, "#result-net")
+        page.select_option("#app-select", "toss")
+        inter["toss_fee_line"] = stable_text(page, "#result-fee-line")
+        inter["toss_net"] = stable_text(page, "#result-net")
+        inter["toss_basis"] = stable_text(page, "#result-basis")
+        page.select_option("#app-select", "kakaopay")
+        inter["kakaopay_fee_line"] = stable_text(page, "#result-fee-line")
+        inter["kakaopay_basis"] = stable_text(page, "#result-basis")
+        page.select_option("#app-select", "samjjomsam")
         # 앱 알약 버튼 · 금액 빠른 선택 · 슬라이더
         page.click('.app-pill[data-app="sontax-app"]')
         inter["pill_sontax_fee_line"] = stable_text(page, "#result-fee-line")
@@ -254,6 +273,9 @@ def run_visual(do_matrix=True, do_shots=True) -> dict:
         inter["slider_whole"] = stable_text(page, "#result-whole")
         inter["slider_amount"] = page.input_value("#amount")
         # 필터
+        inter["rows_total"] = page.evaluate("document.querySelectorAll('#rank-ledger .ledger-row').length")
+        inter["rows_private"] = page.evaluate("document.querySelectorAll('#rank-ledger .ledger-row[data-kind=\"private\"]').length")
+        inter["rows_public"] = page.evaluate("document.querySelectorAll('#rank-ledger .ledger-row[data-kind=\"public\"]').length")
         page.click('.filter .chip[data-filter="private"]')
         inter["private_visible"] = page.evaluate("document.querySelectorAll('#rank-ledger .ledger-row:not([hidden])').length")
         page.click('.filter .chip[data-filter="public"]')
@@ -270,10 +292,20 @@ def run_visual(do_matrix=True, do_shots=True) -> dict:
             "fee_free_initial": "수수료 0원" in inter["initial_fee_line"],
             "amount_updates": inter["after_amount_whole"] == "500,000",
             "sontax_free": "수수료 0원" in inter["sontax_fee_line"] and "500,000원" in inter["sontax_fee_line"] and inter["sontax_hypo_hidden"] is True,
+            "range_fee": "50,000~100,000원" in inter["range_fee_line"] and "10~20%" in inter["range_fee_line"],
+            "range_net": "삭감액 50,000~100,000원" in inter["range_net"] and "예상 실수령액 400,000~450,000원" in inter["range_net"],
+            "range_basis": "확인일 2026-12-28" in inter["range_basis"],
             "hypo_fee": "50,000원" in inter["hypo_fee_line"] and "10%" in inter["hypo_fee_line"],
             "hypo_net": "450,000원" in inter["hypo_net"] and "50,000원" in inter["hypo_net"],
-            "hypo_cleared": "수수료율 확인 중" in inter["cleared_fee_line"],
-            "filter_counts": inter["private_visible"] == 5 and inter["public_visible"] == 5 and inter["all_visible"] == 10,
+            "hypo_cleared": "10~20%" in inter["cleared_fee_line"] and "50,000~100,000원" in inter["cleared_fee_line"],
+            "toss_income_range": "75,000~100,000원" in inter["toss_income_fee_line"] and "15~20%" in inter["toss_income_fee_line"] and "400,000~425,000원" in inter["toss_income_net"],
+            "deotsum_vat": "110,000원" in inter["deotsum_fee_line"] and "부가세 10%" in inter["deotsum_fee_line"] and "390,000원" in inter["deotsum_net"],
+            "toss_pending": "수수료율 확인 중" in inter["toss_fee_line"] and "15~20%" in inter["toss_net"],
+            "kakaopay_linked": ("수수료율 확인 중" in inter["kakaopay_fee_line"] and "SAVETAX" in inter["kakaopay_basis"]
+                                and "10~30%" in inter["kakaopay_basis"]),
+            "filter_counts": (inter["private_visible"] == inter["rows_private"] and inter["public_visible"] == inter["rows_public"]
+                              and inter["all_visible"] == inter["rows_total"] and inter["rows_total"] >= 10
+                              and inter["rows_private"] >= 1 and inter["rows_public"] >= 1),
             "app_pill_sync": (inter["pill_sontax_select"] == "sontax-app" and "수수료 0원" in inter["pill_sontax_fee_line"]
                               and inter["pill_sontax_pressed"] == "true" and inter["pill_sam_select"] == "samjjomsam"),
             "quick_amount": inter["quick_whole"] == "1,000,000",
@@ -303,6 +335,7 @@ def run_visual(do_matrix=True, do_shots=True) -> dict:
         motion["reveal_done"] = mpage.evaluate("document.querySelectorAll('[data-reveal].is-in').length")
         motion["count_total"] = mpage.evaluate("document.querySelectorAll('[data-count]').length")
         motion["count_done"] = mpage.evaluate("document.querySelectorAll('[data-count][data-counted=\"1\"]').length")
+        motion["hero_stat_expected"] = mpage.evaluate("(() => { const el = document.querySelector('.hero .hf-num'); return el ? (el.getAttribute('data-count') || '') : ''; })()")
         motion["hero_stat_final"] = mpage.evaluate("(document.querySelector('.hero .hf-num') || {textContent:''}).textContent.trim()")
         # 문서 중간에서 2px 진행선이 문서 비율만큼 자란다
         mpage.evaluate("() => { const h = document.documentElement.scrollHeight - window.innerHeight; window.scrollTo({ top: Math.round(h * 0.5), behavior: 'instant' }); }")
@@ -337,7 +370,10 @@ def run_visual(do_matrix=True, do_shots=True) -> dict:
         rpage.wait_for_timeout(320)
         motion["reduce_reveal_opacity"] = rpage.evaluate("getComputedStyle(document.querySelector('.insight-head')).opacity")
         motion["reduce_hero_num"] = rpage.evaluate("document.querySelector('.hero .hf-num').textContent.trim()")
-        motion["reduce_bar_transform"] = rpage.evaluate("getComputedStyle(document.querySelector('#rank-ledger .ledger-row:nth-child(2) .l-bar-fill')).transform")
+        motion["reduce_bar"] = rpage.evaluate(
+            "(() => { const el = document.querySelector('.stage-card-public .sc-bar-fill'); if (!el) return null; "
+            "const cs = getComputedStyle(el); const m = new DOMMatrixReadOnly(cs.transform === 'none' ? undefined : cs.transform); "
+            "const sx = parseFloat(el.style.getPropertyValue('--sx')); return { a: Math.round(m.a * 1000) / 1000, sx: Number.isFinite(sx) ? sx : null }; })()")
         rpage.close()
 
         # JS 없이도 HTML 이 그대로 읽힌다(등장 모션은 html.js 가 있을 때만)
@@ -346,7 +382,9 @@ def run_visual(do_matrix=True, do_shots=True) -> dict:
         npage.goto(base + "index.html", wait_until="load")
         npage.wait_for_timeout(200)
         motion["nojs_reveal_opacity"] = npage.evaluate("getComputedStyle(document.querySelector('.insight-head')).opacity")
-        motion["nojs_text_ok"] = npage.evaluate("document.body.innerText.includes('84.6') && document.body.innerText.includes('300,000') && document.body.innerText.includes('68.3')")
+        motion["nojs_text_ok"] = npage.evaluate(
+            "(() => { const t = document.body.innerText; const nums = [...document.querySelectorAll('.hero [data-count]')].map(e => e.getAttribute('data-count')); "
+            "return t.includes('300,000') && nums.length > 0 && nums.every(n => t.includes(n)); })()")
         nctx.close()
         report["motion"] = motion
 
@@ -354,15 +392,16 @@ def run_visual(do_matrix=True, do_shots=True) -> dict:
             "nav_starts_light": motion["nav_starts_light"] is True,
             "reveal_all_in": motion["reveal_total"] > 0 and motion["reveal_done"] == motion["reveal_total"],
             "count_up_done": motion["count_total"] > 0 and motion["count_done"] == motion["count_total"],
-            "hero_stat_final": motion["hero_stat_final"] == "84.6",
+            "hero_stat_final": motion["hero_stat_expected"] != "" and motion["hero_stat_final"] == motion["hero_stat_expected"],
             "hero_parallax": motion["hero_parallax_opacity"] < 0.95 and "scale(" in motion["hero_parallax_transform"],
             "sticky_head_pinned": abs(motion["sticky_story_top"] - 92) <= 3,
             "progress_hairline": isinstance(motion["progress_scale"], (int, float)) and motion["progress_scale"] > 0.2,
             "nav_dark_over_obsidian": motion["nav_dark_over_obsidian"] is True,
             "nav_light_again": motion["nav_light_again"] is True,
             "revealed_overlap_zero_1280": motion["revealed_overlap_hits"] == 0,
-            "reduced_motion_respected": (motion["reduce_reveal_opacity"] == "1" and motion["reduce_hero_num"] == "84.6"
-                                         and abs(float(str(motion["reduce_bar_transform"]).split("(")[1].split(",")[0]) - 0.807) < 0.02),
+            "reduced_motion_respected": (motion["reduce_reveal_opacity"] == "1" and motion["reduce_hero_num"] == motion["hero_stat_expected"]
+                                         and motion["reduce_bar"] is not None and motion["reduce_bar"]["sx"] is not None
+                                         and abs(motion["reduce_bar"]["a"] - motion["reduce_bar"]["sx"]) < 0.02),
             "nojs_stays_readable": motion["nojs_reveal_opacity"] == "1" and motion["nojs_text_ok"] is True,
             "no_motion_console_errors": not merrs,
         }
@@ -405,6 +444,26 @@ def run_visual(do_matrix=True, do_shots=True) -> dict:
                     pg.evaluate("window.scrollTo({ top: 0, behavior: 'instant' })")
                     pg.wait_for_timeout(220)
                 pg.screenshot(path=str(SHOT_DIR / fname), full_page=full)
+                report["screenshots"].append(fname)
+                pg.close()
+
+            # 홈 시뮬레이터에서 삼쩜삼 선택 결과 (데스크톱·모바일)
+            for w, h, fname in ((1280, DESKTOP_H, "desktop-simulator-samjjomsam-1280.png"),
+                                (390, MOBILE_H, "mobile-simulator-samjjomsam-390.png")):
+                pg = browser.new_page(viewport={"width": w, "height": h})
+                pg.goto(base + "index.html", wait_until="load")
+                pg.evaluate("document.fonts.ready")
+                pg.wait_for_timeout(120)
+                reveal_whole_page(pg)
+                pg.select_option("#app-select", "samjjomsam")
+                pg.wait_for_timeout(650)
+                if w < 700:
+                    pg.evaluate("() => { const el = document.querySelector('.tile-result'); "
+                                "window.scrollTo({ top: el.getBoundingClientRect().top + window.pageYOffset - 70, behavior: 'instant' }); }")
+                    pg.wait_for_timeout(320)
+                    pg.screenshot(path=str(SHOT_DIR / fname), full_page=False)
+                else:
+                    pg.locator("#simulator").screenshot(path=str(SHOT_DIR / fname))
                 report["screenshots"].append(fname)
                 pg.close()
 

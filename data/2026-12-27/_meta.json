@@ -1,0 +1,21 @@
+{
+  "week_start": "2026-12-27",
+  "week_label": "2026-53주",
+  "source": "live",
+  "generated_at": "2026-12-28T13:40:50+09:00",
+  "methodology_version": "7.3",
+  "verified": {
+    "category_top10": true,
+    "question_1_ranking": true,
+    "question_2_4_top3_names_only": true,
+    "panel_weights": true,
+    "streak_9weeks": true,
+    "per_model_cells": true,
+    "responses_24": true,
+    "fee_rates": false
+  },
+  "notes": [
+    "GENRANK_API_KEY로 수집한 실제 API 응답 (2026-12-27).",
+    "수수료율은 data/fees.json 에서 따로 관리하며 API 가 제공하지 않는다."
+  ]
+}

@@ -45,7 +45,11 @@ def load_view(week: str | None = None, data_dir=None, derived_dir=None, derive: 
     fees = load_json(data_dir / "fees.json")
 
     questions_doc = load_json(week_dir / "questions.json")
-    q_meta = questions_doc["questions"]
+    rankings_doc = load_json(week_dir / "rankings.json")
+    cat_rank_by_name = {r["name"]: r["rank"] for r in rankings_doc.get("rankings", []) if r.get("rank") is not None}
+    # 이번 주 결과 문서가 있는 질문과 active 질문만 싣는다 — 결과 문서 없이 retired 인 질문(이미 종료된 옛 질문)은 목록에서 뺀다.
+    q_meta = [q for q in questions_doc["questions"]
+              if q.get("status") == "active" or (week_dir / f"question-{q['slug']}.json").exists()]
     models_doc = load_json(week_dir / "models.json")
     models = [{"model_id": m["model_id"], "name": m["name"], "weight": m.get("weight")}
               for m in models_doc.get("models", [])]
@@ -116,7 +120,7 @@ def load_view(week: str | None = None, data_dir=None, derived_dir=None, derive: 
                 a = agg.setdefault(e["id"], {"name": e["name"], "mentions": 0, "trials": 0})
                 a["mentions"] += c.get("mentions") or 0
                 a["trials"] += c.get("trials") or 0
-            ordered = sorted(agg.values(), key=lambda a: (-a["mentions"], a["name"]))
+            ordered = sorted(agg.values(), key=lambda a: (-a["mentions"], cat_rank_by_name.get(a["name"], 9999), a["name"]))
             for i, a in enumerate(ordered, start=1):
                 b = brand_for_name(brands, a["name"])
                 rows.append({
@@ -131,6 +135,7 @@ def load_view(week: str | None = None, data_dir=None, derived_dir=None, derive: 
                 "언급한 답의 수(cells_4w)가 많은 순서입니다. 질문별 점수는 공개 페이지 확인값이 있는 주에만 표시합니다."
                 if rows else "이 질문의 순위 데이터가 아직 없습니다.")
 
+        window_trials = max((r.get("trials") or 0 for r in rows), default=0)
         question_views.append({
             "slug": slug,
             "text": q["text"],
@@ -141,6 +146,7 @@ def load_view(week: str | None = None, data_dir=None, derived_dir=None, derive: 
             "ranking_complete": ranking_complete,
             "ranking_note": ranking_note,
             "scores_missing": scores_missing,
+            "window_trials": window_trials,
             "derived": dv,
             "responses": responses,
             "has_responses": any(r["text"] and r["status"] == "ok" for r in responses),
@@ -149,7 +155,6 @@ def load_view(week: str | None = None, data_dir=None, derived_dir=None, derive: 
         })
 
     # ---------------- 카테고리 순위 ----------------
-    rankings_doc = load_json(week_dir / "rankings.json")
     category_ranking = []
     for r in rankings_doc.get("rankings", []):
         b = brand_for_name(brands, r["name"])

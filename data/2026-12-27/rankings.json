@@ -1,0 +1,779 @@
+{
+  "meta": {
+    "api_version": "v2",
+    "language": "ko",
+    "scope": "national",
+    "region_id": null,
+    "methodology_version": "7.3",
+    "week_start": "2026-12-27",
+    "measured_at": null,
+    "generated_at": "2026-12-28T04:39:45.604Z"
+  },
+  "category": {
+    "key": "software-finance-tax",
+    "name_ko": "세금 신고 소프트웨어",
+    "name_en": "Tax Preparation Software",
+    "name_ja": "確定申告・税務ソフト",
+    "level": 3,
+    "geo_mode": null
+  },
+  "week_start": "2026-12-27",
+  "previous_week": "2026-12-20",
+  "methodology_version": "7.3",
+  "total": 94,
+  "offset": 0,
+  "rankings": [
+    {
+      "id": "cfa064a9-061b-4584-b7cd-00e7a26731a6",
+      "slug": "손택스-앱",
+      "name": "손택스 앱",
+      "rank": 1,
+      "score": 189.1334,
+      "previous_rank": 1
+    },
+    {
+      "id": "a8728ba2-954d-4707-8388-c352576da533",
+      "slug": "삼쩜삼",
+      "name": "삼쩜삼",
+      "rank": 2,
+      "score": 171.3757,
+      "previous_rank": 2
+    },
+    {
+      "id": "3bbb96e7-d064-4afd-a3e0-c992e18de205",
+      "slug": "홈택스",
+      "name": "홈택스",
+      "rank": 3,
+      "score": 154.7419,
+      "previous_rank": 3
+    },
+    {
+      "id": "91a60232-d59c-49c2-9238-daacc721c825",
+      "slug": "ssem",
+      "name": "SSEM",
+      "rank": 4,
+      "score": 148.6134,
+      "previous_rank": 4
+    },
+    {
+      "id": "282131dc-7d40-4f43-9bb2-df6cc8826fe5",
+      "slug": "세무통",
+      "name": "세무통",
+      "rank": 5,
+      "score": 97.1823,
+      "previous_rank": 5
+    },
+    {
+      "id": "0161be90-2de0-4d71-a6ab-25b60a177524",
+      "slug": "찾아줘세무사",
+      "name": "찾아줘세무사",
+      "rank": 6,
+      "score": 69.1849,
+      "previous_rank": 6
+    },
+    {
+      "id": "62e00628-9161-4799-8e8f-e80dee2d37f7",
+      "slug": "토스",
+      "name": "토스",
+      "rank": 7,
+      "score": 51.3415,
+      "previous_rank": 8
+    },
+    {
+      "id": "dd3640fc-2271-4c4c-95c9-af5756fc0ddf",
+      "slug": "자비스",
+      "name": "자비스",
+      "rank": 8,
+      "score": 41.7711,
+      "previous_rank": 7
+    },
+    {
+      "id": "25ca691f-889c-42a4-9af4-7b6111b0e90c",
+      "slug": "위택스",
+      "name": "위택스",
+      "rank": 9,
+      "score": 28.8317,
+      "previous_rank": 9
+    },
+    {
+      "id": "1f014143-aa2c-4c05-8834-1a5ba1074273",
+      "slug": "머니핀",
+      "name": "머니핀",
+      "rank": 10,
+      "score": 22.4453,
+      "previous_rank": 10
+    },
+    {
+      "id": "941cdc1c-1843-4064-9b0f-7b503d9ae525",
+      "slug": "이지샵",
+      "name": "이지샵",
+      "rank": 11,
+      "score": 18.1551,
+      "previous_rank": 15
+    },
+    {
+      "id": "75f3302f-a15e-4f00-a9f9-40fb0e4f6ac2",
+      "slug": "모바일택스",
+      "name": "모바일택스",
+      "rank": 12,
+      "score": 16.5918,
+      "previous_rank": 11
+    },
+    {
+      "id": "47fada7e-d9b0-4e78-9aa6-9a83478545cd",
+      "slug": "토스인컴-세무-서비스",
+      "name": "토스인컴 (세무 서비스)",
+      "rank": 13,
+      "score": 16.5161,
+      "previous_rank": 12
+    },
+    {
+      "id": "0dc85403-2b8c-418c-9d70-19ed8f8768cc",
+      "slug": "홈택스-세금비서",
+      "name": "홈택스 세금비서",
+      "rank": 14,
+      "score": 16.0061,
+      "previous_rank": 24
+    },
+    {
+      "id": "ecc56ddd-2433-4d0e-90ba-f918ba36e764",
+      "slug": "정부24",
+      "name": "정부24",
+      "rank": 15,
+      "score": 14.4373,
+      "previous_rank": 13
+    },
+    {
+      "id": "15609b7d-c821-4446-86dc-a2eb28f16aa6",
+      "slug": "스마트위택스",
+      "name": "스마트위택스",
+      "rank": 16,
+      "score": 13.897,
+      "previous_rank": 19
+    },
+    {
+      "id": "97f0e2d3-c302-4492-b795-75220254354b",
+      "slug": "국민의-세무사",
+      "name": "국민의 세무사",
+      "rank": 17,
+      "score": 13.861,
+      "previous_rank": 18
+    },
+    {
+      "id": "fca9fc4f-52ed-4176-9b03-5743a413ff2b",
+      "slug": "얼마",
+      "name": "얼마",
+      "rank": 18,
+      "score": 13.3618,
+      "previous_rank": 17
+    },
+    {
+      "id": "8151e001-25d9-4d8c-ba9f-67b6a987b7a8",
+      "slug": "taxeasy",
+      "name": "TaxEasy",
+      "rank": 19,
+      "score": 13.1989,
+      "previous_rank": 20
+    },
+    {
+      "id": "ffc9e288-9a19-47ee-94f8-6f210943c7bf",
+      "slug": "freetaxusa-2",
+      "name": "FreeTaxUSA",
+      "rank": 20,
+      "score": 12.8116,
+      "previous_rank": 16
+    },
+    {
+      "id": "86f66ee2-9326-4999-b07e-4cd5a8bc86aa",
+      "slug": "카카오페이",
+      "name": "카카오페이",
+      "rank": 21,
+      "score": 11.5215,
+      "previous_rank": 27
+    },
+    {
+      "id": "a999b315-715f-4a98-a582-4ce8e529fc15",
+      "slug": "덧셈-세금-환급-앱",
+      "name": "덧셈 (세금 환급 앱)",
+      "rank": 22,
+      "score": 10.7859,
+      "previous_rank": 25
+    },
+    {
+      "id": "3834503d-933d-481f-bd42-ca0cb0192e66",
+      "slug": "이지샵-자동장부",
+      "name": "이지샵 자동장부",
+      "rank": 23,
+      "score": 10.2589,
+      "previous_rank": 29
+    },
+    {
+      "id": "defee71b-8161-46fc-b811-e79b956da44e",
+      "slug": "비즈넵",
+      "name": "비즈넵",
+      "rank": 24,
+      "score": 9.6317,
+      "previous_rank": 21
+    },
+    {
+      "id": "4ee61221-0357-48f0-a764-51ee4a5564b7",
+      "slug": "택스비",
+      "name": "택스비",
+      "rank": 25,
+      "score": 9.4349,
+      "previous_rank": 14
+    },
+    {
+      "id": "6253b209-a150-42a6-b99a-f2f105d8f7a8",
+      "slug": "세무사매칭센터",
+      "name": "세무사매칭센터",
+      "rank": 26,
+      "score": 9.3964,
+      "previous_rank": 22
+    },
+    {
+      "id": "25ca19bd-6467-4a78-958c-340e50b0be13",
+      "slug": "세무의달인",
+      "name": "세무의달인",
+      "rank": 27,
+      "score": 9.1456,
+      "previous_rank": 34
+    },
+    {
+      "id": "0910ed16-087f-4ec8-9edf-b32dcff2dae6",
+      "slug": "경리나라-베이직",
+      "name": "경리나라 베이직",
+      "rank": 28,
+      "score": 8.1137,
+      "previous_rank": 38
+    },
+    {
+      "id": "a49055f8-dfb0-416f-957a-6f2eb7d31138",
+      "slug": "naver-pay",
+      "name": "Naver Pay",
+      "rank": 29,
+      "score": 7.6088,
+      "previous_rank": 40
+    },
+    {
+      "id": "81fbfd40-f762-40ba-a7e0-62263f2a854b",
+      "slug": "절세로봇",
+      "name": "절세로봇",
+      "rank": 30,
+      "score": 7.2552,
+      "previous_rank": 36
+    },
+    {
+      "id": "15e1bf7d-063f-402a-8af5-27eebc8ac527",
+      "slug": "국세청",
+      "name": "국세청",
+      "rank": 31,
+      "score": 7.1264,
+      "previous_rank": 26
+    },
+    {
+      "id": "d7ad5016-be38-4c60-bdb6-3578a42ff01a",
+      "slug": "이카운트-erp",
+      "name": "이카운트 ERP",
+      "rank": 32,
+      "score": 6.64,
+      "previous_rank": 31
+    },
+    {
+      "id": "4457a5fa-4590-404f-8214-b99fd82bd8bf",
+      "slug": "turbotax-2",
+      "name": "TurboTax",
+      "rank": 33,
+      "score": 6.2898,
+      "previous_rank": 33
+    },
+    {
+      "id": "214f7b4c-9138-4a8c-a157-e7eaed5933af",
+      "slug": "세이브택스",
+      "name": "세이브택스",
+      "rank": 34,
+      "score": 5.9156,
+      "previous_rank": 35
+    },
+    {
+      "id": "2b06795f-b807-4a85-8b89-df41f14b2465",
+      "slug": "토스-세금신고",
+      "name": "토스 세금신고",
+      "rank": 35,
+      "score": 5.7607,
+      "previous_rank": 62
+    },
+    {
+      "id": "9b171970-865e-424b-ac34-e6a636aba118",
+      "slug": "클로브ai-clobe",
+      "name": "클로브AI (Clobe)",
+      "rank": 36,
+      "score": 5.4159,
+      "previous_rank": 39
+    },
+    {
+      "id": "0caf8901-adea-4734-831a-391ade04649a",
+      "slug": "turbotax-premium",
+      "name": "TurboTax Premium",
+      "rank": 37,
+      "score": 5.005,
+      "previous_rank": 74
+    },
+    {
+      "id": "657ce8cf-53a8-4f26-8c19-7f33ef557786",
+      "slug": "kb스타뱅킹",
+      "name": "KB스타뱅킹",
+      "rank": 38,
+      "score": 4.9784,
+      "previous_rank": 28
+    },
+    {
+      "id": "d5eddbcf-37d1-4d0b-8548-bde8a336ca85",
+      "slug": "신한-sol뱅크",
+      "name": "신한 SOL뱅크",
+      "rank": 39,
+      "score": 4.8097,
+      "previous_rank": 30
+    },
+    {
+      "id": "fb7d5f9e-d0ad-4a2c-8e5d-97f8c8e82c96",
+      "slug": "삼쩜삼-세무파트너-신고",
+      "name": "삼쩜삼 세무파트너 신고",
+      "rank": 40,
+      "score": 4.2312,
+      "previous_rank": 44
+    },
+    {
+      "id": "cb9fae19-632f-4405-8d91-0373c4446514",
+      "slug": "국세청-원클릭-환급",
+      "name": "국세청 원클릭 환급",
+      "rank": 41,
+      "score": 3.9012,
+      "previous_rank": 47
+    },
+    {
+      "id": "33989ac3-a672-4c44-aa4f-74618b34f612",
+      "slug": "로컬세무왕",
+      "name": "로컬세무왕",
+      "rank": 42,
+      "score": 3.8927,
+      "previous_rank": 48
+    },
+    {
+      "id": "ceab1d45-618a-4c08-89d0-e79bf67f5209",
+      "slug": "세이브잇",
+      "name": "세이브잇",
+      "rank": 43,
+      "score": 3.7308,
+      "previous_rank": 73
+    },
+    {
+      "id": "cb0bf2ef-c886-4e2d-9717-a64c3995437d",
+      "slug": "wehago",
+      "name": "WEHAGO",
+      "rank": 44,
+      "score": 3.7053,
+      "previous_rank": 51
+    },
+    {
+      "id": "41d72a05-f10c-4732-b1ad-e3d8b22ad341",
+      "slug": "캐시노트",
+      "name": "캐시노트",
+      "rank": 45,
+      "score": 3.6787,
+      "previous_rank": 41
+    },
+    {
+      "id": "745bef5c-6837-489c-ac72-f218155371ed",
+      "slug": "taxslayer-2",
+      "name": "TaxSlayer",
+      "rank": 46,
+      "score": 3.6129,
+      "previous_rank": 52
+    },
+    {
+      "id": "01e485da-8daa-4439-bb43-f1158f9223f9",
+      "slug": "nh올원뱅크",
+      "name": "NH올원뱅크",
+      "rank": 47,
+      "score": 3.4668,
+      "previous_rank": 80
+    },
+    {
+      "id": "18a07ff3-d29a-47d9-98f7-2a03acb232de",
+      "slug": "서울시-etax",
+      "name": "서울시 ETAX",
+      "rank": 48,
+      "score": 3.2337,
+      "previous_rank": null
+    },
+    {
+      "id": "767d3393-e07c-4811-a337-5eddb277964c",
+      "slug": "카카오-인증서",
+      "name": "카카오 인증서",
+      "rank": 49,
+      "score": 3.2157,
+      "previous_rank": 32
+    },
+    {
+      "id": "9b945f44-6da7-49e9-bcba-0dfdf9951ee4",
+      "slug": "세무사매칭센터-k-taxcenter",
+      "name": "세무사매칭센터 (k-taxcenter)",
+      "rank": 50,
+      "score": 3.2157,
+      "previous_rank": 71
+    },
+    {
+      "id": "f83e1b87-d5fd-4d33-b38f-48ad9368e99b",
+      "slug": "모두채움-신고",
+      "name": "모두채움 신고",
+      "rank": 51,
+      "score": 3.2157,
+      "previous_rank": 56
+    },
+    {
+      "id": "f3d59a95-a414-4c57-938b-786ce973d14d",
+      "slug": "삼쩜삼-개인사업자-세무-서비스",
+      "name": "삼쩜삼 (개인사업자 세무 서비스)",
+      "rank": 52,
+      "score": 3.0745,
+      "previous_rank": 59
+    },
+    {
+      "id": "bc5f95d7-6010-4d25-9353-f79cc9efd0ce",
+      "slug": "숨고",
+      "name": "숨고",
+      "rank": 53,
+      "score": 3.0465,
+      "previous_rank": 84
+    },
+    {
+      "id": "1da4dd87-277e-4e5f-9838-5305ed13e55b",
+      "slug": "네이버-간편인증",
+      "name": "네이버 간편인증",
+      "rank": 54,
+      "score": 2.9649,
+      "previous_rank": 61
+    },
+    {
+      "id": "be70e42d-b289-48b9-972a-d535e40fdd26",
+      "slug": "카카오톡",
+      "name": "카카오톡",
+      "rank": 55,
+      "score": 2.9649,
+      "previous_rank": 63
+    },
+    {
+      "id": "e10b47ea-0d2f-4dd9-9172-b4bac37ec3f7",
+      "slug": "세무사랑",
+      "name": "세무사랑",
+      "rank": 56,
+      "score": 2.8912,
+      "previous_rank": 86
+    },
+    {
+      "id": "634781ac-97ab-4aa0-9bd3-9e11a83d5da3",
+      "slug": "세무사를-부탁해",
+      "name": "세무사를 부탁해",
+      "rank": 57,
+      "score": 2.7958,
+      "previous_rank": null
+    },
+    {
+      "id": "96aaccb1-f9bb-490c-b01e-52aeb9021f84",
+      "slug": "pass",
+      "name": "PASS",
+      "rank": 58,
+      "score": 2.7958,
+      "previous_rank": 37
+    },
+    {
+      "id": "36911923-d61a-4ebf-8692-f377c24e26fe",
+      "slug": "클로브-ai",
+      "name": "클로브 AI",
+      "rank": 59,
+      "score": 2.708,
+      "previous_rank": 66
+    },
+    {
+      "id": "d5c4ab0d-abcc-4511-b0c4-2d3e9be950d4",
+      "slug": "뱅크샐러드",
+      "name": "뱅크샐러드",
+      "rank": 60,
+      "score": 2.708,
+      "previous_rank": 67
+    },
+    {
+      "id": "10d095ce-5717-48b3-a851-cf607582470f",
+      "slug": "세무사광장",
+      "name": "세무사광장",
+      "rank": 61,
+      "score": 2.6713,
+      "previous_rank": 68
+    },
+    {
+      "id": "6b0fcce7-2752-44c4-9d23-56cce38b5755",
+      "slug": "토스-간편인증",
+      "name": "토스 간편인증",
+      "rank": 62,
+      "score": 2.6713,
+      "previous_rank": 70
+    },
+    {
+      "id": "83bf35f2-f278-4eb2-912f-440f23afc9d4",
+      "slug": "세무앤",
+      "name": "세무앤",
+      "rank": 63,
+      "score": 2.6713,
+      "previous_rank": null
+    },
+    {
+      "id": "8ff1192a-c631-4e90-8413-e2d0993f3ed5",
+      "slug": "앱스토어",
+      "name": "앱스토어",
+      "rank": 64,
+      "score": 2.6713,
+      "previous_rank": null
+    },
+    {
+      "id": "cbd53b36-37b2-4a36-a8de-0adfeeba6a7d",
+      "slug": "taxslayer-self-employed-2",
+      "name": "TaxSlayer Self-Employed",
+      "rank": 65,
+      "score": 2.6713,
+      "previous_rank": 72
+    },
+    {
+      "id": "dbea9a4d-bd85-42dd-8a60-6739fc1565a2",
+      "slug": "함께해요-세무",
+      "name": "함께해요 세무",
+      "rank": 66,
+      "score": 2.5744,
+      "previous_rank": null
+    },
+    {
+      "id": "1379de94-d4e8-4ef1-b621-479f42f8a68a",
+      "slug": "셀프택스",
+      "name": "셀프택스",
+      "rank": 67,
+      "score": 2.5015,
+      "previous_rank": 49
+    },
+    {
+      "id": "006d2c3c-eaab-4983-87dc-cb04a33f254b",
+      "slug": "h-r-block-2",
+      "name": "H&R Block",
+      "rank": 68,
+      "score": 2.4959,
+      "previous_rank": 76
+    },
+    {
+      "id": "3af7b27c-39ce-4b77-b97f-11e79a7b5251",
+      "slug": "lido-경비관리-소프트웨어",
+      "name": "Lido 경비관리 소프트웨어",
+      "rank": 69,
+      "score": 2.4959,
+      "previous_rank": null
+    },
+    {
+      "id": "57c8aac7-bf0a-4535-a605-5692f4968a87",
+      "slug": "세무법인-혜움",
+      "name": "세무법인 혜움",
+      "rank": 70,
+      "score": 2.3216,
+      "previous_rank": 50
+    },
+    {
+      "id": "2c315762-de92-4729-85e5-50cdb37c870e",
+      "slug": "더낸세금",
+      "name": "더낸세금",
+      "rank": 71,
+      "score": 2.3138,
+      "previous_rank": 45
+    },
+    {
+      "id": "351a489f-25e9-4a18-a283-e06bd5f347a8",
+      "slug": "삼성월렛",
+      "name": "삼성월렛",
+      "rank": 72,
+      "score": 2.2157,
+      "previous_rank": 96
+    },
+    {
+      "id": "01603642-31fa-428e-81e6-a320bcd86949",
+      "slug": "wiso-steuer",
+      "name": "WISO Steuer",
+      "rank": 73,
+      "score": 2.149,
+      "previous_rank": 81
+    },
+    {
+      "id": "8518d68f-0e1f-49f7-bb7f-4d82c79c9074",
+      "slug": "네이버-검색-포털",
+      "name": "네이버 (검색 포털)",
+      "rank": 74,
+      "score": 2,
+      "previous_rank": 82
+    },
+    {
+      "id": "e3d0d32d-e0ef-4558-a16f-997d60ca22f2",
+      "slug": "세친구",
+      "name": "세친구",
+      "rank": 75,
+      "score": 1.5372,
+      "previous_rank": 83
+    },
+    {
+      "id": "3653e240-c2f6-4dad-9a65-1db4826e757b",
+      "slug": "택스핏",
+      "name": "택스핏",
+      "rank": 76,
+      "score": 1.4044,
+      "previous_rank": 85
+    },
+    {
+      "id": "c1113314-6ee7-46fe-bda4-970e8ab375bd",
+      "slug": "npay-마이비즈",
+      "name": "Npay 마이비즈",
+      "rank": 77,
+      "score": 1.4044,
+      "previous_rank": null
+    },
+    {
+      "id": "b50d147a-767a-4976-bcb4-cda9ce840340",
+      "slug": "hacct",
+      "name": "HAcct",
+      "rank": 78,
+      "score": 1.354,
+      "previous_rank": null
+    },
+    {
+      "id": "53cd86e1-fb3c-43a1-886c-af2a5232d2e1",
+      "slug": "토스-세이브잇",
+      "name": "토스 (세이브잇)",
+      "rank": 79,
+      "score": 1.3243,
+      "previous_rank": null
+    },
+    {
+      "id": "078bc090-6596-4225-804f-d044e15d3f9c",
+      "slug": "세모장부",
+      "name": "세모장부",
+      "rank": 80,
+      "score": 1.2654,
+      "previous_rank": 87
+    },
+    {
+      "id": "e28e34eb-a7e4-453e-aea2-e656956448c6",
+      "slug": "세무사랑-pro",
+      "name": "세무사랑 Pro",
+      "rank": 81,
+      "score": 1.2654,
+      "previous_rank": 88
+    },
+    {
+      "id": "ed8144f8-ef43-4a3a-86b7-a5661395c4af",
+      "slug": "택스잇",
+      "name": "택스잇",
+      "rank": 82,
+      "score": 1.2484,
+      "previous_rank": 89
+    },
+    {
+      "id": "b58b0ad3-40fc-4442-a3cc-dcc833e5deae",
+      "slug": "더존",
+      "name": "더존",
+      "rank": 83,
+      "score": 1.2194,
+      "previous_rank": 91
+    },
+    {
+      "id": "1b1ba0c3-0b64-4eaf-944e-e55e5e58ef73",
+      "slug": "microsoft-excel",
+      "name": "Microsoft Excel",
+      "rank": 84,
+      "score": 1.1772,
+      "previous_rank": null
+    },
+    {
+      "id": "d6c85aa0-2615-4f70-b95d-e9bc7607bae4",
+      "slug": "피클-세금-환급-조회-앱",
+      "name": "피클 (세금 환급 조회 앱)",
+      "rank": 85,
+      "score": 1.1772,
+      "previous_rank": null
+    },
+    {
+      "id": "0a3a5124-1fa5-4322-a510-07e0136ad6c2",
+      "slug": "우체국뱅킹",
+      "name": "우체국뱅킹",
+      "rank": 86,
+      "score": 1.1513,
+      "previous_rank": 92
+    },
+    {
+      "id": "12a1d506-d53a-4eca-a26f-d4767e2073c8",
+      "slug": "경리나라",
+      "name": "경리나라",
+      "rank": 87,
+      "score": 1.1513,
+      "previous_rank": 78
+    },
+    {
+      "id": "01d70acb-bec1-4225-bb4a-106a58ef8e88",
+      "slug": "우리won뱅킹",
+      "name": "우리WON뱅킹",
+      "rank": 88,
+      "score": 1.125,
+      "previous_rank": 42
+    },
+    {
+      "id": "09036efc-4976-4281-9496-aa331d513e57",
+      "slug": "google-sheets-2",
+      "name": "Google Sheets",
+      "rank": 89,
+      "score": 1.1248,
+      "previous_rank": null
+    },
+    {
+      "id": "0ccd79f0-95df-4ebd-95bd-043163bdb755",
+      "slug": "서울-이택스",
+      "name": "서울 이택스",
+      "rank": 90,
+      "score": 1.1248,
+      "previous_rank": 94
+    },
+    {
+      "id": "114a2ef5-4293-465b-91d7-ea8788e266b9",
+      "slug": "비즈넵-환급",
+      "name": "비즈넵 환급",
+      "rank": 91,
+      "score": 1.1248,
+      "previous_rank": null
+    },
+    {
+      "id": "23b6bacd-1094-4e12-8958-e08285965da4",
+      "slug": "나이스장부-nice-장부",
+      "name": "나이스장부 (NICE 장부)",
+      "rank": 92,
+      "score": 1.1022,
+      "previous_rank": 95
+    },
+    {
+      "id": "809502e7-cda0-4db4-87b7-b14ed2d3eb62",
+      "slug": "한국세무사회",
+      "name": "한국세무사회",
+      "rank": 93,
+      "score": 1.0644,
+      "previous_rank": 97
+    },
+    {
+      "id": "d3154de6-c3b0-408b-b2d2-3a5ba359b9b6",
+      "slug": "얼마에요-erp",
+      "name": "얼마에요 ERP",
+      "rank": 94,
+      "score": 1.0208,
+      "previous_rank": 98
+    }
+  ]
+}

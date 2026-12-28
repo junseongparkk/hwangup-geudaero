@@ -1,0 +1,459 @@
+{
+  "meta": {
+    "api_version": "v2",
+    "language": "ko",
+    "scope": "national",
+    "region_id": null,
+    "methodology_version": "7.3",
+    "week_start": "2026-12-27",
+    "measured_at": null,
+    "generated_at": "2026-12-28T04:40:26.981Z"
+  },
+  "entity": {
+    "id": "25ca691f-889c-42a4-9af4-7b6111b0e90c",
+    "slug": "위택스",
+    "name": "위택스",
+    "type": "website",
+    "description": "대한민국 행정안전부에서 운영하는 지방세 인터넷 서비스로, 지방세 조회, 납부, 환급 신청 등 온라인 민원 처리가 가능합니다.",
+    "aliases": [
+      "위택스",
+      "지방세입정보시스템 (위택스)",
+      "위택스 (WeTax) 지방세정보"
+    ],
+    "website": null,
+    "region_id": null,
+    "parent_entity_id": null,
+    "region": null,
+    "parent": null,
+    "categories": [
+      {
+        "key": "software-finance-tax",
+        "name_ko": "세금 신고 소프트웨어",
+        "name_en": "Tax Preparation Software",
+        "name_ja": "確定申告・税務ソフト",
+        "level": 3,
+        "geo_mode": null
+      }
+    ],
+    "score_summary": {
+      "inclusion_rate_4w": 0.2292,
+      "trials_4w": 48,
+      "mentions_4w": 11,
+      "questions": 2
+    },
+    "site": null
+  },
+  "categories": [
+    {
+      "key": "software-finance-tax",
+      "name_ko": "세금 신고 소프트웨어",
+      "name_en": "Tax Preparation Software",
+      "name_ja": "確定申告・税務ソフト",
+      "level": 3,
+      "geo_mode": null,
+      "rank": 9,
+      "total": 94,
+      "score": 28.8317,
+      "mentions_4w": 11,
+      "questions": 2
+    },
+    {
+      "key": "software-finance",
+      "name_ko": "재무 및 회계 소프트웨어",
+      "name_en": "Finance & Accounting Software",
+      "name_ja": "会計・財務ソフト",
+      "level": 2,
+      "geo_mode": null,
+      "rank": 66,
+      "total": 430,
+      "score": 28.8317,
+      "mentions_4w": 11,
+      "questions": 2
+    },
+    {
+      "key": "software",
+      "name_ko": "소프트웨어 및 디지털 제품",
+      "name_en": "Software & Digital Products",
+      "name_ja": "ソフトウェア・デジタルサービス",
+      "level": 1,
+      "geo_mode": null,
+      "rank": 1299,
+      "total": 8402,
+      "score": 28.8317,
+      "mentions_4w": 11,
+      "questions": 2
+    }
+  ],
+  "questions": [
+    {
+      "slug": "finance-tax-best-general",
+      "text": "세금 환급 조회해 주는 앱 뭐가 있어?",
+      "status": "active",
+      "from_week": "2026-12-06",
+      "to_week": "2026-12-27",
+      "inclusion_rate_4w": 0.3333,
+      "mean_rank": 3.75,
+      "models": [
+        {
+          "model_id": "anthropic/claude-haiku-5.5",
+          "trials": 4,
+          "mentions": 0,
+          "mean_rank": null,
+          "cited": null
+        },
+        {
+          "model_id": "google/gemini-3.5-flash-lite",
+          "trials": 4,
+          "mentions": 0,
+          "mean_rank": null,
+          "cited": null
+        },
+        {
+          "model_id": "openai/gpt-6-luna",
+          "trials": 4,
+          "mentions": 2,
+          "mean_rank": 4.5,
+          "cited": null
+        },
+        {
+          "model_id": "serpapi/google-ai-overview",
+          "trials": 4,
+          "mentions": 1,
+          "mean_rank": 3,
+          "cited": null
+        },
+        {
+          "model_id": "serpapi/naver-ai-mode",
+          "trials": 4,
+          "mentions": 3,
+          "mean_rank": 3.33,
+          "cited": null
+        },
+        {
+          "model_id": "serpapi/naver-ai-overview",
+          "trials": 4,
+          "mentions": 2,
+          "mean_rank": 4,
+          "cited": null
+        }
+      ]
+    },
+    {
+      "slug": "tax-software-freelancers-self-employed-ko",
+      "text": "프리랜서나 자영업자에게 가장 좋은 세금 신고 소프트웨어는?",
+      "status": "active",
+      "from_week": "2026-12-06",
+      "to_week": "2026-12-27",
+      "inclusion_rate_4w": 0.125,
+      "mean_rank": 5.67,
+      "models": [
+        {
+          "model_id": "anthropic/claude-haiku-5.5",
+          "trials": 4,
+          "mentions": 3,
+          "mean_rank": 5.67,
+          "cited": null
+        },
+        {
+          "model_id": "google/gemini-3.5-flash-lite",
+          "trials": 4,
+          "mentions": 0,
+          "mean_rank": null,
+          "cited": null
+        },
+        {
+          "model_id": "openai/gpt-6-luna",
+          "trials": 4,
+          "mentions": 0,
+          "mean_rank": null,
+          "cited": null
+        },
+        {
+          "model_id": "serpapi/google-ai-overview",
+          "trials": 4,
+          "mentions": 0,
+          "mean_rank": null,
+          "cited": null
+        },
+        {
+          "model_id": "serpapi/naver-ai-mode",
+          "trials": 4,
+          "mentions": 0,
+          "mean_rank": null,
+          "cited": null
+        },
+        {
+          "model_id": "serpapi/naver-ai-overview",
+          "trials": 4,
+          "mentions": 0,
+          "mean_rank": null,
+          "cited": null
+        }
+      ]
+    }
+  ],
+  "co_mentions": [
+    {
+      "id": "a8728ba2-954d-4707-8388-c352576da533",
+      "slug": "삼쩜삼",
+      "name": "삼쩜삼",
+      "answers": 10,
+      "questions": 2,
+      "surfaces": 5
+    },
+    {
+      "id": "cfa064a9-061b-4584-b7cd-00e7a26731a6",
+      "slug": "손택스-앱",
+      "name": "손택스 앱",
+      "answers": 10,
+      "questions": 2,
+      "surfaces": 5
+    },
+    {
+      "id": "3bbb96e7-d064-4afd-a3e0-c992e18de205",
+      "slug": "홈택스",
+      "name": "홈택스",
+      "answers": 7,
+      "questions": 2,
+      "surfaces": 4
+    },
+    {
+      "id": "62e00628-9161-4799-8e8f-e80dee2d37f7",
+      "slug": "토스",
+      "name": "토스",
+      "answers": 6,
+      "questions": 1,
+      "surfaces": 4
+    },
+    {
+      "id": "ffc9e288-9a19-47ee-94f8-6f210943c7bf",
+      "slug": "freetaxusa-2",
+      "name": "FreeTaxUSA",
+      "answers": 3,
+      "questions": 1,
+      "surfaces": 1
+    },
+    {
+      "id": "ecc56ddd-2433-4d0e-90ba-f918ba36e764",
+      "slug": "정부24",
+      "name": "정부24",
+      "answers": 3,
+      "questions": 1,
+      "surfaces": 2
+    },
+    {
+      "id": "0caf8901-adea-4734-831a-391ade04649a",
+      "slug": "turbotax-premium",
+      "name": "TurboTax Premium",
+      "answers": 2,
+      "questions": 1,
+      "surfaces": 1
+    },
+    {
+      "id": "2b06795f-b807-4a85-8b89-df41f14b2465",
+      "slug": "토스-세금신고",
+      "name": "토스 세금신고",
+      "answers": 2,
+      "questions": 1,
+      "surfaces": 1
+    },
+    {
+      "id": "47fada7e-d9b0-4e78-9aa6-9a83478545cd",
+      "slug": "토스인컴-세무-서비스",
+      "name": "토스인컴 (세무 서비스)",
+      "answers": 2,
+      "questions": 1,
+      "surfaces": 2
+    },
+    {
+      "id": "657ce8cf-53a8-4f26-8c19-7f33ef557786",
+      "slug": "kb스타뱅킹",
+      "name": "KB스타뱅킹",
+      "answers": 1,
+      "questions": 1,
+      "surfaces": 1
+    }
+  ],
+  "sources": [
+    {
+      "domain": "blog.naver.com",
+      "type": "portal",
+      "answers": 6,
+      "questions": 1,
+      "surfaces": 3
+    },
+    {
+      "domain": "wetax.go.kr",
+      "type": "public",
+      "answers": 3,
+      "questions": 1,
+      "surfaces": 1
+    },
+    {
+      "domain": "help.3o3.co.kr",
+      "type": "other",
+      "answers": 2,
+      "questions": 1,
+      "surfaces": 1
+    },
+    {
+      "domain": "n.news.naver.com",
+      "type": "portal",
+      "answers": 2,
+      "questions": 1,
+      "surfaces": 1
+    },
+    {
+      "domain": "plus.gov.kr",
+      "type": "other",
+      "answers": 2,
+      "questions": 1,
+      "surfaces": 1
+    },
+    {
+      "domain": "richinsighthub.com",
+      "type": "other",
+      "answers": 2,
+      "questions": 1,
+      "surfaces": 1
+    },
+    {
+      "domain": "thisiswhyimuniquemd.com",
+      "type": "other",
+      "answers": 2,
+      "questions": 1,
+      "surfaces": 1
+    },
+    {
+      "domain": "app-q.3o3.co.kr",
+      "type": "other",
+      "answers": 1,
+      "questions": 1,
+      "surfaces": 1
+    },
+    {
+      "domain": "app.3o3.co.kr",
+      "type": "other",
+      "answers": 1,
+      "questions": 1,
+      "surfaces": 1
+    },
+    {
+      "domain": "app.tossincome.com",
+      "type": "other",
+      "answers": 1,
+      "questions": 1,
+      "surfaces": 1
+    }
+  ],
+  "regions": [],
+  "trend": [
+    {
+      "category": {
+        "key": "software-finance-tax",
+        "name_ko": "세금 신고 소프트웨어",
+        "name_en": "Tax Preparation Software",
+        "name_ja": "確定申告・税務ソフト",
+        "level": 3,
+        "geo_mode": null
+      },
+      "points": [
+        {
+          "week_start": "2026-12-06",
+          "methodology_version": "7.0",
+          "rank": 10,
+          "total": 94
+        },
+        {
+          "week_start": "2026-12-13",
+          "methodology_version": "7.1",
+          "rank": 9,
+          "total": 96
+        },
+        {
+          "week_start": "2026-12-20",
+          "methodology_version": "7.2",
+          "rank": 9,
+          "total": 98
+        },
+        {
+          "week_start": "2026-12-27",
+          "methodology_version": "7.3",
+          "rank": 9,
+          "total": 94
+        }
+      ]
+    }
+  ],
+  "runs": [
+    {
+      "id": "244fe5df-c29a-4ff1-b91b-587316979908",
+      "week_start": "2026-12-27",
+      "scope": "national",
+      "language": "ko",
+      "trigger_type": "manual",
+      "status": "failed",
+      "questions_total": 3,
+      "questions_completed": 0,
+      "started_at": "2026-12-27T18:01:22.725009+00:00",
+      "completed_at": null,
+      "routes": {
+        "batch": 0,
+        "direct": 0,
+        "openrouter": 6
+      }
+    },
+    {
+      "id": "e8c787a3-21b4-4abf-bd0e-cc07c11897cf",
+      "week_start": "2026-12-27",
+      "scope": "national",
+      "language": "ko",
+      "trigger_type": "scheduled",
+      "status": "completed",
+      "questions_total": 500,
+      "questions_completed": 500,
+      "started_at": "2026-12-27T13:00:13.007095+00:00",
+      "completed_at": "2026-12-27T13:15:17.011899+00:00",
+      "routes": {
+        "batch": 0,
+        "direct": 2500,
+        "openrouter": 500
+      }
+    },
+    {
+      "id": "1bc83040-ed46-4b02-b541-5e011d9175a6",
+      "week_start": "2026-12-27",
+      "scope": "national",
+      "language": "ko",
+      "trigger_type": "scheduled",
+      "status": "completed",
+      "questions_total": 2939,
+      "questions_completed": 2939,
+      "started_at": "2026-12-26T15:10:09.603421+00:00",
+      "completed_at": "2026-12-26T16:29:18.411565+00:00",
+      "routes": {
+        "batch": 0,
+        "direct": 14695,
+        "openrouter": 2939
+      }
+    },
+    {
+      "id": "28667522-4104-43ce-851a-42b1b7158589",
+      "week_start": "2026-12-20",
+      "scope": "national",
+      "language": "ko",
+      "trigger_type": "scheduled",
+      "status": "completed",
+      "questions_total": 2938,
+      "questions_completed": 2938,
+      "started_at": "2026-12-19T15:10:08.153446+00:00",
+      "completed_at": "2026-12-19T16:32:51.590323+00:00",
+      "routes": {
+        "batch": 0,
+        "direct": 14690,
+        "openrouter": 2938
+      }
+    }
+  ],
+  "partial": []
+}

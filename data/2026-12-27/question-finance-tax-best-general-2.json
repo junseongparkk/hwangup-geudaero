@@ -1,0 +1,1967 @@
+{
+  "meta": {
+    "api_version": "v2",
+    "language": "ko",
+    "scope": "national",
+    "region_id": null,
+    "methodology_version": "7.3",
+    "week_start": "2026-12-27",
+    "measured_at": "2026-12-26T15:14:05.713+00:00",
+    "generated_at": "2026-12-28T04:39:59.726Z"
+  },
+  "question": {
+    "id": "0f84dc16-ca2e-4eb4-ba77-132ae82a723e",
+    "slug": "finance-tax-best-general-2",
+    "text": "개인사업자 부가세 신고 쉽게 할 수 있는 앱 추천해 줘",
+    "status": "active",
+    "replaced_by": null,
+    "region_id": null,
+    "intent": "best",
+    "topic": null,
+    "categories": [
+      "software-finance-tax"
+    ]
+  },
+  "week_start": "2026-12-27",
+  "methodology_version": "7.3",
+  "models": [
+    {
+      "model_id": "anthropic/claude-haiku-5.5",
+      "name": "Claude Haiku 5.5",
+      "provider": "Anthropic",
+      "weight": 0.19,
+      "web_search": true,
+      "collection": "api"
+    },
+    {
+      "model_id": "google/gemini-3.5-flash-lite",
+      "name": "Gemini 3.5 Flash-Lite",
+      "provider": "Google",
+      "weight": 0.16,
+      "web_search": true,
+      "collection": "api"
+    },
+    {
+      "model_id": "openai/gpt-6-luna",
+      "name": "GPT-6 Luna",
+      "provider": "OpenAI",
+      "weight": 0.25,
+      "web_search": true,
+      "collection": "api"
+    },
+    {
+      "model_id": "serpapi/google-ai-overview",
+      "name": "Google AI Overviews",
+      "provider": "Google",
+      "weight": 0.09,
+      "web_search": true,
+      "collection": "api"
+    },
+    {
+      "model_id": "serpapi/naver-ai-mode",
+      "name": "Naver AI Tab",
+      "provider": "Naver",
+      "weight": 0.08,
+      "web_search": true,
+      "collection": "api"
+    },
+    {
+      "model_id": "serpapi/naver-ai-overview",
+      "name": "Naver AI Briefing",
+      "provider": "Naver",
+      "weight": 0.23,
+      "web_search": true,
+      "collection": "api"
+    }
+  ],
+  "responses": [
+    {
+      "model_id": "anthropic/claude-haiku-5.5",
+      "measured_at": "2026-12-26T15:14:05.713+00:00",
+      "week_start": "2026-12-27",
+      "route": "direct",
+      "search_location": null,
+      "response_text": "개인사업자라면 **무료 공식 앱(손택스)**으로 기본 신고를 하고, 매출·매입 자료 정리가 번거로울 때 **유료 셀프신고 앱**을 보조로 쓰는 방식을 추천합니다.\n\n**1. 무료 공식: 손택스(국세청 모바일 앱)**\n- 손택스에서도 부가가치세 신고가 가능합니다. 홈택스는 25종의 '미리채움' 서비스를 제공하여 과거 신고 내역과 개정 세법을 반영한 맞춤형 도움 자료를 제공합니다.\n- 매출이 없을 때는 홈택스에서 '무실적 신고' 버튼을 클릭하여 접수를 완료하면 됩니다.\n- 처음이라면 PC 홈택스로 자료를 꼼꼼히 확인하고, 모바일 손택스로 간단히 제출하는 조합이 실용적이라는 평가가 많습니다.\n\n**2. 유료 셀프신고 앱**\n- **쌤157**: 홈택스 자료를 기반으로 신고서 작성부터 신고·납부까지 앱에서 진행할 수 있습니다. 신고 수수료는 매출이나 수입 규모와 관계없이 건당 3만 3000원으로 안내되어 있습니다.\n- **삼쩜삼**: 환급형 서비스로 알려져 있으며, 부가세 신고 신청 시, 삼쩜삼 내부 세무사 또는 제휴 파트너 세무사가 데이터를 검토해 줍니다. 수수료는 블로그 기준 부가세 환급액의 10~20% 수준으로 알려져 있습니다.\n- **SSEM(쎔)**: 잘못된 신고 시 무료 사후 처리 지원 (‘안심신고’ 서비스)이 있다고 소개되어 있습니다.\n\n**3. 장부·매입 관리까지 원하면**\n- **얼마**: 매출·매입 데이터를 자동으로 수집하고, 계산된 부가세를 홈택스 신고까지 바로 연동하여 진행할 수 있다고 소개됩니다.\n- **자비스**: 카드 내역 자동 수집과 세금 신고 안내 기능을 갖춘 간편 회계 앱으로, 월 약 29,000원대로 안내되어 있습니다.\n- **경리나라 베이직**: 무료(월 30건 한도) 요금제가 있어 거래가 적은 1인 사업자에게 맞습니다.\n- 영수증이 많다면 **Lido**처럼 영수증·세금계산서를 자동 인식하는 도구도 있습니다.\n\n**선택 가이드**\n- 거래가 적고 직접 할 자신이 있다면: 손택스(무료)\n- 신고 자체가 막막하다면: 쌤157 또는 삼쩜삼 같은 셀프신고 앱\n- 카드·현금영수증·배달앱 매출이 많고 장부도 같이 관리하려면: 얼마, 자비스 등 회계 앱\n\n참고로 위 내용은 주로 블로그와 언론 보도에 기반한 2차 자료라서, 요금과 서비스 조건은 바뀔 수 있습니다. 가입 전 각 앱의 공식 안내에서 최신 요금을 확인하시고, 신고 기한(보통 1월·7월 25일 전후)을 놓치지 않도록 주의하세요.",
+      "entities": [
+        {
+          "id": "cfa064a9-061b-4584-b7cd-00e7a26731a6",
+          "slug": "손택스-앱",
+          "name": "손택스 앱",
+          "rank": 1,
+          "role": "answer"
+        },
+        {
+          "id": "3bbb96e7-d064-4afd-a3e0-c992e18de205",
+          "slug": "홈택스",
+          "name": "홈택스",
+          "rank": 2,
+          "role": "answer"
+        },
+        {
+          "id": "91a60232-d59c-49c2-9238-daacc721c825",
+          "slug": "ssem",
+          "name": "SSEM",
+          "rank": 3,
+          "role": "answer"
+        },
+        {
+          "id": "a8728ba2-954d-4707-8388-c352576da533",
+          "slug": "삼쩜삼",
+          "name": "삼쩜삼",
+          "rank": 4,
+          "role": "answer"
+        },
+        {
+          "id": "fca9fc4f-52ed-4176-9b03-5743a413ff2b",
+          "slug": "얼마",
+          "name": "얼마",
+          "rank": 5,
+          "role": "answer"
+        },
+        {
+          "id": "dd3640fc-2271-4c4c-95c9-af5756fc0ddf",
+          "slug": "자비스",
+          "name": "자비스",
+          "rank": 6,
+          "role": "answer"
+        },
+        {
+          "id": "0910ed16-087f-4ec8-9edf-b32dcff2dae6",
+          "slug": "경리나라-베이직",
+          "name": "경리나라 베이직",
+          "rank": 7,
+          "role": "answer"
+        },
+        {
+          "id": "3af7b27c-39ce-4b77-b97f-11e79a7b5251",
+          "slug": "lido-경비관리-소프트웨어",
+          "name": "Lido 경비관리 소프트웨어",
+          "rank": 8,
+          "role": "answer"
+        }
+      ],
+      "citations": [
+        {
+          "url": "https://www.finanandinvest.kr/2026/06/2026_0291001405.html",
+          "domain": "finanandinvest.kr",
+          "title": "부가가치세 신고 방법 2026: 개인사업자 완벽 가이드",
+          "type": "other"
+        },
+        {
+          "url": "https://news.jkn.co.kr/post/1074637",
+          "domain": "news.jkn.co.kr",
+          "title": "부가가치세 신고 방법 홈택스 셀프 전자신고 총정리 : 경제일반 : 재경일보",
+          "type": "media"
+        },
+        {
+          "url": "https://ibabynews.com/news/articleView.html?idxno=146750",
+          "domain": "ibabynews.com",
+          "title": "AI 셀프 세금신고 앱 ‘쌤157’, 부가세 신고 서비스 오픈 - 베이비뉴스",
+          "type": "media"
+        },
+        {
+          "url": "https://blog.refundy.co/%EA%B5%AC%EB%A7%A4%EB%8C%80%ED%96%89-%EC%82%AC%EC%97%85%EC%9E%90%EB%A5%BC-%EC%9C%84%ED%95%9C-%EB%B6%80%EA%B0%80%EC%84%B8-%EC%8B%A0%EA%B3%A0-%EC%95%B1-%EB%B0%8F-%EC%84%9C%EB%B9%84%EC%8A%A4-3%EA%B0%80%EC%A7%80-%EC%B6%94%EC%B2%9C-41691",
+          "domain": "blog.refundy.co",
+          "title": "구매대행 사업자를 위한 부가세 신고 앱 및 서비스 3가지 추천 - 리펀디 blog",
+          "type": "other"
+        },
+        {
+          "url": "https://blog.iquest.co.kr/entry/%EB%B6%80%EA%B0%80%EC%84%B8%EC%8B%A0%EA%B3%A0",
+          "domain": "blog.iquest.co.kr",
+          "title": "부가세 신고 어플 추천｜셀프 신고 시 주의사항 총정리 & 간편신고 방법까지! :: 아이퀘스트_얼마에요",
+          "type": "other"
+        },
+        {
+          "url": "https://www.lido.app/kr/bugaga-chise-singo",
+          "domain": "lido.app",
+          "title": "부가가치세 신고 자동화 가이드 (2026 부가세 신고 효율화)",
+          "type": "other"
+        }
+      ],
+      "status": "ok"
+    },
+    {
+      "model_id": "google/gemini-3.5-flash-lite",
+      "measured_at": "2026-12-26T15:13:31.159+00:00",
+      "week_start": "2026-12-27",
+      "route": "openrouter",
+      "search_location": null,
+      "response_text": "개인사업자(간이·일반과세자)가 복잡한 세무 지식 없이 스마트폰으로 부가가치세 신고를 쉽게 끝낼 수 있도록 도와주는 대표적인 앱들을 소개해 드립니다. 본인의 상황에 맞는 서비스를 선택해 보세요.\n\n---\n\n### 1. SSEM (쎔)\n* **특징:** 개인사업자 셀프 세금 신고 앱의 대표주자로, 알고리즘을 통해 홈택스 데이터를 자동으로 불러와 정리해 줍니다. 세법을 잘 몰라도 앱이 던지는 몇 가지 간단한 질문에 답하는 형식으로 쉽게 신고할 수 있습니다.\n* **비용:** 예상 세액 계산은 **무료**이며, 실제 신고 시 건당 합리적인 고정 비용(일반적으로 부가세 신고 건당 3만 3천 원 선)이 발생합니다. \n* **추천 대상:** 복잡한 세무 장부 없이 쉽고 직관적으로 셀프 신고를 마치고 싶은 사장님.\n\n### 2. 삼쩜삼 (사업자 부가세 신고 서비스)\n* **특징:** 종합소득세 환급 앱으로 유명하지만, 개인사업자를 위한 부가가치세 간편 조회 및 신고 서비스도 제공합니다. 간편인증만 하면 매출·매입 내역이 한눈에 분석되며, 제휴된 전문 세무사의 검토를 거쳐 안전하게 신고할 수 있도록 돕습니다.\n* **비용:** 예상 세액 조회는 무료이며, 신고 도움 수수료는 사업장의 거래 규모나 환급액 등에 따라 다르게 책정됩니다.\n* **추천 대상:** 혼자 셀프 신고하기가 왠지 불안해 전문가의 검토나 도움을 살짝 받고 싶은 분, 온라인 쇼핑몰이나 배달 등 매출 구조가 조금 복잡한 분.\n\n### 3. 홈택스 세금비서 (국세청 공식 서비스)\n* **특징:** 민간 앱은 아니지만, 국세청 홈택스(모바일 앱 '손택스' 포함)에서 제공하는 **공식 무료 신고 서비스**입니다. 홈택스에 등록된 매출·매입 데이터를 바탕으로 단계별 질문과 답변(Q&A)에 따라 입력하면 쉽게 신고서가 작성됩니다.\n* **비용:** **전액 무료**\n* **추천 대상:** 수수료 비용을 아끼고 싶고, 간이과세자이거나 매출·매입 내역이 비교적 단순한 사업자.\n\n---\n\n### 💡 선택 가이드 및 팁\n* **비용 부담 없이 직접 해보고 싶다면:** 국세청 **'홈택스 세금비서'**를 먼저 이용해 보시는 것을 추천합니다.\n* **인터페이스가 편하고 사후 안심 서비스(잘못 신고했을 때 대처 등)를 원한다면:** **SSEM(쎔)** 같은 전문 사설 앱이 UI/UX가 잘 되어 있어 편리합니다.\n\n*※ 부가세 신고 기간(1기 확정: 7월 1일~7월 31일 / 2기 확정: 다음 해 1월 1일~1월 31일) 마감일 직에는 접속자가 몰려 앱이나 홈택스 서버가 느려질 수 있으니 여유 있게 미리 계산하고 신고하시는 것을 권장합니다.*",
+      "entities": [
+        {
+          "id": "91a60232-d59c-49c2-9238-daacc721c825",
+          "slug": "ssem",
+          "name": "SSEM",
+          "rank": 1,
+          "role": "answer"
+        },
+        {
+          "id": "a8728ba2-954d-4707-8388-c352576da533",
+          "slug": "삼쩜삼",
+          "name": "삼쩜삼",
+          "rank": 2,
+          "role": "answer"
+        },
+        {
+          "id": "0dc85403-2b8c-418c-9d70-19ed8f8768cc",
+          "slug": "홈택스-세금비서",
+          "name": "홈택스 세금비서",
+          "rank": 3,
+          "role": "answer"
+        },
+        {
+          "id": "3bbb96e7-d064-4afd-a3e0-c992e18de205",
+          "slug": "홈택스",
+          "name": "홈택스",
+          "rank": 4,
+          "role": "answer"
+        },
+        {
+          "id": "cfa064a9-061b-4584-b7cd-00e7a26731a6",
+          "slug": "손택스-앱",
+          "name": "손택스 앱",
+          "rank": 5,
+          "role": "answer"
+        }
+      ],
+      "citations": [
+        {
+          "url": "https://besuccess.com/%EC%95%8C%EA%B3%A0%EB%A6%AC%EC%A6%98-%EC%84%B8%EA%B8%88%EC%8B%A0%EA%B3%A0-%EC%95%B1-%EC%8E%94-%EA%B0%9C%EC%9D%B8%EC%82%AC%EC%97%85%EC%9E%90-%EB%8C%80%EC%83%81-%EB%B6%80%EA%B0%80/",
+          "domain": "besuccess.com",
+          "title": "besuccess.com",
+          "type": "other"
+        },
+        {
+          "url": "https://play.google.com/store/apps/details?id=com.nullee.ssem&hl=ko",
+          "domain": "play.google.com",
+          "title": "google.com",
+          "type": "directory"
+        },
+        {
+          "url": "https://ssem.kr/",
+          "domain": "ssem.kr",
+          "title": "ssem.kr",
+          "type": "other"
+        },
+        {
+          "url": "https://kr.bignox.com/appcenter/co-jobis-szs-pc.html",
+          "domain": "kr.bignox.com",
+          "title": "bignox.com",
+          "type": "other"
+        },
+        {
+          "url": "https://www.ebn.co.kr/news/articleView.html?idxno=1563797",
+          "domain": "ebn.co.kr",
+          "title": "ebn.co.kr",
+          "type": "media"
+        },
+        {
+          "url": "https://blog.refundy.co/%EA%B5%AC%EB%A7%A4%EB%8C%80%ED%96%89-%EC%82%AC%EC%97%85%EC%9E%90%EB%A5%BC-%EC%9C%84%ED%95%9C-%EB%B6%80%EA%B0%80%EC%84%B8-%EC%8B%A0%EA%B3%A0-%EC%95%B1-%EB%B0%8F-%EC%84%9C%EB%B9%84%EC%8A%A4-3%EA%B0%80%EC%A7%80-%EC%B6%94%EC%B2%9C-41691",
+          "domain": "blog.refundy.co",
+          "title": "refundy.co",
+          "type": "other"
+        }
+      ],
+      "status": "ok"
+    },
+    {
+      "model_id": "openai/gpt-6-luna",
+      "measured_at": "2026-12-26T15:13:41.821+00:00",
+      "week_start": "2026-12-27",
+      "route": "direct",
+      "search_location": null,
+      "response_text": "**딱 하나만 고르라면 `쌤157(구 SSEM)` 추천해요.** 매출·매입 자료를 불러와 안내에 따라 확인하고 신고하는 방식이라, 세금 용어나 홈택스 화면이 낯선 개인사업자에게 무난합니다. **예상 세액 계산은 무료, 부가세 신고는 건당 3만3천 원**이고, 신고할 때만 결제하면 돼요. 다만 신고 내용을 최종 확인하고 선택할 책임은 사업자 본인에게 있습니다. ([play.google.com](https://play.google.com/store/apps/details?hl=ko&id=com.nullee.ssem&utm_source=openai))\n\n다른 선택지도 간단히 비교하면:\n\n- **택스이지**: 홈택스 자료를 불러와 신고서를 확인한 뒤 자동 접수하는 방식. 신고료는 **1회 5만5천 원**이며, 일반·간이과세자 신고를 지원한다고 안내합니다. ([taxeasy.co.kr](https://taxeasy.co.kr/about.html))\n- **홈택스 ‘세금비서’**: 비용을 아끼고 싶다면 먼저 확인해 보세요. 대상에 해당하면 질문에 답하면서 신고서를 작성할 수 있지만, 이용 대상이 제한돼 있어요. ([hometax.go.kr](https://www.hometax.go.kr/ui/pp/vat_index.html?ND2BOX=1&RD3BOX=1&isCdn=Y))\n\n**정리:** 처음 신고하거나 간편함을 원하면 **쌤157**, 정해진 요금의 대안을 원하면 **택스이지**, 대상자라면 **홈택스 세금비서**부터 확인해 보세요. 참고로 **삼쩜삼은 부가세 신고 서비스를 2026년 1월부터 중단했다는 보도**가 있어 추천 목록에서 뺐습니다. ([etnews.com](https://www.etnews.com/20260107000251))\n\n지금 신고 준비 중이시라면, 일반과세자의 2026년 2기 확정 신고는 보통 **2027년 1월**에 진행합니다. 자세한 신고기한과 앱 요금은 신고 시점에 한 번 더 확인하세요. ([easylaw.go.kr](https://www.easylaw.go.kr/CSP/csp1/lifeLawDetail/getCurrentPagePdf.do?csmfldSeq=534&itrfldNo=4&itritmNo=4&itrrlNo=1&utm_source=openai#page=2))",
+      "entities": [
+        {
+          "id": "91a60232-d59c-49c2-9238-daacc721c825",
+          "slug": "ssem",
+          "name": "SSEM",
+          "rank": 1,
+          "role": "answer"
+        },
+        {
+          "id": "8151e001-25d9-4d8c-ba9f-67b6a987b7a8",
+          "slug": "taxeasy",
+          "name": "TaxEasy",
+          "rank": 2,
+          "role": "answer"
+        },
+        {
+          "id": "0dc85403-2b8c-418c-9d70-19ed8f8768cc",
+          "slug": "홈택스-세금비서",
+          "name": "홈택스 세금비서",
+          "rank": 3,
+          "role": "answer"
+        }
+      ],
+      "citations": [
+        {
+          "url": "https://play.google.com/store/apps/details?hl=ko&id=com.nullee.ssem",
+          "domain": "play.google.com",
+          "title": "쌤157® | 개인사업자 세금신고 앱 - Google Play 앱",
+          "type": "directory"
+        },
+        {
+          "url": "https://taxeasy.co.kr/about.html",
+          "domain": "taxeasy.co.kr",
+          "title": "택스이지 서비스 소개 ㅣ 개인사업자 세금신고 앱과 공식 채널",
+          "type": "other"
+        },
+        {
+          "url": "https://www.hometax.go.kr/ui/pp/vat_index.html?ND2BOX=1&RD3BOX=1&isCdn=Y",
+          "domain": "hometax.go.kr",
+          "title": "국세청 홈택스",
+          "type": "public"
+        },
+        {
+          "url": "https://www.etnews.com/20260107000251",
+          "domain": "etnews.com",
+          "title": "삼쩜삼, 부가세 서비스 종료…개인 환급·신사업에 선택과 집중 - 전자신문",
+          "type": "media"
+        },
+        {
+          "url": "https://www.easylaw.go.kr/CSP/csp1/lifeLawDetail/getCurrentPagePdf.do?csmfldSeq=534&itrfldNo=4&itritmNo=4&itrrlNo=1#page=2",
+          "domain": "easylaw.go.kr",
+          "title": "찾기 쉬운 생활법령 - 민박 사업자",
+          "type": "public"
+        }
+      ],
+      "status": "ok"
+    },
+    {
+      "model_id": "serpapi/google-ai-overview",
+      "measured_at": "2026-12-26T15:13:36.249+00:00",
+      "week_start": "2026-12-27",
+      "route": "direct",
+      "search_location": null,
+      "response_text": "대한민국 개인사업자 기준으로 부가세 셀프 신고를 편하게 할 수 있는 앱·서비스는 쌤157, 이지샵, 얼마(아이퀘스트), 그리고 국세청 손택스(홈택스 모바일) 가 대표적입니다.\n\n## 추천 앱·서비스 비교\n\n- 쌤157: 직접 세금신고를 진행하는 형태(건당 과금 구조, 부가세 신고 건당 3만 3천 원 안내)로 비용 부담을 낮추면서 신고 후 대응·수정 옵션 등을 두는 편입니다. 쌤157 공식 사이트에서 요금과 사후지원 조건을 먼저 확인해 보세요.\n\n- 이지샵: 자동장부 기반의 매출·비용 관리와 셀프 세무신고, 예상세액 조회, 제휴세무사 연결 등을 함께 제공합니다. 이지샵 공식 사이트에서 예상세액 조회나 무료 체험 조건을 볼 수 있습니다.\n\n- 얼마(아이퀘스트): 홈택스 연동 자료 수집과 자동 계산, 사업 보고서·계좌·급여 관리 등 장부 기능을 함께 쓰기 좋습니다.\n\n- 손택스(국세청 홈택스 앱): 수수료 없이 미리채움 기반 모바일 전자신고를 지원해, 매출·매입 구조가 단순하거나 무실적·소규모 사업자라면 가장 기본이 됩니다.\n\n## 선택 기준\n\n- 수수료 최소화·단순 신고: 손택스(미리채움) 우선 확인\n\n- 건당 셀프 신고 + 수정/대응 옵션: 쌤157\n\n- 장부·예상세액·세무사 연계까지 한 번에: 이지샵, 얼마\n\n## 신고 전 체크포인트\n\n- 기간: 일반과세자는 1기(1~6월·7월 신고), 2기(7~12월·다음 해 1월 신고) 기준이며, 간이과세자는 원칙적으로 연 1회(다음 해 1월) 신고합니다. (토·공휴일이나 세부 고지 여부는 당해 안내 확인 필요)\n\n- 누락 방지: 홈택스 사업용 신용카드 등록 여부, 지출증빙용 현금영수증, 쇼핑몰·배달앱·PG 정산 자료와 국세청 조회 내역 대조가 중요합니다.",
+      "entities": [
+        {
+          "id": "91a60232-d59c-49c2-9238-daacc721c825",
+          "slug": "ssem",
+          "name": "SSEM",
+          "rank": 1,
+          "role": "answer"
+        },
+        {
+          "id": "941cdc1c-1843-4064-9b0f-7b503d9ae525",
+          "slug": "이지샵",
+          "name": "이지샵",
+          "rank": 2,
+          "role": "answer"
+        },
+        {
+          "id": "fca9fc4f-52ed-4176-9b03-5743a413ff2b",
+          "slug": "얼마",
+          "name": "얼마",
+          "rank": 3,
+          "role": "answer"
+        },
+        {
+          "id": "cfa064a9-061b-4584-b7cd-00e7a26731a6",
+          "slug": "손택스-앱",
+          "name": "손택스 앱",
+          "rank": 4,
+          "role": "answer"
+        },
+        {
+          "id": "3bbb96e7-d064-4afd-a3e0-c992e18de205",
+          "slug": "홈택스",
+          "name": "홈택스",
+          "rank": 5,
+          "role": "answer"
+        }
+      ],
+      "citations": [
+        {
+          "url": "https://ssem.kr/",
+          "domain": "ssem.kr",
+          "title": "개인사업자 세금신고 앱-쌤157®",
+          "type": "other"
+        },
+        {
+          "url": "https://www.easyshop.co.kr/",
+          "domain": "easyshop.co.kr",
+          "title": "이지샵",
+          "type": "other"
+        },
+        {
+          "url": "https://www.youtube.com/watch?v=ypkdqYWqlB4",
+          "domain": "youtube.com",
+          "title": "모바일 부가가치세 전자신고 2025년 2기 예정신고부터 적용",
+          "type": "social"
+        },
+        {
+          "url": "https://blog.iquest.co.kr/entry/%EB%B6%80%EA%B0%80%EC%84%B8%EC%8B%A0%EA%B3%A0",
+          "domain": "blog.iquest.co.kr",
+          "title": "부가세 신고 어플 추천｜셀프 신고 시 주의사항 총정리 & 간편신고 방법까지!",
+          "type": "other"
+        },
+        {
+          "url": "https://story.pay.naver.com/content/3071_3_C11",
+          "domain": "story.pay.naver.com",
+          "title": "홈택스로 부가세 셀프 신고? 간단하게 끝나요",
+          "type": "portal"
+        },
+        {
+          "url": "https://mybiz.pay.naver.com/contentsGuide/228",
+          "domain": "mybiz.pay.naver.com",
+          "title": "[부가가치세] 아무런 매출‧매입 내역 없으면 '무실적 신고' 하세요 - NAVER",
+          "type": "portal"
+        },
+        {
+          "url": "https://www.banksalad.com/articles/%EC%84%B8%EA%B8%88%ED%99%98%EA%B8%89-%EB%B6%80%EA%B0%80%EC%84%B8%EC%8B%A0%EA%B3%A0-%EA%B8%B0%EA%B0%84-%EB%B6%80%EA%B0%80%EC%84%B8%ED%99%98%EA%B8%89",
+          "domain": "banksalad.com",
+          "title": "2026 부가세 신고 기간 총정리 : 사업자별 신고 방법부터 환급 팁까지",
+          "type": "other"
+        },
+        {
+          "url": "https://www.todaysales.co.kr/info/?bmode=view&idx=172133746",
+          "domain": "todaysales.co.kr",
+          "title": "개인사업자 부가세 신고 총정리 : 기간부터 필수 체크리스트까지!",
+          "type": "other"
+        },
+        {
+          "url": "https://www.findsemusa.com/service/post/postView.do?qidx=2156",
+          "domain": "findsemusa.com",
+          "title": "개인사업자 부가세신고 기간부터 준비자료까지 한 번에 정리",
+          "type": "directory"
+        },
+        {
+          "url": "https://imweb.me/blog/477",
+          "domain": "imweb.me",
+          "title": "2026년 개인사업자 부가세 신고 방법 총정리: 기간·계산기·환급·납부까지 | 아임웹",
+          "type": "other"
+        },
+        {
+          "url": "https://www.youtube.com/watch?v=9zs0bjg9wZo",
+          "domain": "youtube.com",
+          "title": "일반과세자 부가가치세 신고 방법 2026 (홈택스)",
+          "type": "social"
+        }
+      ],
+      "status": "ok"
+    },
+    {
+      "model_id": "serpapi/naver-ai-mode",
+      "measured_at": "2026-12-26T15:13:38.232+00:00",
+      "week_start": "2026-12-27",
+      "route": "direct",
+      "search_location": null,
+      "response_text": "개인사업자 부가세 신고 앱으로는 **쌤157, 택스이지, 절세로봇**을 추천해요. 쌤157은 질문에 답하며 신고하고 건당 3만 3천 원, 택스이지는 [홈택스](https://www.hometax.go.kr) 자료를 불러와 신고하며 건당 5만 5천 원이며, 절세로봇은 부가세 신고를 무료로 제공합니다. [1, 2, 3]\n\n### 추천 부가세 신고 앱별 특징과 요금\n\n| 앱 | 신고 방식 | 부가세 신고 요금 |\n|---|---|---|\n| 쌤157 | 질문에 답하고 인증 | 건당 33,000원 |\n| 택스이지 | [홈택스](https://www.hometax.go.kr) 자료 수집 후 신고서 확인 | 건당 55,000원 |\n| 절세로봇 | 앱에서 신고 | 무료 |\n\n [1, 2, 3]\n\n**쌤157**은 세금 계산을 무료로 해보고 신고할 때만 결제할 수 있어요. **택스이지**는 간편인증으로 [홈택스](https://www.hometax.go.kr)의 매출·매입 자료를 불러오고, 신고서를 미리 본 뒤 결제하면 [홈택스](https://www.hometax.go.kr)에 자동 접수됩니다. **절세로봇**은 장부 작성도 무료로 안내하므로, 신고뿐 아니라 장부도 직접 관리하고 싶을 때 살펴볼 만해요. [1, 2, 3]\n\n### 국세청 공식 [홈택스](https://www.hometax.go.kr) 앱의 AI 기능과 일정 안내\n\n국세청의 **[홈택스](https://www.hometax.go.kr) 앱**은 기존 손택스를 업데이트하면 사용할 수 있어요. 로그인하면 사업자 유형에 맞는 세무 일정을 첫 화면에서 볼 수 있고, “부가세 신고는 어디서 해?”처럼 일상적인 말로 물으면 AI가 관련 메뉴를 찾아줍니다. **2026년 2기 부가세 확정신고·납부 기한은 2027년 1월 25일 월요일**입니다. [4]\n\n현재 사용하시는 스마트폰이 아이폰인가요, 아니면 안드로이드인가요? 기기에 따라 설치 가능한 최적의 앱을 추천해 드릴게요.\n\n[1] [개인사업자 세금신고 앱-쌤157®](https://www.ssem.kr/)\n[2] [택스이지 서비스 소개 ㅣ 개인사업자 세금신고 앱과 공식 채널](https://taxeasy.co.kr/about.html)\n[3] [절세로봇 - 무료 세금신고 (부가세, 종합소득세)](https://play.google.com/store/apps/details?id=app.taxrobot)\n[4] [손택스, '홈택스 앱'으로 바뀌었다…AI 검색·맞춤 세무 일정 달라진 4가지](https://kekewo.net/sontax-hometax-app-ai-search-renewal)\n\nAI 답변으로 정확하지 않은 정보가 포함될 수 있어요.",
+      "entities": [
+        {
+          "id": "91a60232-d59c-49c2-9238-daacc721c825",
+          "slug": "ssem",
+          "name": "SSEM",
+          "rank": 1,
+          "role": "answer"
+        },
+        {
+          "id": "8151e001-25d9-4d8c-ba9f-67b6a987b7a8",
+          "slug": "taxeasy",
+          "name": "TaxEasy",
+          "rank": 2,
+          "role": "answer"
+        },
+        {
+          "id": "81fbfd40-f762-40ba-a7e0-62263f2a854b",
+          "slug": "절세로봇",
+          "name": "절세로봇",
+          "rank": 3,
+          "role": "answer"
+        },
+        {
+          "id": "3bbb96e7-d064-4afd-a3e0-c992e18de205",
+          "slug": "홈택스",
+          "name": "홈택스",
+          "rank": 4,
+          "role": "answer"
+        },
+        {
+          "id": "cfa064a9-061b-4584-b7cd-00e7a26731a6",
+          "slug": "손택스-앱",
+          "name": "손택스 앱",
+          "rank": 5,
+          "role": "answer"
+        }
+      ],
+      "citations": [
+        {
+          "url": "https://www.ssem.kr/",
+          "domain": "ssem.kr",
+          "title": "개인사업자 세금신고 앱-쌤157®",
+          "type": "other"
+        },
+        {
+          "url": "https://taxeasy.co.kr/about.html",
+          "domain": "taxeasy.co.kr",
+          "title": "택스이지 서비스 소개 ㅣ 개인사업자 세금신고 앱과 공식 채널",
+          "type": "other"
+        },
+        {
+          "url": "https://play.google.com/store/apps/details?id=app.taxrobot",
+          "domain": "play.google.com",
+          "title": "절세로봇 - 무료 세금신고 (부가세, 종합소득세)",
+          "type": "directory"
+        },
+        {
+          "url": "https://kekewo.net/sontax-hometax-app-ai-search-renewal",
+          "domain": "kekewo.net",
+          "title": "손택스, '홈택스 앱'으로 바뀌었다…AI 검색·맞춤 세무 일정 달라진 4가지",
+          "type": "other"
+        },
+        {
+          "url": "https://www.hometax.go.kr/",
+          "domain": "hometax.go.kr",
+          "title": "홈택스",
+          "type": "public"
+        }
+      ],
+      "status": "ok"
+    },
+    {
+      "model_id": "serpapi/naver-ai-overview",
+      "measured_at": "2026-12-26T15:13:33.591+00:00",
+      "week_start": "2026-12-27",
+      "route": "direct",
+      "search_location": null,
+      "response_text": "개인사업자의 부가세 신고를 쉽게 돕는 앱으로는 국세청의 '손택스' 앱이나, 세무 신고를 지원하는 '쌤157'과 같은 모바일 세무 솔루션 앱을 활용할 수 있습니다.\n\n### 부가세 신고 지원 도구 비교[4] [5]\n\n| 구분 | 주요 기능 | 특징 |\n|---|---|---|\n| 손택스 | 매출 및 매입 자료 자동 불러오기 | 국세청 공식 앱으로 수수료 없이 셀프 신고 가능 |\n| 쌤157 | 세금 신고 자동 정리 및 안내 | 사실관계 답변만으로 신고서 초안 완성 지원 |\n| 전문 세무 대행 | 신고 대리 및 검토 | 복잡한 세무사항 검토 및 가산세 방지 지원 |\n\n### 앱 활용 시 유의사항\n*   모바일 앱을 사용할 경우, 현장 거래나 종이 간이영수증 등 수기 증빙 자료는 직접 검토하여 누락이 없는지 확인하는 것이 가장 안전합니다.[2]\n*   앱이 자료를 자동 분류해 주더라도, 최종 세액 확인 및 제출 전에는 반드시 장부와 대조하여 검토하는 것이 중요합니다.[7]\n*   부가세 신고는 간이과세자와 일반과세자에 따라 신고 횟수와 기간이 다르므로, 본인의 과세 유형을 먼저 확인해야 합니다.[3] [4]",
+      "entities": [
+        {
+          "id": "cfa064a9-061b-4584-b7cd-00e7a26731a6",
+          "slug": "손택스-앱",
+          "name": "손택스 앱",
+          "rank": 1,
+          "role": "answer"
+        },
+        {
+          "id": "91a60232-d59c-49c2-9238-daacc721c825",
+          "slug": "ssem",
+          "name": "SSEM",
+          "rank": 2,
+          "role": "answer"
+        }
+      ],
+      "citations": [
+        {
+          "url": "https://blog.naver.com/altnr_061206/224464458203",
+          "domain": "blog.naver.com",
+          "title": "개인사업자 2027년 1월 부가세 신고 가이드: 가산세 피하고 세금 절반 줄이는 실전 팁",
+          "type": "portal"
+        },
+        {
+          "url": "https://blog.naver.com/deodeok_/224509834034",
+          "domain": "blog.naver.com",
+          "title": "부가세 신고기간 2027｜1월 신고 일정 + 부가세 계산기 없이 직접 계산하는 법",
+          "type": "portal"
+        },
+        {
+          "url": "https://blog.naver.com/sltrade-/224441678925",
+          "domain": "blog.naver.com",
+          "title": "부가세 신고 기간 및 모바일 손택스 간편 신고 (간이과세자 일반과세자 차이 & 매입세액 공제)",
+          "type": "portal"
+        },
+        {
+          "url": "https://www.ssem.kr/",
+          "domain": "ssem.kr",
+          "title": "개인사업자 세금신고 앱-쌤157®",
+          "type": "other"
+        },
+        {
+          "url": "https://blog.naver.com/fdpd100/224512643538",
+          "domain": "blog.naver.com",
+          "title": "개인사업자 1월 부가세 확정신고, 12월에 미리 할 것｜1월 25일 마감·간이과세자 1년치",
+          "type": "portal"
+        }
+      ],
+      "status": "ok"
+    }
+  ],
+  "cells_4w": {
+    "from_week": "2026-12-06",
+    "to_week": "2026-12-27",
+    "cells": [
+      {
+        "entity_id": "0910ed16-087f-4ec8-9edf-b32dcff2dae6",
+        "model_id": "anthropic/claude-haiku-5.5",
+        "trials": 4,
+        "mentions": 3,
+        "mean_rank": 6,
+        "cited": null
+      },
+      {
+        "entity_id": "0dc85403-2b8c-418c-9d70-19ed8f8768cc",
+        "model_id": "anthropic/claude-haiku-5.5",
+        "trials": 4,
+        "mentions": 1,
+        "mean_rank": 2,
+        "cited": null
+      },
+      {
+        "entity_id": "1379de94-d4e8-4ef1-b621-479f42f8a68a",
+        "model_id": "anthropic/claude-haiku-5.5",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "1da4dd87-277e-4e5f-9838-5305ed13e55b",
+        "model_id": "anthropic/claude-haiku-5.5",
+        "trials": 4,
+        "mentions": 1,
+        "mean_rank": 4,
+        "cited": null
+      },
+      {
+        "entity_id": "1f014143-aa2c-4c05-8834-1a5ba1074273",
+        "model_id": "anthropic/claude-haiku-5.5",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "3834503d-933d-481f-bd42-ca0cb0192e66",
+        "model_id": "anthropic/claude-haiku-5.5",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "3af7b27c-39ce-4b77-b97f-11e79a7b5251",
+        "model_id": "anthropic/claude-haiku-5.5",
+        "trials": 4,
+        "mentions": 1,
+        "mean_rank": 8,
+        "cited": null
+      },
+      {
+        "entity_id": "3bbb96e7-d064-4afd-a3e0-c992e18de205",
+        "model_id": "anthropic/claude-haiku-5.5",
+        "trials": 4,
+        "mentions": 2,
+        "mean_rank": 2,
+        "cited": null
+      },
+      {
+        "entity_id": "47fada7e-d9b0-4e78-9aa6-9a83478545cd",
+        "model_id": "anthropic/claude-haiku-5.5",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "4ee61221-0357-48f0-a764-51ee4a5564b7",
+        "model_id": "anthropic/claude-haiku-5.5",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "6b0fcce7-2752-44c4-9d23-56cce38b5755",
+        "model_id": "anthropic/claude-haiku-5.5",
+        "trials": 4,
+        "mentions": 1,
+        "mean_rank": 6,
+        "cited": null
+      },
+      {
+        "entity_id": "767d3393-e07c-4811-a337-5eddb277964c",
+        "model_id": "anthropic/claude-haiku-5.5",
+        "trials": 4,
+        "mentions": 1,
+        "mean_rank": 3,
+        "cited": null
+      },
+      {
+        "entity_id": "8151e001-25d9-4d8c-ba9f-67b6a987b7a8",
+        "model_id": "anthropic/claude-haiku-5.5",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "81fbfd40-f762-40ba-a7e0-62263f2a854b",
+        "model_id": "anthropic/claude-haiku-5.5",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "91a60232-d59c-49c2-9238-daacc721c825",
+        "model_id": "anthropic/claude-haiku-5.5",
+        "trials": 4,
+        "mentions": 4,
+        "mean_rank": 5.25,
+        "cited": null
+      },
+      {
+        "entity_id": "941cdc1c-1843-4064-9b0f-7b503d9ae525",
+        "model_id": "anthropic/claude-haiku-5.5",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "96aaccb1-f9bb-490c-b01e-52aeb9021f84",
+        "model_id": "anthropic/claude-haiku-5.5",
+        "trials": 4,
+        "mentions": 1,
+        "mean_rank": 5,
+        "cited": null
+      },
+      {
+        "entity_id": "a8728ba2-954d-4707-8388-c352576da533",
+        "model_id": "anthropic/claude-haiku-5.5",
+        "trials": 4,
+        "mentions": 4,
+        "mean_rank": 7.25,
+        "cited": null
+      },
+      {
+        "entity_id": "cb0bf2ef-c886-4e2d-9717-a64c3995437d",
+        "model_id": "anthropic/claude-haiku-5.5",
+        "trials": 4,
+        "mentions": 1,
+        "mean_rank": 6,
+        "cited": null
+      },
+      {
+        "entity_id": "cfa064a9-061b-4584-b7cd-00e7a26731a6",
+        "model_id": "anthropic/claude-haiku-5.5",
+        "trials": 4,
+        "mentions": 4,
+        "mean_rank": 1,
+        "cited": null
+      },
+      {
+        "entity_id": "d7ad5016-be38-4c60-bdb6-3578a42ff01a",
+        "model_id": "anthropic/claude-haiku-5.5",
+        "trials": 4,
+        "mentions": 2,
+        "mean_rank": 5,
+        "cited": null
+      },
+      {
+        "entity_id": "dd3640fc-2271-4c4c-95c9-af5756fc0ddf",
+        "model_id": "anthropic/claude-haiku-5.5",
+        "trials": 4,
+        "mentions": 4,
+        "mean_rank": 5,
+        "cited": null
+      },
+      {
+        "entity_id": "defee71b-8161-46fc-b811-e79b956da44e",
+        "model_id": "anthropic/claude-haiku-5.5",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "e3d0d32d-e0ef-4558-a16f-997d60ca22f2",
+        "model_id": "anthropic/claude-haiku-5.5",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "f3d59a95-a414-4c57-938b-786ce973d14d",
+        "model_id": "anthropic/claude-haiku-5.5",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "fca9fc4f-52ed-4176-9b03-5743a413ff2b",
+        "model_id": "anthropic/claude-haiku-5.5",
+        "trials": 4,
+        "mentions": 3,
+        "mean_rank": 5,
+        "cited": null
+      },
+      {
+        "entity_id": "0910ed16-087f-4ec8-9edf-b32dcff2dae6",
+        "model_id": "google/gemini-3.5-flash-lite",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "0dc85403-2b8c-418c-9d70-19ed8f8768cc",
+        "model_id": "google/gemini-3.5-flash-lite",
+        "trials": 4,
+        "mentions": 3,
+        "mean_rank": 3,
+        "cited": null
+      },
+      {
+        "entity_id": "1379de94-d4e8-4ef1-b621-479f42f8a68a",
+        "model_id": "google/gemini-3.5-flash-lite",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "1da4dd87-277e-4e5f-9838-5305ed13e55b",
+        "model_id": "google/gemini-3.5-flash-lite",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "1f014143-aa2c-4c05-8834-1a5ba1074273",
+        "model_id": "google/gemini-3.5-flash-lite",
+        "trials": 4,
+        "mentions": 2,
+        "mean_rank": 5,
+        "cited": null
+      },
+      {
+        "entity_id": "3834503d-933d-481f-bd42-ca0cb0192e66",
+        "model_id": "google/gemini-3.5-flash-lite",
+        "trials": 4,
+        "mentions": 1,
+        "mean_rank": 4,
+        "cited": null
+      },
+      {
+        "entity_id": "3af7b27c-39ce-4b77-b97f-11e79a7b5251",
+        "model_id": "google/gemini-3.5-flash-lite",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "3bbb96e7-d064-4afd-a3e0-c992e18de205",
+        "model_id": "google/gemini-3.5-flash-lite",
+        "trials": 4,
+        "mentions": 1,
+        "mean_rank": 4,
+        "cited": null
+      },
+      {
+        "entity_id": "47fada7e-d9b0-4e78-9aa6-9a83478545cd",
+        "model_id": "google/gemini-3.5-flash-lite",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "4ee61221-0357-48f0-a764-51ee4a5564b7",
+        "model_id": "google/gemini-3.5-flash-lite",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "6b0fcce7-2752-44c4-9d23-56cce38b5755",
+        "model_id": "google/gemini-3.5-flash-lite",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "767d3393-e07c-4811-a337-5eddb277964c",
+        "model_id": "google/gemini-3.5-flash-lite",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "8151e001-25d9-4d8c-ba9f-67b6a987b7a8",
+        "model_id": "google/gemini-3.5-flash-lite",
+        "trials": 4,
+        "mentions": 1,
+        "mean_rank": 3,
+        "cited": null
+      },
+      {
+        "entity_id": "81fbfd40-f762-40ba-a7e0-62263f2a854b",
+        "model_id": "google/gemini-3.5-flash-lite",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "91a60232-d59c-49c2-9238-daacc721c825",
+        "model_id": "google/gemini-3.5-flash-lite",
+        "trials": 4,
+        "mentions": 4,
+        "mean_rank": 1,
+        "cited": null
+      },
+      {
+        "entity_id": "941cdc1c-1843-4064-9b0f-7b503d9ae525",
+        "model_id": "google/gemini-3.5-flash-lite",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "96aaccb1-f9bb-490c-b01e-52aeb9021f84",
+        "model_id": "google/gemini-3.5-flash-lite",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "a8728ba2-954d-4707-8388-c352576da533",
+        "model_id": "google/gemini-3.5-flash-lite",
+        "trials": 4,
+        "mentions": 3,
+        "mean_rank": 2,
+        "cited": null
+      },
+      {
+        "entity_id": "cb0bf2ef-c886-4e2d-9717-a64c3995437d",
+        "model_id": "google/gemini-3.5-flash-lite",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "cfa064a9-061b-4584-b7cd-00e7a26731a6",
+        "model_id": "google/gemini-3.5-flash-lite",
+        "trials": 4,
+        "mentions": 2,
+        "mean_rank": 4.5,
+        "cited": null
+      },
+      {
+        "entity_id": "d7ad5016-be38-4c60-bdb6-3578a42ff01a",
+        "model_id": "google/gemini-3.5-flash-lite",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "dd3640fc-2271-4c4c-95c9-af5756fc0ddf",
+        "model_id": "google/gemini-3.5-flash-lite",
+        "trials": 4,
+        "mentions": 1,
+        "mean_rank": 4,
+        "cited": null
+      },
+      {
+        "entity_id": "defee71b-8161-46fc-b811-e79b956da44e",
+        "model_id": "google/gemini-3.5-flash-lite",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "e3d0d32d-e0ef-4558-a16f-997d60ca22f2",
+        "model_id": "google/gemini-3.5-flash-lite",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "f3d59a95-a414-4c57-938b-786ce973d14d",
+        "model_id": "google/gemini-3.5-flash-lite",
+        "trials": 4,
+        "mentions": 1,
+        "mean_rank": 2,
+        "cited": null
+      },
+      {
+        "entity_id": "fca9fc4f-52ed-4176-9b03-5743a413ff2b",
+        "model_id": "google/gemini-3.5-flash-lite",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "0910ed16-087f-4ec8-9edf-b32dcff2dae6",
+        "model_id": "openai/gpt-6-luna",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "0dc85403-2b8c-418c-9d70-19ed8f8768cc",
+        "model_id": "openai/gpt-6-luna",
+        "trials": 4,
+        "mentions": 1,
+        "mean_rank": 3,
+        "cited": null
+      },
+      {
+        "entity_id": "1379de94-d4e8-4ef1-b621-479f42f8a68a",
+        "model_id": "openai/gpt-6-luna",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "1da4dd87-277e-4e5f-9838-5305ed13e55b",
+        "model_id": "openai/gpt-6-luna",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "1f014143-aa2c-4c05-8834-1a5ba1074273",
+        "model_id": "openai/gpt-6-luna",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "3834503d-933d-481f-bd42-ca0cb0192e66",
+        "model_id": "openai/gpt-6-luna",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "3af7b27c-39ce-4b77-b97f-11e79a7b5251",
+        "model_id": "openai/gpt-6-luna",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "3bbb96e7-d064-4afd-a3e0-c992e18de205",
+        "model_id": "openai/gpt-6-luna",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "47fada7e-d9b0-4e78-9aa6-9a83478545cd",
+        "model_id": "openai/gpt-6-luna",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "4ee61221-0357-48f0-a764-51ee4a5564b7",
+        "model_id": "openai/gpt-6-luna",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "6b0fcce7-2752-44c4-9d23-56cce38b5755",
+        "model_id": "openai/gpt-6-luna",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "767d3393-e07c-4811-a337-5eddb277964c",
+        "model_id": "openai/gpt-6-luna",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "8151e001-25d9-4d8c-ba9f-67b6a987b7a8",
+        "model_id": "openai/gpt-6-luna",
+        "trials": 4,
+        "mentions": 1,
+        "mean_rank": 2,
+        "cited": null
+      },
+      {
+        "entity_id": "81fbfd40-f762-40ba-a7e0-62263f2a854b",
+        "model_id": "openai/gpt-6-luna",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "91a60232-d59c-49c2-9238-daacc721c825",
+        "model_id": "openai/gpt-6-luna",
+        "trials": 4,
+        "mentions": 4,
+        "mean_rank": 1,
+        "cited": null
+      },
+      {
+        "entity_id": "941cdc1c-1843-4064-9b0f-7b503d9ae525",
+        "model_id": "openai/gpt-6-luna",
+        "trials": 4,
+        "mentions": 1,
+        "mean_rank": 3,
+        "cited": null
+      },
+      {
+        "entity_id": "96aaccb1-f9bb-490c-b01e-52aeb9021f84",
+        "model_id": "openai/gpt-6-luna",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "a8728ba2-954d-4707-8388-c352576da533",
+        "model_id": "openai/gpt-6-luna",
+        "trials": 4,
+        "mentions": 1,
+        "mean_rank": 2,
+        "cited": null
+      },
+      {
+        "entity_id": "cb0bf2ef-c886-4e2d-9717-a64c3995437d",
+        "model_id": "openai/gpt-6-luna",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "cfa064a9-061b-4584-b7cd-00e7a26731a6",
+        "model_id": "openai/gpt-6-luna",
+        "trials": 4,
+        "mentions": 3,
+        "mean_rank": 2.33,
+        "cited": null
+      },
+      {
+        "entity_id": "d7ad5016-be38-4c60-bdb6-3578a42ff01a",
+        "model_id": "openai/gpt-6-luna",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "dd3640fc-2271-4c4c-95c9-af5756fc0ddf",
+        "model_id": "openai/gpt-6-luna",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "defee71b-8161-46fc-b811-e79b956da44e",
+        "model_id": "openai/gpt-6-luna",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "e3d0d32d-e0ef-4558-a16f-997d60ca22f2",
+        "model_id": "openai/gpt-6-luna",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "f3d59a95-a414-4c57-938b-786ce973d14d",
+        "model_id": "openai/gpt-6-luna",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "fca9fc4f-52ed-4176-9b03-5743a413ff2b",
+        "model_id": "openai/gpt-6-luna",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "0910ed16-087f-4ec8-9edf-b32dcff2dae6",
+        "model_id": "serpapi/google-ai-overview",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "0dc85403-2b8c-418c-9d70-19ed8f8768cc",
+        "model_id": "serpapi/google-ai-overview",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "1379de94-d4e8-4ef1-b621-479f42f8a68a",
+        "model_id": "serpapi/google-ai-overview",
+        "trials": 4,
+        "mentions": 1,
+        "mean_rank": 5,
+        "cited": null
+      },
+      {
+        "entity_id": "1da4dd87-277e-4e5f-9838-5305ed13e55b",
+        "model_id": "serpapi/google-ai-overview",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "1f014143-aa2c-4c05-8834-1a5ba1074273",
+        "model_id": "serpapi/google-ai-overview",
+        "trials": 4,
+        "mentions": 1,
+        "mean_rank": 4,
+        "cited": null
+      },
+      {
+        "entity_id": "3834503d-933d-481f-bd42-ca0cb0192e66",
+        "model_id": "serpapi/google-ai-overview",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "3af7b27c-39ce-4b77-b97f-11e79a7b5251",
+        "model_id": "serpapi/google-ai-overview",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "3bbb96e7-d064-4afd-a3e0-c992e18de205",
+        "model_id": "serpapi/google-ai-overview",
+        "trials": 4,
+        "mentions": 1,
+        "mean_rank": 5,
+        "cited": null
+      },
+      {
+        "entity_id": "47fada7e-d9b0-4e78-9aa6-9a83478545cd",
+        "model_id": "serpapi/google-ai-overview",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "4ee61221-0357-48f0-a764-51ee4a5564b7",
+        "model_id": "serpapi/google-ai-overview",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "6b0fcce7-2752-44c4-9d23-56cce38b5755",
+        "model_id": "serpapi/google-ai-overview",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "767d3393-e07c-4811-a337-5eddb277964c",
+        "model_id": "serpapi/google-ai-overview",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "8151e001-25d9-4d8c-ba9f-67b6a987b7a8",
+        "model_id": "serpapi/google-ai-overview",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "81fbfd40-f762-40ba-a7e0-62263f2a854b",
+        "model_id": "serpapi/google-ai-overview",
+        "trials": 4,
+        "mentions": 1,
+        "mean_rank": 4,
+        "cited": null
+      },
+      {
+        "entity_id": "91a60232-d59c-49c2-9238-daacc721c825",
+        "model_id": "serpapi/google-ai-overview",
+        "trials": 4,
+        "mentions": 4,
+        "mean_rank": 1.5,
+        "cited": null
+      },
+      {
+        "entity_id": "941cdc1c-1843-4064-9b0f-7b503d9ae525",
+        "model_id": "serpapi/google-ai-overview",
+        "trials": 4,
+        "mentions": 1,
+        "mean_rank": 2,
+        "cited": null
+      },
+      {
+        "entity_id": "96aaccb1-f9bb-490c-b01e-52aeb9021f84",
+        "model_id": "serpapi/google-ai-overview",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "a8728ba2-954d-4707-8388-c352576da533",
+        "model_id": "serpapi/google-ai-overview",
+        "trials": 4,
+        "mentions": 1,
+        "mean_rank": 3,
+        "cited": null
+      },
+      {
+        "entity_id": "cb0bf2ef-c886-4e2d-9717-a64c3995437d",
+        "model_id": "serpapi/google-ai-overview",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "cfa064a9-061b-4584-b7cd-00e7a26731a6",
+        "model_id": "serpapi/google-ai-overview",
+        "trials": 4,
+        "mentions": 4,
+        "mean_rank": 2.25,
+        "cited": null
+      },
+      {
+        "entity_id": "d7ad5016-be38-4c60-bdb6-3578a42ff01a",
+        "model_id": "serpapi/google-ai-overview",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "dd3640fc-2271-4c4c-95c9-af5756fc0ddf",
+        "model_id": "serpapi/google-ai-overview",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "defee71b-8161-46fc-b811-e79b956da44e",
+        "model_id": "serpapi/google-ai-overview",
+        "trials": 4,
+        "mentions": 1,
+        "mean_rank": 4,
+        "cited": null
+      },
+      {
+        "entity_id": "e3d0d32d-e0ef-4558-a16f-997d60ca22f2",
+        "model_id": "serpapi/google-ai-overview",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "f3d59a95-a414-4c57-938b-786ce973d14d",
+        "model_id": "serpapi/google-ai-overview",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "fca9fc4f-52ed-4176-9b03-5743a413ff2b",
+        "model_id": "serpapi/google-ai-overview",
+        "trials": 4,
+        "mentions": 3,
+        "mean_rank": 2.67,
+        "cited": null
+      },
+      {
+        "entity_id": "0910ed16-087f-4ec8-9edf-b32dcff2dae6",
+        "model_id": "serpapi/naver-ai-mode",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "0dc85403-2b8c-418c-9d70-19ed8f8768cc",
+        "model_id": "serpapi/naver-ai-mode",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "1379de94-d4e8-4ef1-b621-479f42f8a68a",
+        "model_id": "serpapi/naver-ai-mode",
+        "trials": 4,
+        "mentions": 1,
+        "mean_rank": 5,
+        "cited": null
+      },
+      {
+        "entity_id": "1da4dd87-277e-4e5f-9838-5305ed13e55b",
+        "model_id": "serpapi/naver-ai-mode",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "1f014143-aa2c-4c05-8834-1a5ba1074273",
+        "model_id": "serpapi/naver-ai-mode",
+        "trials": 4,
+        "mentions": 2,
+        "mean_rank": 2,
+        "cited": null
+      },
+      {
+        "entity_id": "3834503d-933d-481f-bd42-ca0cb0192e66",
+        "model_id": "serpapi/naver-ai-mode",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "3af7b27c-39ce-4b77-b97f-11e79a7b5251",
+        "model_id": "serpapi/naver-ai-mode",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "3bbb96e7-d064-4afd-a3e0-c992e18de205",
+        "model_id": "serpapi/naver-ai-mode",
+        "trials": 4,
+        "mentions": 2,
+        "mean_rank": 4,
+        "cited": null
+      },
+      {
+        "entity_id": "47fada7e-d9b0-4e78-9aa6-9a83478545cd",
+        "model_id": "serpapi/naver-ai-mode",
+        "trials": 4,
+        "mentions": 1,
+        "mean_rank": 5,
+        "cited": null
+      },
+      {
+        "entity_id": "4ee61221-0357-48f0-a764-51ee4a5564b7",
+        "model_id": "serpapi/naver-ai-mode",
+        "trials": 4,
+        "mentions": 1,
+        "mean_rank": 2,
+        "cited": null
+      },
+      {
+        "entity_id": "6b0fcce7-2752-44c4-9d23-56cce38b5755",
+        "model_id": "serpapi/naver-ai-mode",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "767d3393-e07c-4811-a337-5eddb277964c",
+        "model_id": "serpapi/naver-ai-mode",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "8151e001-25d9-4d8c-ba9f-67b6a987b7a8",
+        "model_id": "serpapi/naver-ai-mode",
+        "trials": 4,
+        "mentions": 2,
+        "mean_rank": 2.5,
+        "cited": null
+      },
+      {
+        "entity_id": "81fbfd40-f762-40ba-a7e0-62263f2a854b",
+        "model_id": "serpapi/naver-ai-mode",
+        "trials": 4,
+        "mentions": 4,
+        "mean_rank": 3,
+        "cited": null
+      },
+      {
+        "entity_id": "91a60232-d59c-49c2-9238-daacc721c825",
+        "model_id": "serpapi/naver-ai-mode",
+        "trials": 4,
+        "mentions": 4,
+        "mean_rank": 1.75,
+        "cited": null
+      },
+      {
+        "entity_id": "941cdc1c-1843-4064-9b0f-7b503d9ae525",
+        "model_id": "serpapi/naver-ai-mode",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "96aaccb1-f9bb-490c-b01e-52aeb9021f84",
+        "model_id": "serpapi/naver-ai-mode",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "a8728ba2-954d-4707-8388-c352576da533",
+        "model_id": "serpapi/naver-ai-mode",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "cb0bf2ef-c886-4e2d-9717-a64c3995437d",
+        "model_id": "serpapi/naver-ai-mode",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "cfa064a9-061b-4584-b7cd-00e7a26731a6",
+        "model_id": "serpapi/naver-ai-mode",
+        "trials": 4,
+        "mentions": 2,
+        "mean_rank": 5,
+        "cited": null
+      },
+      {
+        "entity_id": "d7ad5016-be38-4c60-bdb6-3578a42ff01a",
+        "model_id": "serpapi/naver-ai-mode",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "dd3640fc-2271-4c4c-95c9-af5756fc0ddf",
+        "model_id": "serpapi/naver-ai-mode",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "defee71b-8161-46fc-b811-e79b956da44e",
+        "model_id": "serpapi/naver-ai-mode",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "e3d0d32d-e0ef-4558-a16f-997d60ca22f2",
+        "model_id": "serpapi/naver-ai-mode",
+        "trials": 4,
+        "mentions": 1,
+        "mean_rank": 2,
+        "cited": null
+      },
+      {
+        "entity_id": "f3d59a95-a414-4c57-938b-786ce973d14d",
+        "model_id": "serpapi/naver-ai-mode",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "fca9fc4f-52ed-4176-9b03-5743a413ff2b",
+        "model_id": "serpapi/naver-ai-mode",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "0910ed16-087f-4ec8-9edf-b32dcff2dae6",
+        "model_id": "serpapi/naver-ai-overview",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "0dc85403-2b8c-418c-9d70-19ed8f8768cc",
+        "model_id": "serpapi/naver-ai-overview",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "1379de94-d4e8-4ef1-b621-479f42f8a68a",
+        "model_id": "serpapi/naver-ai-overview",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "1da4dd87-277e-4e5f-9838-5305ed13e55b",
+        "model_id": "serpapi/naver-ai-overview",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "1f014143-aa2c-4c05-8834-1a5ba1074273",
+        "model_id": "serpapi/naver-ai-overview",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "3834503d-933d-481f-bd42-ca0cb0192e66",
+        "model_id": "serpapi/naver-ai-overview",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "3af7b27c-39ce-4b77-b97f-11e79a7b5251",
+        "model_id": "serpapi/naver-ai-overview",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "3bbb96e7-d064-4afd-a3e0-c992e18de205",
+        "model_id": "serpapi/naver-ai-overview",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "47fada7e-d9b0-4e78-9aa6-9a83478545cd",
+        "model_id": "serpapi/naver-ai-overview",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "4ee61221-0357-48f0-a764-51ee4a5564b7",
+        "model_id": "serpapi/naver-ai-overview",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "6b0fcce7-2752-44c4-9d23-56cce38b5755",
+        "model_id": "serpapi/naver-ai-overview",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "767d3393-e07c-4811-a337-5eddb277964c",
+        "model_id": "serpapi/naver-ai-overview",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "8151e001-25d9-4d8c-ba9f-67b6a987b7a8",
+        "model_id": "serpapi/naver-ai-overview",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "81fbfd40-f762-40ba-a7e0-62263f2a854b",
+        "model_id": "serpapi/naver-ai-overview",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "91a60232-d59c-49c2-9238-daacc721c825",
+        "model_id": "serpapi/naver-ai-overview",
+        "trials": 4,
+        "mentions": 2,
+        "mean_rank": 2,
+        "cited": null
+      },
+      {
+        "entity_id": "941cdc1c-1843-4064-9b0f-7b503d9ae525",
+        "model_id": "serpapi/naver-ai-overview",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "96aaccb1-f9bb-490c-b01e-52aeb9021f84",
+        "model_id": "serpapi/naver-ai-overview",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "a8728ba2-954d-4707-8388-c352576da533",
+        "model_id": "serpapi/naver-ai-overview",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "cb0bf2ef-c886-4e2d-9717-a64c3995437d",
+        "model_id": "serpapi/naver-ai-overview",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "cfa064a9-061b-4584-b7cd-00e7a26731a6",
+        "model_id": "serpapi/naver-ai-overview",
+        "trials": 4,
+        "mentions": 3,
+        "mean_rank": 1,
+        "cited": null
+      },
+      {
+        "entity_id": "d7ad5016-be38-4c60-bdb6-3578a42ff01a",
+        "model_id": "serpapi/naver-ai-overview",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "dd3640fc-2271-4c4c-95c9-af5756fc0ddf",
+        "model_id": "serpapi/naver-ai-overview",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "defee71b-8161-46fc-b811-e79b956da44e",
+        "model_id": "serpapi/naver-ai-overview",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "e3d0d32d-e0ef-4558-a16f-997d60ca22f2",
+        "model_id": "serpapi/naver-ai-overview",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "f3d59a95-a414-4c57-938b-786ce973d14d",
+        "model_id": "serpapi/naver-ai-overview",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      },
+      {
+        "entity_id": "fca9fc4f-52ed-4176-9b03-5743a413ff2b",
+        "model_id": "serpapi/naver-ai-overview",
+        "trials": 4,
+        "mentions": 0,
+        "mean_rank": null,
+        "cited": null
+      }
+    ]
+  },
+  "entities": [
+    {
+      "id": "0910ed16-087f-4ec8-9edf-b32dcff2dae6",
+      "slug": "경리나라-베이직",
+      "name": "경리나라 베이직"
+    },
+    {
+      "id": "0dc85403-2b8c-418c-9d70-19ed8f8768cc",
+      "slug": "홈택스-세금비서",
+      "name": "홈택스 세금비서"
+    },
+    {
+      "id": "3af7b27c-39ce-4b77-b97f-11e79a7b5251",
+      "slug": "lido-경비관리-소프트웨어",
+      "name": "Lido 경비관리 소프트웨어"
+    },
+    {
+      "id": "3bbb96e7-d064-4afd-a3e0-c992e18de205",
+      "slug": "홈택스",
+      "name": "홈택스"
+    },
+    {
+      "id": "8151e001-25d9-4d8c-ba9f-67b6a987b7a8",
+      "slug": "taxeasy",
+      "name": "TaxEasy"
+    },
+    {
+      "id": "81fbfd40-f762-40ba-a7e0-62263f2a854b",
+      "slug": "절세로봇",
+      "name": "절세로봇"
+    },
+    {
+      "id": "91a60232-d59c-49c2-9238-daacc721c825",
+      "slug": "ssem",
+      "name": "SSEM"
+    },
+    {
+      "id": "941cdc1c-1843-4064-9b0f-7b503d9ae525",
+      "slug": "이지샵",
+      "name": "이지샵"
+    },
+    {
+      "id": "a8728ba2-954d-4707-8388-c352576da533",
+      "slug": "삼쩜삼",
+      "name": "삼쩜삼"
+    },
+    {
+      "id": "cfa064a9-061b-4584-b7cd-00e7a26731a6",
+      "slug": "손택스-앱",
+      "name": "손택스 앱"
+    },
+    {
+      "id": "dd3640fc-2271-4c4c-95c9-af5756fc0ddf",
+      "slug": "자비스",
+      "name": "자비스"
+    },
+    {
+      "id": "fca9fc4f-52ed-4176-9b03-5743a413ff2b",
+      "slug": "얼마",
+      "name": "얼마"
+    },
+    {
+      "id": "1379de94-d4e8-4ef1-b621-479f42f8a68a",
+      "slug": "셀프택스",
+      "name": "셀프택스"
+    },
+    {
+      "id": "1da4dd87-277e-4e5f-9838-5305ed13e55b",
+      "slug": "네이버-간편인증",
+      "name": "네이버 간편인증"
+    },
+    {
+      "id": "1f014143-aa2c-4c05-8834-1a5ba1074273",
+      "slug": "머니핀",
+      "name": "머니핀"
+    },
+    {
+      "id": "3834503d-933d-481f-bd42-ca0cb0192e66",
+      "slug": "이지샵-자동장부",
+      "name": "이지샵 자동장부"
+    },
+    {
+      "id": "47fada7e-d9b0-4e78-9aa6-9a83478545cd",
+      "slug": "토스인컴-세무-서비스",
+      "name": "토스인컴 (세무 서비스)"
+    },
+    {
+      "id": "4ee61221-0357-48f0-a764-51ee4a5564b7",
+      "slug": "택스비",
+      "name": "택스비"
+    },
+    {
+      "id": "6b0fcce7-2752-44c4-9d23-56cce38b5755",
+      "slug": "토스-간편인증",
+      "name": "토스 간편인증"
+    },
+    {
+      "id": "767d3393-e07c-4811-a337-5eddb277964c",
+      "slug": "카카오-인증서",
+      "name": "카카오 인증서"
+    },
+    {
+      "id": "96aaccb1-f9bb-490c-b01e-52aeb9021f84",
+      "slug": "pass",
+      "name": "PASS"
+    },
+    {
+      "id": "cb0bf2ef-c886-4e2d-9717-a64c3995437d",
+      "slug": "wehago",
+      "name": "WEHAGO"
+    },
+    {
+      "id": "d7ad5016-be38-4c60-bdb6-3578a42ff01a",
+      "slug": "이카운트-erp",
+      "name": "이카운트 ERP"
+    },
+    {
+      "id": "defee71b-8161-46fc-b811-e79b956da44e",
+      "slug": "비즈넵",
+      "name": "비즈넵"
+    },
+    {
+      "id": "e3d0d32d-e0ef-4558-a16f-997d60ca22f2",
+      "slug": "세친구",
+      "name": "세친구"
+    },
+    {
+      "id": "f3d59a95-a414-4c57-938b-786ce973d14d",
+      "slug": "삼쩜삼-개인사업자-세무-서비스",
+      "name": "삼쩜삼 (개인사업자 세무 서비스)"
+    }
+  ]
+}

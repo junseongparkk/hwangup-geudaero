@@ -1,0 +1,142 @@
+{
+  "meta": {
+    "api_version": "v2",
+    "language": "ko",
+    "scope": "national",
+    "region_id": null,
+    "methodology_version": "7.3",
+    "week_start": null,
+    "measured_at": null,
+    "generated_at": "2026-12-28T04:40:33.813Z"
+  },
+  "entities": [
+    {
+      "id": "a4d1d725-642c-4ea0-bc5b-3f6c380ed885",
+      "slug": "토스인컴",
+      "name": "토스인컴",
+      "type": "company",
+      "aliases": [
+        "토스인컴"
+      ],
+      "website": null,
+      "region_id": null,
+      "parent_entity_id": null,
+      "categories": [
+        {
+          "key": "services-professional-accounting",
+          "name_ko": "세무회계 사무소",
+          "name_en": "Accounting & Tax Services",
+          "name_ja": "税理士・会計事務所",
+          "level": 3,
+          "geo_mode": null
+        }
+      ],
+      "score_summary": {
+        "inclusion_rate_4w": 0.125,
+        "trials_4w": 8,
+        "mentions_4w": 1,
+        "questions": 1
+      },
+      "match": {
+        "kind": "exact",
+        "score": 1
+      }
+    },
+    {
+      "id": "47fada7e-d9b0-4e78-9aa6-9a83478545cd",
+      "slug": "토스인컴-세무-서비스",
+      "name": "토스인컴 (세무 서비스)",
+      "type": "tax service",
+      "aliases": [
+        "토스인컴 (세무 서비스)",
+        "토스인컴"
+      ],
+      "website": null,
+      "region_id": null,
+      "parent_entity_id": null,
+      "categories": [
+        {
+          "key": "software-finance-tax",
+          "name_ko": "세금 신고 소프트웨어",
+          "name_en": "Tax Preparation Software",
+          "name_ja": "確定申告・税務ソフト",
+          "level": 3,
+          "geo_mode": null
+        },
+        {
+          "key": "software-finance",
+          "name_ko": "재무 및 회계 소프트웨어",
+          "name_en": "Finance & Accounting Software",
+          "name_ja": "会計・財務ソフト",
+          "level": 2,
+          "geo_mode": null
+        }
+      ],
+      "score_summary": {
+        "inclusion_rate_4w": 0.0972,
+        "trials_4w": 72,
+        "mentions_4w": 7,
+        "questions": 3
+      },
+      "match": {
+        "kind": "name",
+        "score": 0.9
+      }
+    },
+    {
+      "id": "eb3ce3c5-d1b5-4fc4-b61e-20905a4f7643",
+      "slug": "토스인컴-비즈플러스",
+      "name": "토스인컴 비즈플러스",
+      "type": "financial management service",
+      "aliases": [
+        "토스인컴 비즈플러스"
+      ],
+      "website": null,
+      "region_id": null,
+      "parent_entity_id": null,
+      "categories": [
+        {
+          "key": "software-finance-accounting",
+          "name_ko": "회계 소프트웨어",
+          "name_en": "Accounting Software",
+          "name_ja": "会計ソフト",
+          "level": 3,
+          "geo_mode": null
+        }
+      ],
+      "score_summary": {
+        "inclusion_rate_4w": 0.0417,
+        "trials_4w": 24,
+        "mentions_4w": 1,
+        "questions": 1
+      },
+      "match": {
+        "kind": "name",
+        "score": 0.9
+      }
+    },
+    {
+      "id": "f114eb29-de4f-4232-9da0-763e9ea98b08",
+      "slug": "애드오션컴",
+      "name": "애드오션컴",
+      "type": "organization",
+      "aliases": [
+        "애드오션컴"
+      ],
+      "website": null,
+      "region_id": null,
+      "parent_entity_id": null,
+      "categories": [],
+      "score_summary": {
+        "inclusion_rate_4w": null,
+        "trials_4w": 0,
+        "mentions_4w": 0,
+        "questions": 0
+      },
+      "match": {
+        "kind": "sound",
+        "score": 0.64
+      }
+    }
+  ]
+}

@@ -1,0 +1,137 @@
+{
+  "week_start": "2026-12-27",
+  "fetched_at": "2026-12-28T13:40:50+09:00",
+  "requests": 32,
+  "not_modified": 0,
+  "files": [
+    {
+      "file": "runs.json",
+      "status": 200
+    },
+    {
+      "file": "categories.json",
+      "status": 200
+    },
+    {
+      "file": "category.json",
+      "status": 200
+    },
+    {
+      "file": "rankings.json",
+      "status": 200
+    },
+    {
+      "file": "questions.json",
+      "status": 200
+    },
+    {
+      "file": "history.json",
+      "status": 200
+    },
+    {
+      "file": "models.json",
+      "status": 200
+    },
+    {
+      "file": "methodology.json",
+      "status": 200
+    },
+    {
+      "file": "question-finance-tax-best-general.json",
+      "status": 200
+    },
+    {
+      "file": "question-finance-tax-best-general-2.json",
+      "status": 200
+    },
+    {
+      "file": "question-tax-software-freelancers-self-employed-ko.json",
+      "status": 200
+    },
+    {
+      "file": "question-finance-tax-best-general-3.json",
+      "status": 200
+    },
+    {
+      "file": "entities-search-sontax-app.json",
+      "status": 200
+    },
+    {
+      "file": "entity-sontax-app.json",
+      "status": 200
+    },
+    {
+      "file": "entities-search-samjjomsam.json",
+      "status": 200
+    },
+    {
+      "file": "entity-samjjomsam.json",
+      "status": 200
+    },
+    {
+      "file": "entities-search-hometax.json",
+      "status": 200
+    },
+    {
+      "file": "entity-hometax.json",
+      "status": 200
+    },
+    {
+      "file": "entities-search-toss.json",
+      "status": 200
+    },
+    {
+      "file": "entity-toss.json",
+      "status": 200
+    },
+    {
+      "file": "entities-search-witax.json",
+      "status": 200
+    },
+    {
+      "file": "entity-witax.json",
+      "status": 200
+    },
+    {
+      "file": "entities-search-gov24.json",
+      "status": 200
+    },
+    {
+      "file": "entity-gov24.json",
+      "status": 200
+    },
+    {
+      "file": "entities-search-toss-income.json",
+      "status": 200
+    },
+    {
+      "file": "entity-toss-income.json",
+      "status": 200
+    },
+    {
+      "file": "entities-search-smart-witax.json",
+      "status": 200
+    },
+    {
+      "file": "entity-smart-witax.json",
+      "status": 200
+    },
+    {
+      "file": "entities-search-deotsum.json",
+      "status": 200
+    },
+    {
+      "file": "entity-deotsum.json",
+      "status": 200
+    },
+    {
+      "file": "entities-search-kakaopay.json",
+      "status": 200
+    },
+    {
+      "file": "entity-kakaopay.json",
+      "status": 200
+    }
+  ],
+  "missing_entities": []
+}

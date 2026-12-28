@@ -35,10 +35,27 @@
     return Math.ceil(amount * ratePercent / 100);
   }
 
+  // 부가세 별도로 적힌 앱은 요율에 부가세 10%를 더한 유효 요율을 쓴다(20% → 22%).
+  function effectiveRate(ratePercent, vatSeparate) {
+    if (!vatSeparate) return ratePercent;
+    return Math.round(ratePercent * 1.1 * 100) / 100;
+  }
+
+  function feeRange(amount, minRate, maxRate, vatSeparate) {
+    var lo = calcFee(amount, effectiveRate(minRate, vatSeparate));
+    var hi = calcFee(amount, effectiveRate(maxRate, vatSeparate));
+    return { min: lo, max: hi };
+  }
+
+  function rateText(r) {
+    return String(Math.round(r * 100) / 100);
+  }
+
   function easeOutCubic(t) { return 1 - Math.pow(1 - t, 3); }
 
   // 테스트·디버그용
-  window.HGD = { toDigits: toDigits, parseAmount: parseAmount, formatKRW: formatKRW, parseRate: parseRate, calcFee: calcFee };
+  window.HGD = { toDigits: toDigits, parseAmount: parseAmount, formatKRW: formatKRW, parseRate: parseRate,
+                 calcFee: calcFee, effectiveRate: effectiveRate, feeRange: feeRange };
 
   // ------------------------------------------------------------------ 계산기
   var form = document.getElementById('calc-form');
@@ -55,6 +72,7 @@
     var appTagEl = document.getElementById('result-app-tag');
     var feeLineEl = document.getElementById('result-fee-line');
     var netEl = document.getElementById('result-net');
+    var basisEl = document.getElementById('result-basis');
     var hypoBox = document.getElementById('hypo-box');
     var hypoInput = document.getElementById('hypo-rate');
     var hypoClear = document.getElementById('hypo-clear');
@@ -172,6 +190,7 @@
 
       if (meta.fee_status === 'public_free') {
         hypoBox.hidden = true;
+        if (basisEl) { basisEl.textContent = ''; basisEl.hidden = true; }
         if (hasAmount) {
           renderFeeNumber('is-free', '수수료 0원 — 그대로 ', amount, '원');
         } else {
@@ -185,15 +204,69 @@
 
       hypoBox.hidden = false;
       var rate = parseRate(hypoInput.value);
-      if (rate === null) {
-        stopFeeNumber();
-        feeLineEl.className = 'r-fee is-pending';
-        feeLineEl.textContent = '수수료율 확인 중 · 계산 보류';
-        netEl.textContent = '공식 약관에서 요율을 확인하기 전까지는 금액을 계산하지 않습니다.';
-      } else {
+      if (rate !== null) {
         var fee = calcFee(amount, rate);
         renderFeeNumber('is-hypo', '수수료 ', fee, '원 (요율 ' + rate + '%, 직접 입력)');
         netEl.textContent = '받는 금액 ' + formatKRW(amount - fee) + '원 · 그대로 받을 때와의 차이 ' + formatKRW(fee) + '원';
+        if (basisEl) {
+          basisEl.textContent = '직접 입력한 요율은 이 사이트가 확인한 값이 아닙니다.';
+          basisEl.hidden = false;
+        }
+        return;
+      }
+
+      var verified = (meta.fee_status === 'verified_range' || meta.fee_status === 'verified_fixed');
+      if (verified) {
+        var lo = meta.fee_status === 'verified_range' ? meta.rate_min : meta.rate;
+        var hi = meta.fee_status === 'verified_range' ? meta.rate_max : meta.rate;
+        if (lo != null && hi != null) {
+          var fees = feeRange(amount, lo, hi, !!meta.vat_separate);
+          var feeText = (fees.min === fees.max)
+            ? formatKRW(fees.min)
+            : formatKRW(fees.min) + '~' + formatKRW(fees.max);
+          var rateNote;
+          if (meta.vat_separate) {
+            rateNote = ' (요율 ' + rateText(lo) + '% + 부가세 10%)';
+          } else if (meta.fee_status === 'verified_range') {
+            rateNote = ' (요율 ' + rateText(lo) + '~' + rateText(hi) + '%)';
+          } else {
+            rateNote = ' (요율 ' + rateText(lo) + '%)';
+          }
+          stopFeeNumber();
+          feeLineEl.className = 'r-fee ' + (fees.min === fees.max ? 'is-fixed' : 'is-range');
+          feeLineEl.innerHTML = '수수료 <span class="num" id="result-fee-num">' + feeText + '</span>원' + rateNote;
+          if (fees.min === fees.max) {
+            netEl.textContent = '삭감액 ' + formatKRW(fees.min) + '원 · 예상 실수령액 ' + formatKRW(amount - fees.min) + '원';
+          } else {
+            netEl.textContent = '삭감액 ' + formatKRW(fees.min) + '~' + formatKRW(fees.max) + '원 · 예상 실수령액 '
+              + formatKRW(amount - fees.max) + '~' + formatKRW(amount - fees.min) + '원';
+          }
+          if (basisEl) {
+            var hits = [];
+            if (meta.rate_basis) hits.push(meta.rate_basis);
+            if (meta.checked_at) hits.push('확인일 ' + meta.checked_at);
+            basisEl.textContent = hits.join(' · ');
+            basisEl.hidden = !hits.length;
+          }
+          return;
+        }
+      }
+
+      stopFeeNumber();
+      feeLineEl.className = 'r-fee is-pending';
+      feeLineEl.textContent = '수수료율 확인 중 · 계산 보류';
+      netEl.textContent = meta.note || '공식 약관에서 요율을 확인하기 전까지는 금액을 계산하지 않습니다.';
+      if (basisEl) {
+        var bits = [];
+        if (meta.linked_provider) {
+          bits.push('연결 서비스 ' + meta.linked_provider.name + ' 약관: ' + meta.linked_provider.display
+            + ' — ' + meta.linked_provider.relation);
+        }
+        if (meta.evidence_title) {
+          bits.push('근거 페이지: ' + meta.evidence_title + (meta.checked_at ? ' (확인일 ' + meta.checked_at + ')' : ''));
+        }
+        basisEl.textContent = bits.join(' · ');
+        basisEl.hidden = !bits.length;
       }
     };
 

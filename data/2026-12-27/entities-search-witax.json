@@ -1,0 +1,137 @@
+{
+  "meta": {
+    "api_version": "v2",
+    "language": "ko",
+    "scope": "national",
+    "region_id": null,
+    "methodology_version": "7.3",
+    "week_start": null,
+    "measured_at": null,
+    "generated_at": "2026-12-28T04:40:24.686Z"
+  },
+  "entities": [
+    {
+      "id": "25ca691f-889c-42a4-9af4-7b6111b0e90c",
+      "slug": "위택스",
+      "name": "위택스",
+      "type": "website",
+      "aliases": [
+        "위택스",
+        "지방세입정보시스템 (위택스)",
+        "위택스 (WeTax) 지방세정보"
+      ],
+      "website": null,
+      "region_id": null,
+      "parent_entity_id": null,
+      "categories": [
+        {
+          "key": "software-finance-tax",
+          "name_ko": "세금 신고 소프트웨어",
+          "name_en": "Tax Preparation Software",
+          "name_ja": "確定申告・税務ソフト",
+          "level": 3,
+          "geo_mode": null
+        }
+      ],
+      "score_summary": {
+        "inclusion_rate_4w": 0.2292,
+        "trials_4w": 48,
+        "mentions_4w": 11,
+        "questions": 2
+      },
+      "match": {
+        "kind": "exact",
+        "score": 1
+      }
+    },
+    {
+      "id": "15609b7d-c821-4446-86dc-a2eb28f16aa6",
+      "slug": "스마트위택스",
+      "name": "스마트위택스",
+      "type": "mobile app",
+      "aliases": [
+        "스마트위택스",
+        "스마트 위택스"
+      ],
+      "website": null,
+      "region_id": null,
+      "parent_entity_id": null,
+      "categories": [
+        {
+          "key": "software-finance-tax",
+          "name_ko": "세금 신고 소프트웨어",
+          "name_en": "Tax Preparation Software",
+          "name_ja": "確定申告・税務ソフト",
+          "level": 3,
+          "geo_mode": null
+        }
+      ],
+      "score_summary": {
+        "inclusion_rate_4w": 0.2083,
+        "trials_4w": 24,
+        "mentions_4w": 5,
+        "questions": 1
+      },
+      "match": {
+        "kind": "name",
+        "score": 0.9
+      }
+    },
+    {
+      "id": "1ac11c10-fd3b-44cf-9db7-f79092cb4726",
+      "slug": "아텍스-콘센트-안전용품-브랜드",
+      "name": "아텍스 (콘센트 안전용품 브랜드)",
+      "type": "brand",
+      "aliases": [
+        "아텍스 (콘센트 안전용품 브랜드)",
+        "아텍스"
+      ],
+      "website": null,
+      "region_id": null,
+      "parent_entity_id": null,
+      "categories": [
+        {
+          "key": "products-baby-safety",
+          "name_ko": "베이비 모니터 및 안전용품",
+          "name_en": "Baby Monitors & Safety",
+          "name_ja": "ベビーモニター・安全グッズ",
+          "level": 3,
+          "geo_mode": null
+        }
+      ],
+      "score_summary": {
+        "inclusion_rate_4w": 0.0833,
+        "trials_4w": 24,
+        "mentions_4w": 2,
+        "questions": 1
+      },
+      "match": {
+        "kind": "sound",
+        "score": 0.533
+      }
+    },
+    {
+      "id": "82bf9c4c-8625-425f-80c0-2da9c99c29bc",
+      "slug": "아텍스",
+      "name": "아텍스",
+      "type": "brand",
+      "aliases": [
+        "아텍스"
+      ],
+      "website": null,
+      "region_id": null,
+      "parent_entity_id": null,
+      "categories": [],
+      "score_summary": {
+        "inclusion_rate_4w": null,
+        "trials_4w": 0,
+        "mentions_4w": 0,
+        "questions": 0
+      },
+      "match": {
+        "kind": "sound",
+        "score": 0.533
+      }
+    }
+  ]
+}

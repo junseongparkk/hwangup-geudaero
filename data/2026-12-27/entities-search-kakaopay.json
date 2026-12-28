@@ -1,0 +1,396 @@
+{
+  "meta": {
+    "api_version": "v2",
+    "language": "ko",
+    "scope": "national",
+    "region_id": null,
+    "methodology_version": "7.3",
+    "week_start": null,
+    "measured_at": null,
+    "generated_at": "2026-12-28T04:40:47.648Z"
+  },
+  "entities": [
+    {
+      "id": "86f66ee2-9326-4999-b07e-4cd5a8bc86aa",
+      "slug": "카카오페이",
+      "name": "카카오페이",
+      "type": "fintech app",
+      "aliases": [
+        "카카오페이",
+        "카카오페이 (Kakao Pay)",
+        "카카오페이 (KakaoPay)",
+        "Kakao Pay",
+        "카카오페이 (Kakaopay)",
+        "KakaoPay"
+      ],
+      "website": null,
+      "region_id": null,
+      "parent_entity_id": null,
+      "categories": [
+        {
+          "key": "services-financial-loans",
+          "name_ko": "대출 서비스",
+          "name_en": "Loans & Lending",
+          "name_ja": "ローン・カードローン",
+          "level": 3,
+          "geo_mode": null
+        },
+        {
+          "key": "services-financial-payments",
+          "name_ko": "결제 서비스",
+          "name_en": "Payment Services",
+          "name_ja": "決済サービス",
+          "level": 3,
+          "geo_mode": null
+        },
+        {
+          "key": "services-logistics-courier",
+          "name_ko": "택배 및 퀵서비스",
+          "name_en": "Courier & Parcel Delivery",
+          "name_ja": "宅配便・配送サービス",
+          "level": 3,
+          "geo_mode": null
+        },
+        {
+          "key": "services-financial-insurance",
+          "name_ko": "보험",
+          "name_en": "Insurance",
+          "name_ja": "保険",
+          "level": 3,
+          "geo_mode": null
+        },
+        {
+          "key": "services-financial",
+          "name_ko": "금융 서비스",
+          "name_en": "Financial Services",
+          "name_ja": "金融サービス",
+          "level": 2,
+          "geo_mode": null
+        },
+        {
+          "key": "software-finance-budgeting",
+          "name_ko": "가계부 및 개인 재무 앱",
+          "name_en": "Budgeting & Personal Finance Apps",
+          "name_ja": "家計簿・資産管理アプリ",
+          "level": 3,
+          "geo_mode": null
+        },
+        {
+          "key": "services-financial-mortgage",
+          "name_ko": "주택담보대출 기관",
+          "name_en": "Mortgage Lenders",
+          "name_ja": "住宅ローン",
+          "level": 3,
+          "geo_mode": null
+        },
+        {
+          "key": "software-ecommerce",
+          "name_ko": "이커머스 및 쇼핑",
+          "name_en": "E-commerce & Shopping",
+          "name_ja": "EC・ショッピング",
+          "level": 2,
+          "geo_mode": null
+        },
+        {
+          "key": "services-financial-advisors",
+          "name_ko": "재무설계 및 자산관리",
+          "name_en": "Financial Advisors",
+          "name_ja": "ファイナンシャルプランナー・資産運用相談",
+          "level": 3,
+          "geo_mode": null
+        },
+        {
+          "key": "products-food-frozen",
+          "name_ko": "아이스크림 및 빙과",
+          "name_en": "Ice Cream & Frozen Desserts",
+          "name_ja": "アイスクリーム",
+          "level": 3,
+          "geo_mode": null
+        },
+        {
+          "key": "software-ecommerce-sitebuilders",
+          "name_ko": "웹사이트 빌더",
+          "name_en": "Website Builders",
+          "name_ja": "ホームページ作成ツール",
+          "level": 3,
+          "geo_mode": null
+        },
+        {
+          "key": "services-financial-insurance-agents",
+          "name_ko": "보험 대리점",
+          "name_en": "Insurance Agencies",
+          "name_ja": "保険代理店・保険相談窓口",
+          "level": 3,
+          "geo_mode": null
+        },
+        {
+          "key": "software-finance",
+          "name_ko": "재무 및 회계 소프트웨어",
+          "name_en": "Finance & Accounting Software",
+          "name_ja": "会計・財務ソフト",
+          "level": 2,
+          "geo_mode": null
+        },
+        {
+          "key": "services-financial-investing",
+          "name_ko": "투자 및 증권",
+          "name_en": "Investment & Brokerage",
+          "name_ja": "証券会社・投資サービス",
+          "level": 3,
+          "geo_mode": null
+        },
+        {
+          "key": "services-travel-car-rental",
+          "name_ko": "렌터카",
+          "name_en": "Car Rental Services",
+          "name_ja": "レンタカー・カーシェア",
+          "level": 3,
+          "geo_mode": null
+        },
+        {
+          "key": "software",
+          "name_ko": "소프트웨어 및 디지털 제품",
+          "name_en": "Software & Digital Products",
+          "name_ja": "ソフトウェア・デジタルサービス",
+          "level": 1,
+          "geo_mode": null
+        },
+        {
+          "key": "orgs-brands",
+          "name_ko": "브랜드",
+          "name_en": "Brands",
+          "name_ja": "ブランド",
+          "level": 2,
+          "geo_mode": null
+        },
+        {
+          "key": "software-finance-tax",
+          "name_ko": "세금 신고 소프트웨어",
+          "name_en": "Tax Preparation Software",
+          "name_ja": "確定申告・税務ソフト",
+          "level": 3,
+          "geo_mode": null
+        },
+        {
+          "key": "software-industry",
+          "name_ko": "산업별 전문 소프트웨어",
+          "name_en": "Vertical Industry Software",
+          "name_ja": "業種別ソフトウェア",
+          "level": 2,
+          "geo_mode": null
+        },
+        {
+          "key": "services-travel-booking",
+          "name_ko": "여행사 및 예약 플랫폼",
+          "name_en": "Travel Agencies & Booking Platforms",
+          "name_ja": "旅行会社・旅行予約サイト",
+          "level": 3,
+          "geo_mode": null
+        },
+        {
+          "key": "services-logistics",
+          "name_ko": "이사 및 물류 서비스",
+          "name_en": "Moving & Logistics Services",
+          "name_ja": "引越し・物流",
+          "level": 2,
+          "geo_mode": null
+        }
+      ],
+      "score_summary": {
+        "inclusion_rate_4w": 0.1783,
+        "trials_4w": 701,
+        "mentions_4w": 125,
+        "questions": 39
+      },
+      "match": {
+        "kind": "exact",
+        "score": 1
+      }
+    },
+    {
+      "id": "8c51f06b-c05d-46fc-a1e3-e82a25f45565",
+      "slug": "카카오페이지",
+      "name": "카카오페이지",
+      "type": "webtoon and webnovel platform",
+      "aliases": [
+        "카카오페이지",
+        "카카오페이지 (KakaoPage)",
+        "KakaoPage",
+        "카카오 페이지",
+        "카카오페이지 (Kakao Page)"
+      ],
+      "website": null,
+      "region_id": null,
+      "parent_entity_id": null,
+      "categories": [
+        {
+          "key": "software-entertainment-webtoon",
+          "name_ko": "웹툰 및 웹소설 플랫폼",
+          "name_en": "Webtoon & Web Novel Platforms",
+          "name_ja": "マンガアプリ・Web小説",
+          "level": 3,
+          "geo_mode": null
+        },
+        {
+          "key": "content-webnovels",
+          "name_ko": "웹소설",
+          "name_en": "Web Novels",
+          "name_ja": "Web小説",
+          "level": 2,
+          "geo_mode": null
+        },
+        {
+          "key": "content-online",
+          "name_ko": "콘텐츠 플랫폼",
+          "name_en": "Content Platforms",
+          "name_ja": "コンテンツプラットフォーム",
+          "level": 2,
+          "geo_mode": null
+        },
+        {
+          "key": "content-books-romance",
+          "name_ko": "로맨스",
+          "name_en": "Romance",
+          "name_ja": "恋愛小説",
+          "level": 3,
+          "geo_mode": null
+        },
+        {
+          "key": "content-webtoons",
+          "name_ko": "웹툰",
+          "name_en": "Webtoons",
+          "name_ja": "ウェブトゥーン（縦読み漫画）",
+          "level": 2,
+          "geo_mode": null
+        }
+      ],
+      "score_summary": {
+        "inclusion_rate_4w": 0.4518,
+        "trials_4w": 363,
+        "mentions_4w": 164,
+        "questions": 16
+      },
+      "match": {
+        "kind": "name",
+        "score": 0.9
+      }
+    },
+    {
+      "id": "e9e73e3b-eb88-4336-b03e-28fa04a271ad",
+      "slug": "카카오페이손해보험",
+      "name": "카카오페이손해보험",
+      "type": "organization",
+      "aliases": [
+        "카카오페이손해보험",
+        "카카오페이 손해보험",
+        "카카오손해보험"
+      ],
+      "website": null,
+      "region_id": null,
+      "parent_entity_id": null,
+      "categories": [
+        {
+          "key": "services-financial-insurance",
+          "name_ko": "보험",
+          "name_en": "Insurance",
+          "name_ja": "保険",
+          "level": 3,
+          "geo_mode": null
+        },
+        {
+          "key": "services-pets",
+          "name_ko": "반려동물 서비스",
+          "name_en": "Pet Services",
+          "name_ja": "ペットサービス",
+          "level": 2,
+          "geo_mode": null
+        },
+        {
+          "key": "orgs-brands",
+          "name_ko": "브랜드",
+          "name_en": "Brands",
+          "name_ja": "ブランド",
+          "level": 2,
+          "geo_mode": null
+        }
+      ],
+      "score_summary": {
+        "inclusion_rate_4w": 0.2083,
+        "trials_4w": 120,
+        "mentions_4w": 25,
+        "questions": 5
+      },
+      "match": {
+        "kind": "name",
+        "score": 0.9
+      }
+    },
+    {
+      "id": "e80c1905-eb47-4f92-9ed8-f147766b4c76",
+      "slug": "카카오페이-robo",
+      "name": "카카오페이 Robo",
+      "type": "service",
+      "aliases": [
+        "카카오페이 Robo",
+        "카카오페이 Robo-Advisor",
+        "카카오페이 RA"
+      ],
+      "website": null,
+      "region_id": null,
+      "parent_entity_id": null,
+      "categories": [
+        {
+          "key": "services-financial-advisors",
+          "name_ko": "재무설계 및 자산관리",
+          "name_en": "Financial Advisors",
+          "name_ja": "ファイナンシャルプランナー・資産運用相談",
+          "level": 3,
+          "geo_mode": null
+        }
+      ],
+      "score_summary": {
+        "inclusion_rate_4w": 0.0417,
+        "trials_4w": 24,
+        "mentions_4w": 1,
+        "questions": 1
+      },
+      "match": {
+        "kind": "name",
+        "score": 0.9
+      }
+    },
+    {
+      "id": "8fb674c7-c94b-47fa-bffb-0077cedda325",
+      "slug": "카카오페이-자산관리",
+      "name": "카카오페이 자산관리",
+      "type": "mobile app",
+      "aliases": [
+        "카카오페이 자산관리",
+        "카카오페이 투자"
+      ],
+      "website": null,
+      "region_id": null,
+      "parent_entity_id": null,
+      "categories": [
+        {
+          "key": "services-financial-advisors",
+          "name_ko": "재무설계 및 자산관리",
+          "name_en": "Financial Advisors",
+          "name_ja": "ファイナンシャルプランナー・資産運用相談",
+          "level": 3,
+          "geo_mode": null
+        }
+      ],
+      "score_summary": {
+        "inclusion_rate_4w": 0.0417,
+        "trials_4w": 24,
+        "mentions_4w": 1,
+        "questions": 1
+      },
+      "match": {
+        "kind": "name",
+        "score": 0.9
+      }
+    }
+  ]
+}

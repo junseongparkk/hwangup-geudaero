@@ -182,7 +182,7 @@ def cards_from_view(view: dict):
             sub="환급액을 넣으면 무료 앱과 민간 앱의 차이가 바로 계산됩니다.",
         ),
         "fees": dict(overline="수수료 근거", title="수수료 근거표",
-                     sub="공공 앱은 수수료 없음 · 민간 앱 요율은 확인 중"),
+                     sub="공공 앱은 수수료 없음 · 민간 앱은 공식 원문 기준"),
         "about": dict(overline="소개와 방법론", title="환급 그대로",
                       sub=f"GenRank.com API v2 · {wl} 데이터"),
     }
@@ -196,6 +196,8 @@ def cards_from_view(view: dict):
         rank = b["q1"]["rank"] if b.get("q1") else None
         if b["fee"]["fee_status"] == "public_free":
             fee_txt = "수수료 없음"
+        elif b["fee"].get("fee_status") in ("verified_range", "verified_fixed"):
+            fee_txt = "수수료율 " + (b["fee"].get("fee_rate_display") or "")
         else:
             fee_txt = "수수료율 확인 중"
         sub = (f"AI {rank}위" if rank else "AI 추천 순위 확인 중") + f" · {fee_txt} · {wl}"

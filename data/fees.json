@@ -1,112 +1,297 @@
 {
- "version": 1,
- "updated_at": "2026-12-26",
- "disclaimer": "요율은 각 사 공식 약관·요금 페이지에서 원문을 확인한 뒤에만 기입한다. 확인 전에는 요율을 비워 두고 화면에 '확인 중'으로 표시하며 금액을 계산하지 않는다. 부정 형용사 없이 사실·숫자·링크만 적는다.",
- "formula": "수수료 = ceil(환급액 × 요율). 각 사에 최소 수수료나 구간별 규칙이 있으면 그 규칙을 그대로 적용한다.",
- "status_legend": {
-  "public_free": "공공기관이 직접 운영하는 공개 서비스 — 수수료 없음",
-  "needs_verification": "민간 앱 — 공식 약관·요금 페이지에서 요율을 확인하기 전까지 계산 보류"
- },
- "apps": [
-  {
-   "slug": "sontax-app",
-   "fee_status": "public_free",
-   "fee_rate_percent": 0,
-   "basis": "국세청 공개 서비스",
-   "evidence_url": "https://www.hometax.go.kr/",
-   "evidence_title": "국세청 홈택스(손택스)",
-   "checked_at": null,
-   "verification_note": "국세청이 직접 운영하는 공개 서비스입니다. 별도 수수료를 받지 않습니다."
+  "version": 2,
+  "updated_at": "2026-12-28",
+  "disclaimer": "요율은 각 사 공식 고객센터·약관·요금 안내 페이지에서 원문을 확인한 뒤에만 기입한다. 확인된 요율이 범위(최소~최대)면 범위 그대로, 부가세 별도라고 적힌 경우에는 그 사실을 그대로 적는다. 공식 문서에서 요율을 확인하지 못한 앱은 요율을 비워 두고 화면에 '확인 중'으로 표시하며 금액을 계산하지 않는다. 공식 문서에 없는 숫자는 추정하지 않는다. 부정 형용사 없이 사실·숫자·링크만 적는다.",
+  "formula": "수수료 = ceil(환급액 × 요율). 요율이 범위면 최소 요율과 최대 요율 각각으로 계산해 삭감액과 예상 실수령액을 범위로 표시한다. 부가세 별도로 적힌 앱은 요율에 부가세 10%를 더해 계산한다. 각 사에 최소 수수료나 구간별 규칙이 있으면 그 규칙을 그대로 적용한다.",
+  "status_legend": {
+    "public_free": "공공기관이 직접 운영하는 공개 서비스 — 수수료 없음",
+    "verified_range": "민간 앱 — 공식 문서에서 확인한 요율 범위(최소~최대). 범위로 계산",
+    "verified_fixed": "민간 앱 — 공식 문서에서 확인한 단일 요율. 부가세 별도 여부 반영",
+    "needs_verification": "민간 앱 — 공식 문서에서 요율을 확인하지 못해 계산 보류"
   },
-  {
-   "slug": "samjjomsam",
-   "fee_status": "needs_verification",
-   "fee_rate_percent": null,
-   "basis": null,
-   "evidence_url": null,
-   "evidence_title": null,
-   "checked_at": null,
-   "verification_note": "공식 약관·요금 페이지에서 요율을 확인한 뒤 요율과 근거 링크를 적습니다."
-  },
-  {
-   "slug": "hometax",
-   "fee_status": "public_free",
-   "fee_rate_percent": 0,
-   "basis": "국세청 공개 서비스",
-   "evidence_url": "https://www.hometax.go.kr/",
-   "evidence_title": "국세청 홈택스",
-   "checked_at": null,
-   "verification_note": "국세청이 직접 운영하는 공개 서비스입니다. 별도 수수료를 받지 않습니다."
-  },
-  {
-   "slug": "toss",
-   "fee_status": "needs_verification",
-   "fee_rate_percent": null,
-   "basis": null,
-   "evidence_url": null,
-   "evidence_title": null,
-   "checked_at": null,
-   "verification_note": "공식 약관·요금 페이지에서 요율을 확인한 뒤 요율과 근거 링크를 적습니다."
-  },
-  {
-   "slug": "witax",
-   "fee_status": "public_free",
-   "fee_rate_percent": 0,
-   "basis": "행정안전부 공개 서비스",
-   "evidence_url": "https://www.wetax.go.kr/",
-   "evidence_title": "위택스",
-   "checked_at": null,
-   "verification_note": "행정안전부가 직접 운영하는 공개 서비스입니다. 별도 수수료를 받지 않습니다."
-  },
-  {
-   "slug": "gov24",
-   "fee_status": "public_free",
-   "fee_rate_percent": 0,
-   "basis": "행정안전부 공개 서비스",
-   "evidence_url": "https://www.gov.kr/",
-   "evidence_title": "정부24",
-   "checked_at": null,
-   "verification_note": "행정안전부가 직접 운영하는 공개 서비스입니다. 별도 수수료를 받지 않습니다."
-  },
-  {
-   "slug": "toss-income",
-   "fee_status": "needs_verification",
-   "fee_rate_percent": null,
-   "basis": null,
-   "evidence_url": null,
-   "evidence_title": null,
-   "checked_at": null,
-   "verification_note": "공식 약관·요금 페이지에서 요율을 확인한 뒤 요율과 근거 링크를 적습니다."
-  },
-  {
-   "slug": "smart-witax",
-   "fee_status": "public_free",
-   "fee_rate_percent": 0,
-   "basis": "행정안전부 공개 서비스",
-   "evidence_url": "https://www.wetax.go.kr/",
-   "evidence_title": "스마트위택스",
-   "checked_at": null,
-   "verification_note": "행정안전부가 직접 운영하는 공개 서비스입니다. 별도 수수료를 받지 않습니다."
-  },
-  {
-   "slug": "deotsum",
-   "fee_status": "needs_verification",
-   "fee_rate_percent": null,
-   "basis": null,
-   "evidence_url": null,
-   "evidence_title": null,
-   "checked_at": null,
-   "verification_note": "공식 약관·요금 페이지에서 요율을 확인한 뒤 요율과 근거 링크를 적습니다."
-  },
-  {
-   "slug": "kakaopay",
-   "fee_status": "needs_verification",
-   "fee_rate_percent": null,
-   "basis": null,
-   "evidence_url": null,
-   "evidence_title": null,
-   "checked_at": null,
-   "verification_note": "공식 약관·요금 페이지에서 요율을 확인한 뒤 요율과 근거 링크를 적습니다."
-  }
- ]
+  "apps": [
+    {
+      "slug": "sontax-app",
+      "fee_status": "public_free",
+      "fee_rate_percent": 0,
+      "fee_rate_min_percent": null,
+      "fee_rate_max_percent": null,
+      "vat_separate": null,
+      "fee_rate_display": "0원",
+      "fee_rate_basis": null,
+      "basis": "국세청 공개 서비스",
+      "conditions": [],
+      "evidence_url": "https://www.hometax.go.kr/",
+      "evidence_title": "국세청 홈택스(손택스)",
+      "sources": [],
+      "checked_at": null,
+      "verification_note": "국세청이 직접 운영하는 공개 서비스입니다. 별도 수수료를 받지 않습니다."
+    },
+    {
+      "slug": "samjjomsam",
+      "fee_status": "verified_range",
+      "fee_rate_percent": null,
+      "fee_rate_min_percent": 10,
+      "fee_rate_max_percent": 20,
+      "vat_separate": false,
+      "fee_rate_display": "10~20%",
+      "fee_rate_basis": "신고 진행 연도별 예상 환급세액 기준 · 금액 구간별 상이(구간표 비공개) · 최종 확정된 환급금 기준 · 최초 1회 결제",
+      "basis": "㈜자비스앤빌런즈 공식 고객센터·이용약관",
+      "conditions": [
+        "예상 환급액(세액) 조회는 무료",
+        "소액 환급 대상은 무료(회사 내부 기준, 기준 금액 비공개)",
+        "실제 이용료는 최종 확정된 환급액을 기준으로 최초 1회 결제",
+        "금액 구간별 정확한 요율표는 공개 문서에서 확인되지 않아 10~20% 범위로 계산",
+        "부가세 포함 여부는 공식 문서에 표기 없음"
+      ],
+      "evidence_url": "https://help.3o3.co.kr/hc/ko/articles/54932862279065",
+      "evidence_title": "삼쩜삼 고객센터 — 간편신고 이용료는 어떻게 책정되나요?",
+      "sources": [
+        {
+          "title": "삼쩜삼 고객센터 — 간편신고 이용료는 어떻게 책정되나요?",
+          "url": "https://help.3o3.co.kr/hc/ko/articles/54932862279065"
+        },
+        {
+          "title": "삼쩜삼 고객센터 — 환급 후기 모아보기 (12월) (10~20% 금액 구간별 상이 문구)",
+          "url": "https://help.3o3.co.kr/hc/ko/articles/13645390482969"
+        },
+        {
+          "title": "삼쩜삼 서비스 이용약관 (2026-12-07 시행) 제7조",
+          "url": "https://assets.jobis.co/szs/docs/terms.html"
+        },
+        {
+          "title": "삼쩜삼 서비스 이용약관 개정 안내",
+          "url": "https://help.3o3.co.kr/hc/ko/articles/64858234085529"
+        }
+      ],
+      "discrepancies": [
+        "현행 고객센터 FAQ에는 숫자 요율이 없고, 같은 공식 고객센터의 환급 후기 안내 글에 '신고 진행 연도별 예상 환급세액의 10~20%(금액 구간별 상이)'로 적혀 있음",
+        "이용약관은 '환급금 구간별로 정해진 이용료율'만 말하고 구간표는 공개 문서에서 확인되지 않음"
+      ],
+      "checked_at": "2026-12-28",
+      "verification_note": "삼쩜삼 공식 고객센터 안내에 '신고 진행 연도별 예상 환급세액의 10~20%(금액 구간별 상이)'로 적혀 있습니다. 예상 환급액 조회는 무료이고 소액 환급은 회사 내부 기준으로 무료이며, 실제 이용료는 최종 확정된 환급액을 기준으로 최초 1회 결제합니다. 금액 구간별 정확한 요율표와 소액 무료 기준 금액은 공개 문서에서 확인되지 않아 이 사이트는 10~20% 범위로 계산합니다."
+    },
+    {
+      "slug": "hometax",
+      "fee_status": "public_free",
+      "fee_rate_percent": 0,
+      "fee_rate_min_percent": null,
+      "fee_rate_max_percent": null,
+      "vat_separate": null,
+      "fee_rate_display": "0원",
+      "fee_rate_basis": null,
+      "basis": "국세청 공개 서비스",
+      "conditions": [],
+      "evidence_url": "https://www.hometax.go.kr/",
+      "evidence_title": "국세청 홈택스",
+      "sources": [],
+      "checked_at": null,
+      "verification_note": "국세청이 직접 운영하는 공개 서비스입니다. 별도 수수료를 받지 않습니다."
+    },
+    {
+      "slug": "toss",
+      "fee_status": "needs_verification",
+      "fee_rate_percent": null,
+      "fee_rate_min_percent": null,
+      "fee_rate_max_percent": null,
+      "vat_separate": null,
+      "fee_rate_display": null,
+      "fee_rate_basis": null,
+      "basis": null,
+      "conditions": [],
+      "evidence_url": "https://i18n.toss.im/service/tax",
+      "evidence_title": "토스 — 세금 환급 서비스 안내",
+      "sources": [
+        {
+          "title": "토스 — 세금 환급 서비스 안내",
+          "url": "https://i18n.toss.im/service/tax"
+        },
+        {
+          "title": "토스인컴 FAQ 5771 — 환급 신청 시 수수료는 왜 내야 하고, 어떻게 책정되나요? (운영사 기준 15~20%)",
+          "url": "https://tossincome.com/faq/5771"
+        }
+      ],
+      "discrepancies": [
+        "토스 공식 세금 환급 서비스 페이지에는 요율·수수료 표기가 없음",
+        "이 화면의 환급 신청 기능은 토스인컴 주식회사가 운영하며 보상도 토스인컴 명의 — 운영사 토스인컴 공식 FAQ의 15~20%를 토스 브랜드 자체 요율로 적지 않음"
+      ],
+      "checked_at": "2026-12-28",
+      "verification_note": "토스 공식 세금 환급 서비스 페이지에는 요율·수수료 표기가 없습니다. 이 화면의 환급 신청 기능은 토스인컴 주식회사가 운영하며, 운영사인 토스인컴 공식 FAQ에는 '수수료는 예상 환급 금액의 15~20%가 발생돼요'로 적혀 있습니다. 토스 브랜드 자체의 공식 요율 표기는 확인되지 않아 계산하지 않습니다."
+    },
+    {
+      "slug": "witax",
+      "fee_status": "public_free",
+      "fee_rate_percent": 0,
+      "fee_rate_min_percent": null,
+      "fee_rate_max_percent": null,
+      "vat_separate": null,
+      "fee_rate_display": "0원",
+      "fee_rate_basis": null,
+      "basis": "행정안전부 공개 서비스",
+      "conditions": [],
+      "evidence_url": "https://www.wetax.go.kr/",
+      "evidence_title": "위택스",
+      "sources": [],
+      "checked_at": null,
+      "verification_note": "행정안전부가 직접 운영하는 공개 서비스입니다. 별도 수수료를 받지 않습니다."
+    },
+    {
+      "slug": "gov24",
+      "fee_status": "public_free",
+      "fee_rate_percent": 0,
+      "fee_rate_min_percent": null,
+      "fee_rate_max_percent": null,
+      "vat_separate": null,
+      "fee_rate_display": "0원",
+      "fee_rate_basis": null,
+      "basis": "행정안전부 공개 서비스",
+      "conditions": [],
+      "evidence_url": "https://www.gov.kr/",
+      "evidence_title": "정부24",
+      "sources": [],
+      "checked_at": null,
+      "verification_note": "행정안전부가 직접 운영하는 공개 서비스입니다. 별도 수수료를 받지 않습니다."
+    },
+    {
+      "slug": "toss-income",
+      "fee_status": "verified_range",
+      "fee_rate_percent": null,
+      "fee_rate_min_percent": 15,
+      "fee_rate_max_percent": 20,
+      "vat_separate": false,
+      "fee_rate_display": "15~20%",
+      "fee_rate_basis": "예상 환급 금액 기준 · 예상 환급액·실제 환급액이 모두 100만 원 이상이면 금액 크기와 관계없이 고정 수수료(비율 비공개) · 최초 1회 결제",
+      "basis": "토스인컴 공식 FAQ·기본 이용약관",
+      "conditions": [
+        "환급 대상 여부와 환급액 조회는 무료",
+        "신고 진행 시 최초 1회 결제",
+        "최소 결제 금액이 FAQ 5771에는 100원, FAQ 5926에는 900원으로 다르게 적혀 있음",
+        "예상 환급액·실제 환급액이 모두 100만 원 이상이면 고정 수수료(금액·비율 비공개)",
+        "신고 유형·결제 방식·환급액 규모에 따라 달라질 수 있음(공식 FAQ)",
+        "부가세 포함 여부는 공식 문서에 표기 없음"
+      ],
+      "evidence_url": "https://tossincome.com/faq/5771",
+      "evidence_title": "토스인컴 — 환급 신청 시 수수료는 왜 내야 하고, 어떻게 책정되나요?",
+      "sources": [
+        {
+          "title": "토스인컴 FAQ 5771 — 환급 신청 시 수수료는 왜 내야 하고, 어떻게 책정되나요?",
+          "url": "https://tossincome.com/faq/5771"
+        },
+        {
+          "title": "토스인컴 FAQ 5926",
+          "url": "https://tossincome.com/faq/5926"
+        },
+        {
+          "title": "토스인컴 기본 이용약관 (2026-06-29 시행)",
+          "url": "https://service.tossincome.com/terms/1"
+        }
+      ],
+      "discrepancies": [
+        "최소 결제 금액: FAQ 5771 '100원' vs FAQ 5926 '900원' — 어느 쪽이 현행인지 확정하지 않음",
+        "100만 원 이상 고정 수수료의 구체 금액·비율은 비공개"
+      ],
+      "checked_at": "2026-12-28",
+      "verification_note": "토스인컴 공식 FAQ에 '수수료는 예상 환급 금액의 15~20%가 발생돼요'로 적혀 있습니다. 환급 대상 여부와 환급액 조회는 무료이고 신고 진행 시 최초 1회 결제하며, 예상 환급액·실제 환급액이 모두 100만 원 이상이면 금액 크기와 관계없이 고정된 수수료가 적용됩니다(금액 비공개). 최소 결제 금액이 FAQ마다 100원·900원으로 다르게 적혀 있어 그대로 기록합니다."
+    },
+    {
+      "slug": "smart-witax",
+      "fee_status": "public_free",
+      "fee_rate_percent": 0,
+      "fee_rate_min_percent": null,
+      "fee_rate_max_percent": null,
+      "vat_separate": null,
+      "fee_rate_display": "0원",
+      "fee_rate_basis": null,
+      "basis": "행정안전부 공개 서비스",
+      "conditions": [],
+      "evidence_url": "https://www.wetax.go.kr/",
+      "evidence_title": "스마트위택스",
+      "sources": [],
+      "checked_at": null,
+      "verification_note": "행정안전부가 직접 운영하는 공개 서비스입니다. 별도 수수료를 받지 않습니다."
+    },
+    {
+      "slug": "deotsum",
+      "fee_status": "verified_fixed",
+      "fee_rate_percent": 20,
+      "fee_rate_min_percent": null,
+      "fee_rate_max_percent": null,
+      "vat_separate": true,
+      "fee_rate_display": "20% (부가세 별도)",
+      "fee_rate_basis": "세금 환급 기준 · 예상 환급액 기준 · 선결제 1회 · 부가가치세 별도(부가세 포함 22%)",
+      "basis": "㈜덧셈컴퍼니 공식 FAQ·서비스 이용규칙",
+      "conditions": [
+        "각 서비스의 예상 환급액 조회는 무료",
+        "환급 신청은 선결제 1회",
+        "서비스 이용규칙 제9조: 세금환급 서비스 20%, 해당 금액에 부가가치세 별도",
+        "이 표에는 세금 환급 요율만 적음 — 월세·추가 환급 등 부가 서비스 요율은 FAQ와 이용규칙이 달라 제외"
+      ],
+      "evidence_url": "https://www.pluscompany.kr/faq/%ED%99%98%EA%B8%89-%EC%84%9C%EB%B9%84%EC%8A%A4-%EC%9D%B4%EC%9A%A9-%EC%9A%94%EA%B8%88%EC%9D%B4-%EC%96%B4%EB%96%BB%EA%B2%8C-%EB%90%98%EB%82%98%EC%9A%94",
+      "evidence_title": "덧셈 — 환급 서비스 이용료는 어떻게 되나요?",
+      "sources": [
+        {
+          "title": "덧셈 — 환급 서비스 이용료는 어떻게 되나요?",
+          "url": "https://www.pluscompany.kr/faq/%ED%99%98%EA%B8%89-%EC%84%9C%EB%B9%84%EC%8A%A4-%EC%9D%B4%EC%9A%A9-%EC%9A%94%EA%B8%88%EC%9D%B4-%EC%96%B4%EB%96%BB%EA%B2%8C-%EB%90%98%EB%82%98%EC%9A%94"
+        },
+        {
+          "title": "덧셈 서비스 이용규칙 (2026-12-23 시행) 제9조·제16조",
+          "url": "https://www.pluscompany.kr/rule-user"
+        }
+      ],
+      "discrepancies": [
+        "월세 환급 20%(FAQ) vs 30%(이용규칙 2026-12-23), 추가 환급 최대 55만 원(FAQ) vs 50만 원(이용규칙) — 부가 서비스는 문서 간 불일치",
+        "세금 환급 20%는 FAQ와 이용규칙이 일치하며, 이용규칙에 부가가치세 별도 명시"
+      ],
+      "checked_at": "2026-12-28",
+      "verification_note": "덧셈 공식 FAQ와 서비스 이용규칙 모두 세금 환급 이용료율을 20%로 적고 있으며, 부가가치세가 별도로 부과됩니다(부가세 포함 22%). 예상 환급액 조회는 무료이고 환급 신청은 선결제 1회입니다. 월세 환급·추가 환급 등 부가 서비스 요율은 FAQ와 이용규칙이 달라 이 표에는 세금 환급 20%만 적습니다."
+    },
+    {
+      "slug": "kakaopay",
+      "fee_status": "needs_verification",
+      "fee_rate_percent": null,
+      "fee_rate_min_percent": null,
+      "fee_rate_max_percent": null,
+      "vat_separate": null,
+      "fee_rate_display": null,
+      "fee_rate_basis": null,
+      "basis": null,
+      "conditions": [],
+      "evidence_url": "https://contents.kakaopay.com/contents/2237",
+      "evidence_title": "카카오페이 — 숨은 환급금 확인하기 안내",
+      "sources": [
+        {
+          "title": "카카오페이 — 숨은 환급금 확인하기 안내 (2026-04-30)",
+          "url": "https://contents.kakaopay.com/contents/2237"
+        },
+        {
+          "title": "SAVETAX 서비스 이용약관 (2026-12-16판) 제10조 — 카카오페이 안내에서 연결되는 광고주 운영 서비스",
+          "url": "https://refund.save-tax.co.kr/terms-of-service"
+        }
+      ],
+      "discrepancies": [
+        "카카오페이 자체 수수료율 표기는 확인되지 않음 — '환급액 조회하기'는 광고주 유닛블랙 주식회사가 제공하고 광고주 웹페이지에서 진행",
+        "연결되는 SAVETAX 약관의 요율은 카카오페이 브랜드 요율로 적지 않음"
+      ],
+      "checked_at": "2026-12-28",
+      "verification_note": "카카오페이 공식 안내에 따르면 '환급액 조회하기' 서비스는 광고주 유닛블랙 주식회사가 제공하고 광고주 웹페이지에서 진행되며, 문의는 광고주가 운영하는 SAVETAX 환급 서비스로 안내합니다. 카카오페이 자체 수수료율 표기는 없어 계산하지 않습니다.",
+      "linked_provider": {
+        "name": "SAVETAX (선영회계법인)",
+        "relation": "카카오페이 안내에서 연결되는 광고주 운영 환급 서비스 — 카카오페이 자체 요율 아님",
+        "fee_rate_min_percent": 10,
+        "fee_rate_max_percent": 30,
+        "vat_separate": true,
+        "fee_rate_display": "10~30% (부가세 별도)",
+        "note": "SAVETAX 이용약관 제10조: 종합소득세(프리랜서) 환급액 10~30% 구간표(10만 원 이하 10% · 10만 원 초과~15만 원 이하 15% · 15만 원 초과~20만 원 이하 20% · 20만 원 초과~30만 원 이하 25% · 30만 원 초과 30%), 종합소득세(개인사업자)·양도소득세·종합부동산세 환급액 30% — 부가가치세 별도. 예상 환급액 조회 등에는 별도 이용료 없음. 수수료 산정 기준은 과세관청이 결정한 환급결정액(국세·지방세 환급세액 + 환급가산금 합계).",
+        "evidence_url": "https://refund.save-tax.co.kr/terms-of-service",
+        "evidence_title": "SAVETAX 서비스 이용약관 (2026-12-16판) 제10조",
+        "sources": [
+          {
+            "title": "SAVETAX 서비스 이용약관 (2026-12-16판) 제10조",
+            "url": "https://refund.save-tax.co.kr/terms-of-service"
+          }
+        ],
+        "checked_at": "2026-12-28"
+      }
+    }
+  ]
 }
