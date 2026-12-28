@@ -46,6 +46,8 @@ def load_view(week: str | None = None, data_dir=None, derived_dir=None, derive: 
 
     questions_doc = load_json(week_dir / "questions.json")
     rankings_doc = load_json(week_dir / "rankings.json")
+    history_doc = load_json(week_dir / "history.json", default={}) or {}
+    methodology_doc = load_json(week_dir / "methodology.json", default={}) or {}
     cat_rank_by_name = {r["name"]: r["rank"] for r in rankings_doc.get("rankings", []) if r.get("rank") is not None}
     # 이번 주 결과 문서가 있는 질문과 active 질문만 싣는다 — 결과 문서 없이 retired 인 질문(이미 종료된 옛 질문)은 목록에서 뺀다.
     q_meta = [q for q in questions_doc["questions"]
@@ -135,6 +137,14 @@ def load_view(week: str | None = None, data_dir=None, derived_dir=None, derive: 
             ranking_note = (
                 "최근 4주 언급 수(cells_4w)가 많은 순서입니다. 언급 수가 같으면 공동 선두로 적고, 나열 순서는 카테고리 순위 기준 정렬입니다. 질문별 점수는 제공되지 않습니다."
                 if rows else "이 질문의 순위 데이터가 아직 없습니다.")
+
+        # 질문 원문 JSON의 entities[].slug 로 만든 GenRank 엔티티 원문 주소(행마다 1:1)
+        ent_slug_by_name = {e.get("name"): e.get("slug") for e in (doc.get("entities") or [])
+                            if e.get("name") and e.get("slug")}
+        for r in rows:
+            gs = ent_slug_by_name.get(r["name"])
+            r["entity_slug"] = gs
+            r["genrank_url"] = f"{origin}/ko-kr/e/{gs}" if gs else None
 
         window_trials = max((r.get("trials") or 0 for r in rows), default=0)
         # 공동 선두와 정렬 위치를 구분한다 — 언급 수가 같으면 둘 다 '공동 선두'이고, 나열 순서(정렬 위치)는 별도로 적는다.
@@ -229,7 +239,12 @@ def load_view(week: str | None = None, data_dir=None, derived_dir=None, derive: 
             "trials": c.get("trials"), "mentions": c.get("mentions"),
         } for c in by_ent]
 
-        gslug = ent.get("slug") or None  # 시드에서는 null — 라이브에서만 GenRank 엔티티 주소가 생긴다
+        # 카테고리 순위표(rankings.json)의 slug 가 실제 순위가 붙은 원문 엔티티다.
+        # 엔티티 overview 의 slug 가 다른 동명 엔티티를 가리키는 경우(예: 덧셈·토스인컴)가 있어 순위 slug 를 우선한다.
+        rank_slug = None
+        if cat_row and cat_row.get("genrank_url"):
+            rank_slug = cat_row["genrank_url"].rsplit("/", 1)[-1]
+        gslug = rank_slug or ent.get("slug") or None  # 시드에서는 null — 라이브에서만 GenRank 엔티티 주소가 생긴다
         brands_out.append({
             "slug": b["slug"], "name": b["name"], "aliases": b.get("aliases", []),
             "kind": b["kind"], "operator": b.get("operator"), "official_url": b.get("official_url"),
@@ -279,6 +294,14 @@ def load_view(week: str | None = None, data_dir=None, derived_dir=None, derive: 
         "fees": fees,
         "verified": verified,
         "streak": (verified or {}).get("streak"),
+        "history": {
+            "weeks": [w.get("week_start") for w in history_doc.get("weeks", [])],
+            "entities": {e.get("id"): {"slug": e.get("slug"), "name": e.get("name"),
+                                        "current_rank": e.get("current_rank")}
+                         for e in history_doc.get("entities", [])},
+            "points": history_doc.get("points", []),
+        },
+        "methodology_url": methodology_doc.get("url") or f"{origin}/methodology",
         # 공개 페이지 확인값(panel)이 없는 주(라이브 수집 주)는 API /models 가중치로 같은 표를 만든다.
         "panel": (verified or {}).get("panel") or [
             {"model_id": m.get("model_id"), "name": m.get("name"),

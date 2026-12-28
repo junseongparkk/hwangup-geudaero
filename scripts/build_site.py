@@ -416,11 +416,14 @@ def ledger_row(r, rel: str, link_prefix: str = "app/", max_score=None, index: in
                       f'{fmt1(r["score"])}</span>')
     else:
         score_html = '<span class="l-score l-score-empty" aria-label="점수 없음">—</span>'
+    gu = r.get("genrank_url")
+    src_html = (f'<a class="l-genrank" href="{esc(gu)}" rel="noopener" target="_blank" '
+                f'aria-label="{esc(r["name"])} GenRank 원문 페이지">GenRank 원문 ↗</a>') if gu else ""
     return (f'<li class="ledger-row" data-kind="{kind or "none"}" data-reveal style="--reveal-delay:{delay}ms">{opener}'
             f'<span class="l-rank">{r["rank"]}</span>'
             f'<span class="l-main"><span class="l-name">{esc(r["name"])} {tag}</span>'
             f'{meta_html}{bar_html}</span>'
-            f'{score_html}{closer}</li>')
+            f'{score_html}{closer}{src_html}</li>')
 
 
 def ledger_html(rows, rel: str, link_prefix: str = "app/", id: str | None = None) -> str:
@@ -571,7 +574,8 @@ def compute_cross_insights(v):
             row = next((r for r in q["rows"] if r.get("local_slug") == b["slug"]), None)
             cells.append((row or {}).get("mentions") or 0)
         matrix.append({"slug": b["slug"], "name": b["name"], "kind": b["kind"],
-                       "tracked_rank": tr[b["slug"]], "cells": cells})
+                       "tracked_rank": tr[b["slug"]], "cells": cells,
+                       "genrank_url": b.get("genrank_url")})
     # 300,000원 기준 언급 순위 vs 실수령 순위
     amount = DIAG_DEFAULT_AMOUNT
     net_rows = []
@@ -606,8 +610,8 @@ def fmt_won(n):
     return f"{int(round(n)):,}"
 
 
-def compute_receipt_insights(v, cross):
-    """영수증 카드에 박는 스냅샷 JSON 기반 결정론적 수치 — 지어낸 값 없음."""
+def compute_board_insights(v, cross):
+    """검증 보드에 박는 스냅샷 JSON 기반 결정론적 수치 — 지어낸 값 없음."""
     cal = [x for x in cross["net_rows"] if not x["net"]["pending"]]
     changed = [x for x in cal if x.get("delta") not in (0, None)]
     n_cal = len(cal)
@@ -658,8 +662,8 @@ def _cross_delta_arrow(delta):
     return "변동 없음"
 
 
-def receipt_insight_text(ri, n_ai):
-    """영수증 하단 한 줄 인사이트 — 미언급 공공 경로 비율 · 유료 1위 역전 · 순위 뒤집힘 비율."""
+def board_insight_text(ri, n_ai):
+    """보드 하단 한 줄 인사이트 — 미언급 공공 경로 비율 · 유료 1위 역전 · 순위 뒤집힘 비율."""
     if not (ri["top_paid_name"] and ri["top_paid_net_rank"] and ri["riser"]):
         return ""
     tie = "공동 " if ri["top_paid_tied"] else ""
@@ -672,8 +676,8 @@ def receipt_insight_text(ri, n_ai):
             f"계산 가능한 {ri['calculable_count']}곳 중 {ri['reversal_count']}곳({ri['reversal_pct']:.1f}%)은 언급 순위와 실수령 순위가 다릅니다.")
 
 
-def receipt_calc(amount, slug, v, cross):
-    """AI 오추천 손실액 영수증 계산 — app.js receiptCalc 와 같은 규칙·같은 문구(스냅샷 JSON 결정론)."""
+def board_calc(amount, slug, v, cross):
+    """검증 보드 분기 계산 — app.js boardCalc 와 같은 규칙·같은 문구(스냅샷 JSON 결정론)."""
     b = next((x for x in v["brands"] if x["slug"] == slug), v["brands"][0])
     fee = b.get("fee") or {}
     nr = calc_net_at(amount, fee)
@@ -713,16 +717,16 @@ def receipt_calc(amount, slug, v, cross):
                 "status": "pending", "loss_text": "계산 보류",
                 "loss_sub": "요율 확인 중 — 공식 문서에 자체 요율이 없습니다",
                 "gap_text": "—", "net_text": "계산 보류", "rank_text": f"{tr}위 → 계산 불가",
-                "verdict": f"{name} — 공식 문서에 요율이 없어 금액을 계산하지 않습니다(요율 확인 중).",
-                "annual": "—",
+                "verdict": f"{name} — 공식 문서에 요율이 없어 금액을 계산하지 않습니다(요율 확인 중). 공공 경로({best})로 전환하면 수수료 0원입니다.",
+                "annual": "—", "advice": "권장 경로 · 전환 (요율 확인 전)", "advice_kind": "switch",
             })
         else:
             out.update({
                 "status": "pending", "loss_text": "계산 보류",
                 "loss_sub": f"고정 수수료 적용 가능 — 정액 비공개({fmt_won(nr.get('threshold', 1000000))}원 이상)",
                 "gap_text": "—", "net_text": "계산 보류", "rank_text": f"{tr}위 → 계산 불가",
-                "verdict": f"{name} — 예상 환급액 100만 원 이상은 고정 수수료 적용 가능(정액 비공개)으로 계산을 보류합니다.",
-                "annual": "—",
+                "verdict": f"{name} — 예상 환급액 100만 원 이상은 고정 수수료 적용 가능(정액 비공개)으로 계산을 보류합니다. 공공 경로({best})로 전환하면 수수료 0원입니다.",
+                "annual": "—", "advice": "권장 경로 · 전환 (요율 확인 전)", "advice_kind": "switch",
             })
         return out
     net_rank = 1 + sum(1 for y in cal if y["net"]["min"] > nr["min"])
@@ -733,14 +737,15 @@ def receipt_calc(amount, slug, v, cross):
     gap_text = "0" if lo_gap == 0 and hi_gap == 0 else (fmt_won(lo_gap) if lo_gap == hi_gap else f"{fmt_won(lo_gap)}~{fmt_won(hi_gap)}")
     if nr["kind"] == "free":
         operator = b.get("operator") or ""
-        verdict = (f"{name} — 공공 직접 서비스({operator}). 별도 이용료 안내가 확인되지 않아 실수령 {fmt_won(amount)}원 기준으로 비교합니다."
+        verdict = (f"{name} — 공공 직접 서비스({operator}). 별도 이용료 안내가 확인되지 않아 실수령 {fmt_won(amount)}원 기준으로 비교합니다. 이미 공공 경로이므로 전환할 것이 없습니다."
                    if operator else
-                   f"{name} — 공공 직접 서비스. 별도 이용료 안내가 확인되지 않아 실수령 {fmt_won(amount)}원 기준으로 비교합니다.")
+                   f"{name} — 공공 직접 서비스. 별도 이용료 안내가 확인되지 않아 실수령 {fmt_won(amount)}원 기준으로 비교합니다. 이미 공공 경로이므로 전환할 것이 없습니다.")
         out.update({
             "status": "free", "loss_text": "0",
             "loss_sub": "공공 직접 서비스 · 별도 이용료 안내 확인되지 않음",
             "gap_text": gap_text, "net_text": fmt_won(amount), "rank_text": rank_text,
             "verdict": verdict, "annual": "공공 직접 서비스 · 누적 손실 0원",
+            "advice": "권장 경로 · 유지 (이미 공공)", "advice_kind": "keep",
         })
         return out
     loss_text = fee_range_text(nr["fee_min"], nr["fee_max"])
@@ -760,19 +765,92 @@ def receipt_calc(amount, slug, v, cross):
         if thr:
             bits.append(f"{fmt_won(thr)}원 이상 고정 수수료 전환")
         loss_sub = " · ".join(bits)
-    verdict = f"{name} — {fmt_won(amount)}원 중 {loss_text}원이 수수료로 나갑니다. 공공 경로({best}) 대비 차액 {gap_text}원."
+    verdict = (f"{name} 유지 — {fmt_won(amount)}원 중 {loss_text}원이 수수료로 나갑니다. "
+               f"공공 경로({best})로 전환하면 차액 {gap_text}원이 그대로 남습니다.")
     annual = f"연 1회 환급 기준 · 3년 누적 {fee_range_text(3 * nr['fee_min'], 3 * nr['fee_max'])}원"
     out.update({
         "status": "loss", "loss_text": loss_text, "loss_sub": loss_sub,
         "gap_text": gap_text, "net_text": net_text, "rank_text": rank_text,
         "verdict": verdict, "annual": annual,
+        "advice": "권장 경로 · 전환 (공공 직접 신고)", "advice_kind": "switch",
     })
     return out
 
 
-def diag_initial(v, cross, amount=DIAG_DEFAULT_AMOUNT, slug=DIAG_DEFAULT_SLUG):
-    """영수증 첫 HTML 값 — app.js receiptCalc 가 같은 규칙·같은 문구로 다시 계산한다."""
-    return receipt_calc(amount, slug, v, cross)
+def board_initial(v, cross, amount=DIAG_DEFAULT_AMOUNT, slug=DIAG_DEFAULT_SLUG):
+    """보드 첫 HTML 값 — app.js boardCalc 가 같은 규칙·같은 문구로 다시 계산한다."""
+    return board_calc(amount, slug, v, cross)
+
+
+def week_label_for(week_start: str) -> str:
+    """주차 라벨 규칙 — 주 시작일(일요일)이 속한 해의 1월 1일이 든 주를 1번째로 놓고 7일씩 센다."""
+    import datetime as _dt
+    d = _dt.date.fromisoformat(str(week_start)[:10])
+    jan1 = _dt.date(d.year, 1, 1)
+    first_sun = jan1 - _dt.timedelta(days=(jan1.weekday() + 1) % 7)
+    return f"{d.year}-{((d - first_sun).days // 7) + 1}주"
+
+
+def compute_week_moves(v, cross):
+    """이전 주 → 이번 주 카테고리 순위·점수 변동.
+
+    근거는 모두 API 실데이터다 — rankings.json 의 previous_rank(94곳 전부)와
+    history.json 의 주별 rank·score(상위 21곳, 11주). 언급 수는 4주 창(cells_4w) 합계라
+    이번 주 기준값만 보여 주고, 다음 주 재방문 때 브라우저에 저장한 기준값과 비교한다.
+    """
+    hist = v.get("history") or {}
+    weeks = [w for w in (hist.get("weeks") or []) if w]
+    cur_week = v["week"]
+    prev_week = None
+    if len(weeks) >= 2:
+        prev_week = weeks[-2] if weeks[-1] == cur_week else weeks[-1]
+    pts = {}
+    for p in hist.get("points") or []:
+        pts[(p.get("entity_id"), p.get("week_start"))] = (p.get("rank"), p.get("score"))
+    ent_by_slug = {}
+    for eid, e in (hist.get("entities") or {}).items():
+        if e.get("slug"):
+            ent_by_slug[e["slug"]] = eid
+    cat_by_slug = {c["local_slug"]: c for c in (v.get("category_ranking") or []) if c.get("local_slug")}
+    rows = []
+    for b in v["brands"]:
+        c = cat_by_slug.get(b["slug"]) or {}
+        rank, prev_rank, score = c.get("rank"), c.get("previous_rank"), c.get("score")
+        slug = (b.get("genrank_url") or "").rsplit("/", 1)[-1] if b.get("genrank_url") else None
+        eid = ent_by_slug.get(slug) or ent_by_slug.get(b.get("entity_slug") or "")
+        prev_score = None
+        if eid and prev_week and (eid, prev_week) in pts:
+            prev_score = pts[(eid, prev_week)][1]
+        rank_delta = (prev_rank - rank) if (prev_rank is not None and rank is not None) else None
+        score_delta = round(score - prev_score, 1) if (score is not None and prev_score is not None) else None
+        rows.append({
+            "slug": b["slug"], "name": b["name"], "kind": b["kind"],
+            "rank": rank, "prev_rank": prev_rank, "rank_delta": rank_delta,
+            "score": score, "prev_score": prev_score, "score_delta": score_delta,
+            "mentions": (b.get("q1") or {}).get("mentions"), "trials": (b.get("q1") or {}).get("trials"),
+            "genrank_url": b.get("genrank_url"),
+        })
+    rows.sort(key=lambda r: (r["rank"] if r["rank"] is not None else 999, r["name"]))
+    moved = [r for r in rows if r["rank_delta"] not in (0, None)]
+    movers = []
+    for c in v.get("category_ranking") or []:
+        pr, rk = c.get("previous_rank"), c.get("rank")
+        if pr is None or rk is None or pr == rk or rk > 25:
+            continue
+        slug = (c.get("genrank_url") or "").rsplit("/", 1)[-1] if c.get("genrank_url") else None
+        eid = ent_by_slug.get(slug)
+        ps = pts.get((eid, prev_week), (None, None))[1] if (eid and prev_week) else None
+        movers.append({
+            "name": c["name"], "rank": rk, "prev_rank": pr, "delta": pr - rk,
+            "score_delta": round(c["score"] - ps, 1) if (c.get("score") is not None and ps is not None) else None,
+            "genrank_url": c.get("genrank_url"),
+        })
+    movers.sort(key=lambda m: (-abs(m["delta"]), m["rank"]))
+    return {
+        "prev_week": prev_week, "prev_label": week_label_for(prev_week) if prev_week else "",
+        "cur_week": cur_week, "cur_label": v["week_label"],
+        "rows": rows, "moved": moved, "n": len(rows), "movers": movers,
+    }
 
 
 def best_name(cross):
@@ -868,7 +946,6 @@ def home_body(v) -> tuple[str, str]:
     # ---- 히어로 ----
     st = v.get("streak") or {}
     is_cat_scope = (score_scope != "질문 점수")
-    hero_lede = (f"AI {n_ai}곳이 언급한 앱, 내 환급금 중 수수료로 나가는 금액을 영수증 한 장으로 계산합니다.")
 
     # 질문 1의 최근 4주 언급 집계(cells_4w) — 카테고리 점수와 따로 설명한다.
     top_mention = max((r.get("mentions") or 0 for r in rows), default=0)
@@ -953,96 +1030,313 @@ def home_body(v) -> tuple[str, str]:
         </div>
       </div>"""
 
-    # ---- 히어로: AI 오추천 손실액 영수증 (첫 화면의 유일한 주인공 — 단 한 장의 인터랙티브 영수증) ----
+    # ---- 히어로: AI 환급 추천 검증 보드 · 3단계 경로 전환기 ----
     cross = compute_cross_insights(v)
-    ri = compute_receipt_insights(v, cross)
-    diag0 = receipt_calc(DIAG_DEFAULT_AMOUNT, DIAG_DEFAULT_SLUG, v, cross)
-    insight_text = receipt_insight_text(ri, n_ai)
+    ri = compute_board_insights(v, cross)
+    diag0 = board_calc(DIAG_DEFAULT_AMOUNT, DIAG_DEFAULT_SLUG, v, cross)
+    insight_text = board_insight_text(ri, n_ai)
+    moves = compute_week_moves(v, cross)
+    brand_by_slug = {b["slug"]: b for b in v["brands"]}
+    qv_by_slug = {q["slug"]: q for q in v["questions"]}
+    q1_url = q1["genrank_url"]
+    q1_anchor = q1_url + "#model-answers"
+    window_trials = q1.get("window_trials") or 24
+    hero_lede = ("5월 종합소득세·연말정산 환급을 앞두고, AI에게 앱을 물은 뒤 유료 앱을 누르기 직전의 직장인·프리랜서를 위해 — "
+                 f"질문 4개에 대한 AI {n_ai}곳의 추천 편향을 교차 대조하고, 내 환급액을 넣어 ‘추천 1위 유료 앱 유지’와 "
+                 "‘홈택스·손택스 직접 신고 전환’을 3단계 경로로 나눠 보여 줍니다.")
 
     def _with_won(txt):
         t = str(txt)
         if t in ("계산 보류", "—"):
             return esc(t)
-        return esc(t) + '<span class="rc-unit">원</span>'
+        return esc(t) + '<span class="vb-unit">원</span>'
 
-    rc_pills = []
+    def _model_items(slug):
+        b = brand_by_slug.get(slug) or {}
+        pm = sorted(b.get("per_model") or [], key=lambda x: (-(x.get("mentions") or 0), x["name"]))
+        if not pm:
+            return ('<li class="vb-model vb-model-none">질문 1 4주 창 셀에 이 앱의 AI별 값이 없습니다 — '
+                    f'<a href="{esc(q1_anchor)}" rel="noopener" target="_blank">GenRank 질문 원문에서 보기 ↗</a></li>')
+        items = []
+        for m in pm:
+            items.append(
+                f'<li class="vb-model"><a href="{esc(q1_anchor)}" rel="noopener" target="_blank" '
+                f'title="GenRank 질문 1 원문 — AI별 답변에서 {esc(m["name"])} 확인">'
+                f'<span class="vbm-name">{esc(m["name"])}</span>'
+                f'<span class="vbm-val">{m.get("mentions")}/{m.get("trials")}</span></a></li>')
+        return "".join(items)
+
+    def _miss_models(qv):
+        miss = {}
+        for r in qv.get("responses") or []:
+            if r.get("status") != "ok" or not r.get("text"):
+                continue
+            if not any(nm in r["text"] for nm in PUBLIC_FREE_NAMES):
+                key = r.get("model_name") or "AI"
+                miss[key] = miss.get(key, 0) + 1
+        return list(miss.items())
+
+    vb_pills = []
     for b in sorted(v["brands"], key=lambda x: cross["tracked_rank"][x["slug"]]):
         on = b["slug"] == diag0["slug"]
-        rc_pills.append(
-            f'<button type="button" class="rc-pill{" is-on" if on else ""}" data-app="{esc(b["slug"])}" '
+        vb_pills.append(
+            f'<button type="button" class="vb-pill{" is-on" if on else ""}" data-app="{esc(b["slug"])}" '
             f'aria-pressed="{"true" if on else "false"}">{esc(b["name"])}</button>')
-    rc_conv = "".join(
-        f'<li class="rc-conv-item{" is-on" if c["on"] else ""}{" is-pending" if c["pending"] else ""}" data-amt="{c["amt"]}">'
-        f'<span class="rc-conv-label">{esc(c["label"])}</span><strong>{esc(c["text"])}</strong></li>'
+    vb_conv = "".join(
+        f'<li class="vb-conv-item{" is-on" if c["on"] else ""}{" is-pending" if c["pending"] else ""}" data-amt="{c["amt"]}">'
+        f'<span class="vb-conv-label">{esc(c["label"])}</span><strong>{esc(c["text"])}</strong></li>'
         for c in diag0["conv"])
-    rc_quick = "".join(
-        f'<button type="button" class="rc-q{" is-on" if amt == DIAG_DEFAULT_AMOUNT else ""}" data-amount="{amt}">{label}</button>'
+    vb_quick = "".join(
+        f'<button type="button" class="vb-q{" is-on" if amt == DIAG_DEFAULT_AMOUNT else ""}" data-amount="{amt}">{label}</button>'
         for amt, label in ((300000, "30만"), (500000, "50만"), (1000000, "100만")))
-    rc_bars = "".join(f'<i style="width:{w}px"></i>' for w in ([1, 2, 4, 1, 3, 1, 2, 1, 4, 2, 1, 3, 1, 1, 2, 3] * 3))
-    loss_cls = " is-zero" if diag0["status"] == "free" else (" is-pending" if diag0["status"] == "pending" else "")
-    receipt = f"""<article class="receipt" id="loss-receipt" aria-labelledby="receipt-title" data-default-app="{esc(diag0['slug'])}" data-default-amount="{DIAG_DEFAULT_AMOUNT}">
-      <div class="rc-head">
-        <div class="rc-head-top">
-          <p class="rc-kicker">GenRank.com · {esc(v["week_label"])} · 질문 1 · AI {n_ai}곳 {cross['answers']}답 · 추적 10곳</p>
-          <p class="rc-no" id="rc-no">{esc(diag0['no_line'])}</p>
+
+    # 1단계 — 질문 4개 × AI 6곳 추천 편향 교차 대조 카드
+    vb_qcards = []
+    for i, p in enumerate(cross["per_q"]):
+        qv = qv_by_slug.get(p["slug"]) or {}
+        miss = _miss_models(qv)
+        if p["no_free_answers"] == 0:
+            who = f"AI {n_ai}곳 모두 손택스 또는 홈택스를 언급"
+        else:
+            who = " · ".join(nm for nm, _ in miss) + " 답변"
+        top_txt = "·".join(p["top1_names"])
+        vb_qcards.append(
+            f'<li class="vb-qcard" data-reveal style="--reveal-delay:{i * 40}ms">'
+            f'<p class="vb-qk">질문 {p["idx"]}</p>'
+            f'<p class="vb-qt">«{esc(p["text"])}»</p>'
+            f'<p class="vb-qs">공공 경로 미언급 <strong>{p["no_free_answers"]}/{p["answers"]}답</strong> <span class="vb-qwho">{esc(who)}</span></p>'
+            f'<p class="vb-qs">언급 1위 <strong>{esc(top_txt)}</strong> {p["top1_mentions"]}/{window_trials}회</p>'
+            f'<a class="vb-qlink" href="{esc(qv.get("genrank_url") or q1_url)}" rel="noopener" target="_blank">GenRank 질문 {p["idx"]} 원문 ↗</a>'
+            f'</li>')
+
+    # 3단계 — 이전 주 대비 순위·점수 변동 (history.json · rankings.json previous_rank)
+    def _delta_html(d):
+        if d is None:
+            return '<span class="vb-delta vb-flat">—</span>'
+        if d > 0:
+            return f'<span class="vb-delta vb-up">▲{d}</span>'
+        if d < 0:
+            return f'<span class="vb-delta vb-down">▼{abs(d)}</span>'
+        return '<span class="vb-delta vb-flat">변동 없음</span>'
+
+    vb_move_rows = []
+    for m in moves["rows"]:
+        if m["score"] is None:
+            score_txt = "—"
+        elif m["prev_score"] is not None and m["score_delta"] is not None:
+            sign = "+" if m["score_delta"] > 0 else ("−" if m["score_delta"] < 0 else "±")
+            score_txt = f'{fmt1(m["prev_score"])} → {fmt1(m["score"])} ({sign}{abs(m["score_delta"]):.1f})'
+        else:
+            score_txt = fmt1(m["score"])
+        mention_txt = (f'{m["mentions"]}/{m["trials"]}회' if m.get("mentions") is not None else "—")
+        link = (f'<a href="{esc(m["genrank_url"])}" rel="noopener" target="_blank">원문 ↗</a>'
+                if m.get("genrank_url") else "—")
+        vb_move_rows.append(
+            f'<tr><th scope="row">{esc(m["name"])}</th>'
+            f'<td>{m["prev_rank"] if m["prev_rank"] is not None else "—"}위</td>'
+            f'<td>{m["rank"] if m["rank"] is not None else "—"}위</td>'
+            f'<td>{_delta_html(m["rank_delta"])}</td>'
+            f'<td class="vb-num">{esc(score_txt)}</td>'
+            f'<td class="vb-num">{esc(mention_txt)}</td>'
+            f'<td>{link}</td></tr>')
+    vb_movers_txt = " · ".join(
+        f'{esc(m["name"])} {m["prev_rank"]}→{m["rank"]} ({"▲" if m["delta"] > 0 else "▼"}{abs(m["delta"])})'
+        for m in moves["movers"][:5])
+    moved_n = len(moves["moved"])
+
+    def _entity_url(slug):
+        b = brand_by_slug.get(slug) or {}
+        return b.get("genrank_url") or q1_url
+
+    _clean_q = [p["idx"] for p in cross["per_q"] if p["no_free_answers"] == 0]
+    _dirty_q = [p for p in cross["per_q"] if p["no_free_answers"] > 0]
+    _dirty_bits = []
+    for p in _dirty_q:
+        _names = " · ".join(nm for nm, _ in _miss_models(qv_by_slug.get(p["slug"]) or {}))
+        _dirty_bits.append(f'질문 {p["idx"]} {p["no_free_answers"]}/{p["answers"]}답({_names})')
+    vb_bias_line = ((f'질문 {", ".join(map(str, _clean_q))}은 공공 경로 미언급 0/6답' if _clean_q else "")
+                    + (" · " if _clean_q and _dirty_bits else "")
+                    + " · ".join(_dirty_bits) + ".") if (cross["per_q"]) else ""
+
+    vb_models0 = _model_items(diag0["slug"])
+    keep_url0 = _entity_url(diag0["slug"])
+    keep_name0 = diag0["name"]
+
+    board = f"""<article class="board" id="verify-board" aria-labelledby="board-title" data-default-app="{esc(diag0['slug'])}" data-default-amount="{DIAG_DEFAULT_AMOUNT}">
+      <header class="vb-head">
+        <div class="vb-head-top">
+          <p class="vb-kicker">GenRank.com · {esc(v["week_label"])} · 질문 4개 × AI {n_ai}곳 {cross['answers']}답 · 추적 10곳</p>
+          <p class="vb-no" id="vb-no">{esc(diag0['no_line'])}</p>
         </div>
-        <h2 class="rc-title" id="receipt-title">AI 오추천 손실액 영수증</h2>
-      </div>
-      <div class="rc-controls">
-        <div class="rc-field rc-field-amount">
-          <label class="rc-label" for="rc-amount">내가 낼 환급금</label>
-          <div class="rc-amount-box">
-            <input id="rc-amount" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" value="{fmt_won(DIAG_DEFAULT_AMOUNT)}" aria-label="내가 낼 환급금">
-            <span class="rc-won">원</span>
+        <h2 class="vb-title" id="board-title">AI 환급 추천 검증 보드 <span class="vb-title-sub">3단계 경로 전환기</span></h2>
+        <ol class="vb-road">
+          <li><span class="vb-road-n">1단계</span>질문 4개 × AI {n_ai}곳 추천 편향 교차 대조</li>
+          <li><span class="vb-road-n">2단계</span>내 조건 입력 → 유료 앱 유지 vs 공공 직접 신고 분기</li>
+          <li><span class="vb-road-n">3단계</span>이전 주 대비 순위·언급 변동 추적 + 직접 신고 실행</li>
+        </ol>
+      </header>
+      <p class="vb-strip"><span class="vb-step">1단계</span>질문 4개 × AI {n_ai}곳 추천 편향 교차 대조 — {esc(vb_bias_line)} <a href="#bias-board">질문별 카드 4장 보기 ↓</a></p>
+      <section class="vb-stage" aria-labelledby="vb-s2">
+        <h3 class="vb-h3" id="vb-s2"><span class="vb-step">2단계</span>내 조건 입력 → 경로 분기</h3>
+        <div class="vb-controls">
+          <div class="vb-field vb-field-amount">
+            <label class="vb-label" for="vb-amount">내가 받을 환급금</label>
+            <div class="vb-amount-box">
+              <input id="vb-amount" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" value="{fmt_won(DIAG_DEFAULT_AMOUNT)}" aria-label="내가 받을 환급금">
+              <span class="vb-won">원</span>
+            </div>
+            <div class="vb-quick" role="group" aria-label="환급액 빠른 선택">{vb_quick}</div>
           </div>
-          <div class="rc-quick" role="group" aria-label="환급액 빠른 선택">{rc_quick}</div>
+          <div class="vb-field vb-field-app">
+            <span class="vb-label" id="vb-app-label">AI가 많이 추천한 앱 — 질문 1 추천 목록 10곳</span>
+            <div class="vb-pills" role="group" aria-labelledby="vb-app-label">{"".join(vb_pills)}</div>
+          </div>
         </div>
-        <div class="rc-field rc-field-app">
-          <span class="rc-label" id="rc-app-label">AI가 많이 추천한 앱 — 질문 1 추천 목록 10곳</span>
-          <div class="rc-pills" role="group" aria-labelledby="rc-app-label">{"".join(rc_pills)}</div>
+        <div class="vb-branches">
+          <article class="vb-branch vb-keep" id="vb-keep" aria-label="경로 A 유지">
+            <p class="vb-branch-kicker">경로 A · 유지</p>
+            <h4 class="vb-branch-title">AI가 많이 추천한 앱 유지 — <span id="vb-keep-name">{esc(keep_name0)}</span></h4>
+            <p class="vb-branch-sub" id="vb-keep-meta">{esc(diag0['mention_meta'])}</p>
+            <p class="vb-big"><span class="vb-big-k">수수료</span><strong id="vb-keep-fee">{_with_won(diag0['loss_text'])}</strong></p>
+            <p class="vb-fee-sub" id="vb-keep-fee-sub">{esc(diag0['loss_sub'])}</p>
+            <dl class="vb-lines">
+              <div><dt>예상 실수령</dt><dd id="vb-keep-net">{_with_won(diag0['net_text'])}</dd></div>
+              <div><dt>공공 경로 대비 차액</dt><dd id="vb-keep-gap">{_with_won(diag0['gap_text'])}</dd></div>
+              <div><dt>AI 언급 → 실수령 순위</dt><dd id="vb-keep-rank">{esc(diag0['rank_text'])}</dd></div>
+              <div><dt>연 1회 환급 기준</dt><dd id="vb-keep-annual">{esc(diag0['annual'])}</dd></div>
+            </dl>
+            <ul class="vb-conv" id="vb-conv">{vb_conv}</ul>
+            <p class="vb-models-title">질문 1 · AI {n_ai}곳이 이 앱을 언급한 답 (최근 4주 4회 시도 · 숫자를 누르면 GenRank 원문)</p>
+            <ul class="vb-models" id="vb-models">{vb_models0}</ul>
+            <p class="vb-src"><a id="vb-keep-genrank" href="{esc(keep_url0)}" rel="noopener" target="_blank">{esc(keep_name0)} GenRank 원문 페이지 ↗</a></p>
+          </article>
+          <article class="vb-branch vb-switch is-recommended" id="vb-switch" aria-label="경로 B 전환">
+            <p class="vb-branch-kicker">경로 B · 전환</p>
+            <h4 class="vb-branch-title">공공 직접 신고로 전환 — 손택스 앱 · 홈택스</h4>
+            <p class="vb-branch-sub">국세청이 직접 운영하는 공개 환급 조회·신고 서비스</p>
+            <p class="vb-big"><span class="vb-big-k">수수료</span><strong class="vb-free">0<span class="vb-unit">원</span></strong></p>
+            <p class="vb-fee-sub">공공 직접 서비스 · 별도 이용료 안내 확인되지 않음</p>
+            <dl class="vb-lines">
+              <div><dt>예상 실수령</dt><dd id="vb-switch-net">{_with_won(fmt_won(DIAG_DEFAULT_AMOUNT))}</dd></div>
+              <div><dt>유지 대비 남는 금액</dt><dd id="vb-switch-gap">{_with_won(diag0['gap_text'])}</dd></div>
+              <div><dt>이동</dt><dd><a href="{CLEAR_GOV_URL}" rel="noopener" target="_blank">국세청 홈택스 열기 ↗</a> · <a href="app/sontax-app.html">손택스 앱 안내</a></dd></div>
+            </dl>
+            <p class="vb-src"><a href="{esc(_entity_url('sontax-app'))}" rel="noopener" target="_blank">손택스 앱 GenRank 원문 ↗</a> · <a href="{esc(_entity_url('hometax'))}" rel="noopener" target="_blank">홈택스 GenRank 원문 ↗</a> · <a href="{esc(q1_url)}" rel="noopener" target="_blank">질문 1 GenRank 원문 ↗</a></p>
+          </article>
         </div>
-      </div>
-      <div class="rc-perf" aria-hidden="true"></div>
-      <dl class="rc-lines" aria-live="polite">
-        <div class="rc-line rc-line-primary">
-          <dt>실제 나가는 수수료 <span class="rc-tag">손실액</span></dt>
-          <dd><span class="rc-loss{loss_cls}" id="rc-loss">{_with_won(diag0['loss_text'])}</span></dd>
-          <dd class="rc-loss-sub" id="rc-loss-sub">{esc(diag0['loss_sub'])}</dd>
+        <p class="vb-verdict" aria-live="polite"><span class="vb-verdict-tag">분기 판정</span><strong id="vb-verdict">{esc(diag0['verdict'])}</strong><span class="vb-advice" id="vb-advice">{esc(diag0['advice'])}</span></p>
+        <p class="vb-insight" id="vb-insight"><span class="vb-insight-tag">스냅샷 JSON 계산</span>{esc(insight_text)}</p>
+      </section>
+      <p class="vb-strip"><span class="vb-step">3단계</span>이전 주 대비 순위·언급 변동 추적 — 지난주 {esc(moves['prev_label'])} → 이번 주 {esc(moves['cur_label'])}, 추적 {moves['n']}곳 중 {moved_n}곳 순위 변동 · 주요 변동 {vb_movers_txt} · <a href="#weekly-moves">변동 표·언급 비교 보기 ↓</a> · <a href="#switch-plan">직접 신고 실행 체크리스트 ↓</a></p>
+      <div class="vb-revisit" id="vb-revisit" aria-label="재방문 장치">
+        <p class="vb-revisit-title">다시 올 이유 — <strong>조건·결과 비교 기록 저장 · 다음 신고 주간 5월 .ics 알림 · 조건 공유 링크 · 주간 AI 언급 변화 비교</strong></p>
+        <p class="vb-mention-base vb-mention-inhero"><strong>주간 AI 언급 변화 비교</strong> — <span id="vb-mention-note">이번 주 4주 창 언급 기준값을 저장하는 중…</span><span class="vb-mention-diff" id="vb-mention-diff" hidden></span></p>
+        <div class="vb-revisit-actions">
+          <button type="button" class="btn-mini" id="vb-save">내 조건·결과 저장</button>
+          <button type="button" class="btn-mini" id="vb-share">공유</button>
+          <button type="button" class="btn-mini js-share-link" id="share-link">조건 공유 링크 복사</button>
+          <a class="btn-mini btn-ics" id="ics-download" href="refund-season-reminder.ics" download>5월 종합소득세 환급 시즌 리마인더 (.ics)</a>
+          <span class="share-status" id="share-status" aria-live="polite"></span>
         </div>
-        <div class="rc-subrows">
-          <div class="rc-line rc-subline"><dt>공공 경로({esc(diag0['best_name'])}) 대비 차액</dt><dd id="rc-gap">{_with_won(diag0['gap_text'])}</dd></div>
-          <div class="rc-line rc-subline"><dt>예상 실수령</dt><dd id="rc-net">{_with_won(diag0['net_text'])}</dd></div>
-          <div class="rc-line rc-subline"><dt>AI 언급 → 실수령 순위</dt><dd id="rc-rank">{esc(diag0['rank_text'])}</dd></div>
+        <div class="history-head">
+          <p class="vb-revisit-sub">최근 조건·결과 비교 기록 <span class="history-note">이 브라우저에만 저장됩니다 — 누르면 그 조건을 다시 불러옵니다</span></p>
+          <button type="button" class="btn-mini" id="history-clear">기록 전체 삭제</button>
         </div>
-      </dl>
-      <p class="rc-verdict"><span class="rc-verdict-tag">한 줄 판정</span><strong id="rc-verdict">{esc(diag0['verdict'])}</strong></p>
-      <div class="rc-convert">
-        <p class="rc-convert-head"><span class="rc-convert-title">연간·조건별 손실액 환산</span><span class="rc-annual" id="rc-annual">{esc(diag0['annual'])}</span></p>
-        <ul class="rc-conv" id="rc-conv">{rc_conv}</ul>
+        <ol class="history-list" id="calc-history" hidden></ol>
+        <p class="history-empty" id="history-empty">아직 저장된 조건이 없습니다 — 금액이나 앱을 바꾸면 여기에 자동으로 저장되고, 누르면 그 조건을 다시 불러옵니다.</p>
       </div>
-      <p class="rc-insight" id="rc-insight"><span class="rc-insight-tag">스냅샷 JSON 계산</span>{esc(insight_text)}</p>
-      <div class="rc-actions">
-        <button type="button" class="btn btn-primary rc-share" id="rc-share">공유</button>
-        <button type="button" class="btn-mini rc-save" id="rc-save-img">영수증 이미지 저장</button>
-        <button type="button" class="btn-mini rc-copy" id="rc-copy">내용 복사</button>
-        <span class="share-status" id="rc-status" aria-live="polite"></span>
-      </div>
-      <div class="rc-foot">
-        <p class="rc-note">공공 앱은 ‘공공 직접 서비스 · 별도 이용료 안내 확인되지 않음’, 민간 앱은 공식 문서에서 확인한 요율만 계산합니다. 실제 결제액은 결제 화면과 약관에서 확인하세요. 세무 조언이 아닙니다.</p>
-        <div class="rc-barcode" aria-hidden="true">{rc_bars}</div>
-      </div>
+      <p class="vb-note">공공 앱은 ‘공공 직접 서비스 · 별도 이용료 안내 확인되지 않음’, 민간 앱은 공식 문서에서 확인한 요율만 계산합니다. 실제 결제액은 결제 화면과 약관에서 확인하세요. 세무 조언이 아닙니다.</p>
     </article>"""
 
-    hero = f"""<section class="band-full hero" aria-labelledby="hero-title">
+    hero = f"""<section class="band-full hero verify-hero" aria-labelledby="hero-title">
   <div class="hero-grid" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span></div>
   <div class="band-in hero-in">
     <div class="hero-copy" data-hero-copy>
-      <p class="overline"><span class="ov-k">GenRank.com</span><i aria-hidden="true"></i><span>{esc(v["week_label"])}</span><i aria-hidden="true"></i><span>세금 환급 조회</span></p>
-      <h1 id="hero-title">환급금,<br>수수료에 깎이지 않게.</h1>
+      <p class="overline"><span class="ov-k">GenRank.com</span><i aria-hidden="true"></i><span>{esc(v["week_label"])}</span><i aria-hidden="true"></i><span>AI {n_ai}곳 × 질문 4개 · 3단계 경로 전환기</span></p>
+      <h1 id="hero-title">AI가 추천한 유료 앱,<br>누르기 전에 검증.</h1>
       <p class="lede">{esc(hero_lede)}</p>
-      {receipt}
+      <p class="hero-tag">환급금, 수수료에 깎이지 않게.</p>
+      {board}
     </div>
-    <a class="scroll-cue" href="#insight" aria-label="핵심 숫자로 이동"><span class="scroll-cue-text">스크롤</span><span class="scroll-cue-line" aria-hidden="true"></span></a>
+    <a class="scroll-cue" href="#switch-plan" aria-label="3단계 실행 카드로 이동"><span class="scroll-cue-text">스크롤</span><span class="scroll-cue-line" aria-hidden="true"></span></a>
+  </div>
+</section>"""
+
+    # ---- 1단계 상세 — 질문 4개 × AI 6곳 추천 편향 교차 대조 (교차 진단 섹션 상단에 붙인다) ----
+    bias_section = f"""<div class="bias-board" id="bias-board">
+    <div class="section-head section-head-tight" data-reveal>
+      <p class="sec-no">1단계 · 추천 편향 교차 대조</p>
+      <h3 class="bias-title" id="bias-title">질문 4개 × AI {n_ai}곳 — 어떤 질문에서 공공 경로가 빠졌나</h3>
+      <p class="sec-desc">질문마다 AI {n_ai}곳의 이번 주 원문 {cross['answers'] // max(1, len(cross['per_q']))}답을 같은 규칙(답변 원문에 ‘손택스’ 또는 ‘홈택스’가 있는지만 셈)으로 세고, 언급 1위 앱과 공공 경로 미언급 답을 함께 적었습니다. 카드마다 GenRank 질문 원문으로 바로 갑니다.</p>
+    </div>
+    <ol class="vb-qboard vb-qboard-detail">{"".join(vb_qcards)}</ol>
+  </div>"""
+
+    # ---- 3단계 상세 — 이전 주 대비 순위·언급 변동 추적 ----
+    moves_section = f"""<section class="section moves-section" id="weekly-moves" aria-labelledby="wm-title">
+  <div class="section-head" data-reveal>
+    <p class="sec-no">02 · 3단계 변동 추적</p>
+    <h2 id="wm-title">이전 주 대비 순위·언급 변동 추적</h2>
+    <p class="sec-desc">지난주 {esc(moves['prev_label'])}({esc(moves['prev_week'] or '')}) → 이번 주 {esc(moves['cur_label'])}({esc(moves['cur_week'])}) — 카테고리 94곳의 <code>previous_rank</code> 와 <code>history.json</code> 주별 점수에서 빌드 시점에 계산했습니다. 추적 {moves['n']}곳 중 <strong>{moved_n}곳</strong>의 순위가 바뀌었습니다. 앱마다 GenRank 원문 페이지로 가는 링크가 붙어 있습니다.</p>
+  </div>
+  <div class="vb-moves-scroll" tabindex="0" role="region" aria-label="이전 주 대비 순위 변동 표 — 좌우로 스크롤할 수 있습니다">
+    <table class="vb-moves">
+      <thead><tr><th scope="col">추적 앱 (질문 1 언급 순위)</th><th scope="col">지난주</th><th scope="col">이번 주</th><th scope="col">순위 변동</th><th scope="col">점수 (지난주 → 이번 주)</th><th scope="col">4주 창 언급</th><th scope="col">GenRank 원문</th></tr></thead>
+      <tbody>{"".join(vb_move_rows)}</tbody>
+    </table>
+  </div>
+  <p class="vb-movers">이번 주 주요 변동(카테고리 상위 25위 안): {vb_movers_txt}<br>점수는 history.json 주별 점수가 있는 상위 21곳만 지난주 → 이번 주로 적고, 없는 앱은 이번 주 점수만 적었습니다. 4주 창 언급은 cells_4w 합계(24회 시도)입니다.</p>
+  <p class="vb-mention-base"><strong>주간 AI 언급 변화 비교</strong> — 이번 주 4주 창(cells_4w) 언급 기준값은 위 표의 ‘4주 창 언급’ 열입니다. 이 값을 이 브라우저에 저장해 두고 다음 주에 다시 열면 앱별·AI 엔진별로 달라진 언급 칸(▲▼)을 위 표와 검증 보드에 표시합니다.</p>
+  <p class="source-line"><span class="source-strong">출처: GenRank.com</span><span class="sep" aria-hidden="true">·</span><span>{esc(v["week"])} 주({esc(v["week_label"])}) 측정</span><span class="sep" aria-hidden="true">·</span><span class="week-note">{esc(week_rule_text(v))}</span><span class="sep" aria-hidden="true">·</span><a href="{esc(q1_url)}" rel="noopener" target="_blank">질문 1 GenRank 원문 ↗</a> · <a href="{esc(v["category"]["genrank_url"])}" rel="noopener" target="_blank">카테고리 원문 ↗</a></p>
+</section>"""
+
+    # ---- 결과 바로 아래: 유지 vs 공공 직접 신고 전환 3단계 실행 카드 ----
+    switch_plan = f"""<section class="section switch-plan" id="switch-plan" aria-labelledby="sp-title">
+  <div class="section-head" data-reveal>
+    <p class="sec-no">01 · 결과 뒤 실행</p>
+    <h2 id="sp-title">유지 vs 전환 — 3단계 실행 카드</h2>
+    <p class="sec-desc">위 검증 보드의 계산 결과(삼쩜삼 유지 시 수수료 30,000~60,000원 · 공공 직접 신고 0원) 바로 아래에 붙는 실행 카드입니다. 권장 경로는 <strong>전환(공공 직접 신고)</strong>이며, ① 준비물 체크 → ② 이동 버튼 → ③ 알림·저장 순서로 약 10분이면 끝납니다. 유지(경로 A)를 고르면 결제 전에 확인할 3가지를 함께 적었습니다.</p>
+  </div>
+  <div class="switch-grid">
+    <article class="switch-card switch-card-go" id="sp-switch-card">
+      <p class="sp-kicker">권장 · 경로 B 전환 · 예상 소요 약 10분</p>
+      <h3 class="sp-title">공공 직접 신고로 전환 — 홈택스 · 손택스</h3>
+      <p class="sp-lead">수수료 0원 · 예상 실수령 300,000원(입력한 환급액 전액) · 공공 직접 서비스 · 별도 이용료 안내 확인되지 않음</p>
+      <ol class="rs-list" id="run-steps" aria-label="직접 신고 3단계 실행 체크리스트">
+        <li class="rs-item">
+          <label class="rs-check" for="step-1"><input type="checkbox" id="step-1" data-step="1"><span class="rs-num">1</span><span class="rs-body"><strong>준비물 확인 · 약 3분</strong><span>간편인증(민간인증서) 또는 공동인증서, 환급받을 계좌, 소득·공제 자료(원천징수 내역·카드 사용 내역)를 준비합니다.</span></span></label>
+        </li>
+        <li class="rs-item">
+          <label class="rs-check" for="step-2"><input type="checkbox" id="step-2" data-step="2"><span class="rs-num">2</span><span class="rs-body"><strong>경로 이동 · 약 5분</strong><span>국세청 홈택스(손택스)에서 환급 조회·신고를 열거나, 내가 고른 앱 안내 페이지를 확인합니다.</span></span></label>
+          <div class="rs-links">
+            <a class="rs-link" href="{CLEAR_GOV_URL}" rel="noopener" target="_blank">국세청 홈택스(손택스) 열기 ↗</a>
+            <a class="rs-link" id="step-app-link" href="app/sontax-app.html">손택스 앱 안내 페이지 보기</a>
+            <a class="rs-link" href="app/hometax.html">홈택스 안내 페이지 보기</a>
+          </div>
+        </li>
+        <li class="rs-item">
+          <label class="rs-check" for="step-3"><input type="checkbox" id="step-3" data-step="3"><span class="rs-num">3</span><span class="rs-body"><strong>알림·저장 · 약 2분</strong><span>5월 신고 시즌 알림(.ics)을 캘린더에 넣고, 내 결과 요약을 복사하거나 조건을 저장해 둡니다.</span></span></label>
+          <div class="rs-actions">
+            <a class="btn-mini btn-ics" href="refund-season-reminder.ics" download>5월 종합소득세 환급 시즌 .ics 받기</a>
+            <button type="button" class="btn-mini" id="copy-summary">내 결과 요약 복사</button>
+            <button type="button" class="btn-mini" id="print-report">리포트 인쇄·PDF 저장</button>
+            <span class="share-status" id="copy-status" aria-live="polite"></span>
+          </div>
+        </li>
+      </ol>
+      <div class="rs-head"><p class="rs-progress" id="step-progress">0/3 완료</p><p class="rs-note">체크 상태는 이 브라우저에만 저장됩니다. 진행 중에 창을 닫아도 이어서 할 수 있습니다.</p></div>
+    </article>
+    <article class="switch-card switch-card-keep" id="sp-keep-card">
+      <p class="sp-kicker">경로 A 유지 — 추천 1위 유료 앱</p>
+      <h3 class="sp-title">삼쩜삼 유지 — 누르기 전에 3가지만 확인</h3>
+      <p class="sp-lead">300,000원 중 30,000~60,000원이 수수료로 나갑니다(참고 10~20% · 2022년 공식 게시물 참고 범위 · 현재 적용 여부 미확인).</p>
+      <ul class="sp-checks">
+        <li>예상 환급액 조회는 무료인지, 실제 이용료는 <strong>최종 확정 환급액 기준 최초 1회 결제</strong>인지 확인합니다.</li>
+        <li>현행 고객센터 FAQ는 신고 유형·공제 반영 여부·최종 결정 환급액 등을 종합해 이용료를 정한다고 안내하며 구체 숫자 요율을 제시하지 않습니다.</li>
+        <li>결제 화면에서 최종 환급액·요율·부가세 포함 여부를 확인하고 공공 경로(0원)와 비교한 뒤 결제합니다.</li>
+      </ul>
+      <p class="sp-links"><a href="app/samjjomsam.html">삼쩜삼 수수료 근거 보기 →</a> · <a href="fees.html">수수료 근거표 →</a> · <a href="{esc(q1_url)}" rel="noopener" target="_blank">질문 1 GenRank 원문 ↗</a></p>
+    </article>
   </div>
 </section>"""
 
@@ -1108,7 +1402,7 @@ def home_body(v) -> tuple[str, str]:
                             f'{fmt1(priv_top["score"])}점 — {fmt1(diff)}점 차이입니다. '
                             '민간 앱은 각 사 공식 고객센터·약관에서 확인한 요율 범위로 계산하고, 요율이 확인되지 않은 앱은 계산하지 않습니다.')
         insight_body = f"""    <div class="insight-head" data-reveal>
-      <p class="sec-no sec-no-dark">01 · 핵심 숫자</p>
+      <p class="sec-no sec-no-dark">03 · 핵심 숫자</p>
       <h2 id="insight-title">{insight_title}</h2>
       <p class="sec-desc">{esc(insight_desc)}</p>
     </div>
@@ -1130,7 +1424,7 @@ def home_body(v) -> tuple[str, str]:
     {source_line(v, q1["genrank_url"], dark=True)}"""
     else:
         insight_body = f"""    <div class="insight-head" data-reveal>
-      <p class="sec-no sec-no-dark">01 · 핵심 숫자</p>
+      <p class="sec-no sec-no-dark">03 · 핵심 숫자</p>
       <h2 id="insight-title">카테고리 상위<br>공공 서비스와 민간 서비스.</h2>
     </div>
     {source_line(v, q1["genrank_url"], dark=True)}"""
@@ -1199,6 +1493,9 @@ def home_body(v) -> tuple[str, str]:
             "basis_scope": fee.get("basis_scope"),
             "linked_provider": ({"name": lp.get("name"), "display": lp.get("fee_rate_display"),
                                  "relation": lp.get("relation")} if lp else None),
+            "genrank_url": b.get("genrank_url"),
+            "per_model": [{"name": m.get("name"), "mentions": m.get("mentions"), "trials": m.get("trials")}
+                          for m in (b.get("per_model") or [])],
         }
 
     calc_data = {
@@ -1208,9 +1505,11 @@ def home_body(v) -> tuple[str, str]:
         "snapshot_url": "data/snapshot.json",
         "siteBase": v["site"].get("base_url", "").rstrip("/") + "/",
         "defaultDiagApp": diag0["slug"], "defaultDiagAmount": DIAG_DEFAULT_AMOUNT,
-        "receipt": {"defaultApp": diag0["slug"], "defaultAmount": DIAG_DEFAULT_AMOUNT,
-                    "conversionAmounts": [300000, 500000, 1000000],
-                    "bestName": diag0["best_name"], "bestNet": cross["best_net"]},
+        "board": {"defaultApp": diag0["slug"], "defaultAmount": DIAG_DEFAULT_AMOUNT,
+                  "conversionAmounts": [300000, 500000, 1000000],
+                  "bestName": diag0["best_name"], "bestNet": cross["best_net"],
+                  "questionUrl": q1["genrank_url"], "questionAnchor": q1["genrank_url"] + "#model-answers",
+                  "weekLabel": v["week_label"]},
         "apps": {b["slug"]: _calc_app(b) for b in v["brands"]},
     }
 
@@ -1302,49 +1601,15 @@ def home_body(v) -> tuple[str, str]:
               <p class="help">직접 입력한 요율은 이 사이트가 확인한 값이 아닙니다. 계산식: 수수료 = 올림(환급액 × 요율).</p>
             </div>
           </div>
-          <div class="run-steps" id="run-steps" aria-label="바로 실행 3단계 체크리스트">
-            <div class="rs-head"><p class="tile-label">바로 실행 3단계</p><p class="rs-progress" id="step-progress">0/3 완료</p></div>
-            <ol class="rs-list">
-              <li class="rs-item">
-                <label class="rs-check" for="step-1"><input type="checkbox" id="step-1" data-step="1"><span class="rs-num">1</span><span class="rs-body"><strong>준비물 확인</strong><span>간편인증(민간인증서) 또는 공동인증서, 환급받을 계좌를 준비했습니다.</span></span></label>
-              </li>
-              <li class="rs-item">
-                <label class="rs-check" for="step-2"><input type="checkbox" id="step-2" data-step="2"><span class="rs-num">2</span><span class="rs-body"><strong>신고·환급 경로 열기</strong><span>홈택스(손택스) 또는 선택한 앱 페이지를 확인했습니다.</span></span></label>
-                <div class="rs-links">
-                  <a class="rs-link" href="{CLEAR_GOV_URL}" rel="noopener" target="_blank">국세청 홈택스(손택스) 열기</a>
-                  <a class="rs-link" id="step-app-link" href="app/{esc(default_slug)}.html">선택한 앱({esc(default_brand["name"])}) 페이지 보기</a>
-                </div>
-              </li>
-              <li class="rs-item">
-                <label class="rs-check" for="step-3"><input type="checkbox" id="step-3" data-step="3"><span class="rs-num">3</span><span class="rs-body"><strong>결과 저장</strong><span>내 결과 요약을 복사하거나 리포트를 인쇄·PDF로 저장했습니다.</span></span></label>
-                <div class="rs-actions">
-                  <button type="button" class="btn-mini" id="copy-summary">내 결과 요약 복사</button>
-                  <button type="button" class="btn-mini" id="print-report">리포트 인쇄·PDF 저장</button>
-                  <span class="share-status" id="copy-status" aria-live="polite"></span>
-                </div>
-              </li>
-            </ol>
-            <p class="rs-note">체크 상태는 이 브라우저에만 저장됩니다. 진행 중에 창을 닫아도 이어서 할 수 있습니다.</p>
-          </div>
         </div>
       </div>
       <div class="bento-tile tile-foot" data-reveal style="--reveal-delay:230ms">
         <div class="notice-actions">
           <a class="btn btn-primary" href="{CLEAR_GOV_URL}" rel="noopener" target="_blank">국세청 홈택스(손택스)에서 받기</a>
           <a class="btn btn-quiet" href="c/software-finance-tax.html#apps">앱 10곳 비교하기 →</a>
-          <button type="button" class="btn-mini js-share-link" id="share-link">조건 링크 복사</button>
-          <a class="btn-mini btn-ics" id="ics-download" href="refund-season-reminder.ics" download>5월 종합소득세 환급 시즌 리마인더 (.ics)</a>
-          <span class="share-status" id="share-status" aria-live="polite"></span>
+          <a class="btn-mini" href="#verify-board">검증 보드로 돌아가기 ↑</a>
         </div>
         {source_line(v, q1["genrank_url"])}
-      </div>
-      <div class="bento-tile tile-history" data-reveal style="--reveal-delay:280ms" aria-label="최근 계산 기록">
-        <div class="history-head">
-          <p class="tile-label">최근 계산 기록 <span class="history-note">이 브라우저에만 저장됩니다</span></p>
-          <button type="button" class="btn-mini" id="history-clear">기록 전체 삭제</button>
-        </div>
-        <ol class="history-list" id="calc-history" hidden></ol>
-        <p class="history-empty" id="history-empty">아직 저장된 계산 기록이 없습니다 — 금액이나 앱을 바꾸면 여기에 자동으로 저장되고, 누르면 그 조건을 다시 불러옵니다.</p>
       </div>
     </form>"""
 
@@ -1371,14 +1636,14 @@ def home_body(v) -> tuple[str, str]:
         <button type="button" class="btn-mini ds-retry" data-retry="cached">다시 시도</button>
       </div>
       <p class="ds-line ds-recovered" id="ds-recovered" hidden><span class="ds-dot ds-ok" aria-hidden="true"></span>스냅샷이 다시 연결되었습니다 — 최신 스냅샷으로 계산합니다.</p>
-      <noscript><p class="ds-noscript">JavaScript가 꺼져 있어도 이 페이지의 기준 금액·순위·영수증 첫 값은 서버에서 미리 계산된 그대로 보입니다. 실시간 스냅샷 동기화, 조건별 재계산, 영수증 이미지 저장은 스크립트를 켜면 동작합니다.</p></noscript>
+      <noscript><p class="ds-noscript">JavaScript가 꺼져 있어도 이 페이지의 기준 금액·순위·검증 보드 첫 값은 서버에서 미리 계산된 그대로 보입니다. 실시간 스냅샷 동기화, 조건별 재계산, 조건 저장·공유는 스크립트를 켜면 동작합니다.</p></noscript>
     </div>"""
 
     simulator_band = f"""<section class="band-full band-soft simulator" id="simulator" aria-labelledby="sim-title">
   <div class="band-in">
     <div class="section-head section-head-center" data-reveal>
-      <p class="sec-no">02 · 시뮬레이터</p>
-      <h2 id="sim-title">환급액을 넣어 보세요.<br>차이가 숫자로 보입니다.</h2>
+      <p class="sec-no">04 · 정밀 계산기</p>
+      <h2 id="sim-title">정밀 계산기 — 환급액을 넣어 보세요.<br>차이가 숫자로 보입니다.</h2>
       <p class="sec-desc">금액을 바꾸거나 앱을 고르면 왼쪽 비교 기준(공공 앱, 입력한 예상 환급액 그대로)과 선택한 앱에서 받을 금액이 바로 다시 계산됩니다. 민간 앱은 공식 고객센터·약관에서 확인한 요율 범위로 최소~최대를 계산하고, 요율이 확인되지 않은 앱은 ‘확인 중’으로 둡니다. 삼쩜삼의 10~20%는 2022년 공식 게시물 참고 범위(현재 적용 여부 미확인 · 참고 시뮬레이션)이고, 토스인컴은 예상 환급액 100만 원 이상이면 고정 수수료 적용 가능으로 계산을 보류합니다. 공공 앱은 공식 문서가 무료를 명시하는 경우에만 ‘수수료 0원(공식 무료 안내)’으로 표기하고, 별도 이용료 안내만 확인하고 무료 명시 문서는 확인하지 못한 경우 ‘공공 직접 서비스 · 별도 이용료 안내 확인되지 않음’으로 표기합니다. 부가세 별도로 확인된 앱만 10%를 더하고, 부가세 포함 여부를 확인하지 못한 앱은 추가 가산 없이 ‘부가세 포함 여부 미확인’으로 표시합니다.</p>
     </div>
     {data_status_html}
@@ -1465,11 +1730,16 @@ def home_body(v) -> tuple[str, str]:
             f'<td class="xm-cell{" is-zero" if c == 0 else (" is-max" if c == mx and c > 0 else "")}">{c}</td>' for c in cells)
         total = sum(cells)
         tag = f'<span class="tag tag-{mrow["kind"]}">{TAG_TEXT.get(mrow["kind"], "")}</span>' if mrow["kind"] in TAG_TEXT else ""
-        matrix_rows.append(f'<tr><th scope="row">{mrow["tracked_rank"]}. {esc(mrow["name"])} {tag}</th>{tds}<td class="xm-total">{total}</td></tr>')
-    q_heads = "".join(f'<th scope="col">질문 {p["idx"]}</th>' for p in pq)
+        m_src = (f'<a class="xm-src" href="{esc(mrow["genrank_url"])}" rel="noopener" target="_blank">↗</a>'
+                 if mrow.get("genrank_url") else "")
+        matrix_rows.append(f'<tr><th scope="row">{mrow["tracked_rank"]}. {esc(mrow["name"])} {tag} {m_src}</th>{tds}<td class="xm-total">{total}</td></tr>')
+    q_heads = "".join(
+        f'<th scope="col"><a href="{esc(qv_by_slug.get(p["slug"], {}).get("genrank_url") or q1["genrank_url"])}" '
+        f'rel="noopener" target="_blank">질문 {p["idx"]} 원문 ↗</a></th>' for p in pq)
     crossread_section = f"""<section class="section" id="crossread" aria-labelledby="cross-title">
+  {bias_section}
   <div class="section-head" data-reveal>
-    <p class="sec-no">03 · 교차 진단</p>
+    <p class="sec-no">05 · 교차 진단 — 질문·앱 교차 수치</p>
     <h2 id="cross-title">AI가 추천한 곳과, 돈이 남는 곳은 다릅니다.</h2>
     <p class="sec-desc">GenRank.com {esc(v["week_label"])}({esc(v["week"])}) 스냅샷 JSON에서 빌드 시점에 직접 계산한 값입니다. 질문 4개 · AI {n_ai}곳 · {cross['answers']}답과 언급 집계(cells_4w)에서만 나오며, 지어낸 수치는 없습니다.</p>
   </div>
@@ -1554,7 +1824,7 @@ def home_body(v) -> tuple[str, str]:
     story_band = f"""<section class="band-full band-story" id="story" aria-labelledby="story-title">
   <div class="band-in story-layout">
     <div class="story-head" data-reveal>
-      <p class="sec-no">04 · 읽는 순서</p>
+      <p class="sec-no">05 · 읽는 순서</p>
       <h2 id="story-title">왜 1위를<br>무료라고 했을까.</h2>
       <p class="sec-desc">AI {n_ai}곳이 답한 방식과, 그 안에서 수수료가 나온 횟수를 그대로 셌습니다.</p>
     </div>
@@ -1591,7 +1861,7 @@ def home_body(v) -> tuple[str, str]:
   <div class="ranking-wrap">
     <div class="rank-side">
       <div class="section-head" data-reveal>
-        <p class="sec-no">05 · 순위</p>
+        <p class="sec-no">06 · 순위</p>
         <h2 id="rank-title">AI {n_ai}곳이 언급한 환급 조회 앱 {n_rows}곳</h2>
         <p class="sec-desc">{esc(rank_desc)}</p>
       </div>
@@ -1630,14 +1900,15 @@ def home_body(v) -> tuple[str, str]:
         top3 = ", ".join(r["name"] for r in q["rows"][:3]) if q["rows"] else "순위 준비 중"
         extra = f'{q["derived"]["fee_mentioned"]}/{q["derived"]["total"]}답' if q["derived"]["total"] else "답변 준비 중"
         q_items.append(
-            f'<li data-reveal style="--reveal-delay:{min(i - 1, 6) * 55}ms"><a href="q/{esc(q["slug"])}.html">'
+            f'<li class="idx-item" data-reveal style="--reveal-delay:{min(i - 1, 6) * 55}ms"><a class="idx-link" href="q/{esc(q["slug"])}.html">'
             f'<span class="idx">{i:02d}</span>'
             f'<span class="idx-main"><strong>{esc(q["text"])}</strong>'
             f'<small>상위 3 · {esc(top3)} · 수수료 언급 {extra} {esc(sample_caveat)}{" " + seed_chip(seed) if seed else ""}</small></span>'
-            f'<span class="idx-go" aria-hidden="true">→</span></a></li>')
+            f'<span class="idx-go" aria-hidden="true">→</span></a>'
+            f'<p class="idx-src"><a href="{esc(q["genrank_url"])}" rel="noopener" target="_blank">GenRank 질문 {i} 원문 페이지 ↗</a></p></li>')
     questions_section = f"""<section class="section" id="questions" aria-labelledby="q-title">
   <div class="section-head" data-reveal>
-    <p class="sec-no">06 · 질문</p>
+    <p class="sec-no">07 · 질문</p>
     <h2 id="q-title">GenRank 질문 {len(v["questions"])}개</h2>
     <p class="sec-desc">카테고리 「{esc(v["category"]["name_ko"])}」의 질문마다 AI {n_ai}곳이 {per_model}회씩 답한 {answers_per_q}답을 모았습니다. 질문 페이지에서 순위와 답변 원문을 함께 볼 수 있습니다. 수수료 언급 집계는 정규식으로 센 소표본 값입니다.</p>
   </div>
@@ -1664,7 +1935,7 @@ def home_body(v) -> tuple[str, str]:
         pub_basis_summary = f"수수료 0원(공식 무료 안내) {n_pub_official_all}곳 · 공공 직접 서비스 · 별도 이용료 안내 확인되지 않음 {n_pub_no_notice_all}곳"
     fees_section = f"""<section class="section" id="fees" aria-labelledby="fees-title">
   <div class="section-head" data-reveal>
-    <p class="sec-no">07 · 수수료</p>
+    <p class="sec-no">08 · 수수료</p>
     <h2 id="fees-title">수수료는 어디까지 확인했나</h2>
     <p class="sec-desc">공공 앱 {n_pub}곳은 국세청·행정안전부가 직접 운영하는 공개 서비스입니다. 공식 문서가 무료를 명시한 경우에만 ‘수수료 0원(공식 무료 안내)’으로 표기하고, 별도 이용료 안내만 확인하고 무료 명시 문서는 확인하지 못한 경우 ‘공공 직접 서비스 · 별도 이용료 안내 확인되지 않음’으로 표기합니다. 민간 앱 {n_priv}곳은 {esc(priv_fee_note)}</p>
   </div>
@@ -1676,7 +1947,7 @@ def home_body(v) -> tuple[str, str]:
   <p class="more-link" data-reveal><a href="fees.html">수수료 근거표 전체 보기 →</a></p>
 </section>"""
 
-    body = hero + insight_band + simulator_band + crossread_section + story_band + ranking_section + questions_section + fees_section
+    body = hero + switch_plan + moves_section + insight_band + simulator_band + crossread_section + story_band + ranking_section + questions_section + fees_section
     data_json = json.dumps(calc_data, ensure_ascii=False).replace("</", "<\\/")
     extra_end = f'<script id="calc-data" type="application/json">{data_json}</script>'
     return body, extra_end
@@ -1790,9 +2061,12 @@ def question_body(v, q) -> str:
         {"model_id": m["model_id"], "name": m["name"], "weight": m.get("weight"), "answers": 0,
          "fee_mentioned": 0, "free_mentioned": 0} for m in v["models"]
     ]
+    q_anchor = q["genrank_url"] + "#model-answers"
     rows_html = "".join(
         f'<tr><th scope="row">{esc(m["name"])}</th><td>{fmt_weight(m.get("weight"))}</td>'
-        f'<td>{m.get("answers", 0)}</td><td>{m.get("fee_mentioned", 0)}</td><td>{m.get("free_mentioned", 0)}</td></tr>'
+        f'<td>{m.get("answers", 0)}</td><td>{m.get("fee_mentioned", 0)}</td><td>{m.get("free_mentioned", 0)}</td>'
+        f'<td><a class="src-mini" href="{esc(q_anchor)}" rel="noopener" target="_blank" '
+        f'aria-label="GenRank 질문 원문 AI별 답변에서 {esc(m["name"])} 보기">원문 ↗</a></td></tr>'
         for m in bm)
     parts.append(f"""<section class="section" aria-labelledby="q-ai-title">
   <div class="section-head" data-reveal>
@@ -1802,7 +2076,7 @@ def question_body(v, q) -> str:
   </div>
   <div class="table-wrap" data-reveal>
   <table class="data-table">
-    <thead><tr><th scope="col">AI 서피스</th><th scope="col">가중치</th><th scope="col">답변</th><th scope="col">수수료 언급</th><th scope="col">무료 언급</th></tr></thead>
+    <thead><tr><th scope="col">AI 서피스</th><th scope="col">가중치</th><th scope="col">답변</th><th scope="col">수수료 언급</th><th scope="col">무료 언급</th><th scope="col">GenRank 원문</th></tr></thead>
     <tbody>{rows_html}</tbody>
   </table>
   </div>
@@ -1906,7 +2180,10 @@ def brand_body(v, b) -> str:
             bits.append(s)
         if not a.get("complete") and not any(x.startswith("최근 4주 언급") for x in bits):
             bits.append("이름만 확인")
-        rows.append(f'<div class="fact-row"><dt><a href="{rel}q/{esc(a["slug"])}.html">「{esc(a["text"])}」</a></dt>'
+        _gq = next((qq.get("genrank_url") for qq in v["questions"] if qq["slug"] == a["slug"]), None)
+        _gq_html = (f' <a class="src-mini" href="{esc(_gq)}" rel="noopener" target="_blank" '
+                    f'aria-label="{esc(a["text"])} GenRank 원문 페이지">원문 ↗</a>') if _gq else ""
+        rows.append(f'<div class="fact-row"><dt><a href="{rel}q/{esc(a["slug"])}.html">「{esc(a["text"])}」</a>{_gq_html}</dt>'
                     f'<dd>{esc(" · ".join(bits))}</dd></div>')
     if rows:
         pos_html = f'<dl class="fact-rows" data-reveal>{"".join(rows)}</dl>'
@@ -2009,8 +2286,11 @@ def brand_body(v, b) -> str:
 
     # AI별 언급
     if b.get("per_model"):
+        q1_anchor = q_first_url(v) + "#model-answers"
         pm_rows = "".join(
-            f'<tr><th scope="row">{esc(m["name"])}</th><td>{m.get("trials")}</td><td>{m.get("mentions")}</td></tr>'
+            f'<tr><th scope="row">{esc(m["name"])}</th><td>{m.get("trials")}</td><td>{m.get("mentions")}</td>'
+            f'<td><a class="src-mini" href="{esc(q1_anchor)}" rel="noopener" target="_blank" '
+            f'aria-label="GenRank 질문 1 원문 AI별 답변에서 {esc(m["name"])} 보기">원문 ↗</a></td></tr>'
             for m in b["per_model"])
         win = v.get("q1_window") or {}
         win_txt = (f'{win["from_week"]} ~ {win["to_week"]} 4주 창' if win.get("from_week") and win.get("to_week") else "4주 창")
@@ -2022,7 +2302,7 @@ def brand_body(v, b) -> str:
   </div>
   <div class="table-wrap" data-reveal>
   <table class="data-table data-table-narrow">
-    <thead><tr><th scope="col">AI 서피스</th><th scope="col">시도</th><th scope="col">언급</th></tr></thead>
+    <thead><tr><th scope="col">AI 서피스</th><th scope="col">시도</th><th scope="col">언급</th><th scope="col">GenRank 원문</th></tr></thead>
     <tbody>{pm_rows}</tbody>
   </table>
   </div>
@@ -2534,7 +2814,7 @@ def build(data_dir=None, derived_dir=None, out_dir=None, week=None, with_og=True
     # 홈
     body, extra_end = home_body(v)
     q1 = next((q for q in v["questions"] if q["slug"] == v["primary_question_slug"]), v["questions"][0])
-    home_desc = (f"AI 오추천 손실액 영수증 — 환급액을 넣으면 AI 6곳이 많이 추천한 앱에서 수수료로 나가는 손실액과 공공 앱(손택스 앱) 대비 차액을 영수증 한 장으로 계산해 보여 줍니다. "
+    home_desc = ("AI 환급 추천 검증 보드 · 3단계 경로 전환기 — 5월 종합소득세·연말정산 환급을 앞두고 AI에게 앱을 물은 뒤 유료 앱을 누르기 직전의 직장인·프리랜서가, 질문 4개에 대한 AI 6곳의 추천 편향을 교차 대조하고 내 환급액으로 ‘추천 1위 유료 앱 유지’와 ‘홈택스·손택스 직접 신고 전환’ 경로를 나눠 보는 보드입니다. "
                  f"질문 1 최근 4주 언급 집계에서 손택스 앱·삼쩜삼이 23/24회 공동 선두이며, 189.1점·171.4점은 카테고리 점수입니다. "
                  f"GenRank.com {v['week_label']}({v.get('week_range', '')}) 데이터.")
     write_page("index.html", page_html(

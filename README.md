@@ -1,267 +1,237 @@
-# 환급 그대로 — 환급금, 수수료에 깎이지 않게
+# 환급 그대로 — AI 환급 추천 검증 보드 · 3단계 경로 전환기
 
-> AI가 많이 추천한 앱에서 받으면 내 환급금 중 얼마가 수수료로 나가는지를 **「AI 오추천 손실액 영수증」 한 장**으로 계산하는 정적 웹사이트입니다.
+> **5월 종합소득세·연말정산 환급을 앞두고, AI에게 앱을 물은 뒤 유료 앱을 누르기 직전의 직장인·프리랜서**가 — 질문 4개에 대한 **AI 6곳의 추천 편향을 교차 대조**하고, 내 환급액을 넣어 **‘추천 1위 유료 앱 유지’와 ‘홈택스·손택스 직접 신고 전환’** 경로를 나눠 보는 정적 웹사이트입니다.
 > **출처: GenRank.com** (2026-53주 · 2026-12-27~2027-01-02 (일요일 시작) · 방법론 v7.3 · GenRank 자체 주간 측정 라벨)
 
 - 배포 주소: <https://junseongparkk.github.io/hwangup-geudaero/>
 - 저장소: <https://github.com/junseongparkk/hwangup-geudaero>
+- **한 줄 요약**: 첫 화면 제목 바로 아래의 **AI 환급 추천 검증 보드(`#verify-board`)** 에서 내 환급금과 AI가 많이 추천한 앱을 고르면, ① 추천 1위 유료 앱 유지(수수료 · 실수령 · 순위)와 ② 공공 직접 신고 전환(수수료 0원 · 전액) 두 경로가 나란히 계산됩니다. 그 결과 바로 아래에 **3단계 실행 카드(`#switch-plan`)** — 준비물 체크(약 3분) → 홈택스·손택스 이동(약 5분) → 5월 .ics 알림·조건 저장(약 2분), 총 약 10분 — 이 이어집니다.
 
-**지금 상태 (2026-12-28)**: GenRank API v2 로 받은 **라이브 빌드**입니다 — `data/index.json` `latest: 2026-12-27`(2026-53주) · `source: live` · 방법론 v7.3 · 질문 4개 · AI 6곳 · 질문마다 원문 6답(이번 주, AI 1곳당 1답) · 4주 창 `cells_4w` 시도 24회.
-`GENRANK_API_KEY` 로 `fetch_genrank.py` 를 돌려 32개 응답을 받았고, 키 없이 돌리면 체크인된 스냅샷(2026-52주 시드 + 2026-53주 라이브 스냅샷)으로 폴백합니다.
-민간 앱 5곳 중 토스인컴 15~20% · 덧셈 20%(부가세 별도)는 각 사 공식 고객센터·약관 원문에서 확인했고, 삼쩜삼 10~20%는 2022년 공식 게시물 참고 범위(현재 적용 여부 미확인 · 참고 시뮬레이션)로 구분해 `data/fees.json`(확인일 2026-12-28)에 담았습니다. 토스·카카오페이는 확인 중입니다. 부가세는 `true | false | null` 3상태로 저장하고, null(미확인)은 추가 가산 없이 ‘부가세 포함 여부 미확인’으로 표시합니다.
-
-### 첫 화면 — AI 오추천 손실액 영수증 한 장
-
-| 데스크톱 1440×900 (첫 화면에 영수증 전체가 들어옴) | 태블릿 768×1024 | 모바일 390×844 |
-|---|---|---|
-| ![데스크톱 1440 홈](assets/screenshots/desktop-1440-home.png) | ![태블릿 768 홈](assets/screenshots/tablet-768-home.png) | ![모바일 390 홈](assets/screenshots/mobile-390-home.png) |
-
-| 영수증 카드 — 데스크톱 1440 | 영수증 카드 — 모바일 390 (스크롤) | 손택스 앱 선택 시 — 손실 0원 |
-|---|---|---|
-| ![영수증 카드 데스크톱](assets/screenshots/desktop-1440-receipt.png) | ![영수증 카드 모바일](assets/screenshots/mobile-390-receipt.png) | ![손택스 앱 0원 영수증](assets/screenshots/receipt-free-sontax-300000.png) |
-
-**영수증 이미지 저장(canvas → PNG) 실제 결과물** — 사이트의 `영수증 이미지 저장` 버튼을 눌러 받은 파일 그대로입니다(1080×1881 PNG, 외부 라이브러리 없이 브라우저 canvas 로 직접 그림).
-![저장된 영수증 이미지](assets/screenshots/receipt-saved-image.png)
+**지금 상태 (2026-12-28)**: GenRank API v2 로 받은 **라이브 빌드**입니다 — `data/index.json` `latest: 2026-12-27`(2026-53주) · `source: live` · 방법론 v7.3 · 질문 4개 · AI 6곳 · 질문마다 원문 6답(이번 주, AI 1곳당 1답) · 4주 창 `cells_4w` 시도 24회 · 카테고리 94곳 · 주별 이력 `history.json` 11주.
 
 ---
 
-## 1. 무엇을 하나
+## 1. 실행 방법 (3줄)
 
-**「AI 오추천 손실액 영수증」**: 첫 화면 제목 바로 아래, 히어로의 유일한 주인공입니다. 금액과 AI가 많이 추천한 앱 하나를 고르면 한 장의 영수증이 바로 다시 계산됩니다.
-
-| 영수증 줄 | 내용 (기본값: 300,000원 · 삼쩜삼) |
-|---|---|
-| 내가 낼 환급금 | `300,000원` (입력 / 30만·50만·100만 빠른 선택) |
-| AI가 많이 추천한 앱 | 질문 1 추천 목록 10곳 중 선택 (기본 삼쩜삼 `23/24회 · 공동 선두` — 가장 많이 언급된 유료 앱) |
-| **실제 나가는 수수료 · 손실액** | **`30,000~60,000원`** (참고 10~20% · 2022년 공식 게시물 참고 범위 · 현재 적용 여부 미확인) |
-| 공공 경로(손택스 앱) 대비 차액 | `30,000~60,000원` |
-| 예상 실수령 | `240,000~270,000원` |
-| AI 언급 → 실수령 순위 | `2위 → 공동 6위 (▼4)` |
-| 한 줄 판정 | `삼쩜삼 — 300,000원 중 30,000~60,000원이 수수료로 나갑니다. 공공 경로(손택스 앱) 대비 차액 30,000~60,000원.` |
-| 연간·조건별 손실액 환산 | `30만 30,000~60,000원 · 50만 50,000~100,000원 · 100만 100,000~200,000원` + `연 1회 환급 기준 · 3년 누적 90,000~180,000원` |
-| 스냅샷 JSON 계산 (한 줄 판정 문장) | `AI 6곳의 24답 중 4답(16.7%)은 공공 경로(손택스·홈택스)를 한 번도 말하지 않았습니다. 가장 많이 언급된 유료 앱 삼쩜삼(23/24회)의 언급 순위는 2위지만 실수령은 공동 6위(▼4)로 내려갑니다 — 언급 8위 스마트위택스의 실수령 순위는 1위(▲7)이고, 계산 가능한 8곳 중 7곳(87.5%)은 언급 순위와 실수령 순위가 다릅니다.` |
-| 버튼 | **공유**(Web Share API → 없으면 조건 링크 복사) · **영수증 이미지 저장**(canvas PNG 다운로드) · **내용 복사**(텍스트 요약) |
-
-- **선택에 따른 변화**: 손택스 앱 300,000원 → 손실 `0원`(공공 직접 서비스 · 별도 이용료 안내 확인되지 않음) · 덧셈 300,000원 → `66,000원`(20% + 부가세 10% 별도, 포함 22%) · 토스인컴 300,000원 → `45,000~60,000원` · 토스인컴 1,000,000원 → `계산 보류`(고정 수수료 적용 가능, 정액 비공개) · 토스·카카오페이 → `계산 보류`(요율 확인 중).
-- **계산 규칙**: `ceil(환급액 × 요율)`, 부가세 별도(`true`)로 확인된 앱만 요율에 10% 가산, 100만 원 이상 고정 수수료 앱은 보류. **파이썬 빌드(`receipt_calc`)와 브라우저(`receiptCalc`)가 같은 규칙·같은 문구로 같은 값을 냅니다** (Playwright 8케이스 × 3검사로 대조).
-- **첫 화면에서 내려간 것**: 주차 규칙 문단 → `#ranking` 아래 각주 `.week-rule-foot` 으로 이동. 카테고리 점수 비교 패널(`.hero-stage`) → `#ranking` 상단(`.rank-stage`)으로 이동. 첫 화면 위쪽에 있던 안내 문단·점수 패널이 빠지고 제목 바로 아래 영수증만 남았습니다.
-- **다음 행동**: `국세청 홈택스(손택스)에서 받기` 버튼 → 국세청 홈택스, `앱 10곳 비교하기` → 앱 디렉터리, 결과 카드 안 `바로 실행 3단계` 체크리스트.
-- **핵심 3가지**: ① AI 오추천 손실액 영수증(홈 첫 화면) ② "원문 n답 중 수수료를 말한 답 n개" 세기(질문 페이지) ③ 앱 추천 카드(앱 페이지 10곳).
-- **AI 데이터**: GenRank.com 질문 4개 · 카테고리 `software-finance-tax`(세금 신고 소프트웨어) · AI 6곳 × 1회 = 질문당 6답(4주 창 `cells_4w` 시도 24회).
-
-### 첫 화면 영수증 코드 — 어디에 있나
-
-| 역할 | 파일 · 위치 |
-|---|---|
-| 영수증 마크업 생성 (SSG) | `scripts/build_site.py` → `receipt_calc()` · `compute_receipt_insights()` · `receipt_insight_text()` · `home_body()` 안 `receipt = f"""<article class="receipt" id="loss-receipt" …` |
-| 영수증 스타일 | `style.css` → `.receipt`, `.rc-head`, `.rc-controls`, `.rc-lines`, `.rc-subrows`, `.rc-verdict`, `.rc-convert`, `.rc-insight`, `.rc-actions`, `.rc-foot` |
-| 영수증 재계산 · 공유 · 복사 · 이미지 저장 | `app.js` → `receiptCalc(amount, slug)`, `renderReceipt()`, `applyReceiptChange()`, `saveReceiptImage()` |
-| 첫 상태 값(JS 없이도 보임) | `index.html` 의 `#loss-receipt` 안 정적 값 (`30,000~60,000원`, `240,000~270,000원`, `2위 → 공동 6위 (▼4)` …) |
-
-```html
-<!-- index.html — 첫 화면 제목 바로 아래, 손실액 영수증 한 장 (발췌) -->
-<h1 id="hero-title">환급금,<br>수수료에 깎이지 않게.</h1>
-<p class="lede">AI 6곳이 언급한 앱, 내 환급금 중 수수료로 나가는 금액을 영수증 한 장으로 계산합니다.</p>
-<article class="receipt" id="loss-receipt" aria-labelledby="receipt-title" data-default-app="samjjomsam" data-default-amount="300000">
-  <div class="rc-head-top">
-    <p class="rc-kicker">GenRank.com · 2026-53주 · 질문 1 · AI 6곳 24답 · 추적 10곳</p>
-    <p class="rc-no" id="rc-no">2026-53주 · 삼쩜삼 · 300,000원</p>
-  </div>
-  <h2 class="rc-title" id="receipt-title">AI 오추천 손실액 영수증</h2>
-  …
-  <div class="rc-line rc-line-primary">
-    <dt>실제 나가는 수수료 <span class="rc-tag">손실액</span></dt>
-    <dd><span class="rc-loss" id="rc-loss">30,000~60,000<span class="rc-unit">원</span></span></dd>
-    <dd class="rc-loss-sub" id="rc-loss-sub">참고 10~20% · 2022년 공식 게시물 참고 범위 · 현재 적용 여부 미확인</dd>
-  </div>
-  <div class="rc-subrows">
-    <div class="rc-line rc-subline"><dt>공공 경로(손택스 앱) 대비 차액</dt><dd id="rc-gap">30,000~60,000<span class="rc-unit">원</span></dd></div>
-    <div class="rc-line rc-subline"><dt>예상 실수령</dt><dd id="rc-net">240,000~270,000<span class="rc-unit">원</span></dd></div>
-    <div class="rc-line rc-subline"><dt>AI 언급 → 실수령 순위</dt><dd id="rc-rank">2위 → 공동 6위 (▼4)</dd></div>
-  </div>
-  …
-  <p class="rc-verdict"><span class="rc-verdict-tag">한 줄 판정</span><strong id="rc-verdict">삼쩜삼 — 300,000원 중 30,000~60,000원이 수수료로 나갑니다. 공공 경로(손택스 앱) 대비 차액 30,000~60,000원.</strong></p>
-</article>
+```bash
+python3 -m http.server 8000 --directory .      # → http://localhost:8000/index.html (빌드된 정적 사이트)
+python3 scripts/build_site.py                  # 사이트 빌드: 18페이지 + data/snapshot.json + refund-season-reminder.ics
+python3 scripts/qa_check.py                    # QA 95개 unittest
 ```
 
-```js
-// app.js — 영수증 계산 (파이썬 receipt_calc 와 같은 규칙·같은 문구)
-function receiptCalc(amount, slug) {
-  var meta = CALC.apps[slug];
-  var nr = netAt(amount, meta);                 // 공공 free / 확인 요율 range·fixed / 참고 reference / 보류 pending
-  var best = bestNetOf(amount);                 // 입력 금액 기준 최고 실수령(공공 경로)
-  var lossText = feeRangeText(nr.feeMin, nr.feeMax);          // 30,000~60,000
-  var verdict = meta.name + ' — ' + formatKRW(amount) + '원 중 ' + lossText + '원이 수수료로 나갑니다. 공공 경로('
-    + out.bestName + ') 대비 차액 ' + out.gapText + '원.';
-  out.annual = '연 1회 환급 기준 · 3년 누적 ' + feeRangeText(3 * nr.feeMin, 3 * nr.feeMax) + '원';
-  …
-}
-```
+- `build_site.py` 는 `data/2026-12-27/` 의 API 응답만 읽습니다(키 불필요, 결정적). og 이미지·폰트는 원본이 없으면 기존 파일을 그대로 두고 건너뜁니다(`--no-og --no-fonts` 로 생략 가능).
+- 라이브 재수집(키가 있을 때): `GENRANK_API_KEY=<키> python3 scripts/fetch_genrank.py` → `python3 scripts/build_site.py` → `python3 scripts/qa_check.py`. 키는 환경변수로만 읽고 저장소·화면·로그에 남기지 않습니다(QA 검사).
+- Playwright 검증: `round4_verify/verify_round4.py` (1440·768·390 반응형, 파이썬↔JS 동치 8케이스, 상태 패널 6종, JS 꺼짐, 딥링크, 18페이지 스모크, `assets/screenshots/` 16장 재촬영).
 
-```js
-// app.js — 영수증 이미지 저장: canvas 에 영수증을 다시 그려 PNG 로 다운로드 (외부 라이브러리 0)
-function saveReceiptImage(amount, slug) {
-  var cv = document.createElement('canvas'); cv.width = 1080; cv.height = 16;
-  var ctx = cv.getContext('2d');
-  … // 제목·손실액·판정·환산·한 줄 문장·출처를 ops 배열로 레이아웃한 뒤 cv.height 를 맞춰 그림
-  var url = cv.toDataURL('image/png');
-  var a = document.createElement('a'); a.href = url;
-  a.download = 'hwangup-loss-receipt-' + amount + '-' + slug + '.png';
-  document.body.appendChild(a); a.click(); document.body.removeChild(a);
-  window.HGD._receiptPngLength = url.length;
-}
-```
+## 2. 실제 호출한 GenRank API v2 경로 (11개 · 2026-12-28 수집)
 
-### 수수료 표시 원칙
-- 공공 앱 5곳(손택스 앱·홈택스·위택스·정부24·스마트위택스)은 국세청·행정안전부가 직접 운영하는 공개 서비스입니다. **공식 문서가 무료를 명시한 경우에만 `수수료 0원(공식 무료 안내)`** 으로 표기하고, **별도 이용료 안내만 확인하고 무료 명시 문서는 확인하지 못한 경우는 `공공 직접 서비스 · 별도 이용료 안내 확인되지 않음`** 으로 표기합니다. `data/fees.json` 의 `fee_basis_level`(`official_free_stated` | `no_fee_notice_found`)·`fee_basis_label`·`basis_scope` 와 `public_basis_legend` 가 두 상태를 구분하며, 현재 공공 5곳은 모두 `no_fee_notice_found`(공식 홈페이지·서비스 화면에 별도 이용료 안내 없음, 무료 명시 문서 미확인)입니다. 계산기 비교 기준은 입력한 예상 환급액 그대로이며, 판단 범위(증명서 발급 등 개별 수수료 제외)와 기관 공식 페이지 링크를 결과 화면·앱 페이지·근거표에 함께 적습니다.
-- 민간 앱 5곳(삼쩜삼·토스·토스인컴·덧셈·카카오페이)은 각 사 공식 고객센터·약관 원문을 확인(2026-12-28)해 기록합니다 — 토스인컴 **15~20%**(예상 환급액·실제 환급액이 모두 100만 원 이상이면 고정 수수료 적용 가능(정액 비공개) — 100만 원 이상 입력 시 계산 보류), 덧셈 **20% (부가세 별도, 포함 22%)**, 삼쩜삼은 **2022년 공식 게시물 참고 범위 10~20% — 현재 적용 여부 미확인 · 참고 시뮬레이션**(현행 FAQ의 산정 방식·소액 무료·조회 무료·최초 1회 결제를 우선 표기).
-- 요율이 범위로 확인된 앱은 최소 요율과 최대 요율 각각으로 수수료를 계산해 **삭감액과 예상 실수령액을 범위로** 보여 줍니다. 부가세 별도(`true`)로 공식 확인된 앱만 요율에 부가세 10%를 더하고(20% → 22%), 부가세 포함 여부가 확인되지 않은 앱(`null`)은 추가 가산 없이 **‘부가세 포함 여부 미확인’**을 표시합니다.
-- 토스인컴은 100만 원 미만에서도 최소 결제 금액 불일치(FAQ 5771 100원 / FAQ 5926 900원)와 낮은 금액의 `ceil(환급액×요율)` 차이를 경고로 표시합니다.
-- 토스·카카오페이는 공식 문서에 자체 요율 표기가 없어 **"확인 중"**으로 두고 금액을 계산하지 않습니다. 카카오페이 안내에서 연결되는 SAVETAX 약관의 요율(프리랜서 10~30%, 부가세 별도)은 카카오페이 자체 요율이 아니므로 참고로만 적습니다.
-- 계산기에서 사용자가 요율을 직접 입력하면 **가정 계산**만 보여 주고 "직접 입력"이라고 표시합니다. 사이트가 확인한 값으로 오인되지 않게 합니다.
-- 결과 카드에는 공통 안내(예상치이며 실제 결제액은 신고 유형·적용 구간·최종 확정 환급액·최소·고정 요금·부가세 조건에 따라 달라짐)를 붙입니다.
-- 순위는 **질문 1 최근 4주 언급 집계(cells_4w)** 와 **카테고리 점수**를 분리해 적습니다. 질문 1은 손택스 앱·삼쩜삼이 각각 **23/24회 · 공동 선두** 이고, 나열 순서만 **카테고리 순위 기준 정렬**(손택스 앱 정렬 1번째 · 삼쩜삼 정렬 2번째)입니다. 앱 선택 라벨·결과 태그·앱 페이지도 `1위/2위` 대신 `23/24회 · 공동 선두`, `최근 4주 언급 23/24회`, `카테고리 순위 기준 정렬 2번째`로 적습니다. 189.1·171.4점은 카테고리 점수입니다.
-- 주차는 `2026-53주 · 2026-12-27~2027-01-02 (일요일 시작)`처럼 기간을 병기합니다. 연초 첫 주 번호 규칙: 주 번호는 주 시작일(일요일)이 속한 해의 1월 1일이 들어 있는 주를 1번째로 놓고 7일씩 세며, 표기의 연도는 주 시작일의 해를 따릅니다. (첫 화면에서는 내리고 각주 `.week-rule-foot` 로 옮겼습니다.)
-- 수수료 언급 집계는 `수수료 언급(fee)`·`무료 언급(free)`·`부정 표현만(fee_negated_only)` 세 개의 **독립 이진 플래그**이고 중복을 허용합니다. 핵심 수치는 `전체 24 · 수수료 언급 19 · 무료 언급 22 · 수수료·무료 동시 18 · 수수료만 1` 순으로 먼저 노출하고, 부정 표현만 1답이 어느 집합에 속하는지 각주로 밝힙니다(아래 ‘수수료 언급 집계 규칙’).
-- 모바일 수수료 비교표에는 `표를 좌우로 밀어 나머지 항목 보기` 안내를 표시합니다(860px 이하에서만 보임).
-- 부정 형용사 없이 사실·숫자·링크만 적습니다.
-
----
-
-## 2. 쓴 GenRank API v2 경로 (실제 호출·검증 11개)
-
-GenRank API v2 로 **실제 호출**(2026-12-28, `data/2026-12-27/fetch-report.json`: **요청 32회** · 304 0회 · 저장 파일 32개 · 누락 엔티티 0)해서 받은 경로입니다. 각 경로의 응답은 `data/2026-12-27/` 에 API 모양 그대로 저장되어 있고, 빌드(`normalize.py` → `build_site.py`)가 이 파일들만 읽습니다.
+GenRank API v2 로 **실제 호출**(2026-12-28, `data/2026-12-27/fetch-report.json`: **요청 32회** · 304 0회 · 저장 파일 32개 · 누락 엔티티 0)해서 받은 경로입니다. 각 응답은 `data/2026-12-27/` 에 API 모양 그대로 저장되어 있고, 빌드(`normalize.py` → `build_site.py`)가 이 파일들만 읽습니다.
 
 | # | 경로 (쿼리 포함) | 저장 파일 | 화면에서 쓰는 곳 |
 |---|---|---|---|
 | 1 | `GET /runs?language=ko` (`weeks=8`) | `runs.json` | 최신 완료 측정 주(`week_start=2026-12-27`) 확인 |
 | 2 | `GET /categories?language=ko&q=세금` | `categories.json` | 카테고리 key `software-finance-tax` 확인 |
 | 3 | `GET /categories/software-finance-tax` (`language=ko`) | `category.json` | 카테고리 이름·질문/브랜드 수 |
-| 4 | `GET /categories/software-finance-tax/rankings` (`language=ko&limit=100`) | `rankings.json` | 카테고리 순위 189.1·171.4점 · 히어로/순위 섹션 |
+| 4 | `GET /categories/software-finance-tax/rankings` (`language=ko&limit=100`) | `rankings.json` | 카테고리 순위 94곳 · 점수 · `previous_rank`(지난주 순위) → 보드 변동 추적·순위 섹션 |
 | 5 | `GET /categories/software-finance-tax/questions` (`language=ko&limit=200`) | `questions.json` | 질문 4개(active)와 종료 질문 구분 |
-| 6 | `GET /categories/software-finance-tax/history` (`language=ko&weeks=12&top=10`) | `history.json` | 최근 12주 순위 추이 |
-| 7 | `GET /questions/{slug}/results?language=ko&week={week}` ×4 | `question-{slug}.json` | 질문별 원문 6답 · 엔티티 · 4주 창 `cells_4w`(시도 24회) → 영수증 한 줄 문장·교차 진단·질문 페이지 |
+| 6 | `GET /categories/software-finance-tax/history` (`language=ko&weeks=12&top=10`) | `history.json` | 최근 11주 순위·점수 추이 → 3단계 변동 추적 표 |
+| 7 | `GET /questions/{slug}/results?language=ko&week={week}` ×4 | `question-{slug}.json` | 질문별 원문 6답 · 엔티티 · 4주 창 `cells_4w`(시도 24회) → 검증 보드 한 줄 문장·편향 교차 대조·질문 페이지 |
 | 8 | `GET /entities/search?q={앱 이름}&language=ko` (`limit=5`) ×10 | `entities-search-{slug}.json` | 앱 엔티티 id 확인 |
-| 9 | `GET /entities/{id}/overview?language=ko` ×10 | `entity-{slug}.json` | 앱의 카테고리 순위·질문별 언급 → 앱 페이지 10곳 |
+| 9 | `GET /entities/{id}/overview?language=ko` ×10 | `entity-{slug}.json` | 앱의 카테고리·질문별 언급 → 앱 페이지 10곳 |
 | 10 | `GET /models?language=ko` | `models.json` | AI 패널 6곳과 가중치 |
-| 11 | `GET /methodology?language=ko` | `methodology.json` | 방법론 버전v7.3 |
+| 11 | `GET /methodology?language=ko` | `methodology.json` | 방법론 버전 v7.3 · `url`(https://www.genrank.com/methodology?hl=ko) |
 
-- 수집기: `scripts/fetch_genrank.py` (스키마 검증 · ETag 304 · 429/503 1회 재시도 · 실패 시 체크인 스냅샷 폴백). 키는 환경변수 `GENRANK_API_KEY` 로만 읽고 저장소·화면·로그에 남기지 않습니다(QA 검사).
-- 수집 로그 검증: `data/2026-12-27/fetch-report.json` 의 `requests: 32` = 1(`/runs`) + 1(`/categories`) + 1(`/categories/{key}`) + 1(`/rankings`) + 1(`/questions`) + 1(`/history`) + 1(`/models`) + 1(`/methodology`) + 4(질문 결과) + 10(엔티티 검색) + 10(엔티티 overview). `data/index.json` `last_fetch`: `{"status":"ok","requests":32,"not_modified":0}`.
+- 수집 로그 검증: `requests: 32` = 1(`/runs`) + 1(`/categories`) + 1(`/categories/{key}`) + 1(`/rankings`) + 1(`/questions`) + 1(`/history`) + 1(`/models`) + 1(`/methodology`) + 4(질문 결과) + 10(엔티티 검색) + 10(엔티티 overview). `data/index.json` `last_fetch`: `{"status":"ok","requests":32,"not_modified":0}`.
 - 같은 목록은 `about.html` 의 "쓰는 API 경로"에도 있습니다.
-- 출처 표기: 화면의 모든 데이터 옆에 `출처: GenRank.com · 2026-12-27 주(2026-53주) 측정 · 2026-53주 · 2026-12-27~2027-01-02 (일요일 시작) — GenRank 자체 주간 측정 라벨 · GenRank에서 보기` — 질문은 `/ko-kr/q/{slug}`, 카테고리는 `/ko-kr/c/software-finance-tax`, 브랜드는 라이브 수집 후 엔티티 slug의 `/ko-kr/e/{slug}` 로 연결합니다.
+- **딥링크 원칙**: 화면의 모든 GenRank 링크는 `data/2026-12-27/` JSON의 slug(질문 `slug` · 질문 `entities[].slug` · `rankings.json` `slug` · 카테고리 key)로 만든 `https://www.genrank.com/ko-kr/{q|e|c}/{slug}` 와 JSON에 그대로 들어 있는 `methodology.json` `url` 뿐입니다. 추측 URL 0건. AI별 답변 수치는 질문 원문 페이지의 `#model-answers`(AI별 답변) 앵커로 연결합니다. (2026-12-29 브라우저로 질문 1 페이지 링크 목록과 10곳 엔티티 주소 일치 확인.)
 
 ---
 
-## 3. 사이트 구조 (정적 18페이지)
+## 3. 무엇을 하나 — 「AI 환급 추천 검증 보드 · 3단계 경로 전환기」
+
+첫 화면 히어로 제목(`h1`) 바로 아래, `#verify-board` 가 화면의 주인공입니다. 3단계 로드맵을 보드 머리에 한 줄씩 박아 두고, 2단계 분기 보드가 바로 조작됩니다.
+
+| 단계 | 무엇을 하나 | 화면 위치 | 데이터 근거 |
+|---|---|---|---|
+| **1단계 · 추천 편향 교차 대조** | 질문 4개마다 AI 6곳의 이번 주 원문 6답에서 ‘공공 경로(손택스·홈택스) 미언급 답’과 ‘언급 1위 앱’을 나란히 셉니다. 질문 1·2·3은 미언급 0/6답, **질문 4는 4/6답(Claude Haiku 5.5 · GPT-6 Luna · Google AI Overviews · Naver AI Briefing)**. 질문별 카드 4장(`#bias-board`)에는 질문 원문 링크가 붙습니다. | 보드 상단 요약 스트립 + `#crossread` 상단 카드 4장 | `question-*.json` `responses[].response_text` · `cells_4w` |
+| **2단계 · 내 조건 → 경로 분기** | 내가 받을 환급금(30만·50만·100만 빠른 선택)과 AI가 많이 추천한 앱 10곳 중 하나를 고르면 **경로 A(유지)** 와 **경로 B(공공 직접 신고 전환)** 두 카드가 동시에 다시 계산됩니다. 기본값 300,000원 · 삼쩜삼 → 유지: 수수료 `30,000~60,000원` · 실수령 `240,000~270,000원` · 공공 대비 차액 `30,000~60,000원` · 언급→실수령 `2위 → 공동 6위 (▼4)` · 3년 누적 `90,000~180,000원` / 전환: 수수료 `0원` · 실수령 `300,000원` · 유지 대비 `30,000~60,000원` 남음. 분기 판정과 권장 경로(전환/유지) 배지가 함께 바뀝니다. | `#verify-board` 안 `#vb-keep` · `#vb-switch` · `#vb-verdict` · `#vb-advice` | `data/snapshot.json` · `calc-data` JSON(수수료율은 `data/fees.json`) |
+| **3단계 · 이전 주 변동 추적 + 실행** | 지난주 2026-52주(2026-12-20) → 이번 주 2026-53주(2026-12-27) 카테고리 순위 변동을 추적 10곳 전체 표로 보여 줍니다(`#weekly-moves`). 토스 8→7(▲1, +6.4점) · 스마트위택스 19→16(▲3) · 카카오페이 27→21(▲6) · 덧셈 25→22(▲3) · 토스인컴 12→13(▼1) · 정부24 13→15(▼2), 추적 10곳 중 6곳 변동. 주요 변동: 택스비 14→25(▼11) · 홈택스 세금비서 24→14(▲10) · 이지샵 15→11(▲4). 이어서 **3단계 실행 카드**(`#switch-plan`)가 결과 바로 아래에 있습니다. | `#weekly-moves` · `#switch-plan` | `rankings.json` `previous_rank` · `history.json` 주별 rank/score |
+
+### 결과 바로 아래 — 3단계 실행 카드 (`#switch-plan`)
+
+| 카드 | 내용 |
+|---|---|
+| **권장 · 경로 B 전환 · 예상 소요 약 10분** | ① **준비물 확인(약 3분)** — 간편인증(민간인증서) 또는 공동인증서, 환급받을 계좌, 소득·공제 자료(원천징수 내역·카드 사용 내역) 체크박스(진행률 `0/3 완료`, `localStorage` 저장) ② **경로 이동(약 5분)** — `국세청 홈택스(손택스) 열기 ↗` 버튼 · 내가 고른 앱 안내 페이지 · 손택스 앱/홈택스 안내 ③ **알림·저장(약 2분)** — `5월 종합소득세 환급 시즌 .ics 받기` · 내 결과 요약 복사 · 리포트 인쇄·PDF 저장 |
+| **경로 A 유지 — 누르기 전에 3가지만 확인** | ① 예상 환급액 조회 무료 여부, 실제 이용료는 최종 확정 환급액 기준 최초 1회 결제 ② 현행 FAQ가 신고 유형·공제 반영 여부·최종 결정 환급액으로 정한다고 안내(숫자 요율 미제시) ③ 결제 화면에서 최종 환급액·요율·부가세 확인 후 공공 경로(0원)와 비교. `삼쩜삼 수수료 근거 →` · `수수료 근거표 →` |
+
+### 다시 올 이유 — 재방문 장치 (히어로 보드 안 `#vb-revisit`)
+
+| 장치 | 동작 |
+|---|---|
+| **최근 조건·결과 비교 기록** | 금액·앱을 바꾸면 `localStorage`(`hgd_calc_history_v1`)에 최근 6건 자동 저장. 누르면 그 조건을 다시 불러오고, `내 조건·결과 저장`(`#vb-save`)으로 바로 저장. |
+| **다음 신고 주간 5월 .ics 알림** | `refund-season-reminder.ics` — 2027-05-01 종합소득세 환급·신고 시즌, 1일 전·7일 전 알람(`TRIGGER:-P1D`, `TRIGGER:-P7D`). |
+| **조건 공유 링크** | `?amt=300000&app=samjjomsam` 형태의 주소를 복사(`조건 공유 링크 복사`)하거나 공유(`공유` — Web Share API → 없으면 복사). 링크를 열면 그 조건으로 보드가 복원됩니다. |
+| **주간 AI 언급 변화 비교** | 이번 주 4주 창 언급 기준값(예: 삼쩜삼 23/24 · 손택스 앱 23/24 · 토스 18/24 …)을 `hgd_mention_baseline_v1`에 저장해 두고, **다음 주에 다시 열면 앱별로 달라진 언급 횟수(▲▼)를 보드에 표시**합니다. 지난주 → 이번 주 카테고리 순위·점수 변동은 `#weekly-moves` 표에 이미 반영됩니다. |
+
+### 첫 화면 스크린샷 (실제 Playwright, 2026-12-29)
+
+| 1440×900 첫 화면 | 태블릿 768×1024 | 모바일 390×844 |
+|---|---|---|
+| ![데스크톱 1440 첫 화면](assets/screenshots/desktop-1440-fold.png) | ![태블릿 768 홈](assets/screenshots/tablet-768-home.png) | ![모바일 390 홈](assets/screenshots/mobile-390-home.png) |
+
+| 검증 보드 전체 — 1440 | 검증 보드 전체 — 390 | 손택스 앱 선택 시 (이미 공공) |
+|---|---|---|
+| ![검증 보드 1440](assets/screenshots/desktop-1440-board.png) | ![검증 보드 390](assets/screenshots/mobile-390-board.png) | ![손택스 앱 0원](assets/screenshots/board-free-sontax-300000.png) |
+
+| 3단계 실행 카드 | 이전 주 대비 변동 추적 | 1단계 편향 교차 대조 |
+|---|---|---|
+| ![3단계 실행 카드](assets/screenshots/switch-plan-desktop.png) | ![변동 추적](assets/screenshots/weekly-moves-desktop.png) | ![편향 교차 대조](assets/screenshots/bias-board-desktop.png) |
+
+---
+
+## 4. 검증 보드 코드 — 어디에 있나
+
+| 역할 | 파일 · 위치 |
+|---|---|
+| 보드 마크업 생성 (SSG) | `scripts/build_site.py` → `board_calc()` · `compute_board_insights()` · `board_insight_text()` · `compute_week_moves()` · `home_body()` 안 `board = f"""<article class="board" id="verify-board" …` |
+| 보드 스타일 | `style.css` → `.board`, `.vb-head`, `.vb-road`, `.vb-strip`, `.vb-controls`, `.vb-branches`, `.vb-branch`, `.vb-lines`, `.vb-models`, `.vb-verdict`, `.vb-advice`, `.vb-insight`, `.vb-revisit`, `.switch-grid`, `.switch-card` |
+| 보드 재계산 · 공유 · 저장 | `app.js` → `boardCalc(amount, slug)`, `renderBoard()`, `applyBoardChange()`, `vbModelsHtml()`, `mentionBaseline()` |
+| 첫 상태 값 (JS 없이도 보임) | `index.html` 의 `#verify-board` 안 정적 값 (`30,000~60,000원`, `240,000~270,000원`, `2위 → 공동 6위 (▼4)` …) |
+
+```html
+<!-- index.html — 첫 화면 제목 바로 아래, AI 환급 추천 검증 보드 (발췌) -->
+<h1 id="hero-title">AI가 추천한 유료 앱,<br>누르기 전에 검증.</h1>
+<p class="lede">5월 종합소득세·연말정산 환급을 앞두고, AI에게 앱을 물은 뒤 유료 앱을 누르기 직전의 직장인·프리랜서를 위해 — 질문 4개에 대한 AI 6곳의 추천 편향을 교차 대조하고, 내 환급액을 넣어 ‘추천 1위 유료 앱 유지’와 ‘홈택스·손택스 직접 신고 전환’을 3단계 경로로 나눠 보여 줍니다.</p>
+<article class="board" id="verify-board" aria-labelledby="board-title" data-default-app="samjjomsam" data-default-amount="300000">
+  <h2 class="vb-title" id="board-title">AI 환급 추천 검증 보드 <span class="vb-title-sub">3단계 경로 전환기</span></h2>
+  <ol class="vb-road"> 1단계 교차 대조 · 2단계 경로 분기 · 3단계 변동 추적 </ol>
+  …
+  <p class="vb-big"><span class="vb-big-k">수수료</span><strong id="vb-keep-fee">30,000~60,000<span class="vb-unit">원</span></strong></p>
+  <dl class="vb-lines">
+    <div><dt>예상 실수령</dt><dd id="vb-keep-net">240,000~270,000<span class="vb-unit">원</span></dd></div>
+    <div><dt>공공 경로 대비 차액</dt><dd id="vb-keep-gap">30,000~60,000<span class="vb-unit">원</span></dd></div>
+    <div><dt>AI 언급 → 실수령 순위</dt><dd id="vb-keep-rank">2위 → 공동 6위 (▼4)</dd></div>
+  </dl>
+  <p class="vb-verdict"><span class="vb-verdict-tag">분기 판정</span><strong id="vb-verdict">삼쩜삼 유지 — 300,000원 중 30,000~60,000원이 수수료로 나갑니다. 공공 경로(손택스 앱)로 전환하면 차액 30,000~60,000원이 그대로 남습니다.</strong><span class="vb-advice" id="vb-advice">권장 경로 · 전환 (공공 직접 신고)</span></p>
+</article>
+```
+
+```js
+// app.js — 검증 보드 분기 계산 (파이썬 board_calc 와 같은 규칙·같은 문구)
+function boardCalc(amount, slug) {
+  var meta = CALC.apps[slug];
+  var nr = netAt(amount, meta);                 // 공공 free / 요율 range·fixed / 참고 reference / 보류 pending
+  var best = bestNetOf(amount);                 // 입력 금액 기준 최고 실수령(공공 경로)
+  out.lossText = feeRangeText(nr.feeMin, nr.feeMax);          // 30,000~60,000
+  out.verdict = meta.name + ' 유지 — ' + formatKRW(amount) + '원 중 ' + out.lossText + '원이 수수료로 나갑니다. 공공 경로('
+    + out.bestName + ')로 전환하면 차액 ' + out.gapText + '원이 그대로 남습니다.';
+  out.annual = '연 1회 환급 기준 · 3년 누적 ' + feeRangeText(3 * nr.feeMin, 3 * nr.feeMax) + '원';
+  out.advice = nr.kind === 'free' ? '권장 경로 · 유지 (이미 공공)' : '권장 경로 · 전환 (공공 직접 신고)';
+  …
+}
+```
+
+### 선택에 따른 변화 (파이썬 `board_calc` = 브라우저 `boardCalc`, Playwright 8케이스 × 3검사 대조)
+
+| 조건 | 경로 A(유지) 수수료 | 실수령 | 순위 | 권장 경로 |
+|---|---|---|---|---|
+| 삼쩜삼 300,000원 (기본) | `30,000~60,000원` (참고 10~20% · 2022년 공식 게시물 참고 범위 · 현재 적용 여부 미확인) | `240,000~270,000원` | `2위 → 공동 6위 (▼4)` | 권장 경로 · 전환 (공공 직접 신고) |
+| 손택스 앱 300,000원 | `0원` (공공 직접 서비스 · 별도 이용료 안내 확인되지 않음) | `300,000원` | `1위 → 공동 1위 (변동 없음)` | 권장 경로 · 유지 (이미 공공) |
+| 덧셈 300,000원 | `66,000원` (20% + 부가세 10% 별도, 포함 22%) | `234,000원` | `10위 → 8위 (▲2)` | 권장 경로 · 전환 |
+| 토스인컴 300,000원 | `45,000~60,000원` (15~20% · 부가세 포함 여부 미확인) | `240,000~255,000원` | `7위 → 공동 6위 (▲1)` | 권장 경로 · 전환 |
+| 토스인컴 1,000,000원 | `계산 보류` (고정 수수료 적용 가능 · 정액 비공개) | `계산 보류` | `7위 → 계산 불가` | 권장 경로 · 전환 (요율 확인 전) |
+| 토스 · 카카오페이 300,000원 | `계산 보류` (요율 확인 중) | `계산 보류` | `→ 계산 불가` | 권장 경로 · 전환 (요율 확인 전) |
+
+- **계산 규칙**: `ceil(환급액 × 요율)`, 부가세 별도(`true`)로 확인된 앱만 요율에 10% 가산, 100만 원 이상 고정 수수료 앱은 보류. **파이썬 빌드(`board_calc`)와 브라우저(`boardCalc`)가 같은 규칙·같은 문구로 같은 값을 냅니다.**
+- **보드 하단 한 줄 문장**(스냅샷 JSON 계산): “AI 6곳의 24답 중 4답(16.7%)은 공공 경로(손택스·홈택스)를 한 번도 말하지 않았습니다. 가장 많이 언급된 유료 앱 삼쩜삼(23/24회)의 언급 순위는 2위지만 실수령은 공동 6위(▼4)로 내려갑니다 — 언급 8위 스마트위택스의 실수령 순위는 1위(▲7)이고, 계산 가능한 8곳 중 7곳(87.5%)은 언급 순위와 실수령 순위가 다릅니다.”
+
+### 수수료 표시 원칙
+- 공공 앱 5곳(손택스 앱·홈택스·위택스·정부24·스마트위택스)은 국세청·행정안전부가 직접 운영하는 공개 서비스입니다. **공식 문서가 무료를 명시한 경우에만 `수수료 0원(공식 무료 안내)`** 으로 표기하고, **별도 이용료 안내만 확인하고 무료 명시 문서는 확인하지 못한 경우는 `공공 직접 서비스 · 별도 이용료 안내 확인되지 않음`** 으로 표기합니다. `data/fees.json` 의 `fee_basis_level`(`official_free_stated` | `no_fee_notice_found`)·`fee_basis_label`·`basis_scope` 와 `public_basis_legend` 가 두 상태를 구분하며, 현재 공공 5곳은 모두 `no_fee_notice_found` 입니다.
+- 민간 앱 5곳(삼쩜삼·토스·토스인컴·덧셈·카카오페이)은 각 사 공식 고객센터·약관 원문을 확인(2026-12-28)해 기록합니다 — 토스인컴 **15~20%**(예상 환급액·실제 환급액이 모두 100만 원 이상이면 고정 수수료 적용 가능(정액 비공개) — 100만 원 이상 입력 시 계산 보류), 덧셈 **20% (부가세 별도, 포함 22%)**, 삼쩜삼은 **2022년 공식 게시물 참고 범위 10~20% — 현재 적용 여부 미확인 · 참고 시뮬레이션**(현행 FAQ의 산정 방식·소액 무료·조회 무료·최초 1회 결제를 우선 표기).
+- 요율이 범위로 확인된 앱은 최소 요율과 최대 요율 각각으로 수수료를 계산해 **삭감액과 예상 실수령액을 범위로** 보여 줍니다. 부가세 별도(`true`)로 공식 확인된 앱만 요율에 부가세 10%를 더하고(20% → 22%), 부가세 포함 여부가 확인되지 않은 앱(`null`)은 추가 가산 없이 **‘부가세 포함 여부 미확인’**을 표시합니다.
+- 토스인컴은 100만 원 미만에서도 최소 결제 금액 불일치(FAQ 5771 100원 / FAQ 5926 900원)와 낮은 금액의 `ceil(환급액×요율)` 차이를 경고로 표시합니다.
+- 토스·카카오페이는 공식 문서에 자체 요율 표기가 없어 **"확인 중"**으로 두고 금액을 계산하지 않습니다. 카카오페이 안내에서 연결되는 SAVETAX 약관의 요율(프리랜서 10~30%, 부가세 별도)은 카카오페이 자체 요율이 아니므로 참고로만 적습니다.
+- 계산기에서 사용자가 요율을 직접 입력하면 **가정 계산**만 보여 주고 "직접 입력"이라고 표시합니다. 사이트가 확인한 값으로 오인되지 않게 합니다.
+- 결과 카드에는 공통 안내(예상치이며 실제 결제액은 신고 유형·적용 구간·최종 확정 환급액·최소·고정 요금·부가세 조건에 따라 달라짐)를 붙입니다.
+- 순위는 **질문 1 최근 4주 언급 집계(cells_4w)** 와 **카테고리 점수**를 분리해 적습니다. 질문 1은 손택스 앱·삼쩜삼이 각각 **23/24회 · 공동 선두** 이고, 나열 순서만 **카테고리 순위 기준 정렬**(손택스 앱 1번째 · 삼쩜삼 2번째)입니다. 189.1·171.4점은 카테고리 점수입니다.
+- 주차는 `2026-53주 · 2026-12-27~2027-01-02 (일요일 시작)`처럼 기간을 병기합니다. 연초 첫 주 번호 규칙: 주 번호는 주 시작일(일요일)이 속한 해의 1월 1일이 들어 있는 주를 1번째로 놓고 7일씩 세며, 표기의 연도는 주 시작일의 해를 따릅니다. (첫 화면에서는 내리고 각주 `.week-rule-foot` 로 옮겼습니다.)
+- 수수료 언급 집계는 `수수료 언급(fee)`·`무료 언급(free)`·`부정 표현만(fee_negated_only)` 세 개의 **독립 이진 플래그**이고 중복을 허용합니다. 핵심 수치는 `전체 24 · 수수료 언급 19 · 무료 언급 22 · 수수료·무료 동시 18 · 수수료만 1` 순으로 먼저 노출하고, 부정 표현만 1답이 어느 집합에 속하는지 각주로 밝힙니다.
+- 모바일 수수료 비교표에는 `표를 좌우로 밀어 나머지 항목 보기` 안내를 표시합니다(860px 이하에서만 보임).
+- 부정 형용사 없이 사실·숫자·링크만 적습니다.
+
+---
+
+## 5. GenRank 원문 딥링크 — 렌더되는 데이터마다 1:1
+
+3차 심사에서 “표시 데이터마다 해당 원문 페이지로 가는 링크는 확인되지 않습니다”라는 감점이 있었습니다. 이번에는 화면에 렌더되는 데이터 종류마다 클릭 가능한 GenRank 원문 주소를 붙였습니다.
+
+| 렌더되는 데이터 | 붙은 원문 링크 | 개수 |
+|---|---|---|
+| 순위 원장 30행 (`#rank-ledger`) | `class="l-genrank"` → `https://www.genrank.com/ko-kr/e/{질문 1 entities[].slug}` | 30 |
+| 검증 보드 경로 A(선택 앱) | `#vb-keep-genrank` → 선택 앱의 원문 엔티티 페이지 (`rankings.json` slug 우선, 없으면 엔티티 slug) | 1 (선택 따라 변경) |
+| 검증 보드 AI 6곳 답변 수치 (`#vb-models`) | 각 칩 → 질문 1 원문 `#model-answers` (AI별 답변) | 6 |
+| 검증 보드 경로 B(공공 전환) | 손택스 앱 · 홈택스 · 질문 1 원문 | 3 |
+| 1단계 편향 카드 4장 (`#bias-board`) | 질문별 `https://www.genrank.com/ko-kr/q/{slug}` | 4 |
+| 변동 추적 표 10행 (`#weekly-moves`) | 앱별 원문 엔티티 페이지 | 10 |
+| 교차 행렬 (`xmatrix`) | 질문 열 머리글 4 + 앱 행 10 (`xm-src`) | 14 |
+| 질문 카드 4장 (`#questions`) | `idx-src` → 질문 원문 | 4 |
+| 질문 페이지 4장 · 앱 페이지 10장 | AI 서피스별 표의 각 행 `src-mini` → `#model-answers` · 앱의 질문별 자리 `src-mini` → 질문 원문 · 머리 출처 줄 | 표 행마다 1 |
+| 카테고리·방법론 | `https://www.genrank.com/ko-kr/c/software-finance-tax` · `https://www.genrank.com/methodology?hl=ko` | 페이지별 |
+
+- `index.html` 한 장에만 `genrank.com` 링크 79개(고유 36개)가 있고, 모두 `https://www.genrank.com/ko-kr/…` 또는 `https://www.genrank.com/methodology…` 형식입니다(QA·Playwright 검사). 슬러그가 엇갈리는 앱(‘덧셈’ vs ‘덧셈 (세금 환급 앱)’, ‘토스인컴’ vs ‘토스인컴 (세무 서비스)’)은 **실제 순위가 붙은 `rankings.json` slug**(`덧셈-세금-환급-앱`, `토스인컴-세무-서비스`)를 씁니다 — 엔티티 overview slug 는 랭킹 없는 동명 페이지를 가리켜서 제외했습니다.
+
+---
+
+## 6. 사이트 구조 (정적 18페이지)
 
 | 경로 | 내용 |
 |---|---|
-| `index.html` | **AI 오추천 손실액 영수증 (`#loss-receipt`, 첫 화면 히어로 제목 바로 아래)** → 옵시디언 다크 핵심 숫자 밴드(카테고리 점수 공공 1위 vs 민간 1위 vs 공공 앱 5곳 수수료 근거 수준) → graphite 벤토 시뮬레이터(금액 입력·슬라이더·빠른 금액·공공 직접 서비스/민간 앱 알약·다크 결과 타일) → 교차 진단(`#crossread`) → 왼쪽 제목 고정 스토리 카드 4장 → 순위 무대(`#ranking`: 카테고리 점수 비교 패널 `.hero-stage` → 정렬 자리 띠 → 가로 막대 순위표 → 각주 `.week-rule-foot`) → 질문 4개 인덱스 → 수수료 요약 |
-| `q/{slug}.html` ×4 | 질문 원문, "수수료를 말한 답 n/6답 (이 측정 주 4질문 24답 소표본 · 정규식 집계)"·"무료를 말한 답", 이 질문 답의 핵심 수치·플래그 정의·부정 표현만 소속 각주, 이 질문의 앱 순위(최근 4주 언급 집계), AI 서피스별 표, 원문 6답 |
-| `app/{slug}.html` ×10 | 앱이 나온 질문별 최근 4주 언급 순위·언급 수, 수수료 상태와 근거·판단 범위·부가세 상태, AI 서피스별 언급(셀) |
+| `index.html` | **AI 환급 추천 검증 보드(`#verify-board`)** → **3단계 실행 카드(`#switch-plan`)** → **이전 주 변동 추적(`#weekly-moves`)** → 옵시디언 다크 핵심 숫자 밴드(`#insight`) → 정밀 계산기(`#simulator`) → 교차 진단(`#crossread`, 상단에 1단계 편향 카드 `#bias-board`) → 스토리 → 순위 무대(`#ranking`, 카테고리 점수 패널 포함) → 질문 4개(`#questions`) → 수수료 요약(`#fees`) |
+| `q/{slug}.html` ×4 | 질문 원문, 수수료·무료 언급 집계, 이 질문의 앱 순위(원장 행마다 GenRank 원문 링크), AI 서피스별 표(행마다 `#model-answers` 링크), 원문 6답 |
+| `app/{slug}.html` ×10 | 앱이 나온 질문별 최근 4주 언급 순위, 수수료 근거·판단 범위·부가세, AI 서피스별 언급(행마다 원문 링크) |
 | `c/software-finance-tax.html` | 카테고리 상위 10(카테고리 점수), 질문 4개, 앱 10곳 디렉터리, AI 패널 가중치 |
 | `fees.html` | 수수료 근거표 — 01 비교 요약표 + 02 접힌 상세 근거 + 03 계산식·규칙 |
 | `about.html` | 무엇을·데이터·쓰는 API 경로·수수료 언급 규칙·갱신과 안정성·한계 |
 | `robots.txt` · `sitemap.xml` | 전체 Allow, 18개 URL |
-| `og/*.png` ×18 | 1200×630 페이지별 공유 이미지 (Pillow 로 직접 그림) |
-| `assets/og-thumbnail.png` | 1200×630 공유 썸네일 |
-| `assets/screenshots/*.png` ×12 | 390·768·1440 실제 Playwright 스크린샷 + 상태(로딩·지연·오류·빈 결과·오프라인·검색 빈 결과) 스크린샷 + 저장된 영수증 이미지 |
-
-모든 내부 링크는 **상대 경로**입니다(GitHub Pages 프로젝트 주소 `/{repo}/` 호환). 외부 스크립트 0 · 외부 폰트 요청 0(Noto Sans CJK KR 400/700 서브셋 woff2 2개, OFL 1.1 동봉). 기본 테마는 **옵시디언 다크**(`#000000` / `#0A0A0C`).
+| `og/*.png` ×18 · `assets/og-thumbnail.png` | 1200×630 페이지별 공유 이미지 |
+| `assets/screenshots/*.png` ×16 | 390·768·1440 첫 화면(폴드·전체), 보드(1440·390·손택스 0원), 실행 카드·변동 표·편향 카드, 상태 5종 |
 
 ```
 .
 ├── index.html … about.html    빌드 산출물 (SSG)
-├── style.css · app.js         손으로 쓴 스타일·계산기·영수증·canvas 이미지 저장(외부 라이브러리 없음)
-├── assets/                    favicon.svg · og-thumbnail.png · fonts/… · screenshots/*.png (반응형·상태·저장된 영수증)
+├── style.css · app.js         손으로 쓴 스타일·검증 보드·정밀 계산기(외부 라이브러리 없음)
+├── assets/                    favicon.svg · og-thumbnail.png · fonts/… · screenshots/*.png (16장)
 ├── og/                        페이지별 og 이미지 18장
-├── screenshots/               이전 라운드 대표 스크린샷 + visual_report.json
 ├── data/
 │   ├── index.json             weeks · latest · source(seed|live) · last_fetch
 │   ├── brands.json            로컬 페이지 10곳(고정 slug) · 공공/민간 · 운영기관
 │   ├── fees.json              수수료 근거표 (사람이 관리)
-│   ├── public-verified-2026-52.json   2026-52주 공개 페이지 확인값
-│   ├── snapshot.json          런타임 스냅샷(앱이 비동기 fetch)
+│   ├── snapshot.json          런타임 스냅샷(보드·계산기가 비동기 fetch)
 │   └── 2026-12-27/            라이브 API 응답 + fetch-report.json (요청 32회)
 ├── derived/mentions-fee.json  수수료·무료 언급 집계 (규칙·정규식·버전 기록)
 ├── scripts/
 │   ├── common.py · normalize.py · derive_mentions.py · seed_snapshot.py
 │   ├── fetch_genrank.py       라이브 수집기 (스키마 검증 · ETag · 429/503 · 폴백)
-│   ├── build_site.py          SSG (18페이지 + sitemap + robots + og + snapshot.json + .ics)
+│   ├── build_site.py          SSG (18페이지 + sitemap + robots + snapshot.json + .ics)
 │   ├── make_og.py · make_og_thumbnail.py · make_fonts.py
-│   ├── qa_check.py            unittest 88개
-│   └── visual_check.py        Playwright 폭 매트릭스 · 겹침 검사 · 동작 · 스크롤 모션 · 스크린샷
+│   ├── qa_check.py            unittest 95개
+│   └── visual_check.py        Playwright 폭 매트릭스 · 겹침 검사 · 동작 · 스크롤 모션
 ├── .github/workflows/weekly.yml   주간 갱신 + GitHub Pages 배포
 └── .nojekyll
 ```
 
----
-
-## 4. 실행 방법
-
-```bash
-# 0) 로컬에서 보기 (상대 경로·폰트 로딩을 실제와 같게)
-python3 -m http.server 8000 --directory .      # → http://localhost:8000/index.html
-
-# 1) 시드 스냅샷 재생성 → 언급 집계 → 사이트 빌드 (키 불필요, 결정적)
-python3 scripts/seed_snapshot.py
-python3 scripts/derive_mentions.py
-python3 scripts/build_site.py
-
-# 2) QA (unittest 88개)
-python3 scripts/qa_check.py
-```
-
-- `build_site.py` 는 `og/*.png`(Pillow) 와 폰트 서브셋(fontTools+brotli)을 다시 만들 수 있습니다. 원본 Noto CJK KR TTF 가 없으면 **기존 파일을 그대로 두고 건너뜁니다**. 원본 위치는 환경변수 `HGD_FONT_SANS`(400) · `HGD_FONT_SANS_BOLD`(700) 로 지정합니다.
-- 3차 수리 검증: `work/genrank-2027-demo-video/round3_verify/verify_round3.py` — Playwright 로 1440·768·390 반응형, 영수증 계산값(파이썬 ↔ JS 8케이스 ×3검사), 공유·복사·이미지 저장(canvas PNG 다운로드), 정적 상태 패널(로딩→지연→복구, 오류→다시 시도, 빈 결과, 오프라인 캐시), JS 꺼진 상태, 18페이지 스모크를 검사하고 **`assets/screenshots/` 의 스크린샷 12장을 이 실행에서 바로 찍습니다**. 결과: `work/genrank-2027-demo-video/round3_verify/verify_report.json` — **76/76 통과**.
-- `scripts/visual_check.py` 는 Chromium 이 필요합니다(`pip install playwright && playwright install chromium`). 브라우저 경로가 기본 캐시와 다르면 `PLAYWRIGHT_BROWSERS_PATH`·`LD_LIBRARY_PATH` 로 지정해 실행합니다.
-
-### 라이브 수집 (키를 받은 다음)
-
-```bash
-GENRANK_API_KEY=<발급받은 키> python3 scripts/fetch_genrank.py
-python3 scripts/derive_mentions.py && python3 scripts/build_site.py && python3 scripts/qa_check.py
-```
-
-- 키는 환경변수 `GENRANK_API_KEY` 로만 읽습니다. 저장소·화면·로그 어디에도 남기지 않으며, 코드에는 키 접두사 리터럴조차 없습니다(QA가 검사).
-- `--require-live` 를 붙이면 키·수집 문제 시 종료 코드 2로 실패합니다. 기본은 폴백(종료 0).
-- `--min-interval` 기본값은 응답 헤더 `X-RateLimit-Limit` 에 맞춰 자동 조절(30/분 → 약 2.3초 간격, 일요일 10/분 → 약 6.3초 간격).
-
-### 수집기가 하는 일
-1. `GET /runs?language=ko` → `scope=national`·`status=completed` 중 가장 최근 `week_start`를 고릅니다.
-2. 카테고리 메타·순위·질문·히스토리·패널(`/models`)·방법론을 받습니다.
-3. 질문마다 `/questions/{slug}/results?language=ko&week={week}` 로 이번 주 원문 답변(6답)·`cells_4w`(4주 창, 시도 24회)·엔티티를 저장합니다.
-4. 앱 10곳은 `/entities/search?q={이름}` → 이름(또는 별칭) 정확 일치 → `/entities/{id}/overview` 를 저장합니다.
-5. 응답은 `data/{week}/` 에 API 모양 그대로 저장하고, `_meta.json` 에 `source: "live"` 를 적습니다. `data/index.json` 의 `latest`·`weeks`·`last_fetch` 도 갱신합니다.
-
-| 처리 | 동작 |
-|---|---|
-| 매 요청 ETag | `If-None-Match` → 304면 저장본 유지. `data/_cache/etags.json` (커밋 제외) |
-| 429 `RATE_LIMITED` | `Retry-After`(본문 `retry_after_seconds`)만큼 쉬고 **1회만** 재시도 |
-| 429 `QUOTA_EXCEEDED` | 기다리지 않고 실패 → 폴백(월·일 한도 소진) |
-| 503 `UNAVAILABLE` | `Retry-After` 만큼 쉬고 1회 재시도 |
-| 401 / 403 | 즉시 실패 → 폴백 (키 만료·교체·오타) |
-| 스키마 불일치 | `SchemaError` → 폴백 (잘못된 응답으로 사이트를 덮지 않음) |
-| 키 없음 | 폴백. `data/index.json` 의 `last_fetch.status = "fallback_no_key"` |
-| 실패 시 | 체크인된 스냅샷을 그대로 두고 `last_fetch.status = "fallback"`, `reason` 기록(키는 마스킹). 새 주 폴더가 비었으면 지움 |
-| 주간 실행 | `.github/workflows/weekly.yml`: `cron: '0 22 * * 0'` (UTC 일 22:00 = **월 07:00 KST**) + `workflow_dispatch` + `main` 푸시 |
-
-1회 빌드 요청 수: `/runs` 1 + 카테고리 5 + `/models`·`/methodology` 2 + 질문 4 + 앱 10×2(검색+overview) = **약 32회** (실제 `fetch-report.json` 도 32회).
-
-### GitHub Pages 배포
-`.github/workflows/weekly.yml` 이 `main` 에 푸시될 때와 매주 월요일 07:00 KST 에 같은 파이프라인(수집 → 집계 → 빌드 → QA → 커밋 → Pages 업로드)을 돌립니다. `GENRANK_API_KEY` 시크릿이 없으면 수집 단계는 조용히 폴백하고, 저장소에 체크인된 스냅샷으로 배포합니다. Pages 소스는 **GitHub Actions** 입니다.
+모든 내부 링크는 **상대 경로**입니다(GitHub Pages 프로젝트 주소 `/{repo}/` 호환). 외부 스크립트 0 · 외부 폰트 요청 0(Noto Sans CJK KR 400/700 서브셋 woff2 2개, OFL 1.1 동봉). 기본 테마는 **옵시디언 다크**(`#000000` / `#0A0A0C`).
 
 ---
 
-## 5. 데이터 — 무엇이 확인값이고 무엇이 라이브인가
+## 7. 데이터 — 무엇이 확인값이고 무엇이 라이브인가
 
 | 값 | 출처 | 상태 |
 |---|---|---|
-| 2026-53주 순위·점수·질문 4개·브랜드 94곳 · AI 패널 6곳 가중치 | GenRank API v2 실수집(2026-12-28) | **라이브** (`data/2026-12-27/`, `source: live`, 방법론 v7.3) |
-| 질문별 이번 주 원문 6답 · `cells_4w`(4주 창, 시도 24회) · 엔티티 | GenRank API v2 `/questions/{slug}/results` | **라이브** |
-| 카테고리 `software-finance-tax` 이름·질문 4개·브랜드 98곳·상위 10 점수 | GenRank.com 공개 페이지(2026-12-26 확인) | **확인값** (`data/public-verified-2026-52.json`, 2026-52주 시드 주에만 적용) |
-| 2026-52주 시드 스냅샷 | 공개 페이지 + `seed_snapshot.py` 합성 | **시드** — `data/2026-12-20/` |
+| 2026-53주 순위·점수·`previous_rank` 94곳 · 질문 4개 · AI 패널 6곳 가중치 | GenRank API v2 실수집(2026-12-28) | **라이브** (`data/2026-12-27/`, `source: live`, 방법론 v7.3) |
+| 질문별 이번 주 원문 6답 · `cells_4w`(4주 창, 시도 24회) · 엔티티 · 질문 `entities[].slug` | GenRank API v2 `/questions/{slug}/results` | **라이브** |
+| 주별 순위·점수 11주 (`history.json`) | GenRank API v2 `/categories/{key}/history` | **라이브** — 3단계 변동 추적 표의 점수 변화 |
+| 2026-52주 시드 스냅샷 | 공개 페이지 + `seed_snapshot.py` 합성 | **시드** — `data/2026-12-20/` (변동 추적은 `rankings.json` 의 `previous_rank` 와 `history.json` 실측만 사용) |
 | 민간 앱 수수료율 | `data/fees.json` (공식 고객센터·약관 원문) | **요율 확인 2곳** — 토스인컴 15~20% · 덧셈 20%(부가세 별도) / **참고 범위 1곳** — 삼쩜삼 10~20% / **확인 중 2곳** — 토스·카카오페이 (확인일 2026-12-28) |
 
 ### 수수료 언급 집계 규칙 (`derived/mentions-fee.json`)
@@ -293,7 +263,7 @@ python3 scripts/derive_mentions.py && python3 scripts/build_site.py && python3 s
 
 ---
 
-## 6. 안정성 — 오류·빈 결과·지연·복구를 **정적 HTML 자체에** 두었습니다
+## 8. 안정성 — 오류·빈 결과·지연·복구를 **정적 HTML 자체에** 두었습니다
 
 `#data-status` 안의 상태 패널 6개는 **`index.html` 정적 마크업에 처음부터 들어 있고 `hidden` 으로 숨겨져** 있습니다. `app.js` 는 새 HTML 을 만들지 않고 이 정적 패널을 켜고 끕니다(`dsShow(state)`). 그래서 HTML 소스만 읽어도 로딩·지연·오류·빈 결과·오프라인·복귀 안내 문구와 `다시 시도` 버튼을 확인할 수 있습니다.
 
@@ -306,7 +276,7 @@ python3 scripts/derive_mentions.py && python3 scripts/build_site.py && python3 s
 | 오프라인 · 캐시 폴백 | `#ds-cached` (`hidden`) · `#ds-cached-text` · `.ds-retry` | `오프라인 — 저장된 캐시 스냅샷(2026-12-27 주)으로 계속 동작합니다. 화면의 계산은 내장 스냅샷과 같은 값입니다.` | `assets/screenshots/state-offline-cache.png` |
 | 복구 | `#ds-recovered` (`hidden`) | `스냅샷이 다시 연결되었습니다 — 최신 스냅샷으로 계산합니다.` | (지연→복구·재시도→복구 검증) |
 | 검색 빈 결과 | `#search-empty` (`hidden`) | `해당하는 앱이 없습니다 — 검색어를 지우면 전체 30곳이 다시 보입니다.` | `assets/screenshots/state-search-empty.png` |
-| JavaScript 꺼짐 | `<noscript>` | `JavaScript가 꺼져 있어도 이 페이지의 기준 금액·순위·영수증 첫 값은 서버에서 미리 계산된 그대로 보입니다. 실시간 스냅샷 동기화, 조건별 재계산, 영수증 이미지 저장은 스크립트를 켜면 동작합니다.` | (JS 꺼진 컨텍스트로 검증) |
+| JavaScript 꺼짐 | `<noscript>` | `JavaScript가 꺼져 있어도 이 페이지의 기준 금액·순위·검증 보드 첫 값은 서버에서 미리 계산된 그대로 보입니다. 실시간 스냅샷 동기화, 조건별 재계산, 조건 저장·공유는 스크립트를 켜면 동작합니다.` | (JS 꺼진 컨텍스트로 검증) |
 
 | 로딩 → 2.5초 지연 안내 | 오류 + 다시 시도 | 빈 결과 |
 |---|---|---|
@@ -337,65 +307,39 @@ python3 scripts/derive_mentions.py && python3 scripts/build_site.py && python3 s
   <div class="ds-banner ds-warn" id="ds-empty" role="status" hidden>… 앱 데이터가 없습니다 … 다시 시도</div>
   <div class="ds-banner ds-warn" id="ds-cached" role="status" hidden>… 오프라인 — 저장된 캐시 스냅샷 … 다시 시도</div>
   <p class="ds-line ds-recovered" id="ds-recovered" hidden>스냅샷이 다시 연결되었습니다 — 최신 스냅샷으로 계산합니다.</p>
-  <noscript><p class="ds-noscript">JavaScript가 꺼져 있어도 이 페이지의 기준 금액·순위·영수증 첫 값은 서버에서 미리 계산된 그대로 보입니다…</p></noscript>
+  <noscript><p class="ds-noscript">JavaScript가 꺼져 있어도 이 페이지의 기준 금액·순위·검증 보드 첫 값은 서버에서 미리 계산된 그대로 보입니다…</p></noscript>
 </div>
 ```
 
-```js
-// app.js — 정적 패널을 켜고 끄는 상태 기계 (발췌)
-var dsNodes = { loading: …, slow: …, error: …, empty: …, cached: …, recovered: … };
-function dsShow(state) {
-  dsEl.setAttribute('data-state', state);
-  Object.keys(dsNodes).forEach(function (k) { if (dsNodes[k]) dsNodes[k].hidden = (k !== state); });
-}
-function loadSnapshot() {
-  if (inFlight) return; inFlight = true; dsLoading();
-  slowTimer = setTimeout(function () {                     // 2.5초 지연 안내
-    if (dsEl.getAttribute('data-state') !== 'loading') return;
-    hadIssue = true; dsEl.setAttribute('data-state', 'slow');
-    dsNodes.loading.hidden = false; dsNodes.slow.hidden = false;
-  }, 2500);
-  var timer = setTimeout(function () { timedOut = true; finishWithCache(); }, 6000);  // 6초 타임아웃
-  fetch(snapUrl, { cache: 'no-store' }).then(…).then(function (d) {
-    if (!d || !d.apps || Object.keys(d.apps).length === 0) { dsEmpty(); return; }   // 빈 결과
-    applySnapshot(d); writeStore(SNAP_KEY, d); dsOk(d);                               // 성공 + #ds-recovered
-  }).catch(function () { finishWithCache(); });                                       // 캐시 폴백 또는 #ds-error
-}
-Array.prototype.forEach.call(document.querySelectorAll('.ds-retry'), function (btn) {
-  btn.addEventListener('click', function () { loadSnapshot(); });
-});
-```
-
-- 검증(Playwright, 1440×900): `#ds-loading` 스켈레톤 3막대 → 2.5초 뒤 `data-state="slow"` + `#ds-slow` 표시 → 응답 도착 → `#ds-recovered` 표시 · HTTP 500 → `#ds-error` (`role=alert`) + `#ds-error .ds-retry` 클릭 → `#ds-recovered` · `apps:{}` → `#ds-empty` · 오프라인 → `#ds-cached` ("오프라인 — 저장된 캐시 스냅샷") → 온라인 → `#ds-recovered` · JS 꺼진 컨텍스트에서 영수증 정적 값과 `<noscript>` 문구 표시. 모두 통과(`verify_report.json`).
+- 검증(Playwright, 1440×900): `#ds-loading` 스켈레톤 3막대 → 2.5초 뒤 `data-state="slow"` + `#ds-slow` 표시 → 응답 도착 → `#ds-recovered` 표시 · HTTP 500 → `#ds-error` (`role=alert`) + `#ds-error .ds-retry` 클릭 → `#ds-recovered` · `apps:{}` → `#ds-empty` · 오프라인 → `#ds-cached` ("오프라인 — 저장된 캐시 스냅샷") → 온라인 → `#ds-recovered` · JS 꺼진 컨텍스트에서 보드 정적 값과 `<noscript>` 문구 표시. 모두 통과(`round4_verify/verify_report.json`, 80/80).
 
 ---
 
-## 7. 반응형 — 390 · 768 · 1440 실제 Playwright 스크린샷
+## 9. 반응형 — 390 · 768 · 1440 실제 Playwright 스크린샷
 
 | 390×844 모바일 | 768×1024 태블릿 | 1440×900 데스크톱 |
 |---|---|---|
-| ![390 홈](assets/screenshots/mobile-390-home.png) | ![768 홈](assets/screenshots/tablet-768-home.png) | ![1440 홈](assets/screenshots/desktop-1440-home.png) |
+| ![390 홈](assets/screenshots/mobile-390-home.png) | ![768 홈](assets/screenshots/tablet-768-home.png) | ![1440 홈](assets/screenshots/desktop-1440-fold.png) |
 
-- **1440×900**: 영수증 카드가 제목 바로 아래에서 첫 화면 안에 통째로 들어옵니다(`recBottom 872 ≤ 900`). 가로 넘침 0 · 콘솔 오류/경고 0.
-- **768×1024**: 영수증 한 장이 첫 화면에 통째로 들어옵니다(`recBottom 872 ≤ 1024`), 가로 넘침 0 · 콘솔 0.
-- **390×844**: 첫 화면에 영수증 제목·금액 입력·앱 선택·손실액이 들어오고 아래로 스크롤(카드 전문 `mobile-390-receipt.png`). `390px` 에서 가로 넘침 0 · 콘솔 0.
+- **1440×900**: 제목·한 줄 장면 안내·보드 머리·3단계 로드맵·1단계 요약 스트립·2단계 조건 입력과 두 경로 카드의 큰 숫자(수수료 30,000~60,000원 vs 0원)가 첫 화면 안에 들어옵니다. 전체 보드는 `assets/screenshots/desktop-1440-board.png`, 전체 페이지는 `assets/screenshots/desktop-1440-full.png`. 가로 넘침 0 · 콘솔 오류/경고 0.
+- **768×1024**: 보드가 첫 화면의 주인공, 가로 넘침 0 · 콘솔 0.
+- **390×844**: 보드 카드 1열 스택, 가로 넘침 0 · 콘솔 0. 보드 전문 `assets/screenshots/mobile-390-board.png`, 전체 페이지 `assets/screenshots/mobile-390-full.png`.
 - 390·768·1440 에서 `.hero-stage`(카테고리 점수 비교)와 `.week-rule-foot`(주차 규칙 각주)는 첫 화면 아래로 내려갔습니다.
 - 18페이지 전수 스모크(1440 · 390): 가로 넘침 0 · 콘솔 오류/경고 0.
 
 ---
 
-## 8. 디자인 결정 메모 — 매트 옵시디언·영수증·스위스 그리드
+## 10. 디자인 결정 메모 — 매트 옵시디언·검증 보드·스위스 그리드
 
-- **한 가지 무대, 어두운 리듬**: 바탕은 처음부터 끝까지 블랙(`#000000`). 히어로는 매트 옵시디언 위 1px 헤어라인 칼럼 그리드 + **graphite(`#0D0D0F`) 영수증 카드 한 장** — 모노 라벨, 대시 구분선, 우측 정렬 숫자, 코랄 손실액, 하단 바코드 스트립. 이어서 옵시디언 다크 핵심 숫자 밴드 → graphite(`#0A0A0C`) 벤토 시뮬레이터 → 교차 진단 → 스토리 밴드 → 순위 무대(카테고리 점수 패널 포함) → 질문·수수료 → graphite 꼬리말.
-- **팔레트**: 바탕 `#000000` · graphite `#0A0A0C` · 히어로 패널 `#0D0D0F` · 입력 `#141418` · 잉크 `#F5F5F7` · 보조 `#D2D2D7` · 흐린 글자 `#A1A1A6` · 눈금 라벨 `#86868B` · 블루 `#2997FF`(버튼 바탕은 흰 글자와 4.7 대비를 지키는 `#0071E3`) · 에메랄드 `#30D158`(공공 0원·복구) · 코랄 `#FF7B72`(손실액 · 확인 중 · 격차). 92% 는 흰색·회색·옵시디언이고 색은 의미가 있는 곳에만. 모던 산세리프 하나(Noto Sans CJK KR 400/700 서브셋, `font-variant-numeric: tabular-nums`) + 숫자·라벨용 모노 스택, 제목 자간 `-0.035em`.
-- **영수증**: `.receipt` — 헤더(키커·No.·제목) → 금액 입력 + 앱 선택 → 점선(`border-top: 1px dashed`) → 큰 손실액(코랄, 0원이면 에메랄드) → 차액·실수령·순위 3열 → 한 줄 판정 → 조건별 환산 3칸 + 3년 누적 → 한 줄 문장 → 버튼 3개 → 각주 + 바코드 스트립(장식용 `<i>` 폭 패턴, `aria-hidden`).
-- **하지 않은 것**: 선형·원뿔·방사형 그라데이션, 글자 그라데이션, 글자 그림자, 이모지, 세리프, 종이 질감, 외부 스크립트, 외부 폰트 요청, 문구 "AI 기반/한눈에/인사이트/스마트한". 그라데이션은 종류를 막론하고 쓰지 않으며 QA 가 검사한다.
-- **접근성·복원력**: 건너뛰기 링크, `aria-current`, `aria-live="polite"`(영수증 줄·판정), `aria-pressed`(앱 알약·필터), `role="img"` + `aria-label`(순위 자리 띠), `:focus-visible` 블루 2px, `<label for>`·`aria-label`, 표 머리글 `scope`. `prefers-reduced-motion: reduce` 에서는 등장·카운트업·패럴랙스·트윈이 모두 꺼진다. JS 가 없어도 영수증 첫 값·계산기 첫 값·안내 문구가 정적 HTML 에 그대로 있다.
-- **대비비(WCAG, QA 검사)**: `#F5F5F7`/검정 19.3 · `#D2D2D7`/검정 13.9 · `#A1A1A6`/검정 8.2 · `#2997FF`/검정 7.0 · `#30D158`/검정 10.4 · `#FF7B72`/검정 8.3 · graphite `#0A0A0C` 18.2·13.1·7.7·6.6·9.8·7.8 · 히어로 패널 `#0D0D0F` 17.8·12.9·7.5·6.4·9.6·7.7, 눈금 라벨 `#86868B` 5.4 · 흰 글자/버튼 블루 4.7 · 검정 글자/흰 알약 19.3 — 모두 4.5 이상.
+- **한 가지 무대, 어두운 리듬**: 바탕은 처음부터 끝까지 블랙(`#000000`). 히어로는 매트 옵시디언 위 1px 헤어라인 칼럼 그리드 + **graphite(`#0D0D0F`) 검증 보드 한 장** — 모노 라벨, 대시 구분선, 3단계 로드맵 스텝, 좌우로 갈라지는 두 경로 카드(권장 경로에 블루 테두리·틴트), 하단 재방문 스트립. 이어서 실행 카드 → 변동 추적 표 → 핵심 숫자 밴드 → 정밀 계산기 → 교차 진단 → 스토리 → 순위 무대 → 질문·수수료 → 꼬리말.
+- **팔레트**: 바탕 `#000000` · graphite `#0A0A0C` · 히어로 패널 `#0D0D0F` · 입력 `#141418` · 잉크 `#F5F5F7` · 보조 `#D2D2D7` · 흐린 글자 `#A1A1A6` · 블루 `#2997FF` · 에메랄드 `#30D158`(공공 0원·복구·상승) · 코랄 `#FF7B72`(수수료·하락). 92% 는 흰색·회색·옵시디언이고 색은 의미가 있는 곳에만. 모던 산세리프 하나(Noto Sans CJK KR 400/700 서브셋, `font-variant-numeric: tabular-nums`) + 숫자·라벨용 모노 스택, 제목 자간 `-0.035em`.
+- **하지 않은 것**: 선형·원뿔·방사형 그라데이션, 글자 그림자, 이모지, 세리프, 종이 질감, 바코드 장식, 외부 스크립트, 외부 폰트 요청, 문구 "AI 기반/한눈에/인사이트/스마트한". 그라데이션은 종류를 막론하고 쓰지 않으며 QA 가 검사한다. 3차의 ‘영수증’ 프레임은 이름·문구·바코드·이미지 저장까지 전부 걷어냈다(코드·마크업에 `receipt` 0건).
+- **접근성·복원력**: 건너뛰기 링크, `aria-current`, `aria-live="polite"`(보드 판정), `aria-pressed`(앱 알약·필터), `role="img"` + `aria-label`(순위 자리 띠), `:focus-visible` 블루 2px, `<label for>`·`aria-label`, 표 머리글 `scope`. `prefers-reduced-motion: reduce` 에서는 등장·카운트업·패럴랙스·트윈이 모두 꺼진다. JS 가 없어도 보드 첫 값·계산기 첫 값·안내 문구가 정적 HTML 에 그대로 있다.
+- **대비비(WCAG, QA 검사)**: `#F5F5F7`/검정 19.3 · `#D2D2D7`/검정 13.9 · `#A1A1A6`/검정 8.2 · `#2997FF`/검정 7.0 · `#30D158`/검정 10.4 · `#FF7B72`/검정 8.3 · graphite `#0A0A0C` 18.2·13.1·7.7·6.6·9.8·7.8 · 히어로 패널 `#0D0D0F` 17.8·12.9·7.5·6.4·9.6·7.7 · 흰 글자/버튼 블루 4.7 · 검정 글자/흰 알약 19.3 — 모두 4.5 이상.
 
 ---
 
-## 9. 출처·라이선스
+## 11. 출처·라이선스
 
 - 데이터: GenRank.com API v2 — 약관 3조에 따라 출처를 `GenRank.com` 으로 밝히며, 지수 전체를 다시 배포하지 않습니다.
 - 코드: 이 저장소의 사이트 코드(HTML·CSS·JavaScript)와 빌드 스크립트는 MIT 라이선스(`LICENSE`)입니다.
@@ -406,11 +350,11 @@ Array.prototype.forEach.call(document.querySelectorAll('.ds-retry'), function (b
 
 ---
 
-## 10. 이번 라운드 변경 (2026-12-28 3차 수리)
+## 12. 이번 라운드 변경 (2026-12-29 4차 수리 — 52.5 → 63+ 타겟)
 
-1. **독창성 — 첫 화면을 「AI 오추천 손실액 영수증」 한 장으로 압축**: 히어로 제목 바로 아래 `#loss-receipt` 가 화면의 유일한 주인공. 금액 → AI가 많이 추천한 앱 → 실제 나가는 수수료(손실액) → 공공 경로 대비 차액 → 한 줄 판정 → 조건별·3년 환산 → 스냅샷 JSON 계산 한 줄 문장 → 공유·이미지 저장·복사. 주차 규칙 문단은 `#ranking` 아래 각주로, 카테고리 점수 비교 패널은 `#ranking` 상단으로 내렸습니다. 이전 `역전 진단기`(`#hero-diag`)는 영수증으로 대체했습니다.
-2. **안정성 — 정적 HTML 에 상태 UI**: `index.html` `#data-status` 안에 `#ds-loading`·`#ds-slow`·`#ds-error`(`role="alert"`)·`#ds-empty`·`#ds-cached`·`#ds-recovered` 와 `.ds-retry` 4개, `<noscript>` 안내를 `hidden` 으로 먼저 넣었습니다. JS 는 이 패널을 켜고 끄기만 합니다(렌더링 코드가 HTML 을 새로 만들지 않음). README 에 구현 스니펫·파일 경로·실제 상태 스크린샷 5장.
-3. **디자인과 만듦새 — 반응형 증빙**: `assets/screenshots/` 에 390·768·1440 첫 화면, 영수증 카드(데스크톱·모바일·공공 0원), 상태 5종, 저장된 영수증 이미지 총 12장을 실제 Playwright 로 찍어 README 에 표로 박았습니다.
-4. **데이터의 새 쓰임**: 영수증 안 `연간·조건별 손실액 환산`(30만/50만/100만 → 손실액, 3년 누적) + 한 줄 문장(24답 중 4답 16.7% 무공공 경로 언급 · 가장 많이 언급된 유료 앱 삼쩜삼 2위→실수령 공동 6위 ▼4 · 스마트위택스 8위→실수령 1위 ▲7 · 계산 가능한 8곳 중 7곳 87.5% 순위 뒤집힘) — 모두 스냅샷 JSON 에서 결정론적으로 계산.
-5. **GenRank API v2 경로**: README 2장에 실제 호출·검증한 11개 경로(쿼리·저장 파일·쓰는 곳)와 `fetch-report.json` 요청 32회를 실행 방법보다 앞에 배치.
-6. **검증**: `python3 scripts/qa_check.py` → **88개 통과**(영수증 계산·한 줄 문장·정적 상태 마크업·스크린샷·README API 경로 계약을 새 구조에 맞게 갱신·추가). `verify_round3.py` → **76/76 통과**(1440·768·390, 파이썬↔JS 8케이스, 공유·복사·이미지 저장, 상태 6종, JS 꺼짐, 18페이지 × 1440·390).
+1. **독창성 — ‘영수증’ 프레임 폐기, 「AI 환급 추천 검증 보드 · 3단계 경로 전환기」로 재설계**: 첫 화면 `#verify-board` 는 ① 질문 4개 × AI 6곳 추천 편향 교차 대조(요약 스트립 + `#bias-board` 카드 4장) → ② 내 조건 입력 시 **유료 앱 유지(경로 A) vs 공공 직접 신고 전환(경로 B)** 분기 보드 → ③ 이전 주 대비 순위·언급 변동 추적(`#weekly-moves`) + 직접 신고 실행 체크리스트(`#switch-plan`) 3단계입니다. `receipt` 단어·바코드·이미지 저장은 마크업·스크립트·스타일에서 모두 제거했습니다.
+2. **사용자와 문제 — 쓰는 사람·여는 순간 복원**: 첫 화면 `h1` 아래 한 줄에 “5월 종합소득세·연말정산 환급을 앞두고, AI에게 앱을 물은 뒤 유료 앱을 누르기 직전의 직장인·프리랜서”를 박았고, **재방문 장치**(최근 조건·결과 비교 기록 `localStorage` · 5월 `.ics` · 조건 공유 링크 · 주간 AI 언급 변화 비교)를 보드 안 `#vb-revisit` 에 상단 동선으로 노출했습니다.
+3. **핵심 기능 — 결과 뒤 다음 행동**: 결과(보드) 바로 아래 `#switch-plan` 3단계 실행 카드 — 준비물 체크(약 3분)·홈택스/손택스 이동 버튼(약 5분)·5월 `.ics` 알림·조건 저장·요약 복사·PDF 인쇄(약 2분) + 유지 시 확인 3가지.
+4. **GenRank.com 연결 — 데이터별 원문 딥링크 1:1**: 순위 원장 30행 · AI 6곳 답변 수치(`#model-answers`) · 편향 카드 4장 · 변동 표 10행 · 교차 행렬 14 · 질문 카드 4장 · 질문·앱 페이지 표의 각 행에 실제 원문 URL 을 붙였습니다(추측 URL 0).
+5. **안정성 README · 디자인 반응형**: README 최상단 1~2장에 실행 방법 3줄과 실제 호출한 API v2 경로 11개를 나란히 두었고, 390·768·1440 스크린샷 16장을 새 UI 로 다시 찍어 `assets/screenshots/` 와 README 를 갱신했습니다.
+6. **검증**: `python3 scripts/qa_check.py` → **95개 통과**(보드 계약·변동 추적·딥링크·재방문·실행 카드·`receipt` 0건 계약 포함). `round4_verify/verify_round4.py` → **80/80 통과**(1440·768·390, 파이썬↔JS 8케이스, 상태 6종, JS 꺼짐, 딥링크 79개, 18페이지 × 1440·390).

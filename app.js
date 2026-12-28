@@ -448,8 +448,8 @@
     return lo === hi ? formatKRW(lo) : formatKRW(lo) + '~' + formatKRW(hi);
   }
 
-  // 영수증 계산 — build_site.py receipt_calc 와 같은 규칙·같은 문구 (스냅샷 JSON 결정론 계산)
-  function receiptCalc(amount, slug) {
+  // 검증 보드 분기 계산 — build_site.py board_calc 와 같은 규칙·같은 문구 (스냅샷 JSON 결정론 계산)
+  function boardCalc(amount, slug) {
     var meta = CALC.apps[slug];
     if (!meta) return null;
     var nr = netAt(amount, meta);
@@ -461,9 +461,9 @@
     var convLabels = ['30만', '50만', '100만'];
     var out = {
       meta: meta, slug: slug, amount: amount, trackedRank: tr,
-      weekLabel: CALC.week_label || CALC.week || '',
+      weekLabel: (CALC.board && CALC.board.weekLabel) || CALC.week_label || CALC.week || '',
       mentionMeta: meta.name + ' · ' + (meta.mention_label || '') + ' · ' + (meta.kind === 'public' ? '공공' : '민간'),
-      noLine: (CALC.week_label || CALC.week || '') + ' · ' + meta.name + ' · ' + formatKRW(amount) + '원',
+      noLine: ((CALC.board && CALC.board.weekLabel) || CALC.week_label || CALC.week || '') + ' · ' + meta.name + ' · ' + formatKRW(amount) + '원',
       bestName: best.name || '손택스 앱', conv: []
     };
     convAmts.forEach(function (a, i) {
@@ -483,9 +483,11 @@
       out.netText = '계산 보류';
       out.rankText = tr + '위 → 계산 불가';
       out.verdict = nr.kind === 'unverified'
-        ? (meta.name + ' — 공식 문서에 요율이 없어 금액을 계산하지 않습니다(요율 확인 중).')
-        : (meta.name + ' — 예상 환급액 100만 원 이상은 고정 수수료 적용 가능(정액 비공개)으로 계산을 보류합니다.');
+        ? (meta.name + ' — 공식 문서에 요율이 없어 금액을 계산하지 않습니다(요율 확인 중). 공공 경로(' + out.bestName + ')로 전환하면 수수료 0원입니다.')
+        : (meta.name + ' — 예상 환급액 100만 원 이상은 고정 수수료 적용 가능(정액 비공개)으로 계산을 보류합니다. 공공 경로(' + out.bestName + ')로 전환하면 수수료 0원입니다.');
       out.annual = '—';
+      out.advice = '권장 경로 · 전환 (요율 확인 전)';
+      out.adviceKind = 'switch';
       return out;
     }
     var cal = [];
@@ -507,9 +509,11 @@
       out.lossSub = '공공 직접 서비스 · 별도 이용료 안내 확인되지 않음';
       out.netText = formatKRW(amount);
       out.verdict = meta.operator
-        ? (meta.name + ' — 공공 직접 서비스(' + meta.operator + '). 별도 이용료 안내가 확인되지 않아 실수령 ' + formatKRW(amount) + '원 기준으로 비교합니다.')
-        : (meta.name + ' — 공공 직접 서비스. 별도 이용료 안내가 확인되지 않아 실수령 ' + formatKRW(amount) + '원 기준으로 비교합니다.');
+        ? (meta.name + ' — 공공 직접 서비스(' + meta.operator + '). 별도 이용료 안내가 확인되지 않아 실수령 ' + formatKRW(amount) + '원 기준으로 비교합니다. 이미 공공 경로이므로 전환할 것이 없습니다.')
+        : (meta.name + ' — 공공 직접 서비스. 별도 이용료 안내가 확인되지 않아 실수령 ' + formatKRW(amount) + '원 기준으로 비교합니다. 이미 공공 경로이므로 전환할 것이 없습니다.');
       out.annual = '공공 직접 서비스 · 누적 손실 0원';
+      out.advice = '권장 경로 · 유지 (이미 공공)';
+      out.adviceKind = 'keep';
       return out;
     }
     out.status = 'loss';
@@ -525,9 +529,11 @@
       if (meta.fixed_fee_threshold_krw) bits.push(formatKRW(meta.fixed_fee_threshold_krw) + '원 이상 고정 수수료 전환');
       out.lossSub = bits.join(' · ');
     }
-    out.verdict = meta.name + ' — ' + formatKRW(amount) + '원 중 ' + out.lossText + '원이 수수료로 나갑니다. 공공 경로('
-      + out.bestName + ') 대비 차액 ' + out.gapText + '원.';
+    out.verdict = meta.name + ' 유지 — ' + formatKRW(amount) + '원 중 ' + out.lossText + '원이 수수료로 나갑니다. 공공 경로('
+      + out.bestName + ')로 전환하면 차액 ' + out.gapText + '원이 그대로 남습니다.';
     out.annual = '연 1회 환급 기준 · 3년 누적 ' + feeRangeText(3 * nr.feeMin, 3 * nr.feeMax) + '원';
+    out.advice = '권장 경로 · 전환 (공공 직접 신고)';
+    out.adviceKind = 'switch';
     return out;
   }
 
@@ -576,37 +582,63 @@
     } else { done(fallback()); }
   }
 
-  // ---- 히어로: AI 오추천 손실액 영수증 (단 한 장의 인터랙티브 영수증) ----
-  var receiptRoot = document.getElementById('loss-receipt');
-  var rcAmountInput = document.getElementById('rc-amount');
-  var rcPills = document.querySelectorAll('.rc-pill');
-  var rcQuick = document.querySelectorAll('.rc-quick .rc-q');
-  var rcState = { slug: (CALC && CALC.defaultDiagApp) || 'samjjomsam', amount: (CALC && CALC.defaultDiagAmount) || 300000 };
-  var rcUserTouched = false;
+  // ---- 히어로: AI 환급 추천 검증 보드 · 3단계 경로 전환기 ----
+  var boardRoot = document.getElementById('verify-board');
+  var vbAmountInput = document.getElementById('vb-amount');
+  var vbPills = document.querySelectorAll('.vb-pill');
+  var vbQuick = document.querySelectorAll('.vb-quick .vb-q');
+  var vbState = {
+    slug: (CALC && CALC.board && CALC.board.defaultApp) || 'samjjomsam',
+    amount: (CALC && CALC.board && CALC.board.defaultAmount) || 300000
+  };
+  var vbUserTouched = false;
 
-  function rcMoneyHtml(txt) {
+  function vbMoneyHtml(txt) {
     var t = String(txt == null ? '' : txt);
     if (t === '계산 보류' || t === '—') return escHtml(t);
-    return escHtml(t) + '<span class="rc-unit">원</span>';
+    return escHtml(t) + '<span class="vb-unit">원</span>';
   }
 
-  function renderReceipt(amount, slug) {
-    if (!receiptRoot || !CALC || !CALC.apps[slug]) return;
-    var d = receiptCalc(amount, slug);
+  function vbModelsHtml(meta) {
+    var anchor = (CALC.board && CALC.board.questionAnchor) || '';
+    var pm = (meta.per_model || []).slice().sort(function (a, b) {
+      return (b.mentions || 0) - (a.mentions || 0) || (String(a.name) < String(b.name) ? -1 : (String(a.name) > String(b.name) ? 1 : 0));
+    });
+    if (!pm.length) {
+      return '<li class="vb-model vb-model-none">질문 1 4주 창 셀에 이 앱의 AI별 값이 없습니다 — '
+        + '<a href="' + escHtml(anchor) + '" rel="noopener" target="_blank">GenRank 질문 원문에서 보기 ↗</a></li>';
+    }
+    return pm.map(function (m) {
+      return '<li class="vb-model"><a href="' + escHtml(anchor) + '" rel="noopener" target="_blank" '
+        + 'title="GenRank 질문 1 원문 — AI별 답변에서 ' + escHtml(m.name) + ' 확인">'
+        + '<span class="vbm-name">' + escHtml(m.name) + '</span>'
+        + '<span class="vbm-val">' + m.mentions + '/' + m.trials + '</span></a></li>';
+    }).join('');
+  }
+
+  function renderBoard(amount, slug) {
+    if (!boardRoot || !CALC || !CALC.apps[slug]) return;
+    var d = boardCalc(amount, slug);
     if (!d) return;
-    var noEl = document.getElementById('rc-no');
+    var meta = d.meta;
+    var noEl = document.getElementById('vb-no');
     if (noEl) noEl.textContent = d.noLine;
-    var lossEl = document.getElementById('rc-loss');
-    lossEl.innerHTML = rcMoneyHtml(d.lossText);
-    lossEl.classList.toggle('is-zero', d.status === 'free');
-    lossEl.classList.toggle('is-pending', d.status === 'pending');
-    document.getElementById('rc-loss-sub').textContent = d.lossSub;
-    document.getElementById('rc-gap').innerHTML = rcMoneyHtml(d.gapText);
-    document.getElementById('rc-net').innerHTML = rcMoneyHtml(d.netText);
-    document.getElementById('rc-rank').textContent = d.rankText;
-    document.getElementById('rc-verdict').textContent = d.verdict;
-    document.getElementById('rc-annual').textContent = d.annual;
-    var convEls = document.querySelectorAll('#rc-conv .rc-conv-item');
+    var setText = function (id, val) { var el = document.getElementById(id); if (el) el.textContent = val; };
+    var setHtml = function (id, val) { var el = document.getElementById(id); if (el) el.innerHTML = val; };
+    setText('vb-keep-name', meta.name);
+    setText('vb-keep-meta', d.mentionMeta);
+    var feeEl = document.getElementById('vb-keep-fee');
+    if (feeEl) {
+      feeEl.innerHTML = vbMoneyHtml(d.lossText);
+      feeEl.classList.toggle('is-zero', d.status === 'free');
+      feeEl.classList.toggle('is-pending', d.status === 'pending');
+    }
+    setText('vb-keep-fee-sub', d.lossSub);
+    setHtml('vb-keep-net', vbMoneyHtml(d.netText));
+    setHtml('vb-keep-gap', vbMoneyHtml(d.gapText));
+    setText('vb-keep-rank', d.rankText);
+    setText('vb-keep-annual', d.annual);
+    var convEls = document.querySelectorAll('#vb-conv .vb-conv-item');
     Array.prototype.forEach.call(convEls, function (li, i) {
       var c = d.conv[i];
       if (!c) return;
@@ -615,184 +647,70 @@
       li.classList.toggle('is-on', c.on);
       li.classList.toggle('is-pending', c.pending);
     });
-    Array.prototype.forEach.call(rcPills, function (btn) {
+    setHtml('vb-models', vbModelsHtml(meta));
+    var keepLink = document.getElementById('vb-keep-genrank');
+    if (keepLink && meta.genrank_url) {
+      keepLink.href = meta.genrank_url;
+      keepLink.textContent = meta.name + ' GenRank 원문 페이지 ↗';
+    }
+    setHtml('vb-switch-net', vbMoneyHtml(formatKRW(amount)));
+    setHtml('vb-switch-gap', vbMoneyHtml(d.gapText));
+    setText('vb-verdict', d.verdict);
+    var advEl = document.getElementById('vb-advice');
+    if (advEl) {
+      advEl.textContent = d.advice;
+      advEl.classList.toggle('is-keep', d.adviceKind === 'keep');
+    }
+    var keepCard = document.getElementById('vb-keep');
+    var swCard = document.getElementById('vb-switch');
+    if (keepCard) keepCard.classList.toggle('is-recommended', d.adviceKind === 'keep');
+    if (swCard) swCard.classList.toggle('is-recommended', d.adviceKind !== 'keep');
+    Array.prototype.forEach.call(vbPills, function (btn) {
       var on = btn.getAttribute('data-app') === slug;
       btn.classList.toggle('is-on', on);
       btn.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
-    Array.prototype.forEach.call(rcQuick, function (btn) {
+    Array.prototype.forEach.call(vbQuick, function (btn) {
       btn.classList.toggle('is-on', parseInt(btn.getAttribute('data-amount'), 10) === amount);
     });
-    try { window.HGD._receiptLast = d; } catch (e) {}
+    try { window.HGD._boardLast = d; } catch (e) {}
   }
 
-  function applyReceiptChange(amount, slug, fromUser) {
-    rcState.amount = amount; rcState.slug = slug;
-    if (fromUser) rcUserTouched = true;
-    if (rcAmountInput && fromUser) rcAmountInput.value = amount ? parseInt(amount, 10).toLocaleString('ko-KR') : '';
-    renderReceipt(amount, slug);
+  function applyBoardChange(amount, slug, fromUser) {
+    vbState.amount = amount; vbState.slug = slug;
+    if (fromUser) vbUserTouched = true;
+    if (vbAmountInput && fromUser) vbAmountInput.value = amount ? parseInt(amount, 10).toLocaleString('ko-KR') : '';
+    renderBoard(amount, slug);
     if (fromUser && window.HGD.applyCondition) window.HGD.applyCondition(amount ? String(amount) : '', slug);
   }
 
-  // 영수증 이미지 저장 — 브라우저 canvas 로 그려 PNG 다운로드 (외부 라이브러리 없음)
-  function saveReceiptImage(amount, slug) {
-    if (!CALC || !CALC.apps[slug]) return;
-    var d = receiptCalc(amount, slug);
-    var st = document.getElementById('rc-status');
-    var W = 1080, pad = 64, LW = W - pad * 2;
-    var FONT = '"HGD Sans", "Noto Sans CJK KR", "Apple SD Gothic Neo", sans-serif';
-    var MONO = 'ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace';
-    var cv = document.createElement('canvas');
-    cv.width = W; cv.height = 16;
-    var ctx = cv.getContext('2d');
-    if (!ctx) { if (st) st.textContent = '이 브라우저에서는 이미지 저장을 지원하지 않습니다'; return; }
-    var ops = [], y = 0;
-    function setFont(w, s, mono) { ctx.font = w + ' ' + s + 'px ' + (mono ? MONO : FONT); }
-    function wrap(text, maxW) {
-      var out = [], cur = '';
-      for (var i = 0; i < text.length; i++) {
-        var ch = text.charAt(i);
-        if (ch === '\n') { out.push(cur); cur = ''; continue; }
-        var t = cur + ch;
-        if (ctx.measureText(t).width > maxW && cur) { out.push(cur); cur = ch; } else cur = t;
-      }
-      if (cur) out.push(cur);
-      return out;
-    }
-    function text(t, opt) {
-      opt = opt || {};
-      var s = opt.s || 26, w = opt.w || 400, mono = !!opt.mono;
-      setFont(w, s, mono);
-      var lines = opt.wrap ? wrap(String(t), opt.maxW || LW) : [String(t)];
-      var lh = Math.round(s * (opt.lh || 1.48));
-      var x = opt.x != null ? opt.x : pad;
-      var align = opt.align || 'left';
-      var yStart = opt.at !== undefined ? opt.at : y;
-      lines.forEach(function (ln, i) {
-        ops.push({ k: 't', t: ln, x: x, y: yStart + Math.round(s * 0.98) + i * lh, s: s, w: w, c: opt.c || '#F5F5F7', mono: mono, a: align });
-      });
-      var end = yStart + lh * lines.length;
-      if (opt.at === undefined) y = end;
-      return end;
-    }
-    function gap(g) { y += g; }
-    function rule(c) { ops.push({ k: 'l', y: y, c: c || 'rgba(255,255,255,.22)' }); y += 1; }
-
-    gap(52);
-    var topY = y;
-    text('GenRank.com · ' + (d.weekLabel || '') + ' · 질문 1 · AI 6곳 24답 · 추적 10곳', { s: 21, mono: true, c: '#A1A1A6', at: topY });
-    text(d.noLine, { s: 21, mono: true, c: '#A1A1A6', x: W - pad, align: 'right', at: topY });
-    y = topY + 38;
-    text('AI 오추천 손실액 영수증', { s: 54, w: 700 });
-    text('AI가 많이 추천한 앱에서 받으면 내 환급금 중 얼마가 수수료로 나가는지, 영수증 한 장으로 계산합니다.', { s: 25, c: '#A1A1A6', wrap: true });
-    gap(22); rule('rgba(255,255,255,.28)'); gap(24);
-    text('내가 낼 환급금', { s: 25, c: '#A1A1A6' });
-    text(formatKRW(amount) + '원', { s: 40, w: 700 });
-    gap(12);
-    text('AI가 많이 추천한 앱', { s: 25, c: '#A1A1A6' });
-    text(d.mentionMeta, { s: 32, w: 700 });
-    gap(22); rule(); gap(22);
-    text('실제 나가는 수수료 · 손실액', { s: 26, c: '#A1A1A6' });
-    var zero = d.status === 'free', pend = d.status === 'pending';
-    text(pend ? d.lossText : (d.lossText + '원'), { s: pend ? 56 : 86, w: 700, c: zero ? '#30D158' : '#FF7B72' });
-    text(d.lossSub, { s: 24, c: '#A1A1A6', wrap: true });
-    gap(18);
-    text('공공 직접 서비스(' + d.bestName + ') 대비 차액', { s: 25, c: '#A1A1A6' });
-    text(pend ? d.gapText : (d.gapText + '원'), { s: 40, w: 700 });
-    gap(8);
-    text('예상 실수령', { s: 25, c: '#A1A1A6' });
-    text(pend ? d.netText : (d.netText + '원'), { s: 40, w: 700 });
-    gap(8);
-    text('AI 언급 순위 → 실수령 순위', { s: 25, c: '#A1A1A6' });
-    text(d.rankText, { s: 32, w: 700 });
-    gap(22); rule(); gap(20);
-    text('한 줄 판정', { s: 23, w: 700, c: '#2997FF' });
-    text(d.verdict, { s: 30, w: 700, wrap: true });
-    gap(20); rule(); gap(20);
-    text('연간·조건별 손실액 환산', { s: 23, w: 700, c: '#2997FF' });
-    text(d.conv.map(function (c) { return c.label + ' ' + c.text; }).join(' · '), { s: 28, w: 700, wrap: true });
-    gap(4);
-    text(d.annual, { s: 26, c: '#D2D2D7' });
-    gap(18); rule(); gap(20);
-    text('스냅샷 JSON 계산', { s: 23, w: 700, c: '#2997FF' });
-    var insightEl = document.getElementById('rc-insight');
-    var insightTxt = insightEl ? insightEl.textContent.replace(/^스냅샷 JSON 계산/, '').trim() : '';
-    text(insightTxt, { s: 24, c: '#D2D2D7', wrap: true });
-    gap(22); rule(); gap(20);
-    text('공공 앱은 ‘공공 직접 서비스 · 별도 이용료 안내 확인되지 않음’, 민간 앱은 공식 문서에서 확인한 요율만 계산합니다. 세무 조언이 아닙니다.', { s: 21, c: '#A1A1A6', wrap: true });
-    gap(8);
-    var shareBase = (CALC.siteBase || location.href.split('#')[0].split('?')[0]);
-    var shareTxt = shareBase + '?amt=' + encodeURIComponent(String(amount)) + '&app=' + encodeURIComponent(String(slug));
-    text('출처: GenRank.com · ' + (d.weekLabel || '') + ' 측정 · ' + shareTxt, { s: 19, c: '#86868B', wrap: true });
-    gap(22);
-    var pat = [1, 2, 4, 1, 3, 1, 2, 1, 4, 2, 1, 3, 1, 1, 2, 3];
-    var bx = pad;
-    for (var bi = 0; bi < 48 && bx < W - pad; bi++) {
-      var bw = pat[bi % pat.length];
-      ops.push({ k: 'r', x: bx, y: y, w: bw, h: 30, c: 'rgba(255,255,255,.80)' });
-      bx += bw + 3;
-    }
-    gap(30 + 40);
-
-    cv.height = Math.max(320, y);
-    ctx = cv.getContext('2d');
-    ctx.fillStyle = '#0D0D0F'; ctx.fillRect(0, 0, W, cv.height);
-    ctx.strokeStyle = 'rgba(255,255,255,.18)'; ctx.lineWidth = 2; ctx.strokeRect(2, 2, W - 4, cv.height - 4);
-    ops.forEach(function (o) {
-      if (o.k === 'l') {
-        ctx.strokeStyle = o.c; ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.moveTo(pad, o.y); ctx.lineTo(W - pad, o.y); ctx.stroke();
-      } else if (o.k === 'r') {
-        ctx.fillStyle = o.c; ctx.fillRect(o.x, o.y, o.w, o.h);
-      } else {
-        ctx.font = o.w + ' ' + o.s + 'px ' + (o.mono ? MONO : FONT);
-        ctx.fillStyle = o.c; ctx.textAlign = o.a; ctx.textBaseline = 'alphabetic';
-        ctx.fillText(o.t, o.x, o.y);
-      }
-    });
-    try {
-      var url = cv.toDataURL('image/png');
-      var a = document.createElement('a');
-      a.href = url;
-      a.download = 'hwangup-loss-receipt-' + amount + '-' + slug + '.png';
-      document.body.appendChild(a); a.click(); document.body.removeChild(a);
-      try { window.HGD._receiptPngLength = url.length; } catch (e2) {}
-      if (st) { st.textContent = '영수증 이미지를 저장했습니다'; clearTimeout(st._t); st._t = setTimeout(function () { st.textContent = ''; }, 3500); }
-    } catch (e) {
-      if (st) st.textContent = '이미지 저장에 실패했습니다 — 내용 복사를 이용해 주세요';
-    }
-  }
-  window.HGD.saveReceiptImage = saveReceiptImage;
-
-  if (receiptRoot && CALC) {
-    if (rcAmountInput) {
-      rcAmountInput.addEventListener('input', function () {
-        var digits = toDigits(rcAmountInput.value);
-        if (rcAmountInput.value !== digits && digits !== '') rcAmountInput.value = parseInt(digits, 10).toLocaleString('ko-KR');
-        applyReceiptChange(digits ? parseInt(digits, 10) : 0, rcState.slug, true);
+  if (boardRoot && CALC) {
+    if (vbAmountInput) {
+      vbAmountInput.addEventListener('input', function () {
+        var digits = toDigits(vbAmountInput.value);
+        if (vbAmountInput.value !== digits && digits !== '') vbAmountInput.value = parseInt(digits, 10).toLocaleString('ko-KR');
+        applyBoardChange(digits ? parseInt(digits, 10) : 0, vbState.slug, true);
       });
     }
-    Array.prototype.forEach.call(rcQuick, function (btn) {
+    Array.prototype.forEach.call(vbQuick, function (btn) {
       btn.addEventListener('click', function () {
         var amt = parseInt(btn.getAttribute('data-amount'), 10) || 0;
-        if (rcAmountInput) rcAmountInput.value = formatKRW(amt);
-        applyReceiptChange(amt, rcState.slug, true);
+        if (vbAmountInput) vbAmountInput.value = formatKRW(amt);
+        applyBoardChange(amt, vbState.slug, true);
       });
     });
-    Array.prototype.forEach.call(rcPills, function (btn) {
+    Array.prototype.forEach.call(vbPills, function (btn) {
       btn.addEventListener('click', function () {
-        applyReceiptChange(rcState.amount, btn.getAttribute('data-app'), true);
+        applyBoardChange(vbState.amount, btn.getAttribute('data-app'), true);
       });
     });
-    renderReceipt(rcState.amount, rcState.slug);
-
-    var rcShare = document.getElementById('rc-share');
-    if (rcShare) {
-      rcShare.addEventListener('click', function () {
-        var url = buildShareUrl(rcState.amount || 0, rcState.slug);
-        var st = document.getElementById('rc-status');
+    var vbShare = document.getElementById('vb-share');
+    if (vbShare) {
+      vbShare.addEventListener('click', function () {
+        var url = buildShareUrl(vbState.amount || 0, vbState.slug);
+        var st = document.getElementById('share-status');
         if (navigator.share) {
-          navigator.share({ title: 'AI 오추천 손실액 영수증 — 환급 그대로', url: url }).then(function () {
+          navigator.share({ title: 'AI 환급 추천 검증 보드 — 환급 그대로', url: url }).then(function () {
             if (st) { st.textContent = '공유 창을 열었습니다'; setTimeout(function () { st.textContent = ''; }, 2800); }
           }, function () { copyText(url, st, '조건 링크를 복사했습니다'); });
         } else {
@@ -800,30 +718,70 @@
         }
       });
     }
-    var rcCopy = document.getElementById('rc-copy');
-    if (rcCopy) {
-      rcCopy.addEventListener('click', function () {
-        copyText(buildSummaryText(), document.getElementById('rc-status'), '영수증 내용을 복사했습니다');
+    var vbSave = document.getElementById('vb-save');
+    if (vbSave) {
+      vbSave.addEventListener('click', function () {
+        saveHistoryNow(vbState.amount || 0, vbState.slug);
+        var st = document.getElementById('share-status');
+        if (st) {
+          st.textContent = '조건을 저장했습니다 — 최근 조건·결과 비교 기록에 추가';
+          clearTimeout(st._t);
+          st._t = setTimeout(function () { st.textContent = ''; }, 2800);
+        }
       });
     }
-    var rcSave = document.getElementById('rc-save-img');
-    if (rcSave) {
-      rcSave.addEventListener('click', function () { saveReceiptImage(rcState.amount, rcState.slug); });
-    }
+    renderBoard(vbState.amount, vbState.slug);
   }
 
   window.HGD._onMainChange = function (slug, amount) {
     currentSlug = slug; currentAmount = amount;
     if (CALC && CALC.apps[slug]) {
-      rcState.slug = slug; rcState.amount = amount;
-      if (rcAmountInput) rcAmountInput.value = amount ? formatKRW(amount) : '';
-      renderReceipt(amount, slug);
+      vbState.slug = slug; vbState.amount = amount;
+      if (vbAmountInput) vbAmountInput.value = amount ? formatKRW(amount) : '';
+      renderBoard(amount, slug);
       pushUrlState(amount, slug);
       if (amount > 0) scheduleHistory(amount, slug);
       updateStepAppLink(slug);
       updateShareButtonTitle();
     }
   };
+
+  // ---- 주간 AI 언급 변화 비교 — 이번 주 4주 창 언급 기준값을 브라우저에 저장하고 다음 주에 비교 ----
+  var MENT_KEY = 'hgd_mention_baseline_v1';
+  (function mentionBaseline() {
+    if (!CALC || !CALC.apps) return;
+    var note = document.getElementById('vb-mention-note');
+    var diffBox = document.getElementById('vb-mention-diff');
+    function snap() {
+      var apps = {};
+      Object.keys(CALC.apps).forEach(function (s) {
+        var m = CALC.apps[s];
+        var pm = {};
+        (m.per_model || []).forEach(function (x) { pm[x.name] = x.mentions; });
+        apps[s] = { name: m.name, mentions: m.mentions, trials: m.trials, per_model: pm };
+      });
+      return { week: CALC.week, label: CALC.week_label, apps: apps };
+    }
+    var cur = snap();
+    var prev = readStore(MENT_KEY, null);
+    if (prev && prev.week && prev.week !== cur.week && prev.apps) {
+      var rows = [];
+      Object.keys(cur.apps).forEach(function (s) {
+        var a = cur.apps[s], b = prev.apps[s];
+        if (!b) return;
+        if (a.mentions !== b.mentions) rows.push(a.name + ' ' + b.mentions + '→' + a.mentions + '회');
+      });
+      if (diffBox) {
+        diffBox.hidden = false;
+        diffBox.textContent = prev.week + ' 주 저장값 → ' + cur.week + ' 주: '
+          + (rows.length ? rows.join(' · ') : '언급 횟수 변동 없음');
+      }
+      if (note) note.textContent = '지난 방문(' + prev.week + ' 주) 기준값과 비교했습니다.';
+    } else if (note) {
+      note.textContent = cur.week + ' 주 기준값을 이 브라우저에 저장했습니다 — 다음 주에 다시 열면 달라진 언급 칸을 여기에 표시합니다.';
+    }
+    if (!prev || prev.week !== cur.week) writeStore(MENT_KEY, cur);
+  })();
 
   // ---- 최근 계산 기록 (localStorage) ----
   var histList = document.getElementById('calc-history');
@@ -886,10 +844,10 @@
       var amt = parseInt(btn.getAttribute('data-amt'), 10) || 0;
       var slug = btn.getAttribute('data-app');
       if (window.HGD.applyCondition) window.HGD.applyCondition(String(amt), slug);
-      applyReceiptChange(amt, slug, false);
-      if (rcAmountInput) rcAmountInput.value = formatKRW(amt);
-      var sim = document.getElementById('simulator');
-      if (sim && sim.scrollIntoView) sim.scrollIntoView({ behavior: REDUCE ? 'auto' : 'smooth', block: 'start' });
+      applyBoardChange(amt, slug, false);
+      if (vbAmountInput) vbAmountInput.value = formatKRW(amt);
+      var board = document.getElementById('verify-board');
+      if (board && board.scrollIntoView) board.scrollIntoView({ behavior: REDUCE ? 'auto' : 'smooth', block: 'start' });
     });
     renderHistory();
   }
@@ -957,16 +915,16 @@
     var amount = currentAmount || (window.HGD.getCondition ? window.HGD.getCondition().amount : 0);
     var meta = CALC.apps[slug];
     if (!meta) return '';
-    var d = receiptCalc(amount, slug);
+    var d = boardCalc(amount, slug);
     var won = function (t) { return (t === '계산 보류' || t === '—') ? '' : '원'; };
     var lines = [
-      '[환급 그대로] ' + (CALC.week_label || CALC.week || '') + ' GenRank.com 스냅샷 기준 — AI 오추천 손실액 영수증',
+      '[환급 그대로] ' + (CALC.week_label || CALC.week || '') + ' GenRank.com 스냅샷 기준 — AI 환급 추천 검증 보드',
       '예상 환급액: ' + formatKRW(amount) + '원 · 선택한 앱: ' + meta.name + ' (' + (meta.kind === 'public' ? '공공' : '민간') + ')',
       'AI 언급 순위: 추적 10곳 중 ' + d.trackedRank + '위 (' + (meta.mention_label || '') + ')',
       '실제 나가는 수수료(손실액): ' + d.lossText + won(d.lossText),
       '예상 실수령: ' + d.netText + won(d.netText),
       '공공 경로(' + d.bestName + ') 대비 차액: ' + d.gapText + won(d.gapText),
-      '한 줄 판정: ' + d.verdict,
+      '분기 판정: ' + d.verdict + ' / ' + d.advice,
       '조건 링크: ' + buildShareUrl(amount, slug),
       '출처: GenRank.com · 세무 조언이 아니며 실제 금액은 결제 화면과 약관에서 확인하세요.'
     ];
@@ -997,12 +955,12 @@
       var startAmt = amt !== null ? amt : 300000;
       var startSlug = slug || (CALC.defaultApp || 'sontax-app');
       if (window.HGD.applyCondition) window.HGD.applyCondition(String(startAmt), startSlug);
-      applyReceiptChange(startAmt, startSlug, false);
-      if (rcAmountInput) rcAmountInput.value = formatKRW(startAmt);
+      applyBoardChange(startAmt, startSlug, false);
+      if (vbAmountInput) vbAmountInput.value = formatKRW(startAmt);
     } else {
       var mainCond = window.HGD.getCondition ? window.HGD.getCondition() : { slug: CALC.defaultApp, amount: 300000 };
       currentSlug = mainCond.slug; currentAmount = mainCond.amount;
-      renderReceipt(rcState.amount, rcState.slug);
+      renderBoard(vbState.amount, vbState.slug);
       updateStepAppLink(mainCond.slug);
       updateShareButtonTitle();
     }

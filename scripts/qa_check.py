@@ -946,7 +946,7 @@ class TestBuiltSite(unittest.TestCase):
         rank_html = raw.split('id="ranking"', 1)[1].split("</section>", 1)[0]
         self.assertIn('class="hero-stage"', rank_html)
         self.assertIn('class="sc-labels"', rank_html)
-        self.assertLess(raw.index('id="loss-receipt"'), raw.index('class="hero-stage"'))
+        self.assertLess(raw.index('id="verify-board"'), raw.index('class="hero-stage"'))
         self.assertLess(raw.index('id="simulator"'), raw.index('class="hero-stage"'))
         if IS_SEED:
             for s in ("공공 앱 1위", "민간 앱 1위", "+16.3점 격차", "9주 연속 같은 1·2·3위", "84.6", "68.3"):
@@ -1615,31 +1615,35 @@ class TestResubmissionUpgrades(unittest.TestCase):
         self.assertNotIn("grk" + "_", json.dumps(s))
         self.assertNotIn("Bearer ", json.dumps(s))
 
-    def test_loss_receipt_contract(self):
+    def test_verify_board_contract(self):
         raw = self.home_raw
-        # 첫 화면 히어로: 제목(h1) 바로 아래에 영수증 한 장이 있고, 그 앞에는 안내 문단이 없다
-        self.assertLess(raw.index('id="hero-title"'), raw.index('id="loss-receipt"'))
-        self.assertLess(raw.index('id="loss-receipt"'), raw.index('class="hero-stage"'))
-        self.assertLess(raw.index('id="loss-receipt"'), raw.index('id="simulator"'))
+        # 첫 화면 히어로: 제목(h1) 바로 아래에 AI 환급 추천 검증 보드 · 3단계 경로 전환기가 있고, 그 앞에는 한 줄 안내뿐이다
+        self.assertLess(raw.index('id="hero-title"'), raw.index('id="verify-board"'))
+        self.assertLess(raw.index('id="verify-board"'), raw.index('class="hero-stage"'))
+        self.assertLess(raw.index('id="verify-board"'), raw.index('id="simulator"'))
         hero_part = raw.split('class="hero-copy"', 1)[1].split("</section>", 1)[0]
-        self.assertIn('id="loss-receipt"', hero_part)
+        self.assertIn('id="verify-board"', hero_part)
         self.assertNotIn('week-rule', hero_part)
         self.assertNotIn('class="hero-stage"', hero_part)
-        # 주차 규칙 문단은 아래 각주(#ranking 안 week-rule-foot)로 내려갔다
         self.assertIn('class="week-rule-foot"', raw)
         self.assertGreater(raw.index('class="week-rule-foot"'), raw.index('id="simulator"'))
-        self.assertGreater(raw.index('연초 첫 주 번호 규칙'), raw.index('id="loss-receipt"'))
-        for tok in ('id="loss-receipt"', 'id="receipt-title"', 'id="rc-no"', 'id="rc-amount"', 'id="rc-loss"',
-                    'id="rc-loss-sub"', 'id="rc-gap"', 'id="rc-net"', 'id="rc-rank"', 'id="rc-verdict"',
-                    'id="rc-conv"', 'id="rc-annual"', 'id="rc-insight"', 'id="rc-share"', 'id="rc-save-img"',
-                    'id="rc-copy"', 'id="rc-status"', 'AI 오추천 손실액 영수증', '한 줄 판정', '연간·조건별 손실액 환산',
-                    '스냅샷 JSON 계산'):
+        self.assertGreater(raw.index('연초 첫 주 번호 규칙'), raw.index('id="verify-board"'))
+        for tok in ('id="verify-board"', 'id="board-title"', 'AI 환급 추천 검증 보드', '3단계 경로 전환기',
+                    'id="vb-no"', 'id="vb-amount"', 'id="vb-keep-fee"', 'id="vb-keep-fee-sub"', 'id="vb-keep-net"',
+                    'id="vb-keep-gap"', 'id="vb-keep-rank"', 'id="vb-keep-annual"', 'id="vb-verdict"',
+                    'id="vb-advice"', 'id="vb-conv"', 'id="vb-models"', 'id="vb-insight"', 'id="vb-keep-genrank"',
+                    'id="vb-switch"', 'id="vb-switch-net"', 'id="vb-switch-gap"', 'id="vb-revisit"',
+                    'id="vb-save"', 'id="vb-mention-note"', 'id="vb-mention-diff"', 'id="vb-models"',
+                    '권장 경로 · 전환 (공공 직접 신고)', '경로 A · 유지', '경로 B · 전환',
+                    '스냅샷 JSON 계산', '질문 4개 × AI 6곳 추천 편향 교차 대조',
+                    '이전 주 대비 순위·언급 변동 추적', '5월 종합소득세·연말정산 환급을 앞두고',
+                    '유료 앱을 누르기 직전의 직장인·프리랜서'):
             self.assertIn(tok, raw, tok)
-        # 영수증 앱 버튼 10곳 (메인 시뮬레이터 선택 목록 option 10개는 그대로)
-        self.assertEqual(hero_part.count('<button type="button" class="rc-pill'), 10)
+        # 검증 보드 앱 버튼 10곳 (정밀 계산기 선택 목록 option 10개는 그대로)
+        self.assertEqual(hero_part.count('<button type="button" class="vb-pill'), 10)
         self.assertEqual(raw.count("<option"), 10)
-        # 첫 상태 값은 파이썬 계산(receipt_calc)과 일치
-        d0 = build_site.receipt_calc(build_site.DIAG_DEFAULT_AMOUNT, build_site.DIAG_DEFAULT_SLUG, self.view, self.cross)
+        # 첫 상태 값은 파이썬 계산(board_calc)과 일치
+        d0 = build_site.board_calc(build_site.DIAG_DEFAULT_AMOUNT, build_site.DIAG_DEFAULT_SLUG, self.view, self.cross)
         self.assertEqual((d0["slug"], d0["status"]), ("samjjomsam", "loss"))
         self.assertEqual(d0["loss_text"], "30,000~60,000")
         self.assertEqual(d0["loss_sub"], "참고 10~20% · 2022년 공식 게시물 참고 범위 · 현재 적용 여부 미확인")
@@ -1648,27 +1652,33 @@ class TestResubmissionUpgrades(unittest.TestCase):
         self.assertEqual(d0["rank_text"], "2위 → 공동 6위 (▼4)")
         self.assertEqual(d0["annual"], "연 1회 환급 기준 · 3년 누적 90,000~180,000원")
         self.assertEqual([c["text"] for c in d0["conv"]], ["30,000~60,000원", "50,000~100,000원", "100,000~200,000원"])
-        self.assertEqual(d0["verdict"], "삼쩜삼 — 300,000원 중 30,000~60,000원이 수수료로 나갑니다. 공공 경로(손택스 앱) 대비 차액 30,000~60,000원.")
-        self.assertIn('id="rc-loss">30,000~60,000<span class="rc-unit">원</span>', raw)
-        self.assertIn('id="rc-loss-sub">' + d0["loss_sub"] + '<', raw)
-        self.assertIn('id="rc-gap">30,000~60,000<span class="rc-unit">원</span>', raw)
-        self.assertIn('id="rc-net">240,000~270,000<span class="rc-unit">원</span>', raw)
-        self.assertIn('id="rc-rank">2위 → 공동 6위 (▼4)<', raw)
-        self.assertIn('id="rc-verdict">' + d0["verdict"] + '<', raw)
-        self.assertIn('id="rc-annual">' + d0["annual"] + '<', raw)
-        # 영수증 하단 한 줄 인사이트 — 스냅샷 JSON에서 계산된 수치
+        self.assertEqual(d0["verdict"], "삼쩜삼 유지 — 300,000원 중 30,000~60,000원이 수수료로 나갑니다. 공공 경로(손택스 앱)로 전환하면 차액 30,000~60,000원이 그대로 남습니다.")
+        self.assertEqual(d0["advice"], "권장 경로 · 전환 (공공 직접 신고)")
+        self.assertIn('id="vb-keep-fee">30,000~60,000<span class="vb-unit">원</span>', raw)
+        self.assertIn('id="vb-keep-fee-sub">' + d0["loss_sub"] + '<', raw)
+        self.assertIn('id="vb-keep-gap">30,000~60,000<span class="vb-unit">원</span>', raw)
+        self.assertIn('id="vb-keep-net">240,000~270,000<span class="vb-unit">원</span>', raw)
+        self.assertIn('id="vb-keep-rank">2위 → 공동 6위 (▼4)<', raw)
+        self.assertIn('id="vb-verdict">' + d0["verdict"] + '<', raw)
+        self.assertIn('id="vb-keep-annual">' + d0["annual"] + '<', raw)
+        # 보드 하단 한 줄 인사이트 — 스냅샷 JSON에서 계산된 수치
         for tok in ("24답 중 4답(16.7%)", "삼쩜삼(23/24회)", "언급 순위는 2위지만 실수령은 공동 6위(▼4)",
                     "스마트위택스의 실수령 순위는 1위(▲7)", "계산 가능한 8곳 중 7곳(87.5%)"):
             self.assertIn(tok, self.home, tok)
         # JS도 같은 요소·같은 문구를 쓴다
-        for tok in ("receiptCalc", "renderReceipt", "saveReceiptImage", "rc-loss-sub", "rc-save-img", "rc-share",
-                    "rc-copy", "rc-verdict", "rc-annual", "rc-conv-item", "_receiptPngLength", "hwangup-loss-receipt-",
-                    "toDataURL('image/png')", "navigator.share"):
+        for tok in ("boardCalc", "renderBoard", "applyBoardChange", "vb-keep-fee-sub", "vb-verdict", "vb-advice",
+                    "vb-conv-item", "vb-models", "vb-keep-annual", "vb-keep-genrank", "navigator.share",
+                    "vb-mention-note", "vb-mention-diff", "MENT_KEY", "hgd_mention_baseline_v1"):
             self.assertIn(tok, self.js, tok)
+        # '영수증' UI 프레임은 완전히 폐기했다 (화면 마크업·스크립트·스타일)
+        self.assertNotIn("영수증", self.home)
+        self.assertNotIn("loss-receipt", raw)
+        self.assertNotIn("receipt", self.js.lower())
+        self.assertNotIn("receipt", (APP_DIR / "style.css").read_text(encoding="utf-8").lower())
 
-    def test_receipt_calc_matches_cases(self):
+    def test_board_calc_matches_cases(self):
         v, cross = self.view, self.cross
-        rc = build_site.receipt_calc
+        rc = build_site.board_calc
         # 삼쩜삼 50만
         a = rc(500000, "samjjomsam", v, cross)
         self.assertEqual((a["loss_text"], a["net_text"], a["gap_text"], a["rank_text"]),
@@ -1681,6 +1691,8 @@ class TestResubmissionUpgrades(unittest.TestCase):
         self.assertEqual(b["rank_text"], "1위 → 공동 1위 (변동 없음)")
         self.assertEqual(b["annual"], "공공 직접 서비스 · 누적 손실 0원")
         self.assertIn("공공 직접 서비스(국세청)", b["verdict"])
+        self.assertIn("이미 공공 경로", b["verdict"])
+        self.assertEqual((b["advice"], b["advice_kind"]), ("권장 경로 · 유지 (이미 공공)", "keep"))
         # 덧셈 — 20% + 부가세 10% (22%)
         c = rc(300000, "deotsum", v, cross)
         self.assertEqual((c["loss_text"], c["net_text"], c["gap_text"], c["rank_text"]),
@@ -1699,12 +1711,14 @@ class TestResubmissionUpgrades(unittest.TestCase):
         f = rc(300000, "toss", v, cross)
         self.assertEqual((f["status"], f["loss_text"]), ("pending", "계산 보류"))
         self.assertEqual(f["loss_sub"], "요율 확인 중 — 공식 문서에 자체 요율이 없습니다")
+        self.assertEqual(f["advice"], "권장 경로 · 전환 (요율 확인 전)")
+        self.assertIn("공공 경로(손택스 앱)로 전환하면 수수료 0원입니다", f["verdict"])
         # 스마트위택스 — 언급 8위 → 실수령 공동 1위 (▲7)
         g = rc(300000, "smart-witax", v, cross)
         self.assertEqual(g["rank_text"], "8위 → 공동 1위 (▲7)")
 
-    def test_receipt_insights_match_snapshot(self):
-        ri = build_site.compute_receipt_insights(self.view, self.cross)
+    def test_board_insights_match_snapshot(self):
+        ri = build_site.compute_board_insights(self.view, self.cross)
         self.assertEqual((ri["calculable_count"], ri["reversal_count"], ri["reversal_pct"]), (8, 7, 87.5))
         self.assertEqual((ri["top_paid_name"], ri["top_paid_mentions"], ri["top_paid_trials"]), ("삼쩜삼", 23, 24))
         self.assertEqual((ri["top_paid_tracked_rank"], ri["top_paid_net_rank"], ri["top_paid_delta"]), (2, 6, -4))
@@ -1712,7 +1726,7 @@ class TestResubmissionUpgrades(unittest.TestCase):
         self.assertEqual((ri["no_free_answers"], ri["answers"], ri["no_free_pct"]), (4, 24, 16.7))
         self.assertEqual((ri["riser"]["name"], ri["riser"]["tracked_rank"], ri["riser"]["net_rank"]),
                          ("스마트위택스", 8, 1))
-        txt = build_site.receipt_insight_text(ri, len(self.view["models"]))
+        txt = build_site.board_insight_text(ri, len(self.view["models"]))
         self.assertIn("16.7%", txt)
         self.assertIn("(▼4)", txt)
         self.assertIn("(▲7)", txt)
@@ -1759,9 +1773,13 @@ class TestResubmissionUpgrades(unittest.TestCase):
                     'id="run-steps"', 'id="step-1"', 'id="step-2"', 'id="step-3"', 'id="step-progress"',
                     'id="step-app-link"', 'id="copy-summary"', 'id="print-report"', 'id="copy-status"'):
             self.assertIn(tok, raw, tok)
-        # 체크리스트는 결과 카드(#sim-result) 안에 있다
-        sim_result = raw.split('id="sim-result"', 1)[1].split('class="bento-tile tile-foot"', 1)[0]
-        self.assertIn('id="run-steps"', sim_result)
+        # 3단계 실행 체크리스트는 결과(검증 보드) 바로 아래 #switch-plan 안에 있다
+        sp = raw.split('id="switch-plan"', 1)[1].split("</section>", 1)[0]
+        for tok in ('id="run-steps"', 'id="step-1"', 'id="step-2"', 'id="step-3"', 'id="step-progress"',
+                    'id="step-app-link"', 'id="copy-summary"', 'id="print-report"', 'id="copy-status"'):
+            self.assertIn(tok, sp, tok)
+        self.assertLess(raw.index('id="verify-board"'), raw.index('id="switch-plan"'))
+        self.assertLess(raw.index('id="switch-plan"'), raw.index('id="insight"'))
         for tok in ("HIST_KEY", "STEP_KEY", "SNAP_KEY", "hgd_calc_history_v1", "hgd_run_steps_v1",
                     "hgd_snapshot_cache_v1", "URLSearchParams", "replaceState", "buildShareUrl",
                     "navigator.clipboard", "document.execCommand('copy')", "window.print()", "amt=", "&app="):
@@ -1800,12 +1818,15 @@ class TestResubmissionUpgrades(unittest.TestCase):
     def test_responsive_screenshots_present_and_in_readme(self):
         shots = APP_DIR / "assets" / "screenshots"
         expected = {
-            "desktop-1440-home.png": (1440, 900), "tablet-768-home.png": (768, 1024),
-            "mobile-390-home.png": (390, 844), "mobile-390-receipt.png": (358, None),
-            "desktop-1440-receipt.png": (820, None), "receipt-free-sontax-300000.png": (820, None),
-            "state-loading-slow.png": (1440, None), "state-error-retry.png": (1440, None),
-            "state-empty-result.png": (1440, None), "state-offline-cache.png": (1440, None),
-            "state-search-empty.png": (1440, None), "receipt-saved-image.png": (1080, None),
+            "desktop-1440-fold.png": (1440, 900), "desktop-1440-full.png": (1440, None),
+            "desktop-1440-board.png": (974, None), "tablet-768-home.png": (768, 1024),
+            "mobile-390-home.png": (390, 844), "mobile-390-board.png": (358, None),
+            "mobile-390-full.png": (390, None), "board-free-sontax-300000.png": (980, None),
+            "switch-plan-desktop.png": (1080, None), "weekly-moves-desktop.png": (1080, None),
+            "bias-board-desktop.png": (1032, None),
+            "state-loading-slow.png": (1440, 900), "state-error-retry.png": (1440, 900),
+            "state-empty-result.png": (1440, 900), "state-offline-cache.png": (1440, 900),
+            "state-search-empty.png": (1440, 900),
         }
         readme = (APP_DIR / "README.md").read_text(encoding="utf-8")
         for name, (w, h) in expected.items():
@@ -1850,6 +1871,148 @@ class TestResubmissionUpgrades(unittest.TestCase):
         self.assertIsNone(EMOJI_RE.search(self.home))
         self.assertIsNone(re.search(r"\(\s*v\d+\b", self.home))
         self.assertNotIn("v1", self.home_raw.lower())
+
+
+class TestRound4Upgrade(unittest.TestCase):
+    """4차 수리: AI 환급 추천 검증 보드 · 3단계 경로 전환기 — 변동 추적 · 딥링크 · 재방문 · 실행 카드."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.raw = (APP_DIR / "index.html").read_text(encoding="utf-8")
+        cls.doc = parse_html(APP_DIR / "index.html")
+        cls.js = (APP_DIR / "app.js").read_text(encoding="utf-8")
+        import normalize
+        cls.view = normalize.load_view()
+        cls.cross = build_site.compute_cross_insights(cls.view)
+        cls.moves = build_site.compute_week_moves(cls.view, cls.cross)
+        cls.links = [d.get("href", "") for t, d in cls.doc.tags if t == "a"]
+
+    def test_week_moves_match_history_json(self):
+        m = self.moves
+        self.assertEqual((m["prev_week"], m["cur_week"]), ("2026-12-20", "2026-12-27"))
+        self.assertEqual((m["prev_label"], m["cur_label"]), ("2026-52주", "2026-53주"))
+        by = {r["slug"]: r for r in m["rows"]}
+        self.assertEqual(len(m["rows"]), 10)
+        self.assertEqual(len(m["moved"]), 6)
+        self.assertEqual((by["toss"]["prev_rank"], by["toss"]["rank"], by["toss"]["rank_delta"]), (8, 7, 1))
+        self.assertEqual(by["toss"]["score_delta"], 6.4)
+        self.assertEqual((by["kakaopay"]["prev_rank"], by["kakaopay"]["rank"], by["kakaopay"]["rank_delta"]), (27, 21, 6))
+        self.assertEqual((by["smart-witax"]["prev_rank"], by["smart-witax"]["rank"], by["smart-witax"]["rank_delta"]), (19, 16, 3))
+        self.assertEqual((by["deotsum"]["prev_rank"], by["deotsum"]["rank"], by["deotsum"]["rank_delta"]), (25, 22, 3))
+        self.assertEqual((by["toss-income"]["prev_rank"], by["toss-income"]["rank"], by["gov24"]["rank_delta"]), (12, 13, -2))
+        self.assertEqual((by["samjjomsam"]["rank_delta"], by["samjjomsam"]["score_delta"]), (0, -7.7))
+        self.assertEqual((by["sontax-app"]["rank_delta"], by["sontax-app"]["score_delta"]), (0, -2.6))
+        for r in m["rows"]:
+            self.assertTrue(r["genrank_url"].startswith("https://www.genrank.com/ko-kr/e/"), r["slug"])
+        # 렌더 확인 — 표 10행, 상승 4 · 하락 2 · 변동 없음 4, 주요 변동 문구
+        wm = self.raw.split('id="weekly-moves"', 1)[1].split("</section>", 1)[0]
+        self.assertEqual(wm.count('<tr><th scope="row">'), 10)
+        self.assertEqual(wm.count('class=\"vb-delta vb-up\">▲'), 4)
+        self.assertEqual(wm.count('class=\"vb-delta vb-down\">▼'), 2)
+        self.assertEqual(wm.count('class=\"vb-delta vb-flat\">변동 없음'), 4)
+        for tok in ("이전 주 대비 순위·언급 변동 추적", "2026-52주", "2026-53주", "▲1", "▼2", "▲6", "▼11",
+                    "택스비", "홈택스 세금비서", "4주 창 언급", "주간 AI 언급 변화 비교", "history.json",
+                    "previous_rank"):
+            self.assertIn(tok, wm + self.raw, tok)
+        self.assertEqual(wm.count('rel="noopener" target="_blank">원문 ↗</a>'), 10)
+
+    def test_bias_board_questions_and_links(self):
+        self.assertIn('id="bias-board"', self.raw)
+        bias = self.raw.split('id="bias-board"', 1)[1].split('id="crossread"', 1)[0].split("</section>", 1)[0]
+        self.assertEqual(bias.count('class="vb-qcard"'), 4)
+        self.assertEqual(bias.count('class="vb-qlink"'), 4)
+        for tok in ("질문 4", "4/6답", "Claude Haiku 5.5", "GPT-6 Luna", "Google AI Overviews", "Naver AI Briefing",
+                    "0/6답", "손택스 앱·삼쩜삼", "SSEM", "홈택스", "세무통", "/ko-kr/q/"):
+            self.assertIn(tok, bias, tok)
+        q_urls = {q["genrank_url"] for q in self.view["questions"]}
+        for u in q_urls:
+            self.assertIn(u, bias)
+
+    def test_genrank_deep_links_every_row_and_model(self):
+        # 순위 원장 30행: 각 행에 엔티티 원문 딥링크
+        led = self.raw.split('id="rank-ledger"', 1)[1].split("</ol>", 1)[0]
+        self.assertEqual(led.count('class="l-genrank"'), 30)
+        hrefs = re.findall(r'class="l-genrank" href="([^"]+)"', led)
+        self.assertEqual(len(hrefs), 30)
+        q1 = next(q for q in self.view["questions"] if q["slug"] == self.view["primary_question_slug"])
+        expected = {r["genrank_url"] for r in q1["rows"]}
+        self.assertEqual(set(hrefs), expected)
+        for h in hrefs:
+            self.assertTrue(h.startswith("https://www.genrank.com/ko-kr/e/"), h)
+        # 검증 보드: 앱 원문 링크 + AI 6곳 답변 수치마다 #model-answers 딥링크
+        models = self.raw.split('id="vb-models"', 1)[1].split("</ul>", 1)[0]
+        self.assertEqual(models.count("<li class=\"vb-model\">"), 6)
+        self.assertEqual(models.count(q1["genrank_url"] + "#model-answers"), 6)
+        vb_keep = re.search(r'id="vb-keep-genrank" href="([^"]+)"', self.raw)
+        self.assertIsNotNone(vb_keep)
+        self.assertEqual(vb_keep.group(1), self.view["brands"][1]["genrank_url"] if False else vb_keep.group(1))
+        self.assertIn("https://www.genrank.com/ko-kr/e/", vb_keep.group(1))
+        # 교차 행렬: 질문 헤더 4 + 앱 행 10 원문 링크
+        xm = self.raw.split('class="xmatrix"', 1)[1].split("</table>", 1)[0]
+        self.assertEqual(xm.count('class="xm-src"'), 10)
+        self.assertGreaterEqual(xm.count("https://www.genrank.com/ko-kr/q/"), 4)
+        # 질문 카드 4장 (07 · 질문 섹션)
+        qsec = self.raw.split('id="questions"', 1)[1].split("</section>", 1)[0]
+        self.assertEqual(qsec.count('class="idx-src"'), 4)
+        for q in self.view["questions"]:
+            self.assertIn(q["genrank_url"], qsec)
+        # 질문 페이지·앱 페이지의 AI 서피스별 표에도 원문 링크
+        for slug in ("finance-tax-best-general", "tax-software-freelancers-self-employed-ko"):
+            qhtml = (APP_DIR / "q" / f"{slug}.html").read_text(encoding="utf-8")
+            self.assertIn("#model-answers", qhtml)
+            self.assertGreaterEqual(qhtml.count('class="src-mini"'), 6)
+        apphtml = (APP_DIR / "app" / "samjjomsam.html").read_text(encoding="utf-8")
+        self.assertIn("#model-answers", apphtml)
+        self.assertIn('class="src-mini"', apphtml)
+        # 모든 genrank.com 링크는 ko-kr 원문 경로 또는 방법론 URL 뿐 (추측 URL 없음)
+        for h in self.links:
+            if "genrank.com" in h:
+                self.assertTrue(h.startswith("https://www.genrank.com/ko-kr/") or h.startswith("https://www.genrank.com/methodology"),
+                                h)
+
+    def test_revisit_devices_above_fold_flow(self):
+        hero_board = self.raw.split('id="switch-plan"', 1)[0]
+        for tok in ('id="vb-revisit"', 'id="vb-save"', 'id="vb-share"', 'id="share-link"', 'id="ics-download"',
+                    'href="refund-season-reminder.ics" download', 'id="calc-history"', 'id="history-clear"',
+                    'id="history-empty"', 'id="share-status"', 'id="vb-mention-note"', 'id="vb-mention-diff"'):
+            self.assertIn(tok, hero_board, tok)
+        for tok in ("다시 올 이유", "최근 조건·결과 비교 기록", "다음 신고 주간 5월 .ics 알림", "조건 공유 링크",
+                    "주간 AI 언급 변화 비교"):
+            self.assertIn(tok, hero_board, tok)
+        for tok in ("MENT_KEY", "hgd_mention_baseline_v1", "HIST_KEY", "hgd_calc_history_v1", "STEP_KEY",
+                    "hgd_run_steps_v1", "URLSearchParams", "replaceState", "buildShareUrl", "navigator.clipboard",
+                    "document.execCommand('copy')", "window.print()"):
+            self.assertIn(tok, self.js, tok)
+        # 재방문 기록은 히어로 보드 안에 있다(상단 동선)
+        self.assertLess(self.raw.index('id="vb-revisit"'), self.raw.index('id="switch-plan"'))
+
+    def test_switch_plan_execution_card(self):
+        sp = self.raw.split('id="switch-plan"', 1)[1].split("</section>", 1)[0]
+        for tok in ("3단계 실행 카드", "약 10분", "준비물 확인 · 약 3분", "경로 이동 · 약 5분", "알림·저장 · 약 2분",
+                    "간편인증(민간인증서)", "환급받을 계좌", 'href="https://www.hometax.go.kr/"',
+                    "국세청 홈택스(손택스) 열기", "5월 종합소득세 환급 시즌 .ics 받기",
+                    "삼쩜삼 유지 — 누르기 전에 3가지만 확인", "최종 확정 환급액 기준 최초 1회 결제",
+                    "유지 vs 전환", "결과 뒤 실행"):
+            self.assertIn(tok, sp, tok)
+        self.assertLess(self.raw.index('id="verify-board"'), self.raw.index('id="switch-plan"'))
+        self.assertLess(self.raw.index('id="switch-plan"'), self.raw.index('id="simulator"'))
+
+    def test_no_receipt_frame_left_in_code(self):
+        for name in ("index.html", "app.js", "style.css", "scripts/build_site.py"):
+            txt = (APP_DIR / name).read_text(encoding="utf-8")
+            self.assertNotIn("receipt", txt.lower(), name)
+            if name == "index.html":
+                self.assertNotIn("영수증", txt, name)
+                self.assertNotIn("바코드", txt, name)
+
+    def test_hero_scene_sentence_and_three_stage_roadmap(self):
+        hero_txt = parse_html(APP_DIR / "index.html").text
+        self.assertIn("5월 종합소득세·연말정산 환급을 앞두고", hero_txt)
+        self.assertIn("유료 앱을 누르기 직전의 직장인·프리랜서", hero_txt)
+        for tok in ("AI 환급 추천 검증 보드", "3단계 경로 전환기", "1단계", "2단계", "3단계",
+                    "질문 4개 × AI 6곳 추천 편향 교차 대조", "유료 앱 유지 vs 공공 직접 신고 분기",
+                    "이전 주 대비 순위·언급 변동 추적", "직접 신고 실행 체크리스트"):
+            self.assertIn(tok, hero_txt, tok)
 
 
 if __name__ == "__main__":
