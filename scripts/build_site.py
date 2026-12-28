@@ -475,6 +475,250 @@ def score_ruler(score: float, tone: str, scale_max: float = 100.0) -> str:
             f'</span>')
 
 
+# --------------------------------------------------------------------------- 교차 진단 (실데이터 계산)
+PUBLIC_FREE_NAMES = ("손택스", "홈택스")
+DIAG_DEFAULT_AMOUNT = 300000
+DIAG_DEFAULT_SLUG = "samjjomsam"
+
+
+def calc_net_at(amount, fee):
+    """환급액 amount에서의 예상 실수령 — app.js 계산기와 같은 규칙.
+
+    공공은 그대로(전액), 확인 요율은 ceil(환급액×요율) 범위, 부가세 별도(true)만 10% 가산,
+    100만 원 이상 고정 수수료 앱은 계산 보류, 요율 미확인 앱은 보류.
+    """
+    import math
+    fee = fee or {}
+    status = fee_status_of(fee)
+    if status == "public_free":
+        return {"pending": False, "kind": "free", "min": amount, "max": amount, "fee_min": 0, "fee_max": 0}
+    if status in ("verified_range", REFERENCE_STATUS, "verified_fixed"):
+        rg = fee_range(fee)
+        if not rg:
+            return {"pending": True, "kind": "unverified"}
+        lo, hi, vat = rg
+        if vat is True:
+            lo = round(lo * 1.1 * 100) / 100
+            hi = round(hi * 1.1 * 100) / 100
+        thr = fee.get("fixed_fee_threshold_krw") or 0
+        if thr and amount >= thr:
+            return {"pending": True, "kind": "fixed_threshold", "threshold": thr}
+        fmin = math.ceil(amount * lo / 100)
+        fmax = math.ceil(amount * hi / 100)
+        kind = (REFERENCE_STATUS if status == REFERENCE_STATUS
+                else ("fixed" if status == "verified_fixed" else "range"))
+        return {"pending": False, "kind": kind, "min": amount - fmax, "max": amount - fmin,
+                "fee_min": fmin, "fee_max": fmax, "rate_lo": lo, "rate_hi": hi}
+    return {"pending": True, "kind": "unverified"}
+
+
+def _tracked_rank(v):
+    """질문 1 언급 기준 추적 앱 10곳의 순위(동률은 질문 1 정렬 순서)."""
+    def key(b):
+        q = b.get("q1") or {}
+        return (-(q.get("mentions") or 0), q.get("rank") or 9999, b["name"])
+    order = sorted(v["brands"], key=key)
+    return {b["slug"]: i for i, b in enumerate(order, start=1)}
+
+
+def _short_q(slug, idx):
+    return f"질문 {idx}"
+
+
+def compute_cross_insights(v):
+    """2026-12-27 스냅샷에서 빌드 시점에 직접 계산하는 교차 수치 — 지어낸 값 없음."""
+    qs = v["questions"]
+    per_q = []
+    for i, q in enumerate(qs, start=1):
+        rows = [r for r in q["rows"] if (r.get("mentions") or 0) > 0]
+        total = sum((r.get("mentions") or 0) for r in rows)
+        hhi = sum(((r.get("mentions") or 0) / total) ** 2 for r in rows) if total else 0.0
+        top_m = max((r.get("mentions") or 0 for r in rows), default=0)
+        top_names = [r["name"] for r in rows if (r.get("mentions") or 0) == top_m and top_m > 0]
+        # 상위 3위권(동률 포함): 경쟁 순위 = 1 + 나보다 언급이 많은 앱 수
+        top3 = [r["name"] for r in rows
+                if (r.get("mentions") or 0) > 0
+                and 1 + sum(1 for o in rows if (o.get("mentions") or 0) > (r.get("mentions") or 0)) <= 3]
+        cutoff = top_m
+        resps = [r for r in q["responses"] if r.get("status") == "ok" and r.get("text")]
+        no_free = [r for r in resps if not any(n in r["text"] for n in PUBLIC_FREE_NAMES)]
+        per_q.append({
+            "idx": i, "slug": q["slug"], "text": q["text"],
+            "n_entities": len(rows), "total_mentions": total,
+            "hhi": round(hhi, 4), "top1_mentions": top_m, "top1_share": round((top_m / total) if total else 0.0, 4),
+            "top1_names": top_names, "top3_names": top3, "top3_cutoff": cutoff,
+            "answers": len(resps), "no_free_answers": len(no_free), "son_answers": sum(1 for r in resps if "손택스" in r["text"]),
+            "home_answers": sum(1 for r in resps if "홈택스" in r["text"]),
+        })
+    tot_answers = sum(p["answers"] for p in per_q)
+    tot_no_free = sum(p["no_free_answers"] for p in per_q)
+    # 4개 질문 모두 상위 3위권(동률 포함)에 든 앱
+    common_top3 = None
+    for p in per_q:
+        s = set(p["top3_names"])
+        common_top3 = s if common_top3 is None else (common_top3 & s)
+    common_top3 = sorted(common_top3 or [])
+    # 1위 그룹 변동
+    top1_groups = [tuple(p["top1_names"]) for p in per_q]
+    distinct_top1 = len(set(top1_groups))
+    # 질문×추적 앱 언급 행렬
+    brands = v["brands"]
+    tr = _tracked_rank(v)
+    matrix = []
+    for b in brands:
+        cells = []
+        for q in qs:
+            row = next((r for r in q["rows"] if r.get("local_slug") == b["slug"]), None)
+            cells.append((row or {}).get("mentions") or 0)
+        matrix.append({"slug": b["slug"], "name": b["name"], "kind": b["kind"],
+                       "tracked_rank": tr[b["slug"]], "cells": cells})
+    # 300,000원 기준 언급 순위 vs 실수령 순위
+    amount = DIAG_DEFAULT_AMOUNT
+    net_rows = []
+    for b in brands:
+        nr = calc_net_at(amount, b.get("fee"))
+        net_rows.append({"slug": b["slug"], "name": b["name"], "kind": b["kind"],
+                         "tracked_rank": tr[b["slug"]], "net": nr,
+                         "q1_mentions": (b.get("q1") or {}).get("mentions") or 0})
+    calculable = [x for x in net_rows if not x["net"]["pending"]]
+    for x in calculable:
+        x["net_rank"] = 1 + sum(1 for y in calculable if y["net"]["min"] > x["net"]["min"])
+        x["delta"] = x["tracked_rank"] - x["net_rank"]
+    best_net = max((x["net"]["max"] for x in calculable), default=amount)
+    best_names = [x["name"] for x in calculable if x["net"]["max"] == best_net]
+    riser = max(calculable, key=lambda x: (x["delta"], -x["tracked_rank"])) if calculable else None
+    faller = min(calculable, key=lambda x: (x["delta"], x["tracked_rank"])) if calculable else None
+    pending_top = sorted([x for x in net_rows if x["net"]["pending"]], key=lambda x: x["tracked_rank"])
+    highest_share = max(per_q, key=lambda p: p["hhi"]) if per_q else None
+    lowest_share = min(per_q, key=lambda p: p["hhi"]) if per_q else None
+    return {
+        "per_q": per_q, "answers": tot_answers, "no_free_answers": tot_no_free,
+        "no_free_pct": round(100.0 * tot_no_free / tot_answers, 1) if tot_answers else 0.0,
+        "common_top3": common_top3, "distinct_top1": distinct_top1, "n_questions": len(per_q),
+        "matrix": matrix, "amount": amount, "net_rows": net_rows, "calculable_count": len(calculable),
+        "best_net": best_net, "best_names": best_names, "riser": riser, "faller": faller,
+        "pending_top": pending_top, "highest_share": highest_share, "lowest_share": lowest_share,
+        "tracked_rank": tr,
+    }
+
+
+def fmt_won(n):
+    return f"{int(round(n)):,}"
+
+
+def diag_initial(v, cross, amount=DIAG_DEFAULT_AMOUNT, slug=DIAG_DEFAULT_SLUG):
+    """히어로 역전 진단기의 첫 HTML 값 — app.js가 같은 규칙으로 다시 계산한다."""
+    b = next((x for x in v["brands"] if x["slug"] == slug), v["brands"][0])
+    nr = calc_net_at(amount, b.get("fee"))
+    tr = cross["tracked_rank"][b["slug"]]
+    q1r = b.get("q1") or {}
+    margin = q1r.get("mention_label") or (f"{q1r.get('mentions')}/{q1r.get('trials')}회" if q1r.get("mentions") is not None else "")
+    if nr["pending"]:
+        net_text = "계산 보류"
+        fee_text = "요율 확인 중 — 금액을 계산하지 않습니다" if nr["kind"] == "unverified" else f"고정 수수료 적용 가능 — 정액 비공개({fmt_won(nr.get('threshold', 1000000))}원 이상)"
+        gap_text = "—"
+        gap_m = f"최고 실수령 {best_name(cross)}(공공) {fmt_won(cross['best_net'])}원 · 실수령 순위 계산 불가"
+        meter = 0.0
+    else:
+        net_text = fmt_won(nr["min"]) if nr["min"] == nr["max"] else f"{fmt_won(nr['min'])}~{fmt_won(nr['max'])}"
+        if nr["kind"] == "free":
+            fee_text = "수수료 없음 — 공공 직접 서비스 · 별도 이용료 안내 확인되지 않음"
+        elif nr["kind"] == "reference":
+            fee_text = f"수수료 {fee_range_text(nr['fee_min'], nr['fee_max'])}원 · 참고 {rate_plain(nr['rate_lo'])}~{rate_plain(nr['rate_hi'])}% (2022년 공식 게시물, 현재 적용 여부 미확인)"
+        elif nr["kind"] == "fixed":
+            fee_text = f"수수료 {fmt_won(nr['fee_min'])}원 · 요율 {rate_plain(nr['rate_lo'])}% + 부가세 10% 별도"
+        else:
+            fee_text = f"수수료 {fee_range_text(nr['fee_min'], nr['fee_max'])}원 · 요율 {rate_plain(nr['rate_lo'])}~{rate_plain(nr['rate_hi'])}%"
+        lo_gap, hi_gap = cross["best_net"] - nr["max"], cross["best_net"] - nr["min"]
+        gap_text = "0" if lo_gap == 0 and hi_gap == 0 else (fmt_won(lo_gap) if lo_gap == hi_gap else f"{fmt_won(lo_gap)}~{fmt_won(hi_gap)}")
+        # 실수령 순위 (계산 가능 앱 중 보수적 최소 실수령 기준)
+        cal = [x for x in cross["net_rows"] if not x["net"]["pending"]]
+        net_rank = 1 + sum(1 for y in cal if y["net"]["min"] > nr["min"])
+        delta = net_rank - tr  # 양수 = 언급 순위보다 실수령 순위가 낮음(하락)
+        tied = sum(1 for y in cal if y["net"]["min"] == nr["min"]) > 1
+        rk = f"공동 {net_rank}위" if tied else f"{net_rank}위"
+        if delta > 0:
+            arrow = f"▼{delta}"
+        elif delta < 0:
+            arrow = f"▲{-delta}"
+        else:
+            arrow = "변동 없음"
+        gap_m = f"최고 실수령 {best_name(cross)}(공공) {fmt_won(cross['best_net'])}원 · 추적 10곳 언급 {tr}위 → 실수령 {rk} ({arrow})"
+        meter = nr["max"] / amount if amount else 0.0
+    rank_kind = "공공" if b["kind"] == "public" else "민간"
+    return {
+        "slug": b["slug"], "name": b["name"], "tracked_rank": tr,
+        "mention_meta": f"{b['name']} · {margin} · {rank_kind}" if margin else f"{b['name']} · {rank_kind}",
+        "net_text": net_text, "fee_text": fee_text, "gap_text": gap_text, "gap_meta": gap_m,
+        "best_name": best_name(cross), "best_net": cross["best_net"], "meter": meter,
+    }
+
+
+def best_name(cross):
+    return cross["best_names"][0] if cross["best_names"] else "손택스 앱"
+
+
+def rate_plain(x):
+    return f"{round(float(x) * 100) / 100:g}"
+
+
+def fee_range_text(lo, hi):
+    return fmt_won(lo) if lo == hi else f"{fmt_won(lo)}~{fmt_won(hi)}"
+
+
+def build_ics(v) -> str:
+    """다음 5월 종합소득세 환급·신고 시즌 리마인더 캘린더 파일."""
+    y = int(str(v["week"])[:4])
+    m = int(str(v["week"])[5:7])
+    target_year = y + 1 if m > 5 else y
+    dtstart = f"{target_year}0501"
+    dtend = f"{target_year}0502"
+    stamp = str(v.get("generated_at") or "2026-12-28T00:00:00+09:00")
+    digits = "".join(ch for ch in stamp[:19] if ch.isdigit())
+    dtstamp = (digits + "0000")[:15] + "Z" if len(digits) >= 14 else "20261228T000000Z"
+    uid = f"refund-season-{target_year}@junseongparkk.github.io"
+    return "\r\n".join([
+        "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//환급 그대로//Refund Season Reminder//KO",
+        "CALSCALE:GREGORIAN", "METHOD:PUBLISH", "BEGIN:VEVENT", f"UID:{uid}", f"DTSTAMP:{dtstamp}",
+        f"DTSTART;VALUE=DATE:{dtstart}", f"DTEND;VALUE=DATE:{dtend}",
+        f"SUMMARY:{target_year}년 5월 종합소득세 환급·신고 시즌 — 홈택스·손택스에서 확인",
+        "DESCRIPTION:5월은 종합소득세 확정신고·납부의 달입니다. 국세청 홈택스·손택스에서 환급금과 신고 내역을 확인하세요. 안내용 일정이며 세무 조언이 아닙니다. 환급 그대로 https://junseongparkk.github.io/hwangup-geudaero/",
+        "LOCATION:https://www.hometax.go.kr/",
+        "BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:5월 종합소득세 환급·신고 시즌 시작", "TRIGGER:-P1D", "END:VALARM",
+        "BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:5월 종합소득세 환급·신고 시즌 (일주일 전)", "TRIGGER:-P7D", "END:VALARM",
+        "END:VEVENT", "END:VCALENDAR", ""
+    ])
+
+
+# --------------------------------------------------------------------------- 홈
+def snapshot_payload(v) -> dict:
+    """앱이 비동기로 읽는 런타임 스냅샷 — 같은 스냅샷 JSON에서 빌드 시점에 만든다."""
+    tr = _tracked_rank(v)
+    apps = {}
+    for b in v["brands"]:
+        fee = b.get("fee") or {}
+        q1r = b.get("q1") or {}
+        apps[b["slug"]] = {
+            "name": b["name"], "kind": b["kind"], "operator": b.get("operator"),
+            "tracked_rank": tr[b["slug"]],
+            "rank": q1r.get("rank"), "mentions": q1r.get("mentions"), "trials": q1r.get("trials"),
+            "mention_label": q1r.get("mention_label"), "leader": q1r.get("leader"),
+            "fee_status": fee_status_of(fee), "calculation_mode": fee.get("calculation_mode"),
+            "rate": fee.get("fee_rate_percent"), "rate_min": fee.get("fee_rate_min_percent"),
+            "rate_max": fee.get("fee_rate_max_percent"), "vat_separate": fee.get("vat_separate"),
+            "fixed_fee_threshold_krw": fee.get("fixed_fee_threshold_krw"),
+            "checked_at": fee.get("checked_at"),
+        }
+    return {
+        "week": v["week"], "week_label": v["week_label"], "week_range": v.get("week_range", ""),
+        "generated_at": v.get("generated_at"), "methodology_version": v.get("methodology_version"),
+        "source": v["source"],
+        "counts": {"apps": len(apps), "questions": len(v["questions"]),
+                   "answers": sum(q["derived"].get("total", 0) for q in v["questions"])},
+        "defaultApp": "sontax-app", "apps": apps,
+    }
+
+
 # --------------------------------------------------------------------------- 홈
 def home_body(v) -> tuple[str, str]:
     q1_slug = v["primary_question_slug"]
@@ -588,6 +832,67 @@ def home_body(v) -> tuple[str, str]:
         </div>
       </div>"""
 
+    # ---- 히어로 최상단: AI 추천–실수령 역전 진단기(첫 화면 인터랙티브) ----
+    cross = compute_cross_insights(v)
+    diag0 = diag_initial(v, cross)
+    diag_pills = []
+    for b in sorted(v["brands"], key=lambda x: cross["tracked_rank"][x["slug"]]):
+        on = b["slug"] == diag0["slug"]
+        diag_pills.append(
+            f'<button type="button" class="hd-pill{" is-on" if on else ""}" data-app="{esc(b["slug"])}" '
+            f'aria-pressed="{"true" if on else "false"}">{esc(b["name"])}</button>')
+    hero_diag = f"""<div class="hero-diag" id="hero-diag" aria-labelledby="diag-title">
+      <div class="hd-head">
+        <p class="hd-kicker"><span class="hd-tag">역전 진단기</span>AI 언급 순위 vs 실수령</p>
+        <h2 class="hd-title" id="diag-title">AI가 많이 추천한 앱에서, 돈이 더 많이 남을까?</h2>
+        <p class="hd-sub">금액과 AI가 추천한 앱을 고르면, 언급 순위와 수수료 차감 후 실수령의 차이를 바로 보여 줍니다.</p>
+      </div>
+      <div class="hd-controls">
+        <div class="hd-field hd-field-amount">
+          <label class="hd-label" for="diag-amount">예상 환급액</label>
+          <div class="hd-amount-box">
+            <input id="diag-amount" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" value="300,000" aria-describedby="diag-amount-help">
+            <span class="hd-won">원</span>
+          </div>
+          <div class="hd-quick" role="group" aria-label="진단기 금액 빠른 선택">
+            <button type="button" class="hd-q" data-amount="300000">30만</button>
+            <button type="button" class="hd-q" data-amount="500000">50만</button>
+            <button type="button" class="hd-q" data-amount="1000000">100만</button>
+          </div>
+          <p class="hd-help" id="diag-amount-help">숫자만 입력하면 바로 다시 계산합니다.</p>
+        </div>
+        <div class="hd-field hd-field-app">
+          <span class="hd-label" id="diag-app-label">AI가 추천한 앱</span>
+          <div class="hd-pills" role="group" aria-labelledby="diag-app-label">{"".join(diag_pills)}</div>
+          <p class="hd-help">질문 1 추천 목록 중 수수료를 추적하는 10곳. 공공 5곳은 국세청·행정안전부 직접 운영입니다.</p>
+        </div>
+      </div>
+      <div class="hd-result" id="diag-result" aria-live="polite">
+        <div class="hd-cell">
+          <p class="hd-cell-label">AI 언급 순위 <span>질문 1 · 4주 · 추적 10곳</span></p>
+          <p class="hd-big"><span id="diag-mention-rank">{diag0["tracked_rank"]}</span><span class="hd-unit">위</span></p>
+          <p class="hd-meta" id="diag-mention-meta">{esc(diag0["mention_meta"])}</p>
+        </div>
+        <div class="hd-cell">
+          <p class="hd-cell-label">예상 실수령</p>
+          <p class="hd-big" id="diag-net">{esc(diag0["net_text"])}<span class="hd-unit">원</span></p>
+          <p class="hd-meta" id="diag-fee">{esc(diag0["fee_text"])}</p>
+        </div>
+        <div class="hd-cell hd-cell-gap">
+          <p class="hd-cell-label">최고 실수령보다 적게 받는 금액</p>
+          <p class="hd-big hd-gap" id="diag-gap">{esc(diag0["gap_text"])}<span class="hd-unit">원</span></p>
+          <p class="hd-meta" id="diag-gap-meta">{esc(diag0["gap_meta"])}</p>
+        </div>
+        <div class="hd-meter" aria-hidden="true"><span class="hd-meter-fill" id="diag-meter" style="--sx:{diag0['meter']:.3f}"></span></div>
+      </div>
+      <div class="hd-actions">
+        <a class="btn btn-primary" href="#simulator">전체 시뮬레이터에서 자세히</a>
+        <button type="button" class="btn-mini js-share-link" id="diag-share">조건 링크 복사</button>
+        <span class="share-status" id="diag-share-status" aria-live="polite"></span>
+      </div>
+      <p class="hd-note">공공 앱은 공식 문서에 무료 명시가 없어 ‘공공 직접 서비스 · 별도 이용료 안내 확인되지 않음’으로 표기하며, 민간 앱은 공식 문서에서 확인한 요율만 계산합니다. 이 진단은 세무 조언이 아닙니다.</p>
+    </div>"""
+
     hero = f"""<section class="band-full hero" aria-labelledby="hero-title">
   <div class="hero-grid" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span></div>
   <div class="band-in hero-in">
@@ -596,6 +901,7 @@ def home_body(v) -> tuple[str, str]:
       <p class="week-rule">{esc(v["week_label"])}는 {esc(v.get("week_range", ""))} (일요일 시작) GenRank 자체 주간 측정 라벨입니다. {esc(v.get("week_number_rule", ""))}</p>
       <h1 id="hero-title">환급금,<br>수수료에 깎이지 않게.</h1>
       <p class="lede">{esc(hero_lede)}</p>
+      {hero_diag}
       {hero_stage}
     </div>
     <a class="scroll-cue" href="#insight" aria-label="핵심 숫자로 이동"><span class="scroll-cue-text">스크롤</span><span class="scroll-cue-line" aria-hidden="true"></span></a>
@@ -729,6 +1035,7 @@ def home_body(v) -> tuple[str, str]:
         return {
             "name": b["name"], "kind": b["kind"],
             "rank": q1r.get("rank"),
+            "tracked_rank": cross["tracked_rank"].get(b["slug"]),
             "mentions": q1r.get("mentions"), "trials": q1r.get("trials"),
             "mention_label": q1r.get("mention_label"), "sort_label": q1r.get("sort_label"),
             "leader": q1r.get("leader"),
@@ -758,6 +1065,10 @@ def home_body(v) -> tuple[str, str]:
 
     calc_data = {
         "defaultApp": default_slug,
+        "week": v["week"], "week_label": v["week_label"], "week_range": v.get("week_range", ""),
+        "generated_at": v.get("generated_at"), "source": v["source"],
+        "snapshot_url": "data/snapshot.json",
+        "defaultDiagApp": diag0["slug"], "defaultDiagAmount": DIAG_DEFAULT_AMOUNT,
         "apps": {b["slug"]: _calc_app(b) for b in v["brands"]},
     }
 
@@ -849,16 +1160,55 @@ def home_body(v) -> tuple[str, str]:
               <p class="help">직접 입력한 요율은 이 사이트가 확인한 값이 아닙니다. 계산식: 수수료 = 올림(환급액 × 요율).</p>
             </div>
           </div>
+          <div class="run-steps" id="run-steps" aria-label="바로 실행 3단계 체크리스트">
+            <div class="rs-head"><p class="tile-label">바로 실행 3단계</p><p class="rs-progress" id="step-progress">0/3 완료</p></div>
+            <ol class="rs-list">
+              <li class="rs-item">
+                <label class="rs-check" for="step-1"><input type="checkbox" id="step-1" data-step="1"><span class="rs-num">1</span><span class="rs-body"><strong>준비물 확인</strong><span>간편인증(민간인증서) 또는 공동인증서, 환급받을 계좌를 준비했습니다.</span></span></label>
+              </li>
+              <li class="rs-item">
+                <label class="rs-check" for="step-2"><input type="checkbox" id="step-2" data-step="2"><span class="rs-num">2</span><span class="rs-body"><strong>신고·환급 경로 열기</strong><span>홈택스(손택스) 또는 선택한 앱 페이지를 확인했습니다.</span></span></label>
+                <div class="rs-links">
+                  <a class="rs-link" href="{CLEAR_GOV_URL}" rel="noopener" target="_blank">국세청 홈택스(손택스) 열기</a>
+                  <a class="rs-link" id="step-app-link" href="app/{esc(default_slug)}.html">선택한 앱({esc(default_brand["name"])}) 페이지 보기</a>
+                </div>
+              </li>
+              <li class="rs-item">
+                <label class="rs-check" for="step-3"><input type="checkbox" id="step-3" data-step="3"><span class="rs-num">3</span><span class="rs-body"><strong>결과 저장</strong><span>내 결과 요약을 복사하거나 리포트를 인쇄·PDF로 저장했습니다.</span></span></label>
+                <div class="rs-actions">
+                  <button type="button" class="btn-mini" id="copy-summary">내 결과 요약 복사</button>
+                  <button type="button" class="btn-mini" id="print-report">리포트 인쇄·PDF 저장</button>
+                  <span class="share-status" id="copy-status" aria-live="polite"></span>
+                </div>
+              </li>
+            </ol>
+            <p class="rs-note">체크 상태는 이 브라우저에만 저장됩니다. 진행 중에 창을 닫아도 이어서 할 수 있습니다.</p>
+          </div>
         </div>
       </div>
       <div class="bento-tile tile-foot" data-reveal style="--reveal-delay:230ms">
         <div class="notice-actions">
           <a class="btn btn-primary" href="{CLEAR_GOV_URL}" rel="noopener" target="_blank">국세청 홈택스(손택스)에서 받기</a>
           <a class="btn btn-quiet" href="c/software-finance-tax.html#apps">앱 10곳 비교하기 →</a>
+          <button type="button" class="btn-mini js-share-link" id="share-link">조건 링크 복사</button>
+          <a class="btn-mini btn-ics" id="ics-download" href="refund-season-reminder.ics" download>5월 종합소득세 환급 시즌 리마인더 (.ics)</a>
+          <span class="share-status" id="share-status" aria-live="polite"></span>
         </div>
         {source_line(v, q1["genrank_url"])}
       </div>
+      <div class="bento-tile tile-history" data-reveal style="--reveal-delay:280ms" aria-label="최근 계산 기록">
+        <div class="history-head">
+          <p class="tile-label">최근 계산 기록 <span class="history-note">이 브라우저에만 저장됩니다</span></p>
+          <button type="button" class="btn-mini" id="history-clear">기록 전체 삭제</button>
+        </div>
+        <ol class="history-list" id="calc-history" hidden></ol>
+        <p class="history-empty" id="history-empty">아직 저장된 계산 기록이 없습니다 — 금액이나 앱을 바꾸면 여기에 자동으로 저장되고, 누르면 그 조건을 다시 불러옵니다.</p>
+      </div>
     </form>"""
+
+    data_status_html = f"""<div class="data-status" id="data-status" data-snapshot-url="data/snapshot.json" data-week="{esc(v['week'])}" data-week-label="{esc(v['week_label'])}" data-generated="{esc(v.get('generated_at') or '')}" role="status" aria-live="polite">
+      <p class="ds-line"><span class="ds-dot" aria-hidden="true"></span>내장 스냅샷({esc(v['week'])} 주)으로 동작합니다 · data/snapshot.json 연결 상태 확인 중…</p>
+    </div>"""
 
     simulator_band = f"""<section class="band-full band-soft simulator" id="simulator" aria-labelledby="sim-title">
   <div class="band-in">
@@ -867,7 +1217,113 @@ def home_body(v) -> tuple[str, str]:
       <h2 id="sim-title">환급액을 넣어 보세요.<br>차이가 숫자로 보입니다.</h2>
       <p class="sec-desc">금액을 바꾸거나 앱을 고르면 왼쪽 비교 기준(공공 앱, 입력한 예상 환급액 그대로)과 선택한 앱에서 받을 금액이 바로 다시 계산됩니다. 민간 앱은 공식 고객센터·약관에서 확인한 요율 범위로 최소~최대를 계산하고, 요율이 확인되지 않은 앱은 ‘확인 중’으로 둡니다. 삼쩜삼의 10~20%는 2022년 공식 게시물 참고 범위(현재 적용 여부 미확인 · 참고 시뮬레이션)이고, 토스인컴은 예상 환급액 100만 원 이상이면 고정 수수료 적용 가능으로 계산을 보류합니다. 공공 앱은 공식 문서가 무료를 명시하는 경우에만 ‘수수료 0원(공식 무료 안내)’으로 표기하고, 별도 이용료 안내만 확인하고 무료 명시 문서는 확인하지 못한 경우 ‘공공 직접 서비스 · 별도 이용료 안내 확인되지 않음’으로 표기합니다. 부가세 별도로 확인된 앱만 10%를 더하고, 부가세 포함 여부를 확인하지 못한 앱은 추가 가산 없이 ‘부가세 포함 여부 미확인’으로 표시합니다.</p>
     </div>
+    {data_status_html}
     {form_html}
+  </div>
+</section>"""
+
+    # ---- 교차 진단 (스냅샷 JSON에서 빌드 시점에 계산한 수치) ----
+    pq = cross["per_q"]
+    # 1) 무료 공공 경로 미언급 답
+    nf_bars = []
+    max_ans = max((p["answers"] for p in pq), default=1) or 1
+    for p in pq:
+        sx = (p["no_free_answers"] / p["answers"]) if p["answers"] else 0
+        nf_bars.append(
+            f'<div class="cc-bar-row"><span class="cc-bar-label">질문 {p["idx"]}</span>'
+            f'<span class="cc-bar-track" aria-hidden="true"><span class="cc-bar-fill" style="--sx:{sx:.3f}"></span></span>'
+            f'<span class="cc-bar-val">{p["no_free_answers"]}/{p["answers"]}답</span></div>')
+    nf_off = [p for p in pq if p["no_free_answers"] > 0]
+    nf_clean = [p for p in pq if p["no_free_answers"] == 0]
+    nf_off_txt = " · ".join(
+        f'질문 {p["idx"]} «{esc(p["text"])}»에서 {p["no_free_answers"]}/{p["answers"]}답'
+        f'({(100.0 * p["no_free_answers"] / p["answers"]):.1f}%)' for p in nf_off) if nf_off else ""
+    nf_clean_txt = (f'질문 {", ".join(str(p["idx"]) for p in nf_clean)}은 모든 답에서 손택스 또는 홈택스를 언급했습니다.'
+                    if nf_clean else "")
+    card_nofree = f"""<article class="cross-card" data-reveal>
+      <p class="cc-kicker">01 · 빠진 무료 경로</p>
+      <p class="cc-big">{cross['no_free_pct']:.1f}<span class="cc-unit">%</span></p>
+      <p class="cc-text">{cross['answers']}답 중 {cross['no_free_answers']}답이 손택스·홈택스(무료 공공 경로)를 한 번도 언급하지 않았습니다. {esc(nf_off_txt)}{('. ' + esc(nf_clean_txt)) if nf_clean_txt else ''}</p>
+      <div class="cc-bars">{''.join(nf_bars)}</div>
+      <p class="cc-note">답변 원문에 ‘손택스’ 또는 ‘홈택스’ 문자열이 있는지만 셈 · 최근 4주 창이 아닌 이번 주 원문 {cross['answers']}답 기준.</p>
+    </article>"""
+    # 2) 질문별 1위 쏠림도 HHI
+    hmax = max((p["hhi"] for p in pq), default=0) or 1
+    hhi_bars = []
+    for p in pq:
+        sx = p["hhi"] / hmax
+        hhi_bars.append(
+            f'<div class="cc-bar-row"><span class="cc-bar-label">질문 {p["idx"]}</span>'
+            f'<span class="cc-bar-track" aria-hidden="true"><span class="cc-bar-fill" style="--sx:{sx:.3f}"></span></span>'
+            f'<span class="cc-bar-val">{p["hhi"]:.3f}</span></div>')
+    hi_q, lo_q = cross["highest_share"], cross["lowest_share"]
+    hi_names = "·".join(hi_q["top1_names"][:2]) if hi_q else ""
+    card_hhi = f"""<article class="cross-card" data-reveal style="--reveal-delay:70ms">
+      <p class="cc-kicker">02 · 1위 쏠림도 (HHI)</p>
+      <p class="cc-big">{hi_q['hhi']:.3f}<span class="cc-unit">최고</span></p>
+      <p class="cc-text">HHI는 질문별 앱 언급 점유율을 제곱해 더한 값입니다(0~1, 높을수록 한 곳에 집중). 가장 높은 질문은 질문 {hi_q['idx']} «{esc(hi_q['text'])}» HHI {hi_q['hhi']:.3f} · 1위 {esc(hi_names)} {hi_q['top1_mentions']}회 · 점유율 {hi_q['top1_share'] * 100:.1f}%. 가장 낮은 질문은 질문 {lo_q['idx']} HHI {lo_q['hhi']:.3f} · {lo_q['n_entities']}곳에 분산.</p>
+      <div class="cc-bars">{''.join(hhi_bars)}</div>
+      <p class="cc-note">질문별 언급 집계(cells_4w 합산) 점유율로 빌드 시점에 계산.</p>
+    </article>"""
+    # 3) 질문 간 추천 변동
+    top1_txt = " · ".join(f'질문 {p["idx"]} {"·".join(p["top1_names"])}' for p in pq)
+    common = cross["common_top3"]
+    common_txt = (f"{cross['n_questions']}개 질문 모두에서 언급 상위 3위권(동률 포함)에 든 앱은 "
+                  f"{', '.join(common)} {len(common)}곳뿐입니다." if common else "모든 질문에서 상위 3위권에 든 앱은 없습니다.")
+    card_shift = f"""<article class="cross-card" data-reveal style="--reveal-delay:140ms">
+      <p class="cc-kicker">03 · 질문 간 추천 변동</p>
+      <p class="cc-big">{cross['distinct_top1']}<span class="cc-unit">/{cross['n_questions']} 서로 다른 1위</span></p>
+      <p class="cc-text">질문마다 언급 1위(동률 포함)가 이렇게 바뀝니다: {esc(top1_txt)}. {esc(common_txt)}</p>
+      <p class="cc-note">1위·상위 3위권은 질문별 최근 4주 언급 횟수 기준, 3위 동률은 모두 포함.</p>
+    </article>"""
+    # 4) 언급 순위 vs 실수령 순위 (30만 원)
+    riser, faller = cross["riser"], cross["faller"]
+    pend_txt = " · ".join(f"{x['name']}(언급 {x['tracked_rank']}위 · {x['q1_mentions']}/24회)"
+                          for x in cross["pending_top"] if x["tracked_rank"] and x["tracked_rank"] <= 10)
+    card_swap = ""
+    if riser and faller:
+        r_net = fmt_won(riser["net"]["min"]) if riser["net"]["min"] == riser["net"]["max"] else f"{fmt_won(riser['net']['min'])}~{fmt_won(riser['net']['max'])}"
+        card_swap = f"""<article class="cross-card" data-reveal style="--reveal-delay:210ms">
+      <p class="cc-kicker">04 · 언급 순위 vs 실수령 순위 ({fmt_won(cross['amount'])}원)</p>
+      <div class="cc-swaps">
+        <p class="cc-swap"><span class="cc-badge is-up">▲{riser['delta']}</span><span><strong>{esc(riser['name'])}</strong> · AI 언급 {riser['tracked_rank']}위 → 실수령 {riser['net_rank']}위 · {r_net}원</span></p>
+        <p class="cc-swap"><span class="cc-badge is-down">▼{abs(faller['delta'])}</span><span><strong>{esc(faller['name'])}</strong> · AI 언급 {faller['tracked_rank']}위 → 실수령 {faller['net_rank']}위 · 수수료 {fee_range_text(faller['net']['fee_min'], faller['net']['fee_max'])}원 차감</span></p>
+      </div>
+      <p class="cc-text">추적 10곳 중 실수령을 계산할 수 있는 {cross['calculable_count']}곳을 보수적 최소 실수령으로 줄 세우면, AI가 가장 많이 추천한 민간 앱 {esc(faller['name'])}(언급 {faller['tracked_rank']}위)은 실수령 {faller['net_rank']}위로 내려앉습니다. {('요율이 공개되지 않아 계산할 수 없는 앱: ' + esc(pend_txt) + '.') if pend_txt else ''}</p>
+      <p class="cc-note">질문 1 언급 순위(추적 10곳)와 수수료 차감 후 실수령 순위 비교 · 최고 실수령은 {esc(best_name(cross))}(공공) {fmt_won(cross['best_net'])}원.</p>
+    </article>"""
+    # 질문×추적 앱 언급 행렬
+    matrix_rows = []
+    for mrow in sorted(cross["matrix"], key=lambda x: x["tracked_rank"]):
+        cells = mrow["cells"]
+        mx = max(cells) if cells else 0
+        tds = "".join(
+            f'<td class="xm-cell{" is-zero" if c == 0 else (" is-max" if c == mx and c > 0 else "")}">{c}</td>' for c in cells)
+        total = sum(cells)
+        tag = f'<span class="tag tag-{mrow["kind"]}">{TAG_TEXT.get(mrow["kind"], "")}</span>' if mrow["kind"] in TAG_TEXT else ""
+        matrix_rows.append(f'<tr><th scope="row">{mrow["tracked_rank"]}. {esc(mrow["name"])} {tag}</th>{tds}<td class="xm-total">{total}</td></tr>')
+    q_heads = "".join(f'<th scope="col">질문 {p["idx"]}</th>' for p in pq)
+    crossread_section = f"""<section class="section" id="crossread" aria-labelledby="cross-title">
+  <div class="section-head" data-reveal>
+    <p class="sec-no">03 · 교차 진단</p>
+    <h2 id="cross-title">AI가 추천한 곳과, 돈이 남는 곳은 다릅니다.</h2>
+    <p class="sec-desc">GenRank.com {esc(v["week_label"])}({esc(v["week"])}) 스냅샷 JSON에서 빌드 시점에 직접 계산한 값입니다. 질문 4개 · AI {n_ai}곳 · {cross['answers']}답과 언급 집계(cells_4w)에서만 나오며, 지어낸 수치는 없습니다.</p>
+  </div>
+  <div class="cross-grid">
+    {card_nofree}
+    {card_hhi}
+    {card_shift}
+    {card_swap}
+  </div>
+  <div class="xmatrix-wrap" data-reveal>
+    <p class="xm-title">질문 4개 × 추적 앱 10곳 — 최근 4주 창 언급 횟수 (질문마다 24회 시도)</p>
+    <div class="xmatrix-scroll" tabindex="0" role="region" aria-label="질문별 앱 언급 횟수 표 — 좌우로 스크롤할 수 있습니다">
+      <table class="xmatrix">
+        <thead><tr><th scope="col">앱 (질문 1 언급 순위)</th>{q_heads}<th scope="col">4질문 합</th></tr></thead>
+        <tbody>{''.join(matrix_rows)}</tbody>
+      </table>
+    </div>
+    <p class="cc-note">셀 값은 최근 4주 창 언급 횟수, 0은 이번 주 질문 답변에서 한 번도 언급되지 않음을 뜻합니다. · 출처: GenRank.com · 질문별 페이지: {' · '.join(f'<a href="q/{esc(p["slug"])}.html">질문 {p["idx"]}</a>' for p in pq)}</p>
   </div>
 </section>"""
 
@@ -934,7 +1390,7 @@ def home_body(v) -> tuple[str, str]:
     story_band = f"""<section class="band-full band-story" id="story" aria-labelledby="story-title">
   <div class="band-in story-layout">
     <div class="story-head" data-reveal>
-      <p class="sec-no">03 · 읽는 순서</p>
+      <p class="sec-no">04 · 읽는 순서</p>
       <h2 id="story-title">왜 1위를<br>무료라고 했을까.</h2>
       <p class="sec-desc">AI {n_ai}곳이 답한 방식과, 그 안에서 수수료가 나온 횟수를 그대로 셌습니다.</p>
     </div>
@@ -970,7 +1426,7 @@ def home_body(v) -> tuple[str, str]:
   <div class="ranking-wrap">
     <div class="rank-side">
       <div class="section-head" data-reveal>
-        <p class="sec-no">04 · 순위</p>
+        <p class="sec-no">05 · 순위</p>
         <h2 id="rank-title">AI {n_ai}곳이 언급한 환급 조회 앱 {n_rows}곳</h2>
         <p class="sec-desc">{esc(rank_desc)}</p>
       </div>
@@ -984,6 +1440,14 @@ def home_body(v) -> tuple[str, str]:
         <button type="button" class="chip is-on" data-filter="all" aria-pressed="true">전체 {n_rows}</button>
         <button type="button" class="chip" data-filter="public" aria-pressed="false">공공 직접 서비스 {sum(1 for r in q1["rows"] if r.get("kind") == "public")}</button>
         <button type="button" class="chip" data-filter="private" aria-pressed="false">민간 앱 {sum(1 for r in q1["rows"] if r.get("kind") == "private")}</button>
+      </div>
+      <div class="app-search" data-reveal style="--reveal-delay:170ms">
+        <label for="app-search">앱 이름으로 찾기</label>
+        <div class="app-search-row">
+          <input id="app-search" type="search" placeholder="예: 손택스, 토스인컴" autocomplete="off" spellcheck="false" aria-controls="rank-ledger">
+          <button type="button" class="btn-mini" id="app-search-clear">지우기</button>
+        </div>
+        <p class="search-empty" id="search-empty" role="status" aria-live="polite" hidden>해당하는 앱이 없습니다 — 검색어를 지우면 전체 {n_rows}곳이 다시 보입니다.</p>
       </div>
     </div>
     <div class="rank-main">
@@ -1007,7 +1471,7 @@ def home_body(v) -> tuple[str, str]:
             f'<span class="idx-go" aria-hidden="true">→</span></a></li>')
     questions_section = f"""<section class="section" id="questions" aria-labelledby="q-title">
   <div class="section-head" data-reveal>
-    <p class="sec-no">05 · 질문</p>
+    <p class="sec-no">06 · 질문</p>
     <h2 id="q-title">GenRank 질문 {len(v["questions"])}개</h2>
     <p class="sec-desc">카테고리 「{esc(v["category"]["name_ko"])}」의 질문마다 AI {n_ai}곳이 {per_model}회씩 답한 {answers_per_q}답을 모았습니다. 질문 페이지에서 순위와 답변 원문을 함께 볼 수 있습니다. 수수료 언급 집계는 정규식으로 센 소표본 값입니다.</p>
   </div>
@@ -1034,7 +1498,7 @@ def home_body(v) -> tuple[str, str]:
         pub_basis_summary = f"수수료 0원(공식 무료 안내) {n_pub_official_all}곳 · 공공 직접 서비스 · 별도 이용료 안내 확인되지 않음 {n_pub_no_notice_all}곳"
     fees_section = f"""<section class="section" id="fees" aria-labelledby="fees-title">
   <div class="section-head" data-reveal>
-    <p class="sec-no">06 · 수수료</p>
+    <p class="sec-no">07 · 수수료</p>
     <h2 id="fees-title">수수료는 어디까지 확인했나</h2>
     <p class="sec-desc">공공 앱 {n_pub}곳은 국세청·행정안전부가 직접 운영하는 공개 서비스입니다. 공식 문서가 무료를 명시한 경우에만 ‘수수료 0원(공식 무료 안내)’으로 표기하고, 별도 이용료 안내만 확인하고 무료 명시 문서는 확인하지 못한 경우 ‘공공 직접 서비스 · 별도 이용료 안내 확인되지 않음’으로 표기합니다. 민간 앱 {n_priv}곳은 {esc(priv_fee_note)}</p>
   </div>
@@ -1046,7 +1510,7 @@ def home_body(v) -> tuple[str, str]:
   <p class="more-link" data-reveal><a href="fees.html">수수료 근거표 전체 보기 →</a></p>
 </section>"""
 
-    body = hero + insight_band + simulator_band + story_band + ranking_section + questions_section + fees_section
+    body = hero + insight_band + simulator_band + crossread_section + story_band + ranking_section + questions_section + fees_section
     data_json = json.dumps(calc_data, ensure_ascii=False).replace("</", "<\\/")
     extra_end = f'<script id="calc-data" type="application/json">{data_json}</script>'
     return body, extra_end
@@ -1966,6 +2430,11 @@ def build(data_dir=None, derived_dir=None, out_dir=None, week=None, with_og=True
     # sitemap · robots
     (out_dir / "sitemap.xml").write_text(sitemap_xml(v, paths), encoding="utf-8")
     (out_dir / "robots.txt").write_text(robots_txt(v), encoding="utf-8")
+    # 런타임 스냅샷(비동기 fetch용) · 5월 시즌 리마인더 .ics
+    (out_dir / "data").mkdir(parents=True, exist_ok=True)
+    (out_dir / "data" / "snapshot.json").write_text(
+        json.dumps(snapshot_payload(v), ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    (out_dir / "refund-season-reminder.ics").write_bytes(build_ics(v).encode("utf-8"))
 
     result = {"week": v["week"], "source": v["source"], "pages": paths}
     if with_og:

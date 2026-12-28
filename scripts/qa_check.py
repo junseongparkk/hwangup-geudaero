@@ -1470,8 +1470,11 @@ class TestFinalPolish(unittest.TestCase):
         sontax = parse_html(APP_DIR / "app" / "sontax-app.html").text
         self.assertIn("최근 4주 언급 23/24회 · 공동 선두", sontax)
         self.assertIn("카테고리 순위 기준 정렬 1번째", sontax)
-        # 앱 선택 라벨에는 1위/2위 같은 언급 순위 표현이 없다
-        self.assertNotIn("질문 1 언급", self.home_raw)
+        # 앱 선택 라벨에는 1위/2위 같은 언급 순위 표현이 없다 (진단기·교차 진단의 ‘질문 1 언급 순위’ 표기와 분리)
+        _sel = re.search(r'<select id="app-select".*?</select>', self.home_raw, re.S)
+        self.assertIsNotNone(_sel)
+        self.assertNotIn("질문 1 언급", _sel.group(0))
+        self.assertNotIn("언급 순위", _sel.group(0))
         self.assertIn("<option value=\"samjjomsam\">삼쩜삼 · 23/24회 · 공동 선두", self.home_raw)
         self.assertIn("<option value=\"sontax-app\" selected>손택스 앱 · 23/24회 · 공동 선두", self.home_raw)
         self.assertIn('id="result-app-tag">공공 · 23/24회 · 공동 선두<', self.home_raw)
@@ -1574,6 +1577,138 @@ class TestErrorStates(unittest.TestCase):
         self.assertIn("23/24회", doc.text)  # cells 합계로 다시 계산
         home = parse_html(out / "index.html").text
         self.assertIn("손택스 앱", home)
+
+
+class TestResubmissionUpgrades(unittest.TestCase):
+    """재심사 수리: 첫 화면 역전 진단기 · 교차 진단 · 저장/공유/.ics · 3단계 체크리스트 · 런타임 스냅샷."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.home_raw = (APP_DIR / "index.html").read_text(encoding="utf-8")
+        cls.home = parse_html(APP_DIR / "index.html").text
+        cls.js = (APP_DIR / "app.js").read_text(encoding="utf-8")
+        cls.snap = load_json(DATA / "snapshot.json")
+        cls.ics = (APP_DIR / "refund-season-reminder.ics").read_bytes()
+        cls.ics_text = cls.ics.decode("utf-8")
+        import normalize
+        cls.view = normalize.load_view()
+        cls.cross = build_site.compute_cross_insights(cls.view)
+
+    def test_snapshot_json_contract(self):
+        s = self.snap
+        self.assertEqual(s["week"], LATEST)
+        self.assertEqual(len(s["apps"]), 10)
+        self.assertEqual(s["counts"]["answers"], 24)
+        self.assertEqual(s["counts"]["questions"], 4)
+        self.assertEqual(s["apps"]["sontax-app"]["tracked_rank"], 1)
+        self.assertEqual(s["apps"]["samjjomsam"]["tracked_rank"], 2)
+        self.assertEqual(s["apps"]["samjjomsam"]["fee_status"], "historical_official_range")
+        self.assertEqual((s["apps"]["samjjomsam"]["rate_min"], s["apps"]["samjjomsam"]["rate_max"]), (10, 20))
+        self.assertEqual(s["apps"]["deotsum"]["vat_separate"], True)
+        self.assertEqual(s["apps"]["toss"]["fee_status"], "needs_verification")
+        self.assertNotIn("grk" + "_", json.dumps(s))
+        self.assertNotIn("Bearer ", json.dumps(s))
+
+    def test_hero_diagnostic_above_simulator(self):
+        raw = self.home_raw
+        self.assertIn('class="hero-diag" id="hero-diag"', raw)
+        self.assertLess(raw.index('id="hero-diag"'), raw.index('class="hero-stage"'))
+        self.assertLess(raw.index('id="hero-diag"'), raw.index('id="simulator"'))
+        for tok in ('id="diag-amount"', 'id="diag-mention-rank"', 'id="diag-net"', 'id="diag-fee"',
+                    'id="diag-gap"', 'id="diag-gap-meta"', 'id="diag-meter"', 'id="diag-share"',
+                    '역전 진단기', 'AI 언급 순위'):
+            self.assertIn(tok, raw, tok)
+        # 히어로 진단기 앱 버튼 10곳 (option 태그는 메인 셀렉트 10개만 유지)
+        hero_part = raw.split('id="hero-diag"', 1)[1].split('class="hero-stage"', 1)[0]
+        self.assertEqual(hero_part.count('<button type="button" class="hd-pill'), 10)
+        self.assertEqual(raw.count("<option"), 10)
+        # 첫 상태 값은 파이썬 계산과 일치
+        d0 = build_site.diag_initial(self.view, self.cross)
+        self.assertEqual(d0["slug"], "samjjomsam")
+        self.assertEqual(d0["net_text"], "240,000~270,000")
+        self.assertEqual(d0["gap_text"], "30,000~60,000")
+        self.assertEqual(d0["tracked_rank"], 2)
+        self.assertIn("추적 10곳 언급 2위 → 실수령 공동 6위 (▼4)", d0["gap_meta"])
+        self.assertIn(d0["gap_meta"], self.home)
+        self.assertIn('id="diag-net">240,000~270,000', raw)
+        self.assertIn('id="diag-gap">30,000~60,000', raw)
+        self.assertIn("최고 실수령 손택스 앱(공공) 300,000원", self.home)
+
+    def test_crossread_numbers_match_computed_json(self):
+        c = self.cross
+        self.assertEqual((c["no_free_answers"], c["answers"]), (4, 24))
+        self.assertEqual(c["no_free_pct"], 16.7)
+        self.assertEqual(c["common_top3"], ["삼쩜삼"])
+        self.assertEqual(c["distinct_top1"], 4)
+        self.assertEqual(c["riser"]["name"], "스마트위택스")
+        self.assertEqual((c["riser"]["tracked_rank"], c["riser"]["net_rank"], c["riser"]["delta"]), (8, 1, 7))
+        self.assertEqual(c["faller"]["name"], "삼쩜삼")
+        self.assertEqual((c["faller"]["tracked_rank"], c["faller"]["net_rank"], c["faller"]["delta"]), (2, 6, -4))
+        # HHI — 원본 question JSON에서 독립 재계산해 렌더 값과 대조
+        for p in c["per_q"]:
+            doc = load_json(DATA / LATEST / f"question-{p['slug']}.json")
+            ent = {e["id"]: e["name"] for e in doc["entities"]}
+            agg = {}
+            for cell in doc["cells_4w"]["cells"]:
+                agg[cell["entity_id"]] = agg.get(cell["entity_id"], 0) + (cell.get("mentions") or 0)
+            total = sum(agg.values())
+            hhi = round(sum((m / total) ** 2 for m in agg.values()), 4) if total else 0.0
+            self.assertAlmostEqual(p["hhi"], hhi, places=4, msg=p["slug"])
+            no_free = sum(1 for r in doc["responses"] if "손택스" not in r["response_text"] and "홈택스" not in r["response_text"])
+            self.assertEqual(p["no_free_answers"], no_free, p["slug"])
+        # 렌더 확인
+        self.assertIn("id=\"crossread\"", self.home_raw)
+        for tok in ("16.7", "4/6답", "0.142", "0.076", "25.6%",
+                    "질문 1 손택스 앱·삼쩜삼 · 질문 2 SSEM · 질문 3 홈택스 · 질문 4 세무통",
+                    "언급 상위 3위권(동률 포함)에 든 앱은 삼쩜삼 1곳뿐입니다",
+                    "▲7", "▼4", "스마트위택스", "토스(언급 3위 · 18/24회)"):
+            self.assertIn(tok, self.home, tok)
+        self.assertIn('class="xmatrix"', self.home_raw)
+        # 10개 앱 행이 모두 있다
+        self.assertEqual(self.home_raw.split('class="xmatrix"', 1)[1].split("</table>", 1)[0].count("<tr>"), 11)
+
+    def test_storage_share_checklist_contract(self):
+        raw = self.home_raw
+        for tok in ('id="calc-history"', 'id="history-clear"', 'id="history-empty"', 'id="share-link"',
+                    'class="btn-mini js-share-link"', 'id="ics-download"', 'href="refund-season-reminder.ics" download',
+                    'id="run-steps"', 'id="step-1"', 'id="step-2"', 'id="step-3"', 'id="step-progress"',
+                    'id="step-app-link"', 'id="copy-summary"', 'id="print-report"', 'id="copy-status"'):
+            self.assertIn(tok, raw, tok)
+        # 체크리스트는 결과 카드(#sim-result) 안에 있다
+        sim_result = raw.split('id="sim-result"', 1)[1].split('class="bento-tile tile-foot"', 1)[0]
+        self.assertIn('id="run-steps"', sim_result)
+        for tok in ("HIST_KEY", "STEP_KEY", "SNAP_KEY", "hgd_calc_history_v1", "hgd_run_steps_v1",
+                    "hgd_snapshot_cache_v1", "URLSearchParams", "replaceState", "buildShareUrl",
+                    "navigator.clipboard", "document.execCommand('copy')", "window.print()", "amt=", "&app="):
+            self.assertIn(tok, self.js, tok)
+
+    def test_runtime_snapshot_states_contract(self):
+        raw = self.home_raw
+        self.assertIn('id="data-status"', raw)
+        self.assertIn('data-snapshot-url="data/snapshot.json"', raw)
+        self.assertIn("id=\"app-search\"", raw)
+        self.assertIn("id=\"search-empty\"", raw)
+        for tok in ("fetch(snapUrl", "cache: 'no-store'", "ds-skel", "data-state", "다시 시도", "ds-retry",
+                    "스냅샷을 불러오지 못했습니다", "스냅샷에 앱 데이터가 없습니다", "오프라인", "저장된 캐시 스냅샷",
+                    "navigator.onLine", "applyRankFilter", "search-empty", "해당하는 앱이 없습니다"):
+            self.assertIn(tok, self.js, tok)
+
+    def test_ics_reminder_file(self):
+        ics = self.ics_text
+        for tok in ("BEGIN:VCALENDAR", "VERSION:2.0", "BEGIN:VEVENT", "DTSTART;VALUE=DATE:20270501",
+                    "2027년 5월 종합소득세", "BEGIN:VALARM", "TRIGGER:-P7D", "END:VCALENDAR"):
+            self.assertIn(tok, ics, tok)
+        self.assertIn(b"\r\n", self.ics)
+        self.assertNotIn("grk" + "_", ics)
+        self.assertIn("종합소득세", self.home)
+
+    def test_wording_hygiene_new_sections(self):
+        # 금지 문구·내부 버전 토큰·AI 흔적이 새 섹션에도 없다
+        for bad in FORBIDDEN_COPY:
+            self.assertNotIn(bad, self.home, bad)
+        self.assertIsNone(EMOJI_RE.search(self.home))
+        self.assertIsNone(re.search(r"\(\s*v\d+\b", self.home))
+        self.assertNotIn("v1", self.home_raw.lower())
 
 
 if __name__ == "__main__":

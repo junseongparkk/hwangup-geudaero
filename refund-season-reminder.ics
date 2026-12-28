@@ -1,0 +1,25 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//환급 그대로//Refund Season Reminder//KO
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:refund-season-2027@junseongparkk.github.io
+DTSTAMP:202612281340500Z
+DTSTART;VALUE=DATE:20270501
+DTEND;VALUE=DATE:20270502
+SUMMARY:2027년 5월 종합소득세 환급·신고 시즌 — 홈택스·손택스에서 확인
+DESCRIPTION:5월은 종합소득세 확정신고·납부의 달입니다. 국세청 홈택스·손택스에서 환급금과 신고 내역을 확인하세요. 안내용 일정이며 세무 조언이 아닙니다. 환급 그대로 https://junseongparkk.github.io/hwangup-geudaero/
+LOCATION:https://www.hometax.go.kr/
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:5월 종합소득세 환급·신고 시즌 시작
+TRIGGER:-P1D
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:5월 종합소득세 환급·신고 시즌 (일주일 전)
+TRIGGER:-P7D
+END:VALARM
+END:VEVENT
+END:VCALENDAR
