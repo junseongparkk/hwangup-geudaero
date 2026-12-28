@@ -1,112 +1,112 @@
 {
-  "version": 1,
-  "updated_at": "2026-12-26",
-  "disclaimer": "요율은 각 사 공식 약관·요금 페이지에서 원문을 확인한 뒤에만 기입한다. 확인 전에는 요율을 비워 두고 화면에 '확인 중'으로 표시하며 금액을 계산하지 않는다. 부정 형용사 없이 사실·숫자·링크만 적는다.",
-  "formula": "수수료 = ceil(환급액 × 요율). 각 사에 최소 수수료나 구간별 규칙이 있으면 그 규칙을 그대로 적용한다.",
-  "status_legend": {
-    "public_free": "공공기관이 직접 운영하는 공개 서비스 — 수수료 없음",
-    "needs_verification": "민간 앱 — 공식 약관·요금 페이지에서 요율을 확인하기 전까지 계산 보류"
+ "version": 1,
+ "updated_at": "2026-12-26",
+ "disclaimer": "요율은 각 사 공식 약관·요금 페이지에서 원문을 확인한 뒤에만 기입한다. 확인 전에는 요율을 비워 두고 화면에 '확인 중'으로 표시하며 금액을 계산하지 않는다. 부정 형용사 없이 사실·숫자·링크만 적는다.",
+ "formula": "수수료 = ceil(환급액 × 요율). 각 사에 최소 수수료나 구간별 규칙이 있으면 그 규칙을 그대로 적용한다.",
+ "status_legend": {
+  "public_free": "공공기관이 직접 운영하는 공개 서비스 — 수수료 없음",
+  "needs_verification": "민간 앱 — 공식 약관·요금 페이지에서 요율을 확인하기 전까지 계산 보류"
+ },
+ "apps": [
+  {
+   "slug": "sontax-app",
+   "fee_status": "public_free",
+   "fee_rate_percent": 0,
+   "basis": "국세청 공개 서비스",
+   "evidence_url": "https://www.hometax.go.kr/",
+   "evidence_title": "국세청 홈택스(손택스)",
+   "checked_at": null,
+   "verification_note": "국세청이 직접 운영하는 공개 서비스입니다. 별도 수수료를 받지 않습니다."
   },
-  "apps": [
-    {
-      "slug": "sontax-app",
-      "fee_status": "public_free",
-      "fee_rate_percent": 0,
-      "basis": "국세청 공개 서비스",
-      "evidence_url": "https://www.hometax.go.kr/",
-      "evidence_title": "국세청 홈택스(손택스)",
-      "checked_at": null,
-      "verification_note": "공공기관 직접 운영. 공식 안내 페이지에서 '무료' 문구를 확인해 checked_at을 채운다."
-    },
-    {
-      "slug": "samjjomsam",
-      "fee_status": "needs_verification",
-      "fee_rate_percent": null,
-      "basis": null,
-      "evidence_url": null,
-      "evidence_title": null,
-      "checked_at": null,
-      "verification_note": "공식 약관·요금 페이지에서 성공보수 요율 확인 전 — 금액 계산 보류."
-    },
-    {
-      "slug": "hometax",
-      "fee_status": "public_free",
-      "fee_rate_percent": 0,
-      "basis": "국세청 공개 서비스",
-      "evidence_url": "https://www.hometax.go.kr/",
-      "evidence_title": "국세청 홈택스",
-      "checked_at": null,
-      "verification_note": "공공기관 직접 운영. 공식 안내 페이지에서 '무료' 문구를 확인해 checked_at을 채운다."
-    },
-    {
-      "slug": "toss",
-      "fee_status": "needs_verification",
-      "fee_rate_percent": null,
-      "basis": null,
-      "evidence_url": null,
-      "evidence_title": null,
-      "checked_at": null,
-      "verification_note": "공식 약관·요금 페이지에서 환급 서비스 요율·수수료 여부 확인 전 — 계산 보류."
-    },
-    {
-      "slug": "witax",
-      "fee_status": "public_free",
-      "fee_rate_percent": 0,
-      "basis": "행정안전부 공개 서비스",
-      "evidence_url": "https://www.wetax.go.kr/",
-      "evidence_title": "위택스",
-      "checked_at": null,
-      "verification_note": "공공기관 직접 운영. 공식 안내 페이지에서 '무료' 문구를 확인해 checked_at을 채운다."
-    },
-    {
-      "slug": "gov24",
-      "fee_status": "public_free",
-      "fee_rate_percent": 0,
-      "basis": "행정안전부 공개 서비스",
-      "evidence_url": "https://www.gov.kr/",
-      "evidence_title": "정부24",
-      "checked_at": null,
-      "verification_note": "공공기관 직접 운영. 공식 안내 페이지에서 '무료' 문구를 확인해 checked_at을 채운다."
-    },
-    {
-      "slug": "toss-income",
-      "fee_status": "needs_verification",
-      "fee_rate_percent": null,
-      "basis": null,
-      "evidence_url": null,
-      "evidence_title": null,
-      "checked_at": null,
-      "verification_note": "공식 약관·요금 페이지에서 세무 서비스 요율 확인 전 — 계산 보류."
-    },
-    {
-      "slug": "smart-witax",
-      "fee_status": "public_free",
-      "fee_rate_percent": 0,
-      "basis": "행정안전부 공개 서비스",
-      "evidence_url": "https://www.wetax.go.kr/",
-      "evidence_title": "스마트위택스",
-      "checked_at": null,
-      "verification_note": "공공기관 직접 운영. 공식 안내 페이지에서 '무료' 문구를 확인해 checked_at을 채운다."
-    },
-    {
-      "slug": "deotsum",
-      "fee_status": "needs_verification",
-      "fee_rate_percent": null,
-      "basis": null,
-      "evidence_url": null,
-      "evidence_title": null,
-      "checked_at": null,
-      "verification_note": "공식 약관·요금 페이지에서 요율 확인 전 — 계산 보류."
-    },
-    {
-      "slug": "kakaopay",
-      "fee_status": "needs_verification",
-      "fee_rate_percent": null,
-      "basis": null,
-      "evidence_url": null,
-      "evidence_title": null,
-      "checked_at": null,
-      "verification_note": "공식 약관·요금 페이지에서 환급 서비스 요율 확인 전 — 계산 보류."
-    }
-  ]
+  {
+   "slug": "samjjomsam",
+   "fee_status": "needs_verification",
+   "fee_rate_percent": null,
+   "basis": null,
+   "evidence_url": null,
+   "evidence_title": null,
+   "checked_at": null,
+   "verification_note": "공식 약관·요금 페이지에서 요율을 확인한 뒤 요율과 근거 링크를 적습니다."
+  },
+  {
+   "slug": "hometax",
+   "fee_status": "public_free",
+   "fee_rate_percent": 0,
+   "basis": "국세청 공개 서비스",
+   "evidence_url": "https://www.hometax.go.kr/",
+   "evidence_title": "국세청 홈택스",
+   "checked_at": null,
+   "verification_note": "국세청이 직접 운영하는 공개 서비스입니다. 별도 수수료를 받지 않습니다."
+  },
+  {
+   "slug": "toss",
+   "fee_status": "needs_verification",
+   "fee_rate_percent": null,
+   "basis": null,
+   "evidence_url": null,
+   "evidence_title": null,
+   "checked_at": null,
+   "verification_note": "공식 약관·요금 페이지에서 요율을 확인한 뒤 요율과 근거 링크를 적습니다."
+  },
+  {
+   "slug": "witax",
+   "fee_status": "public_free",
+   "fee_rate_percent": 0,
+   "basis": "행정안전부 공개 서비스",
+   "evidence_url": "https://www.wetax.go.kr/",
+   "evidence_title": "위택스",
+   "checked_at": null,
+   "verification_note": "행정안전부가 직접 운영하는 공개 서비스입니다. 별도 수수료를 받지 않습니다."
+  },
+  {
+   "slug": "gov24",
+   "fee_status": "public_free",
+   "fee_rate_percent": 0,
+   "basis": "행정안전부 공개 서비스",
+   "evidence_url": "https://www.gov.kr/",
+   "evidence_title": "정부24",
+   "checked_at": null,
+   "verification_note": "행정안전부가 직접 운영하는 공개 서비스입니다. 별도 수수료를 받지 않습니다."
+  },
+  {
+   "slug": "toss-income",
+   "fee_status": "needs_verification",
+   "fee_rate_percent": null,
+   "basis": null,
+   "evidence_url": null,
+   "evidence_title": null,
+   "checked_at": null,
+   "verification_note": "공식 약관·요금 페이지에서 요율을 확인한 뒤 요율과 근거 링크를 적습니다."
+  },
+  {
+   "slug": "smart-witax",
+   "fee_status": "public_free",
+   "fee_rate_percent": 0,
+   "basis": "행정안전부 공개 서비스",
+   "evidence_url": "https://www.wetax.go.kr/",
+   "evidence_title": "스마트위택스",
+   "checked_at": null,
+   "verification_note": "행정안전부가 직접 운영하는 공개 서비스입니다. 별도 수수료를 받지 않습니다."
+  },
+  {
+   "slug": "deotsum",
+   "fee_status": "needs_verification",
+   "fee_rate_percent": null,
+   "basis": null,
+   "evidence_url": null,
+   "evidence_title": null,
+   "checked_at": null,
+   "verification_note": "공식 약관·요금 페이지에서 요율을 확인한 뒤 요율과 근거 링크를 적습니다."
+  },
+  {
+   "slug": "kakaopay",
+   "fee_status": "needs_verification",
+   "fee_rate_percent": null,
+   "basis": null,
+   "evidence_url": null,
+   "evidence_title": null,
+   "checked_at": null,
+   "verification_note": "공식 약관·요금 페이지에서 요율을 확인한 뒤 요율과 근거 링크를 적습니다."
+  }
+ ]
 }

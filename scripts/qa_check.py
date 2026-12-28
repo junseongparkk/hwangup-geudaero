@@ -7,7 +7,7 @@
 검증 범위
 1. 2026-52주 확인값(질문 1 순위표, 카테고리 상위 10, 패널 가중치, 질문 2~4 상위 3)과 시드 집계 일치
 2. 수수료 근거표(fees.json): 미확인 요율은 null 로 표시 보류, 공공 앱만 0원
-3. 수수료 언급 규칙(derive_mentions) 집계
+3. 수수료 언급 규칙(derive_mentions) 집계 — 부정 표현 제외, 무료 겹침/수수료만 분리
 4. fetch_genrank.py: 키 없음·401·429·503·QUOTA·스키마 오류 폴백, ETag 304, 키 비노출 (가짜 opener 로 단위 테스트)
 5. 빌드 산출물: 18페이지·sitemap·robots·og, 메타태그, 출처 표기, 첫 HTML 본문, 내부 링크, 금지 문구/이모지/시크릿 0
 6. 빈 결과·retired 질문·자동 갱신 지연 배너의 오류 상태 렌더
@@ -39,7 +39,12 @@ import fetch_genrank  # noqa: E402
 from common import load_json, week_label  # noqa: E402
 
 DATA = APP_DIR / "data"
-WEEK = "2026-12-20"
+WEEK = "2026-12-20"  # 공개 페이지 확인값(public-verified-2026-52.json)이 붙은 주
+_INDEX = load_json(DATA / "index.json")
+LATEST = _INDEX["latest"]  # 지금 빌드된 주 (시드 52주 또는 라이브 수집 주)
+_META = load_json(DATA / LATEST / "_meta.json")
+LATEST_LABEL = _META.get("week_label") or week_label(LATEST)
+IS_SEED = _META.get("source", "seed") == "seed"
 
 Q1_EXPECTED = [
     ("손택스 앱", 23, 84.6, 12.6),
@@ -293,26 +298,93 @@ class TestDerivedMentions(unittest.TestCase):
         self.assertTrue(derive_mentions.FREE_RE.search("0원입니다"))
         self.assertFalse(derive_mentions.FREE_RE.search("요금 안내를 확인하세요"))
 
+    def test_negated_fee_not_counted_as_fee(self):
+        for text in ("수수료가 없습니다", "수수료는 없습니다", "수수료 없이 무료로 조회",
+                     "수수료가 전혀 없습니다", "성공보수 없음", "수수료율 0%", "수수료 부담이 없습니다",
+                     "수수료가 붙지 않습니다", "수수료가 발생하지 않습니다"):
+            self.assertFalse(derive_mentions.fee_mention(text), text)
+        for text in ("환급 시 수수료가 붙습니다", "성공보수 조건을 확인하세요", "요율은 10%입니다",
+                     "삼쩜삼은 환급 성공 시 수수료율에 따라 금액이 차감될 수 있습니다.",
+                     "손택스는 수수료가 없습니다. 민간 앱은 성공보수를 확인하세요.",
+                     "수수료가 없는 대신 성공보수 20%를 뗍니다"):
+            self.assertTrue(derive_mentions.fee_mention(text), text)
+
     def test_derived_counts_match_responses(self):
         derived = load_json(APP_DIR / "derived" / "mentions-fee.json")
-        self.assertEqual(derived["week_start"], WEEK)
-        self.assertEqual(derived["basis"], "seed")
+        meta = load_json(DATA / LATEST / "_meta.json")
+        self.assertEqual(derived["week_start"], LATEST)
+        self.assertEqual(derived["basis"], meta.get("source", "seed"))
         self.assertEqual(derived["totals"]["questions"], 4)
         self.assertEqual(derived["totals"]["answers"], 96)
+        self.assertIn("negation_pattern", derived["rules"])
         for slug in ("finance-tax-best-general", "finance-tax-best-general-2",
                      "tax-software-freelancers-self-employed-ko", "finance-tax-best-general-3"):
-            doc = load_json(DATA / WEEK / f"question-{slug}.json")
+            doc = load_json(DATA / LATEST / f"question-{slug}.json")
             q = derived["questions"][slug]
-            fee = sum(1 for r in doc["responses"] if derive_mentions.FEE_RE.search(r["response_text"]))
-            free = sum(1 for r in doc["responses"] if derive_mentions.FREE_RE.search(r["response_text"]))
+            fees = [derive_mentions.fee_mention(r["response_text"]) for r in doc["responses"]]
+            frees = [derive_mentions.FREE_RE.search(r["response_text"]) is not None for r in doc["responses"]]
+            neg_only = [derive_mentions.FEE_RE.search(r["response_text"]) is not None and not f
+                        for r, f in zip(doc["responses"], fees)]
+            fee = sum(fees)
+            free = sum(frees)
+            both = sum(1 for a, b in zip(fees, frees) if a and b)
             self.assertEqual(q["total"], 24, slug)
             self.assertEqual(q["fee_mentioned"], fee, slug)
             self.assertEqual(q["free_mentioned"], free, slug)
+            self.assertEqual(q["both_mentioned"], both, slug)
+            self.assertEqual(q["fee_only"], fee - both, slug)
+            self.assertEqual(q["negated_only"], sum(neg_only), slug)
             self.assertEqual(sum(m["fee_mentioned"] for m in q["by_model"]), fee, slug)
+            self.assertEqual(sum(m["fee_only"] for m in q["by_model"]), fee - both, slug)
+            self.assertEqual(sum(m["both_mentioned"] for m in q["by_model"]), both, slug)
             self.assertEqual(sum(m["answers"] for m in q["by_model"]), 24, slug)
-        # 시드 회귀값
-        self.assertEqual(derived["questions"]["finance-tax-best-general"]["fee_mentioned"], 8)
+            for flag in q["answer_flags"]:
+                if flag["fee"]:
+                    self.assertIsNotNone(flag["fee_snippet"], slug)
+        # 시드 회귀값 — 질문 1: 수수료 언급 8답 중 무료 동시 언급 5답, 수수료만 3답 ('수수료가 없습니다' 단독 집계 0)
+        q1 = derived["questions"]["finance-tax-best-general"]
+        self.assertEqual(q1["fee_mentioned"], 8)
+        self.assertEqual(q1["free_mentioned"], 8)
+        self.assertEqual(q1["both_mentioned"], 5)
+        self.assertEqual(q1["fee_only"], 3)
+        self.assertEqual(q1["negated_only"], 0)
         self.assertEqual(derived["totals"]["fee_mentioned"], 24)
+        self.assertEqual(derived["totals"]["free_mentioned"], 36)
+        self.assertEqual(derived["totals"]["both_mentioned"], 5)
+        self.assertEqual(derived["totals"]["fee_only"], 19)
+        self.assertEqual(derived["totals"]["negated_only"], 0)
+
+    def test_count_question_separates_negated_and_overlap(self):
+        doc = {"models": [{"model_id": "m1", "name": "M1", "weight": 1}],
+               "responses": [
+                   {"model_id": "m1", "status": "ok", "response_text": "손택스는 수수료가 없습니다."},
+                   {"model_id": "m1", "status": "ok", "response_text": "삼쩜삼은 수수료율에 따라 차감합니다."},
+                   {"model_id": "m1", "status": "ok", "response_text": "삼쩜삼은 수수료율에 따라 차감합니다. 무료로 조회하려면 손택스를 쓰세요."},
+                   {"model_id": "m1", "status": "ok", "response_text": "국세청 앱에서 조회하세요."},
+                   {"model_id": "m1", "status": "ok", "response_text": "손택스는 수수료가 없습니다. 민간 앱은 성공보수를 확인하세요."},
+               ]}
+        res = derive_mentions.count_question(doc)
+        self.assertEqual(res["total"], 5)
+        self.assertEqual(res["fee_mentioned"], 3)
+        self.assertEqual(res["free_mentioned"], 3)
+        self.assertEqual(res["both_mentioned"], 2)
+        self.assertEqual(res["fee_only"], 1)
+        self.assertEqual(res["negated_only"], 1)
+        self.assertEqual(res["by_model"][0]["fee_only"], 1)
+        self.assertEqual(res["by_model"][0]["negated_only"], 1)
+        self.assertEqual(res["by_model"][0]["both_mentioned"], 2)
+        flags = {f["response_index"]: f for f in res["answer_flags"]}
+        self.assertTrue(flags[0]["fee_negated_only"])
+        self.assertFalse(flags[0]["fee"])
+        self.assertIsNone(flags[0]["fee_snippet"])
+
+    def test_built_pages_show_breakdown(self):
+        raw = (APP_DIR / "q" / "finance-tax-best-general.html").read_text(encoding="utf-8")
+        self.assertIn("무료를 함께 말한 답 5답", raw)
+        self.assertIn("수수료만 말한 답 3답", raw)
+        about = (APP_DIR / "about.html").read_text(encoding="utf-8")
+        self.assertIn("부정 표현 제외", about)
+        self.assertIn("수수료가 없다고 말한 표현", about)
 
 
 # --------------------------------------------------------------------------- 4. fetch_genrank 단위 테스트
@@ -414,6 +486,14 @@ class TestFetchScript(unittest.TestCase):
         self.tmp = Path(self._tmp.name)
         self.data = self.tmp / "data"
         shutil.copytree(DATA, self.data)
+        # 수집 테스트는 단일 주(2026-52 시드 스냅샷) 상태에서 시작하도록 데이터 폴더를 정리한다.
+        for d in list(self.data.iterdir()):
+            if d.is_dir() and d.name[:2] == "20" and d.name != WEEK:
+                shutil.rmtree(d)
+        ip = self.data / "index.json"
+        idx = load_json(ip)
+        idx.update({"latest": WEEK, "weeks": [WEEK], "source": "seed", "last_fetch": {"status": "not_run", "at": None}})
+        ip.write_text(json.dumps(idx, ensure_ascii=False), encoding="utf-8")
         self.brands = load_json(self.data / "brands.json")["brands"]
 
     def tearDown(self):
@@ -630,13 +710,13 @@ class TestBuiltSite(unittest.TestCase):
             self.assertEqual(head, b"\x89PNG\r\n\x1a\n", p.name)
 
     def test_shared_og_thumbnail_meta(self):
-        thumb_url = self.base + "assets/og-thumbnail.png"
         for p, doc in self.parsed.items():
-            self.assertEqual(doc.find("meta", property="og:image")[0].get("content"), thumb_url, p)
+            expected = self.base + build_site.og_image_for(p)
+            self.assertEqual(doc.find("meta", property="og:image")[0].get("content"), expected, p)
             self.assertEqual(doc.find("meta", property="og:image:width")[0].get("content"), "1200", p)
             self.assertEqual(doc.find("meta", property="og:image:height")[0].get("content"), "630", p)
             self.assertEqual(doc.find("meta", name="twitter:card")[0].get("content"), "summary_large_image", p)
-            self.assertEqual(doc.find("meta", name="twitter:image")[0].get("content"), thumb_url, p)
+            self.assertEqual(doc.find("meta", name="twitter:image")[0].get("content"), expected, p)
             self.assertEqual(doc.find("meta", name="theme-color")[0].get("content"), "#000000", p)
         self.assertTrue((APP_DIR / "assets/og-thumbnail.png").exists())
 
@@ -659,17 +739,20 @@ class TestBuiltSite(unittest.TestCase):
         self.assertIn('class="hero-stage"', raw)
         self.assertIn('sc-bar-fill', raw)
         home = self.parsed["index.html"].text
-        for s in ("+16.3점 격차", "0원 vs 확인 중", "24개 AI 답변 실측", "9주 연속 같은 1·2·3위", "공공 무료 1위", "민간 유료 1위"):
+        for s in ("0원 vs 확인 중", "24개 AI 답변", "공공 앱 1위", "민간 앱 1위"):
             self.assertIn(s, home, f"hero missing {s}")
         hero_html = raw.split('class="hero-copy"', 1)[1].split("</section>", 1)[0]
-        self.assertIn("84.6", hero_html)
-        self.assertIn("68.3", hero_html)
-        self.assertIn("data-count=\"84.6\"", hero_html)
-        # 0–100 눈금자: 스케일 라벨 5개 · 공공 84.6% / 민간 68.3% 채움
         self.assertIn('class="sc-labels"', hero_html)
         self.assertIn('<b>0</b><b>25</b><b>50</b><b>75</b><b>100</b>', hero_html)
-        self.assertIn("--sx:0.846", hero_html)
-        self.assertIn("--sx:0.683", hero_html)
+        if IS_SEED:
+            for s in ("+16.3점 격차", "9주 연속 같은 1·2·3위", "84.6", "68.3"):
+                self.assertIn(s, home, f"hero missing {s}")
+            self.assertIn("data-count=\"84.6\"", hero_html)
+            self.assertIn("--sx:0.846", hero_html)
+            self.assertIn("--sx:0.683", hero_html)
+        else:
+            self.assertIn("점 격차", hero_html)
+            self.assertIn("카테고리 점수", hero_html)
 
     def test_dark_default_contrast(self):
         css = (APP_DIR / "style.css").read_text(encoding="utf-8")
@@ -749,38 +832,61 @@ class TestBuiltSite(unittest.TestCase):
             self.assertIn("출처: GenRank.com", doc.text, p)
             hrefs = [d.get("href", "") for t, d in doc.tags if t == "a"]
             self.assertTrue(any(h.startswith("https://www.genrank.com/") for h in hrefs), p)
-            self.assertIn(WEEK, doc.text + json.dumps([d for _, d in doc.tags], ensure_ascii=False), p)
+            self.assertIn(LATEST, doc.text + json.dumps([d for _, d in doc.tags], ensure_ascii=False), p)
 
     def test_measurement_week_next_to_data(self):
         for p, doc in self.parsed.items():
             self.assertIn("출처: GenRank.com", doc.text, p)
-            self.assertRegex(doc.text, r"2026-12-20 주\(2026-52주\) 측정", p)
+            self.assertRegex(doc.text, re.escape(f"{LATEST} 주({LATEST_LABEL}) 측정"), p)
 
     def test_first_html_contains_core_numbers(self):
         home = self.parsed["index.html"].text
-        for s in ("환급금,", "수수료에 깎이지 않게", "손택스 앱", "23/24답", "84.6", "삼쩜삼", "68.3", "300,000"):
+        for s in ("환급금,", "수수료에 깎이지 않게", "손택스 앱", "300,000"):
             self.assertIn(s, home, f"home missing {s}")
         q1 = self.parsed["q/finance-tax-best-general.html"].text
-        for s in ("세금 환급 조회해 주는 앱 뭐가 있어?", "손택스 앱", "84.6", "23/24답", "8 / 24답"):
+        for s in ("세금 환급 조회해 주는 앱 뭐가 있어?", "손택스 앱", "23/24답", "8 / 24답"):
             self.assertIn(s, q1, f"q1 missing {s}")
+        cat_extra = ()
+        if IS_SEED:
+            for s in ("84.6", "삼쩜삼", "68.3"):
+                self.assertIn(s, home, f"home missing {s}")
+            self.assertIn("84.6", q1, "q1 missing 84.6")
+            cat_extra = ("9주 연속",)
+        else:
+            self.assertIn("점 격차", home, "live hero missing gap")
         for slug, top3 in Q2_TO_Q4_TOP3.items():
             txt = self.parsed[f"q/{slug}.html"].text
             for name in top3:
                 self.assertIn(name, txt, f"{slug} missing {name}")
         app = self.parsed["app/samjjomsam.html"].text
-        for s in ("삼쩜삼", "2위", "68.3", "23/24답", "수수료율 확인 중"):
+        for s in ("삼쩜삼", "23/24답", "수수료율 확인 중"):
             self.assertIn(s, app, f"app missing {s}")
+        if IS_SEED:
+            self.assertIn("68.3", app, "app missing 68.3")
         cat = self.parsed["c/software-finance-tax.html"].text
-        for s in ("세금 신고 소프트웨어", "191.8", "삼쩜삼", "SSEM", "146.4", "98곳", "9주 연속"):
+        for s in ("세금 신고 소프트웨어", "손택스 앱", "삼쩜삼", "SSEM", "146.4", "98곳", *cat_extra):
             self.assertIn(s, cat, f"category missing {s}")
         fees = self.parsed["fees.html"].text
         for s in ("수수료 근거표", "수수료 없음", "확인 중", "국세청 홈택스"):
             self.assertIn(s, fees, f"fees missing {s}")
 
     def test_seed_disclosure_present(self):
+        if not IS_SEED:
+            for p in ("index.html", "q/finance-tax-best-general.html", "app/samjjomsam.html"):
+                self.assertNotIn("미리보기 시드", self.parsed[p].text, p)
+            return
         for p in ("index.html", "q/finance-tax-best-general.html", "app/samjjomsam.html"):
             self.assertIn("미리보기 시드", self.parsed[p].text, p)
             self.assertIn("시드", self.parsed[p].text, p)
+
+    def test_no_internal_version_tokens(self):
+        pat = re.compile(r"\(\s*v\d+\b")
+        for p in ("README.md", *self.pages):
+            txt = (APP_DIR / p).read_text(encoding="utf-8")
+            m = pat.search(txt)
+            self.assertIsNone(m, f"{p}: {m.group(0) if m else ''}")
+        readme = (APP_DIR / "README.md").read_text(encoding="utf-8")
+        self.assertNotRegex(readme, r"\bv5\b")
 
     def test_no_forbidden_copy_or_emoji(self):
         for p, doc in self.parsed.items():
@@ -789,7 +895,7 @@ class TestBuiltSite(unittest.TestCase):
             self.assertIsNone(EMOJI_RE.search(doc.text), f"{p}: emoji")
 
     def test_css_design_constraints(self):
-        # 옵시디언 다크 기본(v5): 매트 #000000 · graphite #0D0D0F 패널 · 1px 헤어라인.
+        # 옵시디언 다크 기본: 매트 #000000 · graphite #0D0D0F 패널 · 1px 헤어라인.
         # 그라데이션(방사형 포함)과 글자 그림자 없음 — 구체·스포트라이트 링 제거.
         # 등장 모션·prefers-reduced-motion·산세리프 400/700 두 벌.
         css = (APP_DIR / "style.css").read_text(encoding="utf-8")
@@ -874,7 +980,8 @@ class TestBuiltSite(unittest.TestCase):
         self.assertTrue(home.find("output", id="result-whole") or home.find("span", id="result-whole"))
         opts = [d for t, d in home.tags if t == "option"]
         self.assertEqual(len(opts), 10)
-        self.assertEqual([d["value"] for d in opts if "selected" in d], ["samjjomsam"])
+        # 기본 선택은 공공 무료 1위(손택스 앱) — 첫 결과가 바로 계산되어 보인다
+        self.assertEqual([d["value"] for d in opts if "selected" in d], ["sontax-app"])
         self.assertTrue(home.find("button", **{"data-filter": "public"}))
 
 
@@ -892,7 +999,7 @@ class TestErrorStates(unittest.TestCase):
 
     def test_empty_responses_message(self):
         def mutate(data):
-            p = data / WEEK / "question-finance-tax-best-general.json"
+            p = data / LATEST / "question-finance-tax-best-general.json"
             doc = load_json(p)
             doc["responses"] = []
             p.write_text(json.dumps(doc, ensure_ascii=False), encoding="utf-8")
@@ -904,12 +1011,12 @@ class TestErrorStates(unittest.TestCase):
 
     def test_retired_question_notice(self):
         def mutate(data):
-            qp = data / WEEK / "questions.json"
+            qp = data / LATEST / "questions.json"
             qd = load_json(qp)
             qd["questions"][0]["status"] = "retired"
             qd["questions"][0]["replaced_by"] = "finance-tax-best-general-2"
             qp.write_text(json.dumps(qd, ensure_ascii=False), encoding="utf-8")
-            fp = data / WEEK / "question-finance-tax-best-general.json"
+            fp = data / LATEST / "question-finance-tax-best-general.json"
             fd = load_json(fp)
             fd["question"]["status"] = "retired"
             fd["question"]["replaced_by"] = "finance-tax-best-general-2"

@@ -11,7 +11,7 @@
 <meta property="og:locale" content="ko_KR">
 <meta property="og:title" content="소개와 방법론 — 환급 그대로">
 <meta property="og:description" content="「환급 그대로」가 쓰는 GenRank.com API v2 경로, 수수료 언급 집계 규칙, 주간 갱신 방식, 출처 표기.">
-<meta property="og:image" content="https://junseongparkk.github.io/hwangup-geudaero/assets/og-thumbnail.png">
+<meta property="og:image" content="https://junseongparkk.github.io/hwangup-geudaero/og/about.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="환급 그대로 — AI가 먼저 추천하는 세금 환급 앱, 진짜 이득일까?">
@@ -19,7 +19,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="소개와 방법론 — 환급 그대로">
 <meta name="twitter:description" content="「환급 그대로」가 쓰는 GenRank.com API v2 경로, 수수료 언급 집계 규칙, 주간 갱신 방식, 출처 표기.">
-<meta name="twitter:image" content="https://junseongparkk.github.io/hwangup-geudaero/assets/og-thumbnail.png">
+<meta name="twitter:image" content="https://junseongparkk.github.io/hwangup-geudaero/og/about.png">
 <meta name="theme-color" content="#000000">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="assets/fonts/sans-subset.woff2" as="font" type="font/woff2" crossorigin>
@@ -35,7 +35,7 @@
 <header class="page-head">
   <p class="overline">소개와 방법론</p>
   <h1>환급 그대로</h1>
-  <p class="lede">환급금, 수수료에 깎이지 않게. 환급액 하나를 넣으면 AI 6곳이 1순위로 꼽은 무료 앱과 수수료가 붙는 민간 앱의 차이가 계산되는 정적 웹사이트입니다.</p>
+  <p class="lede">환급금, 수수료에 깎이지 않게. 환급액 하나를 넣으면 AI 6곳이 1순위로 꼽은 무료 앱과 민간 앱에서 받는 금액의 차이가 계산되는 정적 웹사이트입니다.</p>
 </header>
 
 <section class="band-full band-dark" aria-labelledby="a-dark-title">
@@ -85,9 +85,11 @@
 
 <section class="section" id="rules" aria-labelledby="a-rules-title" data-reveal>
   <h2 id="a-rules-title" class="h2-line">수수료를 말한 답 세는 규칙</h2>
-  <p class="body-p">질문마다 AI 6곳이 4회씩 답한 원문 24개에서 아래 정규식으로 찾습니다. 답변 하나에 한 번이라도 나오면 그 답변을 언급으로 셉니다.</p>
-  <pre class="formula formula-code">수수료 언급  수수료|성공보수|수수료율|\d+(?:\.\d+)?\s*%
-무료 언급    무료|공짜|수수료\s*(?:가|는)?\s*없|0\s*원</pre>
+  <p class="body-p">질문마다 AI 6곳이 4회씩 답한 원문 24개에서 아래 정규식으로 찾습니다. 먼저 ‘수수료가 없습니다 · 수수료 없이’처럼 수수료가 없다고 말한 표현(부정 표현 제외)을 지우고, 남은 문장에 수수료 정규식이 한 번이라도 나오면 그 답변을 ‘수수료를 말한 답’으로 셉니다.</p>
+  <pre class="formula formula-code">수수료 언급    수수료|성공보수|수수료율|\d+(?:\.\d+)?\s*%
+무료 언급      무료|공짜|수수료\s*(?:가|는)?\s*없|0\s*원
+부정 표현 제외  (?:수수료율|성공보수|수수료)\s*(?:부담|비용)?\s*(?:은|는|이|가|을|를|의|도)?\s*(?:전혀\s*|따로\s*|별도로\s*|일절\s*|아예\s*)?(?:없|붙지\s*않|들지\s*않|발생하지\s*않|부과되지\s*않|받지\s*않|내지\s*않|청구되지\s*않|들어가지\s*않)[가-힣]*|(?:수수료율|성공보수|수수료)\s*(?:은|는|이|가|도)?\s*0\s*(?:원|%)</pre>
+  <p class="body-p">‘수수료를 말한 답’ 중 ‘무료를 말한 답’과 겹치는 답은 겹침(both_mentioned)으로, 겹치지 않는 답은 수수료만 말한 답(fee_only)으로 따로 셉니다. 부정 표현만 있던 답은 수수료 언급에서 빼고 ‘무료를 말한 답’으로만 셉니다.</p>
   <p class="body-p">수치가 낮거나 0이면 0으로 적습니다. “AI가 수수료를 말하지 않는다”는 식의 해석 없이, 센 개수와 규칙만 둡니다.</p>
 </section>
 

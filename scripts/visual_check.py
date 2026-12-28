@@ -267,7 +267,7 @@ def run_visual(do_matrix=True, do_shots=True) -> dict:
 
         checks = {
             "whole_initial": inter["initial_whole"] == "300,000",
-            "fee_pending_initial": "수수료율 확인 중" in inter["initial_fee_line"],
+            "fee_free_initial": "수수료 0원" in inter["initial_fee_line"],
             "amount_updates": inter["after_amount_whole"] == "500,000",
             "sontax_free": "수수료 0원" in inter["sontax_fee_line"] and "500,000원" in inter["sontax_fee_line"] and inter["sontax_hypo_hidden"] is True,
             "hypo_fee": "50,000원" in inter["hypo_fee_line"] and "10%" in inter["hypo_fee_line"],
