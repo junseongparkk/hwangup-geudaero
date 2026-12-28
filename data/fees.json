@@ -1,10 +1,10 @@
 {
-  "version": 3,
+  "version": 4,
   "updated_at": "2026-12-28",
   "disclaimer": "요율은 각 사 공식 고객센터·약관·요금 안내 페이지에서 원문을 확인한 뒤에만 기입한다. 확인된 요율이 범위(최소~최대)면 범위 그대로, 부가세 별도(true)라고 공식 문서에 적힌 경우에만 요율에 부가세 10%를 더한 값을 계산한다. 부가세 포함 여부가 문서에 표기되지 않은 앱은 false가 아니라 null(미확인)로 두고 추가 가산 없이 '부가세 포함 여부 미확인'을 표시한다. 현행 공식 문서에서 확인한 요율이 아니라 과거 공식 게시물에 적힌 참고 범위뿐인 앱은 historical_official_range로 두고 참고 시뮬레이션으로만 표시한다. 공식 문서에서 요율을 확인하지 못한 앱은 요율을 비워 두고 화면에 '확인 중'으로 표시하며 금액을 계산하지 않는다. 공식 문서에 없는 숫자는 추정하지 않는다. 부정 형용사 없이 사실·숫자·링크만 적는다.",
   "formula": "수수료 = ceil(환급액 × 요율). 요율이 범위면 최소 요율과 최대 요율 각각으로 계산해 삭감액과 예상 실수령액을 범위로 표시한다. 부가세 별도(vat_separate: true)로 공식 확인된 앱만 요율에 부가세 10%를 더해 계산한다. 부가세 포함 여부가 확인되지 않은 앱(vat_separate: null)은 추가 가산하지 않고 '부가세 포함 여부 미확인'을 표시한다. 예상 환급액이 100만 원 이상인 앱은 고정 수수료 조건을 확인할 수 없으면 곱셈 계산을 보류한다. 각 사에 최소 수수료나 구간별 규칙이 있으면 확인된 규칙을 그대로 적용한다.",
   "status_legend": {
-    "public_free": "공공기관이 직접 운영하는 공개 서비스 — 수수료 없음",
+    "public_free": "공공기관이 직접 운영하는 공개 서비스 — 공식 문서가 무료를 명시하면 '수수료 0원(공식 무료 안내)', 별도 이용료 안내만 확인하고 무료 명시 문서를 확인하지 못하면 '공공 직접 서비스 · 별도 이용료 안내 확인되지 않음'",
     "verified_range": "민간 앱 — 공식 문서에서 확인한 요율 범위(최소~최대). 범위로 계산",
     "verified_fixed": "민간 앱 — 공식 문서에서 확인한 단일 요율. 부가세 별도 여부 반영",
     "historical_official_range": "민간 앱 — 과거 공식 게시물에 적힌 참고 범위. 현재 적용 여부 미확인 — 참고 시뮬레이션으로만 표시",
@@ -18,7 +18,7 @@
       "fee_rate_min_percent": null,
       "fee_rate_max_percent": null,
       "vat_separate": null,
-      "fee_rate_display": "0원",
+      "fee_rate_display": "공공 직접 서비스 · 별도 이용료 안내 확인되지 않음",
       "fee_rate_basis": null,
       "basis": "국세청 공개 서비스",
       "conditions": [],
@@ -35,13 +35,15 @@
         }
       ],
       "checked_at": "2026-12-28",
-      "verification_note": "국세청이 직접 운영하는 공개 서비스입니다. 별도 수수료를 받지 않습니다. 판단 범위: 국세청 공개 환급 조회·신고 서비스의 이용료에 한정합니다.",
+      "verification_note": "국세청이 직접 운영하는 공개 서비스입니다. 공식 홈페이지와 서비스 화면에서 별도 이용료 안내를 확인하지 못했고, 무료 요금을 명시한 공식 문서도 확인하지 못했습니다.",
       "calculation_mode": "free",
-      "basis_scope": "판단 범위: 국세청이 직접 운영하는 공개 환급 조회·신고 서비스로, 공식 홈페이지와 서비스 화면에 별도 이용료가 안내되어 있지 않고 민간 대행 수수료가 없습니다. 0원 판단은 이 서비스의 환급 조회·신고 이용료에 한정하며, 증명서 발급 등 개별 수수료는 포함하지 않습니다.",
+      "basis_scope": "국세청이 직접 운영하는 공개 환급 조회·신고 서비스입니다. 공식 홈페이지와 서비스 화면에서 별도 이용료 안내를 확인하지 못했고, 무료 요금을 명시한 공식 문서도 확인하지 못했습니다. 무료 명시 문서를 확인하지 못한 경우라 ‘공공 직접 서비스 · 별도 이용료 안내 확인되지 않음’으로 표기하며 ‘공식 무료 안내’라고 단정하지 않습니다. 민간 대행 수수료는 없습니다. 판단 범위는 이 서비스의 환급 조회·신고 이용료에 한정하며, 증명서 발급 등 개별 수수료는 포함하지 않습니다.",
       "basis_amount_label": "—",
-      "free_lookup_label": "무료(공공 서비스)",
+      "free_lookup_label": "별도 이용료 안내 확인되지 않음",
       "payment_timing_label": "—",
-      "published_or_effective_date": null
+      "published_or_effective_date": null,
+      "fee_basis_level": "no_fee_notice_found",
+      "fee_basis_label": "공공 직접 서비스 · 별도 이용료 안내 확인되지 않음"
     },
     {
       "slug": "samjjomsam",
@@ -103,7 +105,7 @@
       "fee_rate_min_percent": null,
       "fee_rate_max_percent": null,
       "vat_separate": null,
-      "fee_rate_display": "0원",
+      "fee_rate_display": "공공 직접 서비스 · 별도 이용료 안내 확인되지 않음",
       "fee_rate_basis": null,
       "basis": "국세청 공개 서비스",
       "conditions": [],
@@ -120,13 +122,15 @@
         }
       ],
       "checked_at": "2026-12-28",
-      "verification_note": "국세청이 직접 운영하는 공개 서비스입니다. 별도 수수료를 받지 않습니다. 판단 범위: 국세청 공개 환급 조회·신고 서비스의 이용료에 한정합니다.",
+      "verification_note": "국세청이 직접 운영하는 공개 서비스입니다. 공식 홈페이지와 서비스 화면에서 별도 이용료 안내를 확인하지 못했고, 무료 요금을 명시한 공식 문서도 확인하지 못했습니다.",
       "calculation_mode": "free",
-      "basis_scope": "판단 범위: 국세청이 직접 운영하는 공개 환급 조회·신고 서비스로, 공식 홈페이지와 서비스 화면에 별도 이용료가 안내되어 있지 않고 민간 대행 수수료가 없습니다. 0원 판단은 이 서비스의 환급 조회·신고 이용료에 한정하며, 증명서 발급 등 개별 수수료는 포함하지 않습니다.",
+      "basis_scope": "국세청이 직접 운영하는 공개 환급 조회·신고 서비스입니다. 공식 홈페이지와 서비스 화면에서 별도 이용료 안내를 확인하지 못했고, 무료 요금을 명시한 공식 문서도 확인하지 못했습니다. 무료 명시 문서를 확인하지 못한 경우라 ‘공공 직접 서비스 · 별도 이용료 안내 확인되지 않음’으로 표기하며 ‘공식 무료 안내’라고 단정하지 않습니다. 민간 대행 수수료는 없습니다. 판단 범위는 이 서비스의 환급 조회·신고 이용료에 한정하며, 증명서 발급 등 개별 수수료는 포함하지 않습니다.",
       "basis_amount_label": "—",
-      "free_lookup_label": "무료(공공 서비스)",
+      "free_lookup_label": "별도 이용료 안내 확인되지 않음",
       "payment_timing_label": "—",
-      "published_or_effective_date": null
+      "published_or_effective_date": null,
+      "fee_basis_level": "no_fee_notice_found",
+      "fee_basis_label": "공공 직접 서비스 · 별도 이용료 안내 확인되지 않음"
     },
     {
       "slug": "toss",
@@ -171,7 +175,7 @@
       "fee_rate_min_percent": null,
       "fee_rate_max_percent": null,
       "vat_separate": null,
-      "fee_rate_display": "0원",
+      "fee_rate_display": "공공 직접 서비스 · 별도 이용료 안내 확인되지 않음",
       "fee_rate_basis": null,
       "basis": "행정안전부 공개 서비스",
       "conditions": [],
@@ -188,13 +192,15 @@
         }
       ],
       "checked_at": "2026-12-28",
-      "verification_note": "행정안전부가 직접 운영하는 공개 서비스입니다. 별도 수수료를 받지 않습니다. 판단 범위: 행정안전부 공개 환급 조회·신고 서비스의 이용료에 한정합니다.",
+      "verification_note": "행정안전부가 직접 운영하는 공개 서비스입니다. 공식 홈페이지와 서비스 화면에서 별도 이용료 안내를 확인하지 못했고, 무료 요금을 명시한 공식 문서도 확인하지 못했습니다.",
       "calculation_mode": "free",
-      "basis_scope": "판단 범위: 행정안전부가 직접 운영하는 공개 환급 조회·신고 서비스로, 공식 홈페이지와 서비스 화면에 별도 이용료가 안내되어 있지 않고 민간 대행 수수료가 없습니다. 0원 판단은 이 서비스의 환급 조회·신고 이용료에 한정하며, 증명서 발급 등 개별 수수료는 포함하지 않습니다.",
+      "basis_scope": "행정안전부가 직접 운영하는 공개 환급 조회·신고 서비스입니다. 공식 홈페이지와 서비스 화면에서 별도 이용료 안내를 확인하지 못했고, 무료 요금을 명시한 공식 문서도 확인하지 못했습니다. 무료 명시 문서를 확인하지 못한 경우라 ‘공공 직접 서비스 · 별도 이용료 안내 확인되지 않음’으로 표기하며 ‘공식 무료 안내’라고 단정하지 않습니다. 민간 대행 수수료는 없습니다. 판단 범위는 이 서비스의 환급 조회·신고 이용료에 한정하며, 증명서 발급 등 개별 수수료는 포함하지 않습니다.",
       "basis_amount_label": "—",
-      "free_lookup_label": "무료(공공 서비스)",
+      "free_lookup_label": "별도 이용료 안내 확인되지 않음",
       "payment_timing_label": "—",
-      "published_or_effective_date": null
+      "published_or_effective_date": null,
+      "fee_basis_level": "no_fee_notice_found",
+      "fee_basis_label": "공공 직접 서비스 · 별도 이용료 안내 확인되지 않음"
     },
     {
       "slug": "gov24",
@@ -203,7 +209,7 @@
       "fee_rate_min_percent": null,
       "fee_rate_max_percent": null,
       "vat_separate": null,
-      "fee_rate_display": "0원",
+      "fee_rate_display": "공공 직접 서비스 · 별도 이용료 안내 확인되지 않음",
       "fee_rate_basis": null,
       "basis": "행정안전부 공개 서비스",
       "conditions": [],
@@ -220,13 +226,15 @@
         }
       ],
       "checked_at": "2026-12-28",
-      "verification_note": "행정안전부가 직접 운영하는 공개 서비스입니다. 별도 수수료를 받지 않습니다. 판단 범위: 행정안전부 공개 환급 조회·신고 서비스의 이용료에 한정합니다.",
+      "verification_note": "행정안전부가 직접 운영하는 공개 서비스입니다. 공식 홈페이지와 서비스 화면에서 별도 이용료 안내를 확인하지 못했고, 무료 요금을 명시한 공식 문서도 확인하지 못했습니다.",
       "calculation_mode": "free",
-      "basis_scope": "판단 범위: 행정안전부가 직접 운영하는 공개 환급 조회·신고 서비스로, 공식 홈페이지와 서비스 화면에 별도 이용료가 안내되어 있지 않고 민간 대행 수수료가 없습니다. 0원 판단은 이 서비스의 환급 조회·신고 이용료에 한정하며, 증명서 발급 등 개별 수수료는 포함하지 않습니다.",
+      "basis_scope": "행정안전부가 직접 운영하는 공개 환급 조회·신고 서비스입니다. 공식 홈페이지와 서비스 화면에서 별도 이용료 안내를 확인하지 못했고, 무료 요금을 명시한 공식 문서도 확인하지 못했습니다. 무료 명시 문서를 확인하지 못한 경우라 ‘공공 직접 서비스 · 별도 이용료 안내 확인되지 않음’으로 표기하며 ‘공식 무료 안내’라고 단정하지 않습니다. 민간 대행 수수료는 없습니다. 판단 범위는 이 서비스의 환급 조회·신고 이용료에 한정하며, 증명서 발급 등 개별 수수료는 포함하지 않습니다.",
       "basis_amount_label": "—",
-      "free_lookup_label": "무료(공공 서비스)",
+      "free_lookup_label": "별도 이용료 안내 확인되지 않음",
       "payment_timing_label": "—",
-      "published_or_effective_date": null
+      "published_or_effective_date": null,
+      "fee_basis_level": "no_fee_notice_found",
+      "fee_basis_label": "공공 직접 서비스 · 별도 이용료 안내 확인되지 않음"
     },
     {
       "slug": "toss-income",
@@ -291,7 +299,7 @@
       "fee_rate_min_percent": null,
       "fee_rate_max_percent": null,
       "vat_separate": null,
-      "fee_rate_display": "0원",
+      "fee_rate_display": "공공 직접 서비스 · 별도 이용료 안내 확인되지 않음",
       "fee_rate_basis": null,
       "basis": "행정안전부 공개 서비스",
       "conditions": [],
@@ -308,13 +316,15 @@
         }
       ],
       "checked_at": "2026-12-28",
-      "verification_note": "행정안전부가 직접 운영하는 공개 서비스입니다. 별도 수수료를 받지 않습니다. 판단 범위: 행정안전부 공개 환급 조회·신고 서비스의 이용료에 한정합니다.",
+      "verification_note": "행정안전부가 직접 운영하는 공개 서비스입니다. 공식 홈페이지와 서비스 화면에서 별도 이용료 안내를 확인하지 못했고, 무료 요금을 명시한 공식 문서도 확인하지 못했습니다.",
       "calculation_mode": "free",
-      "basis_scope": "판단 범위: 행정안전부가 직접 운영하는 공개 환급 조회·신고 서비스로, 공식 홈페이지와 서비스 화면에 별도 이용료가 안내되어 있지 않고 민간 대행 수수료가 없습니다. 0원 판단은 이 서비스의 환급 조회·신고 이용료에 한정하며, 증명서 발급 등 개별 수수료는 포함하지 않습니다.",
+      "basis_scope": "행정안전부가 직접 운영하는 공개 환급 조회·신고 서비스입니다. 공식 홈페이지와 서비스 화면에서 별도 이용료 안내를 확인하지 못했고, 무료 요금을 명시한 공식 문서도 확인하지 못했습니다. 무료 명시 문서를 확인하지 못한 경우라 ‘공공 직접 서비스 · 별도 이용료 안내 확인되지 않음’으로 표기하며 ‘공식 무료 안내’라고 단정하지 않습니다. 민간 대행 수수료는 없습니다. 판단 범위는 이 서비스의 환급 조회·신고 이용료에 한정하며, 증명서 발급 등 개별 수수료는 포함하지 않습니다.",
       "basis_amount_label": "—",
-      "free_lookup_label": "무료(공공 서비스)",
+      "free_lookup_label": "별도 이용료 안내 확인되지 않음",
       "payment_timing_label": "—",
-      "published_or_effective_date": null
+      "published_or_effective_date": null,
+      "fee_basis_level": "no_fee_notice_found",
+      "fee_basis_label": "공공 직접 서비스 · 별도 이용료 안내 확인되지 않음"
     },
     {
       "slug": "deotsum",
@@ -413,6 +423,10 @@
   ],
   "estimation_notice": "이 결과는 공개된 요율을 입력 금액에 적용한 단순 예상치입니다. 실제 결제액은 신고 유형, 적용 구간, 최종 확정 환급액, 최소·고정 요금 및 부가세 조건에 따라 달라질 수 있습니다. 최종 금액은 각 서비스의 결제 화면과 약관에서 확인하세요.",
   "week_label_note": "GenRank 자체 주간 측정 라벨(일요일 시작)",
+  "public_basis_legend": {
+    "official_free_stated": "공식 문서가 무료를 명시하는 경우에만 쓰는 표기: 수수료 0원(공식 무료 안내)",
+    "no_fee_notice_found": "공식 홈페이지·서비스 화면에서 별도 이용료 안내를 확인하지 못했고 무료를 명시한 공식 문서도 확인하지 못한 경우: 공공 직접 서비스 · 별도 이용료 안내 확인되지 않음"
+  },
   "vat_legend": {
     "true": "부가세 별도 — 요율에 부가세 10%를 더해 계산",
     "false": "부가세 별도 부과 아님을 공식 문서에서 확인",

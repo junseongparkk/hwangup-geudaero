@@ -179,10 +179,10 @@ def cards_from_view(view: dict):
         "home": dict(
             overline=f"GenRank.com · {wl} · 세금 환급 조회",
             title="환급금, 수수료에 깎이지 않게.",
-            sub="환급액을 넣으면 무료 공공 앱과 민간 앱의 차이가 바로 계산됩니다.",
+            sub="환급액을 넣으면 공공 앱과 민간 앱의 차이가 바로 계산됩니다.",
         ),
         "fees": dict(overline="수수료 근거", title="수수료 근거표",
-                     sub="공공 앱은 수수료 없음 · 민간 앱은 공식 문서 기준 · 부가세 미확인 구분"),
+                     sub="공공 앱은 별도 이용료 안내 미확인 · 민간 앱은 공식 문서 기준 · 부가세 미확인 구분"),
         "about": dict(overline="소개와 방법론", title="환급 그대로",
                       sub=f"GenRank.com API v2 · {wl} 데이터"),
     }
@@ -193,17 +193,20 @@ def cards_from_view(view: dict):
             sub=f"이번 주 AI {len(view['models'])}곳 {q['derived']['total']}답 · 4주 창 {q.get('window_trials') or 24}회 시도 · {wl}",
         )
     for b in view["brands"]:
-        rank = b["q1"]["rank"] if b.get("q1") else None
+        q1r = b.get("q1") or {}
+        rank = q1r.get("rank")
         st = b["fee"].get("fee_status")
         if st == "public_free":
-            fee_txt = "수수료 없음"
+            fee_txt = ("수수료 0원(공식 무료 안내)" if b["fee"].get("fee_basis_level") == "official_free_stated"
+                       else "별도 이용료 안내 확인되지 않음")
         elif st == "historical_official_range":
             fee_txt = "참고 " + (b["fee"].get("fee_rate_display") or "") + " · 참고 시뮬레이션"
         elif st in ("verified_range", "verified_fixed"):
             fee_txt = "수수료율 " + (b["fee"].get("fee_rate_display") or "")
         else:
             fee_txt = "수수료율 확인 중"
-        sub = (f"질문 1 언급 {rank}위" if rank else "질문 1 언급 순위 확인 중") + f" · {fee_txt} · {wl}"
+        ml = q1r.get("mention_label") or (f"질문 1 언급 {rank}위" if rank else "질문 1 언급 순위 확인 중")
+        sub = f"질문 1 {ml} · {fee_txt} · {wl}"
         cards[f"app-{b['slug']}"] = dict(overline="앱 · 세금 신고 소프트웨어", title=b["name"], sub=sub)
     c = view["category"]
     cards[f"c-{c['key']}"] = dict(

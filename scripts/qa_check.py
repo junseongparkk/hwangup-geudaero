@@ -36,7 +36,7 @@ sys.path.insert(0, str(SCRIPTS))
 import build_site  # noqa: E402
 import derive_mentions  # noqa: E402
 import fetch_genrank  # noqa: E402
-from common import load_json, week_label  # noqa: E402
+from common import load_json, week_label, week_range  # noqa: E402
 
 DATA = APP_DIR / "data"
 WEEK = "2026-12-20"  # 공개 페이지 확인값(public-verified-2026-52.json)이 붙은 주
@@ -84,7 +84,10 @@ ESTIMATE_NOTICE = ("이 결과는 공개된 요율을 입력 금액에 적용한
                    "최종 확정 환급액, 최소·고정 요금 및 부가세 조건에 따라 달라질 수 있습니다. "
                    "최종 금액은 각 서비스의 결제 화면과 약관에서 확인하세요.")
 SAMPLE_CAVEAT = "이 측정 주 4질문 24답 소표본 · 정규식 집계"
-WEEK_RULE = "GenRank 자체 주간 측정 라벨(일요일 시작)"
+LATEST_RANGE = week_range(LATEST)
+WEEK_RULE = f"{LATEST_LABEL} · {LATEST_RANGE} (일요일 시작) — GenRank 자체 주간 측정 라벨"
+YEAR_START_RULE = "연초 첫 주 번호 규칙"
+PUBLIC_BASIS_TXT = "공공 직접 서비스 · 별도 이용료 안내 확인되지 않음"
 TOSS_RELATION = "토스 앱 내 환급 서비스 — 운영: 토스인컴"
 PAGES_EXPECTED = 18
 FORBIDDEN_COPY = ["AI 기반", "한눈에", "인사이트", "스마트한", "사기꾼", "바가지"]
@@ -377,15 +380,23 @@ class TestFees(unittest.TestCase):
 
     def test_public_services_basis_scope_and_sources(self):
         by_slug = {a["slug"]: a for a in self.fees["apps"]}
+        self.assertIn("public_basis_legend", self.fees)
+        for k in ("official_free_stated", "no_fee_notice_found"):
+            self.assertIn(k, self.fees["public_basis_legend"], k)
         for slug in PUBLIC_SLUGS:
             app = by_slug[slug]
             self.assertTrue(app.get("basis_scope"), slug)
-            self.assertIn("판단 범위", app["basis_scope"], slug)
+            self.assertEqual(app.get("fee_basis_level"), "no_fee_notice_found", slug)
+            self.assertEqual(app.get("fee_basis_label"), PUBLIC_BASIS_TXT, slug)
+            self.assertIn("별도 이용료 안내", app["basis_scope"], slug)
+            self.assertIn("공식 무료 안내", app["basis_scope"], slug)
             self.assertGreaterEqual(len(app.get("sources") or []), 2, slug)
             for src in app["sources"]:
                 self.assertTrue(src["url"].startswith("https://"), slug)
             self.assertEqual(app["checked_at"], FEE_CHECKED_AT, slug)
             self.assertEqual(app["calculation_mode"], "free", slug)
+            self.assertIn("별도 이용료 안내", app["verification_note"], slug)
+            self.assertNotIn("받지 않습니다", app["verification_note"], slug)
 
     def test_kakaopay_linked_provider_is_reference_only(self):
         by_slug = {a["slug"]: a for a in self.fees["apps"]}
@@ -413,7 +424,10 @@ class TestFees(unittest.TestCase):
             if app["fee_status"] == "public_free":
                 self.assertIn(app["slug"], PUBLIC_SLUGS)
                 self.assertEqual(app["fee_rate_percent"], 0)
-                self.assertEqual(app["fee_rate_display"], "0원")
+                # 근거 수준에 따라 표기가 다르다 — 현재 공공 5곳은 공식 무료 명시 문서 미확인이므로 공공 직접 서비스 표기
+                self.assertEqual(app["fee_basis_level"], "no_fee_notice_found")
+                self.assertEqual(app["fee_rate_display"], PUBLIC_BASIS_TXT)
+                self.assertNotEqual(app["fee_rate_display"], "0원")
                 self.assertTrue(app["evidence_url"].startswith("https://"))
                 self.assertTrue(app["verification_note"])
             else:
@@ -487,6 +501,11 @@ class TestDerivedMentions(unittest.TestCase):
             self.assertEqual(q["both_mentioned"], both, slug)
             self.assertEqual(q["fee_only"], fee - both, slug)
             self.assertEqual(q["negated_only"], sum(neg_only), slug)
+            # 네 집합(상호 배타) 합 == 전체, 부정 표현만은 보조 플래그
+            self.assertEqual(q["free_only"], free - both, slug)
+            self.assertEqual(q["both_mentioned"] + q["fee_only"] + q["free_only"] + q["neither"], q["total"], slug)
+            self.assertEqual(q["negated_only_in_free_mentioned"] + q["negated_only_not_free_mentioned"], q["negated_only"], slug)
+            self.assertLessEqual(q["negated_only_in_free_mentioned"], q["free_only"], slug)
             self.assertEqual(sum(m["fee_mentioned"] for m in q["by_model"]), fee, slug)
             self.assertEqual(sum(m["fee_only"] for m in q["by_model"]), fee - both, slug)
             self.assertEqual(sum(m["both_mentioned"] for m in q["by_model"]), both, slug)
@@ -495,6 +514,23 @@ class TestDerivedMentions(unittest.TestCase):
                 if flag["fee"]:
                     self.assertIsNotNone(flag["fee_snippet"], slug)
         self.assertEqual(derived["totals"]["answers"], expected_answers)
+        if not IS_SEED:
+            # 라이브 2026-53주 — 전체 24 · 수수료 언급 19 · 무료 언급 22 · 동시 18 · 수수료만 1 · 무료만 4 · 부정 표현만 1(무료만에 포함) · 둘 다 아님 1
+            t = derived["totals"]
+            self.assertEqual((t["answers"], t["fee_mentioned"], t["free_mentioned"], t["both_mentioned"], t["fee_only"]),
+                             (24, 19, 22, 18, 1))
+            self.assertEqual((t["free_only"], t["negated_only"], t["negated_only_in_free_mentioned"], t["neither"]),
+                             (4, 1, 1, 1))
+            self.assertEqual(t["both_mentioned"] + t["fee_only"] + t["free_only"] + t["neither"], t["answers"])
+            self.assertEqual(t["both_mentioned"] + t["fee_only"], t["fee_mentioned"])
+            self.assertEqual(t["both_mentioned"] + t["free_only"], t["free_mentioned"])
+        for key in ("fee", "free", "fee_negated_only", "overlap"):
+            self.assertIn(key, derived["flag_definitions"])
+        self.assertIn("중복을 허용", derived["flag_definitions"]["overlap"])
+        self.assertIn("free_only", derived["rules"]["note"])
+        self.assertTrue(derived["rules"].get("excluded_expression_examples"))
+        self.assertTrue(derived["rules"].get("match_examples"))
+        self.assertTrue(derived["rules"].get("non_match_examples"))
         if IS_SEED:
             # 시드 회귀값 — 질문 1: 수수료 언급 8답 중 무료 동시 언급 5답, 수수료만 3답 ('수수료가 없습니다' 단독 집계 0)
             q1 = derived["questions"]["finance-tax-best-general"]
@@ -902,7 +938,7 @@ class TestBuiltSite(unittest.TestCase):
         home = self.parsed["index.html"].text
         derived = load_json(APP_DIR / "derived" / "mentions-fee.json")
         q1_total = derived["questions"]["finance-tax-best-general"]["total"]
-        for s in ("0원 vs 참고 10~20%",):
+        for s in ("공공 직접 서비스 vs 참고 10~20%",):
             self.assertIn(s, home, f"hero missing {s}")
         hero_html = raw.split('class="hero-copy"', 1)[1].split("</section>", 1)[0]
         self.assertIn('class="sc-labels"', hero_html)
@@ -1015,7 +1051,7 @@ class TestBuiltSite(unittest.TestCase):
         q1 = self.parsed["q/finance-tax-best-general.html"].text
         derived = load_json(APP_DIR / "derived" / "mentions-fee.json")
         dv1 = derived["questions"]["finance-tax-best-general"]
-        for s in ("세금 환급 조회해 주는 앱 뭐가 있어?", "손택스 앱", "23/24답",
+        for s in ("세금 환급 조회해 주는 앱 뭐가 있어?", "손택스 앱", "23/24회",
                   f"{dv1['fee_mentioned']} / {dv1['total']}답"):
             self.assertIn(s, q1, f"q1 missing {s}")
         if IS_SEED:
@@ -1030,7 +1066,7 @@ class TestBuiltSite(unittest.TestCase):
             cat_extra = ("9주 연속", "146.4")
         else:
             self.assertIn("점 격차", home, "live hero missing gap")
-            self.assertIn("질문 1 최근 4주 언급 집계: 손택스 앱·삼쩜삼 각 23/24회 공동 선두(동률은 카테고리 순위 정렬).", home)
+            self.assertIn("질문 1 최근 4주 언급 집계: 손택스 앱·삼쩜삼 각 23/24회 공동 선두 — 동률 2곳은 나열 순서만 카테고리 순위 기준 정렬: 손택스 앱 카테고리 순위 기준 정렬 1번째 · 삼쩜삼 카테고리 순위 기준 정렬 2번째.", home)
             self.assertIn("189.1점과 171.4점은 질문별 점수가 아니라 카테고리 점수입니다.", home)
             self.assertIn("189.1점과 171.4점은 질문별 점수가 아니라 카테고리 점수입니다.", q1)
             self.assertNotIn("질문별 점수입니다", home)
@@ -1041,7 +1077,7 @@ class TestBuiltSite(unittest.TestCase):
             for name in top3:
                 self.assertIn(name, txt, f"{slug} missing {name}")
         app = self.parsed["app/samjjomsam.html"].text
-        for s in ("삼쩜삼", "23/24답", "10~20%", "2022년 공식 게시물 참고 범위", "현재 적용 여부 미확인", "참고 시뮬레이션"):
+        for s in ("삼쩜삼", "23/24회", "10~20%", "2022년 공식 게시물 참고 범위", "현재 적용 여부 미확인", "참고 시뮬레이션"):
             self.assertIn(s, app, f"app missing {s}")
         self.assertNotIn("공식 문서 확인 요율", app)
         if IS_SEED:
@@ -1053,7 +1089,7 @@ class TestBuiltSite(unittest.TestCase):
                   f"{rankings['total']}곳", f"{float(cat_top['score']):.1f}", *cat_extra):
             self.assertIn(s, cat, f"category missing {s}")
         fees = self.parsed["fees.html"].text
-        for s in ("수수료 근거표", "비교 요약", "수수료 없음", "확인 중", "국세청 홈택스",
+        for s in ("수수료 근거표", "비교 요약", "별도 이용료 안내 확인되지 않음", "확인 중", "국세청 홈택스",
                   "10~20%", "15~20%", "부가세 별도", "SAVETAX"):
             self.assertIn(s, fees, f"fees missing {s}")
 
@@ -1261,7 +1297,10 @@ class TestBuiltSite(unittest.TestCase):
         self.assertIn("20% (부가세 별도)", self._option_label("deotsum"))
         self.assertIn("요율 확인 중", self._option_label("toss"))
         if not IS_SEED:
-            self.assertIn("질문 1 언급", self._option_label("samjjomsam"))
+            self.assertIn("23/24회 · 공동 선두", self._option_label("samjjomsam"))
+            self.assertIn("23/24회 · 공동 선두", self._option_label("sontax-app"))
+            self.assertNotIn("질문 1 언급", self._option_label("samjjomsam"))
+            self.assertIn("18/24회", self._option_label("toss"))
         self.assertTrue(opts)
 
     def _option_label(self, slug):
@@ -1306,16 +1345,19 @@ class TestBuiltSite(unittest.TestCase):
         for s in ("수수료율 확인 중", "SAVETAX", "10~30%", "자체 요율 아님"):
             self.assertIn(s, kp, f"kakaopay missing {s}")
         pub = self.parsed["app/sontax-app.html"].text
-        self.assertIn("수수료 없음", pub)
-        self.assertIn("0원", pub)
-        # 공공 5페이지는 수수료 0원 + 0원 판단 범위·공식 페이지 링크 유지
+        for s in ("공공 직접 서비스", "별도 이용료 안내 확인되지 않음", "판단 범위", "최근 4주 언급 23/24회 · 공동 선두",
+                  "카테고리 순위 기준 정렬 1번째"):
+            self.assertIn(s, pub, f"sontax-app missing {s}")
+        self.assertNotIn("수수료 없음", pub)
+        # 공공 5페이지는 공공 직접 서비스 · 별도 이용료 안내 확인되지 않음 + 판단 범위·공식 페이지 링크 유지
         for slug in PUBLIC_SLUGS:
             txt = self.parsed[f"app/{slug}.html"].text
-            self.assertIn("수수료 없음", txt, slug)
-            self.assertIn("0원", txt, slug)
+            self.assertIn("공공 직접 서비스", txt, slug)
+            self.assertIn("별도 이용료 안내 확인되지 않음", txt, slug)
             self.assertIn("판단 범위", txt, slug)
             self.assertIn("확인일 " + FEE_CHECKED_AT, txt, slug)
             self.assertNotIn("요율 확인 중", txt, slug)
+            self.assertNotIn("수수료 0원", txt, slug)
 
     def test_fee_range_helper(self):
         self.assertEqual(build_site.fee_range({"fee_status": "public_free", "fee_rate_percent": 0}), (0.0, 0.0, None))
@@ -1337,11 +1379,131 @@ class TestBuiltSite(unittest.TestCase):
                                                      "fee_rate_max_percent": 20}), "참고 10~20%")
         self.assertEqual(build_site.vat_status_text({"fee_status": "verified_fixed", "vat_separate": True}), "부가세 별도(요율에 10% 가산)")
         self.assertEqual(build_site.vat_status_text({"fee_status": "verified_range", "vat_separate": None}), "부가세 포함 여부 미확인")
-        self.assertEqual(build_site.vat_status_text({"fee_status": "public_free", "vat_separate": None}), "해당 없음(0원)")
+        self.assertEqual(build_site.vat_status_text({"fee_status": "public_free", "vat_separate": None}), "해당 없음(공공 서비스)")
+        self.assertEqual(build_site.public_basis_label({"fee_status": "public_free", "fee_basis_level": "official_free_stated"}), "수수료 0원(공식 무료 안내)")
+        self.assertEqual(build_site.public_basis_label({"fee_status": "public_free", "fee_basis_level": "no_fee_notice_found"}), PUBLIC_BASIS_TXT)
+        self.assertEqual(build_site.public_basis_label({"fee_status": "public_free"}), PUBLIC_BASIS_TXT)
         self.assertEqual(build_site.vat_status_text({"fee_status": "needs_verification", "vat_separate": None}), "미확인")
 
 
-# --------------------------------------------------------------------------- 6. 오류 상태 빌드
+# --------------------------------------------------------------------------- 6. 마감 패치 P1 3건 + P2 4건
+class TestFinalPolish(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.home = parse_html(APP_DIR / "index.html").text
+        cls.home_raw = (APP_DIR / "index.html").read_text(encoding="utf-8")
+        cls.fees = parse_html(APP_DIR / "fees.html").text
+        cls.fees_raw = (APP_DIR / "fees.html").read_text(encoding="utf-8")
+        cls.about = parse_html(APP_DIR / "about.html").text
+        cls.js = (APP_DIR / "app.js").read_text(encoding="utf-8")
+        cls.css = (APP_DIR / "style.css").read_text(encoding="utf-8")
+
+    def _calc_data(self):
+        m = re.search(r'<script id="calc-data" type="application/json">(.*?)</script>', self.home_raw, re.S)
+        self.assertIsNotNone(m)
+        return json.loads(m.group(1).replace("<\\/", "</"))
+
+    def test_p1_mention_breakdown_sets(self):
+        derived = load_json(APP_DIR / "derived" / "mentions-fee.json")
+        t = derived["totals"]
+        for s in ("전체 답변", "수수료 언급", "무료 언급", "수수료·무료 동시", "수수료만"):
+            self.assertIn(s, self.home)
+        for s in ("수수료 언급(fee)", "무료 언급(free)", "부정 표현만(fee_negated_only)", "네 집합(상호 배타)"):
+            self.assertIn(s, self.about)
+        self.assertIn("전체 답변 수와 같습니다", self.about)
+        self.assertIn(f"전체 답변{t['answers']}수수료 언급{t['fee_mentioned']}무료 언급{t['free_mentioned']}", self.home)
+        self.assertIn(f"수수료·무료 동시{t['both_mentioned']}수수료만{t['fee_only']}", self.home)
+        self.assertIn("세 플래그는 서로 독립", self.home)
+        self.assertIn("중복을 허용", self.home)
+        if not IS_SEED:
+            self.assertIn(f"부정 표현만 {t['negated_only']}답은 수수료 언급 {t['fee_mentioned']}에 들지 않고", self.home)
+            self.assertIn("무료만 4답에 포함됩니다", self.home)
+        else:
+            self.assertIn("부정 표현만 답은 없습니다", self.home)
+        for s in ("수수료 언급(fee)", "무료 언급(free)", "부정 표현만(fee_negated_only)", "네 집합(상호 배타)",
+                  "환급 시 수수료가 붙습니다", "수수료가 없습니다", "수수료 없이 무료로 조회",
+                  "국세청 앱에서 조회하세요", "요금 안내를 확인하세요", "수수료가 3% 붙습니다"):
+            self.assertIn(s, self.about, f"about missing {s}")
+        q2 = parse_html(APP_DIR / "q" / "finance-tax-best-general-2.html").text
+        self.assertIn("이 질문", q2)
+        self.assertIn("핵심 수치", q2)
+        if not IS_SEED:
+            self.assertIn("부정 표현만 · 수수료 언급 제외", q2)
+            self.assertIn("이 질문 6답 — 핵심 수치", q2)
+            self.assertIn("동시 3 + 수수료만 0 + 무료만 3 + 둘 다 아님 0 = 전체 6", q2)
+        else:
+            self.assertIn("이 질문 24답 — 핵심 수치", q2)
+            self.assertIn("동시 0 + 수수료만 4 + 무료만 8 + 둘 다 아님 12 = 전체 24", q2)
+
+    def test_p1_public_basis_levels(self):
+        apps = self._calc_data()["apps"]
+        for slug in ("sontax-app", "hometax", "witax", "gov24", "smart-witax"):
+            self.assertEqual(apps[slug]["fee_basis_level"], "no_fee_notice_found", slug)
+            self.assertEqual(apps[slug]["fee_basis_label"], PUBLIC_BASIS_TXT, slug)
+            self.assertIn("별도 이용료 안내", apps[slug]["basis_scope"], slug)
+        for p, txt in (("index.html", self.home), ("fees.html", self.fees), ("about.html", self.about)):
+            self.assertIn(PUBLIC_BASIS_TXT, txt, p)
+            self.assertIn("수수료 0원(공식 무료 안내)", txt, p)
+        self.assertIn("공식 문서가 무료를 명시한 경우에만", self.fees)
+        self.assertIn("공식 무료 명시 문서 미확인", self.fees)
+        self.assertNotIn("공공 5곳은 0원", self.fees)
+        self.assertNotIn("공공 앱은 0원이고", self.fees)
+        # 계산기 비교 기준 카드의 공공 기본값 — 판단 범위를 결과 화면에 드러낸다
+        self.assertIn("판단 범위: 국세청이 직접 운영하는 공개 환급 조회·신고 서비스입니다", self.home)
+        self.assertIn("비교 기준 ·", self.home)
+        self.assertIn("손택스 앱(공공)", self.home)
+        self.assertNotIn("그대로 받는 금액", self.home)
+        self.assertNotIn("그대로 받는 금액", self.fees)
+        for slug in PUBLIC_SLUGS:
+            txt = parse_html(APP_DIR / "app" / f"{slug}.html").text
+            self.assertIn(PUBLIC_BASIS_TXT.split(" · ")[1], txt, slug)
+
+    def test_p1_joint_leader_vs_sort_order(self):
+        self.assertIn("23/24회 · 공동 선두", self.home)
+        self.assertIn("카테고리 순위 기준 정렬 2번째", self.home)
+        self.assertIn("정렬 자리 1–", self.home)
+        sam = parse_html(APP_DIR / "app" / "samjjomsam.html").text
+        for s in ("최근 4주 언급 23/24회 · 공동 선두", "카테고리 순위 기준 정렬 2번째"):
+            self.assertIn(s, sam)
+        if not IS_SEED:
+            self.assertIn("최근 4주 언급 9/24회", sam)
+        sontax = parse_html(APP_DIR / "app" / "sontax-app.html").text
+        self.assertIn("최근 4주 언급 23/24회 · 공동 선두", sontax)
+        self.assertIn("카테고리 순위 기준 정렬 1번째", sontax)
+        # 앱 선택 라벨에는 1위/2위 같은 언급 순위 표현이 없다
+        self.assertNotIn("질문 1 언급", self.home_raw)
+        self.assertIn("<option value=\"samjjomsam\">삼쩜삼 · 23/24회 · 공동 선두", self.home_raw)
+        self.assertIn("<option value=\"sontax-app\" selected>손택스 앱 · 23/24회 · 공동 선두", self.home_raw)
+        self.assertIn('id="result-app-tag">공공 · 23/24회 · 공동 선두<', self.home_raw)
+        cat = parse_html(APP_DIR / "c" / "software-finance-tax.html").text
+        self.assertIn("23/24회 · 공동 선두", cat)
+        self.assertIn("언급 수가 같으면 공동 선두", cat)
+
+    def test_p2_week_range_and_year_start_rule(self):
+        self.assertIn(f"{LATEST_RANGE} (일요일 시작)", self.home)
+        self.assertIn(f"{LATEST_LABEL} · {LATEST_RANGE} (일요일 시작) — GenRank 자체 주간 측정 라벨", self.home)
+        self.assertIn(YEAR_START_RULE, self.home)
+        self.assertIn("1월 1일이 들어 있는 주를 1번째", self.home)
+        self.assertIn(YEAR_START_RULE, self.about)
+        self.assertIn(f"측정주{LATEST}주({LATEST_LABEL}·{LATEST_RANGE}(일요일시작))", self.about.replace(" ", ""))
+
+    def test_p2_samjjomsam_result_copy_shortened(self):
+        # 제목(참고 시뮬레이션) · 결과(수수료 예상 범위) · 근거(10~20% 참고 범위 · 현재 적용 여부 미확인) — 중복 없음
+        self.assertIn('<span class="r-ref-title">참고 시뮬레이션</span>수수료 예상 범위 ', self.js)
+        self.assertIn("'2022년 공식 게시물의 ' + rateText(lo) + '~' + rateText(hi) + '% 참고 범위 · 현재 적용 여부 미확인'", self.js)
+        self.assertNotIn("참고 시뮬레이션 · 수수료", self.js)
+        self.assertNotIn("' (참고 시뮬레이션 · 2022년 공식 게시물", self.js)
+        self.assertNotIn("미확인 · 참고 시뮬레이션입니다", self.js)
+        self.assertIn(".r-ref-title", self.css)
+
+    def test_p2_mobile_table_scroll_hint(self):
+        self.assertIn("표를 좌우로 밀어 나머지 항목 보기", self.fees)
+        self.assertIn('class="table-scroll-hint"', self.fees_raw)
+        self.assertRegex(self.css, r"\.table-scroll-hint\s*\{[^}]*display:\s*none")
+        self.assertRegex(self.css, r"@media \(max-width: 860px\)\s*\{\s*\.table-scroll-hint\s*\{[^}]*display:\s*block")
+
+
+# --------------------------------------------------------------------------- 7. 오류 상태 빌드
 class TestErrorStates(unittest.TestCase):
     def _copy_and_build(self, mutate):
         tmp = Path(tempfile.mkdtemp())
@@ -1409,7 +1571,7 @@ class TestErrorStates(unittest.TestCase):
         out, _ = self._copy_and_build(mutate)
         doc = parse_html(out / "q/finance-tax-best-general.html")
         self.assertIn("손택스 앱", doc.text)
-        self.assertIn("23/24답", doc.text)  # cells 합계로 다시 계산
+        self.assertIn("23/24회", doc.text)  # cells 합계로 다시 계산
         home = parse_html(out / "index.html").text
         self.assertIn("손택스 앱", home)
 

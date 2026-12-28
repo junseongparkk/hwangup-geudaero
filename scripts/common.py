@@ -36,5 +36,15 @@ def week_label(week_start: str) -> str:
     return f"{d.year}-{n}주"
 
 
+def week_range(week_start: str) -> str:
+    """주 시작일(일요일)부터 6일 뒤 토요일까지 — '2026-12-27~2027-01-02'."""
+    d = date.fromisoformat(week_start)
+    return f"{d.isoformat()}~{(d + timedelta(days=6)).isoformat()}"
+
+
+WEEK_NUMBER_RULE = ("연초 첫 주 번호 규칙: 주 번호는 주 시작일(일요일)이 속한 해의 1월 1일이 들어 있는 주를 "
+                    "1번째로 놓고 7일씩 세며, 표기의 연도는 주 시작일의 해를 따릅니다.")
+
+
 def now_iso() -> str:
     return datetime.now(timezone.utc).astimezone(KST).strftime("%Y-%m-%dT%H:%M:%S+09:00")

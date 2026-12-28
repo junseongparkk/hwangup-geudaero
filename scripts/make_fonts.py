@@ -45,7 +45,8 @@ BASIC = (" 0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"
 OG_COPY = ("환급 그대로 — AI가 먼저 추천하는 세금 환급 앱, 진짜 이득일까? "
            "공공 무료 1위 손택스 앱 84.6 · 0원 민간 유료 1위 삼쩜삼 68.3 · 수수료 확인 중 "
            "24개 AI 답변 실측 +16.3점 격차 9주 연속 같은 1·2·3위 0원 vs 확인 중 "
-           "GenRank.com 2026-52주 · 2026-12-20 측정출처")
+           "GenRank.com 2026-52주 · 2026-12-20 측정출처 "
+           "별도 이용료 안내 확인되지 않음 공공 직접 서비스 2026-53주 2026-12-27~2027-01-02 23/24회 공동 선두")
 
 
 def collect_chars(out_dir: Path) -> str:

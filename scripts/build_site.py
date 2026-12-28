@@ -26,6 +26,12 @@ VERIFIED_STATUSES = ("verified_range", "verified_fixed")
 REFERENCE_STATUS = "historical_official_range"
 CALCULABLE_STATUSES = VERIFIED_STATUSES + (REFERENCE_STATUS,)
 WEEK_LABEL_NOTE = "GenRank 자체 주간 측정 라벨(일요일 시작)"
+PUBLIC_BASIS_OFFICIAL = "official_free_stated"
+PUBLIC_BASIS_NO_NOTICE = "no_fee_notice_found"
+PUBLIC_BASIS_LABELS = {
+    PUBLIC_BASIS_OFFICIAL: "수수료 0원(공식 무료 안내)",
+    PUBLIC_BASIS_NO_NOTICE: "공공 직접 서비스 · 별도 이용료 안내 확인되지 않음",
+}
 ESTIMATION_NOTICE = ("이 결과는 공개된 요율을 입력 금액에 적용한 단순 예상치입니다. 실제 결제액은 신고 유형, 적용 구간, "
                     "최종 확정 환급액, 최소·고정 요금 및 부가세 조건에 따라 달라질 수 있습니다. "
                     "최종 금액은 각 서비스의 결제 화면과 약관에서 확인하세요.")
@@ -42,23 +48,47 @@ def fee_status_of(fee) -> str:
     return (fee or {}).get("fee_status", "needs_verification")
 
 
+def public_basis_level(fee) -> str:
+    """공공 서비스 0원 표기의 근거 수준 — 공식 문서가 무료를 명시한 경우와 별도 이용료 안내만 확인되지 않은 경우를 구분한다."""
+    lvl = (fee or {}).get("fee_basis_level")
+    return lvl if lvl in PUBLIC_BASIS_LABELS else PUBLIC_BASIS_NO_NOTICE
+
+
+def public_basis_label(fee) -> str:
+    return PUBLIC_BASIS_LABELS[public_basis_level(fee)]
+
+
+def public_basis_short(fee) -> str:
+    """‘공공’ 태그 뒤에 붙는 짧은 근거 표기."""
+    return public_basis_label(fee).replace("공공 직접 서비스 · ", "")
+
+
+def week_range_text(v) -> str:
+    """‘2026-53주 · 2026-12-27~2027-01-02 (일요일 시작)’."""
+    return f"{v['week_label']} · {v.get('week_range', '')} (일요일 시작)"
+
+
+def week_rule_text(v) -> str:
+    return f"{week_range_text(v)} — GenRank 자체 주간 측정 라벨"
+
+
 def fee_option_label(fee) -> str:
     """선택 목록·요약에 쓰는 짧은 수수료 표기."""
     fee = fee or {}
     status = fee_status_of(fee)
     if status == "public_free":
-        return "수수료 없음"
+        return public_basis_label(fee)
     if status in CALCULABLE_STATUSES:
         return fee.get("fee_rate_display") or ""
     return "요율 확인 중"
 
 
 def fee_inline_label(fee) -> str:
-    """‘수수료 ’ 뒤에 붙는 표기 — 공공은 0원, 확인된 요율은 범위/요율, 과거 참고 범위는 ‘참고’, 확인 전은 확인 중."""
+    """‘수수료 ’ 뒤에 붙는 표기 — 공공은 근거 수준 표기, 확인된 요율은 범위/요율, 과거 참고 범위는 ‘참고’, 확인 전은 확인 중."""
     fee = fee or {}
     status = fee_status_of(fee)
     if status == "public_free":
-        return "0원"
+        return public_basis_label(fee)
     if status == REFERENCE_STATUS:
         lo, hi = fee.get("fee_rate_min_percent"), fee.get("fee_rate_max_percent")
         base = f"{lo:g}~{hi:g}%" if lo is not None and hi is not None else (fee.get("fee_rate_display") or "")
@@ -97,7 +127,7 @@ def vat_status_text(fee) -> str:
     status = fee_status_of(fee)
     v = fee.get("vat_separate")
     if status == "public_free":
-        return "해당 없음(0원)"
+        return "해당 없음(공공 서비스)"
     if v is True:
         return "부가세 별도(요율에 10% 가산)"
     if v is False:
@@ -132,7 +162,10 @@ def fee_reference_label(fee) -> str:
 
 
 def fee_kind_label(b) -> str:
-    return f"{TAG_TEXT[b['kind']]} · {fee_option_label(b.get('fee'))}"
+    fee = b.get("fee") or {}
+    if fee_status_of(fee) == "public_free":
+        return f"{TAG_TEXT[b['kind']]} · {public_basis_short(fee)}"
+    return f"{TAG_TEXT[b['kind']]} · {fee_option_label(fee)}"
 
 
 def fee_sources_html(fee) -> str:
@@ -170,6 +203,36 @@ def fmt_weight(w) -> str:
     return f"{round(float(w) * 100):d}%"
 
 
+def mention_breakdown_html(dv) -> str:
+    """수수료 언급 집계 — 핵심 수치 다섯 개와 부정 표현만 답의 소속 집합을 함께 적는다."""
+    total = dv.get("total", dv.get("answers", 0))
+    fee = dv.get("fee_mentioned", 0)
+    free = dv.get("free_mentioned", 0)
+    both = dv.get("both_mentioned", 0)
+    fee_only = dv.get("fee_only", 0)
+    free_only = dv.get("free_only", 0)
+    neither = dv.get("neither", 0)
+    neg = dv.get("negated_only", 0)
+    neg_in_free = dv.get("negated_only_in_free_mentioned", 0)
+    neg_not_free = dv.get("negated_only_not_free_mentioned", neg - neg_in_free)
+    cells = [("전체 답변", total), ("수수료 언급", fee), ("무료 언급", free),
+             ("수수료·무료 동시", both), ("수수료만", fee_only)]
+    dl = ('<dl class="mention-sums" aria-label="수수료 언급 핵심 수치">'
+          + "".join(f'<div><dt>{esc(k)}</dt><dd>{v}</dd></div>' for k, v in cells) + '</dl>')
+    if neg == 0:
+        where = "부정 표현만 답은 없습니다"
+    elif neg_in_free == neg and neg_not_free == 0:
+        where = f"부정 표현만 {neg}답은 수수료 언급 {fee}에 들지 않고 무료 언급 {free}의 부분집합인 무료만 {free_only}답에 포함됩니다"
+    elif neg_in_free == 0:
+        where = f"부정 표현만 {neg}답은 수수료 언급 {fee}·무료 언급 {free} 둘 다에 들지 않아 둘 다 아님 {neither}에 포함됩니다"
+    else:
+        where = (f"부정 표현만 {neg}답 중 {neg_in_free}답은 무료만 {free_only}답에, "
+                 f"{neg_not_free}답은 둘 다 아님 {neither}에 포함됩니다")
+    note = (f'<p class="mention-note">합계 확인: 동시 {both} + 수수료만 {fee_only} + 무료만 {free_only} + 둘 다 아님 {neither} = 전체 {total}. '
+            f'수수료 언급·무료 언급·부정 표현만 세 플래그는 서로 독립이며 중복을 허용합니다. {esc(where)}.</p>')
+    return dl + note
+
+
 # --------------------------------------------------------------------------- 공통 조각
 def source_line(v, url, extra=None, dark: bool = False) -> str:
     """데이터 옆에 붙는 출처 줄 — '출처: GenRank.com' 과 측정 주, 주차 규칙, 원 페이지 링크가 한 줄에."""
@@ -178,7 +241,7 @@ def source_line(v, url, extra=None, dark: bool = False) -> str:
     cls = "source-line source-line-dark" if dark else "source-line"
     return (f'<p class="{cls}"><span class="source-strong">출처: GenRank.com</span>'
             f'<span class="sep" aria-hidden="true">·</span><span>{esc(v["week"])} 주({esc(v["week_label"])}) 측정</span>'
-            f'<span class="sep" aria-hidden="true">·</span><span class="week-note">{WEEK_LABEL_NOTE}</span>'
+            f'<span class="sep" aria-hidden="true">·</span><span class="week-note">{esc(week_rule_text(v))}</span>'
             f'<span class="sep" aria-hidden="true">·</span><a href="{esc(url)}" rel="noopener">{link_label}</a>{extra_html}</p>')
 
 
@@ -330,8 +393,12 @@ def ledger_row(r, rel: str, link_prefix: str = "app/", max_score=None, index: in
     meta_bits = []
     if r.get("operator"):
         meta_bits.append(esc(r["operator"]))
-    if r.get("mentions") is not None and r.get("trials") is not None:
-        meta_bits.append(f'{r["mentions"]}/{r["trials"]}답')
+    if r.get("mention_label"):
+        meta_bits.append(esc(r["mention_label"]))
+    elif r.get("mentions") is not None and r.get("trials") is not None:
+        meta_bits.append(f'{r["mentions"]}/{r["trials"]}회')
+    if r.get("leader") == "공동 선두" and r.get("sort_label"):
+        meta_bits.append(esc(r["sort_label"]))
     if r.get("stdev") is not None:
         meta_bits.append(f'±{fmt1(r["stdev"])}')
     if not meta_bits and r.get("previous_rank") is not None:
@@ -436,7 +503,7 @@ def home_body(v) -> tuple[str, str]:
     # ---- 히어로 ----
     st = v.get("streak") or {}
     is_cat_scope = (score_scope != "질문 점수")
-    hero_lede = (f"환급액을 넣으면, AI {n_ai}곳이 언급한 무료 공공 앱과 민간 앱에서 받는 금액의 차이를 보여 줍니다.")
+    hero_lede = (f"환급액을 넣으면, AI {n_ai}곳이 언급한 공공 앱과 민간 앱에서 받는 금액의 차이를 보여 줍니다.")
 
     # 질문 1의 최근 4주 언급 집계(cells_4w) — 카테고리 점수와 따로 설명한다.
     top_mention = max((r.get("mentions") or 0 for r in rows), default=0)
@@ -444,8 +511,13 @@ def home_body(v) -> tuple[str, str]:
     tie_trials = tied_rows[0].get("trials") if tied_rows else 0
     tie_names = "·".join(r["name"] for r in tied_rows[:4])
     tie_word = "공동 선두" if len(tied_rows) > 1 else "선두"
-    tie_sentence = (f"질문 1 최근 4주 언급 집계: {tie_names} 각 {top_mention}/{tie_trials}회 {tie_word}"
-                    f"(동률은 카테고리 순위 정렬)." if tied_rows else "")
+    tie_sentence = ""
+    if tied_rows:
+        tie_sentence = f"질문 1 최근 4주 언급 집계: {tie_names} 각 {top_mention}/{tie_trials}회 {tie_word}"
+        if len(tied_rows) > 1:
+            tie_sentence += (f" — 동률 {len(tied_rows)}곳은 나열 순서만 카테고리 순위 기준 정렬: "
+                             + " · ".join(f"{r['name']} {r.get('sort_label', '')}".strip() for r in tied_rows[:4]))
+        tie_sentence += "."
 
     def _q1_row(top):
         if not top:
@@ -471,6 +543,9 @@ def home_body(v) -> tuple[str, str]:
     score_kicker = "카테고리 점수" if is_cat_scope else f"AI {n_ai}곳 {score_scope}"
 
     hero_stage = ""
+    pub_brand = next((b for b in v["brands"] if pub_top and b["slug"] == pub_top.get("local_slug")), None)
+    pub_fee = pub_brand.get("fee") if pub_brand else None
+    pub_fee_basis_short = public_basis_short(pub_fee)
     priv_brand = next((b for b in v["brands"] if priv_top and b["slug"] == priv_top.get("local_slug")), None)
     priv_fee = priv_brand.get("fee") if priv_brand else None
     priv_fee_status = fee_status_of(priv_fee)
@@ -496,7 +571,7 @@ def home_body(v) -> tuple[str, str]:
             <p class="sc-name">{esc(pub_top["name"])}</p>
             <p class="sc-score-row"><span class="sc-score hf-num" data-count="{fmt1(pub_top["score"])}" data-decimals="1">{fmt1(pub_top["score"])}</span><span class="sc-unit">점</span></p>
             {score_ruler(pub_top["score"], "pub", hero_scale)}
-            <p class="sc-fee"><span>수수료</span><strong class="is-free">0원</strong></p>
+            <p class="sc-fee sc-fee-basis"><span>수수료</span><strong class="is-free">{esc(pub_fee_basis_short)}</strong></p>
           </article>
           <article class="stage-card stage-card-private">
             <p class="sc-label"><i class="sc-dot" aria-hidden="true"></i>{esc(priv_stat_label)}</p>
@@ -507,7 +582,7 @@ def home_body(v) -> tuple[str, str]:
           </article>
         </div>
         <div class="stage-foot">
-          <span class="foot-item"><span class="mp-free">0원</span> vs <span class="{priv_foot_cls}">{esc(priv_fee_txt)}</span></span>
+          <span class="foot-item"><span class="mp-free">공공 직접 서비스</span> vs <span class="{priv_foot_cls}">{esc(priv_fee_txt)}</span></span>
           <span class="foot-item">{esc(hero_foot_extra)}</span>
           {streak_item}
         </div>
@@ -518,7 +593,7 @@ def home_body(v) -> tuple[str, str]:
   <div class="band-in hero-in">
     <div class="hero-copy" data-hero-copy>
       <p class="overline"><span class="ov-k">GenRank.com</span><i aria-hidden="true"></i><span>{esc(v["week_label"])}</span><i aria-hidden="true"></i><span>세금 환급 조회</span></p>
-      <p class="week-rule">{esc(v["week_label"])}는 {WEEK_LABEL_NOTE}입니다.</p>
+      <p class="week-rule">{esc(v["week_label"])}는 {esc(v.get("week_range", ""))} (일요일 시작) GenRank 자체 주간 측정 라벨입니다. {esc(v.get("week_number_rule", ""))}</p>
       <h1 id="hero-title">환급금,<br>수수료에 깎이지 않게.</h1>
       <p class="lede">{esc(hero_lede)}</p>
       {hero_stage}
@@ -543,22 +618,38 @@ def home_body(v) -> tuple[str, str]:
             versus_note = f'{fmt1(diff)}점 차이{chr(40) + "카테고리 점수" + chr(41) if is_cat_scope else ""}.'
         pub_cnt = f'{pub_ment}/{pub_trials}답 · ' if pub_ment is not None and pub_trials else ''
         priv_cnt = f'{priv_ment}/{priv_trials}답 · ' if priv_ment is not None and priv_trials else ''
+        pub_mention_txt = (pub_q1 or {}).get("mention_label") or (f'{pub_ment}/{pub_trials}회' if pub_ment is not None and pub_trials else '')
+        priv_mention_txt = (priv_q1 or {}).get("mention_label") or (f'{priv_ment}/{priv_trials}회' if priv_ment is not None and priv_trials else '')
+        pub_sub_bits = [score_kicker] + ([pub_mention_txt] if pub_mention_txt else []) + [pub_fee_basis_short]
+        priv_sub_bits = [score_kicker] + ([priv_mention_txt] if priv_mention_txt else []) + [f"수수료 {fee_inline_label(priv_fee)}"]
+        n_pub_official = sum(1 for b in v["brands"] if b["kind"] == "public"
+                             and public_basis_level(b.get("fee")) == PUBLIC_BASIS_OFFICIAL)
+        n_pub_no_notice = n_pub - n_pub_official
+        if n_pub_official == n_pub and n_pub:
+            zero_stat_head = "수수료 0원(공식 무료 안내)"
+            zero_stat_sub = "공식 문서가 무료를 명시 · 국세청·행정안전부 공개 서비스"
+        elif n_pub_no_notice == n_pub and n_pub:
+            zero_stat_head = "별도 이용료<br>안내 확인되지 않음"
+            zero_stat_sub = "공공 직접 서비스 · 국세청·행정안전부 직접 운영"
+        else:
+            zero_stat_head = f"공식 무료 안내 {n_pub_official}곳<br>별도 이용료 안내 미확인 {n_pub_no_notice}곳"
+            zero_stat_sub = "공공 직접 서비스 · 국세청·행정안전부"
         stat_pub = (f'<article class="stat-tile" data-reveal>'
                     f'<p class="stat-label">{esc(pub_stat_label)}</p>'
                     f'<p class="stat-name">{esc(pub_top["name"])}</p>'
                     f'<p class="stat-num"><span data-count="{fmt1(pub_top["score"])}" data-decimals="1">{fmt1(pub_top["score"])}</span></p>'
-                    f'<p class="stat-sub">{esc(score_kicker)} · {pub_cnt}수수료 0원</p>'
+                    f'<p class="stat-sub">{esc(" · ".join(pub_sub_bits))}</p>'
                     f'</article>')
         stat_priv = (f'<article class="stat-tile" data-reveal style="--reveal-delay:90ms">'
                      f'<p class="stat-label">{esc(priv_stat_label)}</p>'
                      f'<p class="stat-name">{esc(priv_top["name"])}</p>'
                      f'<p class="stat-num"><span data-count="{fmt1(priv_top["score"])}" data-decimals="1">{fmt1(priv_top["score"])}</span></p>'
-                     f'<p class="stat-sub">{esc(score_kicker)} · {priv_cnt}수수료 {esc(fee_inline_label(priv_fee))}</p>'
+                     f'<p class="stat-sub">{esc(" · ".join(priv_sub_bits))}</p>'
                      f'</article>')
         stat_zero = (f'<article class="stat-tile stat-tile-zero" data-reveal style="--reveal-delay:180ms">'
                      f'<p class="stat-label">공공 앱 {n_pub}곳 수수료</p>'
-                     f'<p class="stat-num">0<span class="stat-unit">원</span></p>'
-                     f'<p class="stat-sub">국세청·행정안전부 공개 서비스</p>'
+                     f'<p class="stat-num stat-num-text">{zero_stat_head}</p>'
+                     f'<p class="stat-sub">{esc(zero_stat_sub)}</p>'
                      f'</article>')
         if is_cat_scope:
             insight_title = "카테고리 상위<br>공공 서비스와 민간 서비스."
@@ -617,9 +708,14 @@ def home_body(v) -> tuple[str, str]:
     for b in v["brands"]:
         fee = b.get("fee") or {}
         tail = fee_option_label(fee)
-        rank = (b.get("q1") or {}).get("rank")
-        rank_prefix = "질문 1 언급 " if q1.get("scores_missing") else "질문 1 "
-        label = f'{b["name"]} · {rank_prefix}{rank}위 · {tail}' if rank else f'{b["name"]} · {tail}'
+        q1r = b.get("q1") or {}
+        bits = [b["name"]]
+        if q1r.get("mention_label"):
+            bits.append(q1r["mention_label"])
+        elif q1r.get("rank"):
+            bits.append(f"질문 1 {q1r['rank']}번째")
+        bits.append(tail)
+        label = " · ".join(bits)
         options.append(f'<option value="{esc(b["slug"])}"{" selected" if b["slug"] == default_slug else ""}>{esc(label)}</option>')
     default_brand = next((b for b in v["brands"] if b["slug"] == default_slug), v["brands"][0])
     default_is_public = ((default_brand.get("fee") or {}).get("fee_status") == "public_free")
@@ -628,9 +724,14 @@ def home_body(v) -> tuple[str, str]:
     def _calc_app(b):
         fee = b.get("fee") or {}
         lp = fee.get("linked_provider") or None
+        q1r = b.get("q1") or {}
+        is_public = fee_status_of(fee) == "public_free"
         return {
             "name": b["name"], "kind": b["kind"],
-            "rank": (b.get("q1") or {}).get("rank"),
+            "rank": q1r.get("rank"),
+            "mentions": q1r.get("mentions"), "trials": q1r.get("trials"),
+            "mention_label": q1r.get("mention_label"), "sort_label": q1r.get("sort_label"),
+            "leader": q1r.get("leader"),
             "fee_status": fee_status_of(fee),
             "calculation_mode": fee.get("calculation_mode"),
             "rate": fee.get("fee_rate_percent"),
@@ -648,6 +749,9 @@ def home_body(v) -> tuple[str, str]:
             "min_payment_krw_values": fee.get("min_payment_krw_values"),
             "relation_note": fee.get("relation_note"),
             "operator": b.get("operator"),
+            "fee_basis_level": public_basis_level(fee) if is_public else None,
+            "fee_basis_label": public_basis_label(fee) if is_public else None,
+            "basis_scope": fee.get("basis_scope"),
             "linked_provider": ({"name": lp.get("name"), "display": lp.get("fee_rate_display"),
                                  "relation": lp.get("relation")} if lp else None),
         }
@@ -657,16 +761,21 @@ def home_body(v) -> tuple[str, str]:
         "apps": {b["slug"]: _calc_app(b) for b in v["brands"]},
     }
 
+    default_fee = default_brand.get("fee") or {}
     if default_is_public:
-        d_fee_line = "수수료 0원 — 그대로 받습니다"
+        d_fee_line = f"{public_basis_short(default_fee)} — 그대로 받습니다"
         d_net = "공공기관 공개 서비스입니다."
+        d_basis_text = f"판단 범위: {default_fee.get('basis_scope') or ''}".strip()
+        d_basis_attr = ""
     else:
         d_fee_line = "수수료율 확인 중 · 계산 보류"
         d_net = "공식 약관에서 요율을 확인하기 전까지는 금액을 계산하지 않습니다."
+        d_basis_text = ""
+        d_basis_attr = " hidden"
     hypo_hidden = " hidden" if default_is_public else ""
-    d_rank = (default_brand.get("q1") or {}).get("rank")
-    d_tag = (f'{"공공" if default_is_public else "민간"} · {rank_prefix}{d_rank}위' if d_rank
-             else ("공공" if default_is_public else "민간"))
+    d_q1 = default_brand.get("q1") or {}
+    d_tag_core = "공공" if default_is_public else "민간"
+    d_tag = f"{d_tag_core} · {d_q1['mention_label']}" if d_q1.get("mention_label") else d_tag_core
     d_kind = "public" if default_is_public else "private"
     d_fee_cls = "is-free" if default_is_public else "is-pending"
 
@@ -707,8 +816,8 @@ def home_body(v) -> tuple[str, str]:
             <select id="app-select" name="app" aria-label="전체 앱 목록에서 고르기">{"".join(options)}</select>
           </div>
           <div class="app-pills">
-            <div class="app-group" role="group" aria-label="공공 무료 앱">
-              <span class="app-group-label">공공 무료</span>{"".join(pills.get("public", []))}
+            <div class="app-group" role="group" aria-label="공공 직접 서비스 앱">
+              <span class="app-group-label">공공 직접 서비스</span>{"".join(pills.get("public", []))}
             </div>
             <div class="app-group" role="group" aria-label="민간 앱">
               <span class="app-group-label">민간 앱</span>{"".join(pills.get("private", []))}
@@ -720,7 +829,7 @@ def home_body(v) -> tuple[str, str]:
       <div class="bento-tile tile-result" data-reveal style="--reveal-delay:180ms">
         <div class="sim-result" id="sim-result">
           <div class="result-primary">
-            <p class="r-label">그대로 받는 금액 <span class="r-sub">{esc(pub_top["name"]) if pub_top else "손택스 앱"} · 공공 · 수수료 0원</span></p>
+            <p class="r-label">비교 기준 · <span class="r-sub">{esc(pub_top["name"]) if pub_top else "손택스 앱"}(공공) · {esc(pub_fee_basis_short)}</span></p>
             <p class="r-amount"><span id="result-whole">300,000</span><span class="won">원</span></p>
           </div>
           <hr class="rule">
@@ -728,7 +837,7 @@ def home_body(v) -> tuple[str, str]:
             <p class="r-label">선택한 앱으로 받으면 — <span id="result-app-name">{esc(default_brand["name"])}</span> <span class="tag tag-{d_kind}" id="result-app-tag">{esc(d_tag)}</span></p>
             <p class="r-fee {d_fee_cls}" id="result-fee-line">{esc(d_fee_line)}</p>
             <p class="r-net" id="result-net">{esc(d_net)}</p>
-            <p class="r-basis" id="result-basis" hidden></p>
+            <p class="r-basis" id="result-basis"{d_basis_attr}>{esc(d_basis_text)}</p>
             <p class="r-warn" id="result-warn" hidden></p>
             <p class="r-caution" id="result-caution">{esc(ESTIMATION_NOTICE)}</p>
             <div class="hypo" id="hypo-box"{hypo_hidden}>
@@ -756,7 +865,7 @@ def home_body(v) -> tuple[str, str]:
     <div class="section-head section-head-center" data-reveal>
       <p class="sec-no">02 · 시뮬레이터</p>
       <h2 id="sim-title">환급액을 넣어 보세요.<br>차이가 숫자로 보입니다.</h2>
-      <p class="sec-desc">금액을 바꾸거나 앱을 고르면 그대로 받는 금액과 선택한 앱에서 받을 금액이 바로 다시 계산됩니다. 민간 앱은 공식 고객센터·약관에서 확인한 요율 범위로 최소~최대를 계산하고, 요율이 확인되지 않은 앱은 ‘확인 중’으로 둡니다. 삼쩜삼의 10~20%는 2022년 공식 게시물 참고 범위(현재 적용 여부 미확인 · 참고 시뮬레이션)이고, 토스인컴은 예상 환급액 100만 원 이상이면 고정 수수료 적용 가능으로 계산을 보류합니다. 부가세 별도로 확인된 앱만 10%를 더하고, 부가세 포함 여부를 확인하지 못한 앱은 추가 가산 없이 ‘부가세 포함 여부 미확인’으로 표시합니다.</p>
+      <p class="sec-desc">금액을 바꾸거나 앱을 고르면 왼쪽 비교 기준(공공 앱, 입력한 예상 환급액 그대로)과 선택한 앱에서 받을 금액이 바로 다시 계산됩니다. 민간 앱은 공식 고객센터·약관에서 확인한 요율 범위로 최소~최대를 계산하고, 요율이 확인되지 않은 앱은 ‘확인 중’으로 둡니다. 삼쩜삼의 10~20%는 2022년 공식 게시물 참고 범위(현재 적용 여부 미확인 · 참고 시뮬레이션)이고, 토스인컴은 예상 환급액 100만 원 이상이면 고정 수수료 적용 가능으로 계산을 보류합니다. 공공 앱은 공식 문서가 무료를 명시하는 경우에만 ‘수수료 0원(공식 무료 안내)’으로 표기하고, 별도 이용료 안내만 확인하고 무료 명시 문서는 확인하지 못한 경우 ‘공공 직접 서비스 · 별도 이용료 안내 확인되지 않음’으로 표기합니다. 부가세 별도로 확인된 앱만 10%를 더하고, 부가세 포함 여부를 확인하지 못한 앱은 추가 가산 없이 ‘부가세 포함 여부 미확인’으로 표시합니다.</p>
     </div>
     {form_html}
   </div>
@@ -804,14 +913,16 @@ def home_body(v) -> tuple[str, str]:
     cards.append(f"""<article class="story-card" data-reveal>
         <p class="story-step">02</p>
         <h3>{dv["fee_mentioned"]}답이 수수료를 말했습니다</h3>
-        <p class="story-text">질문 「{esc(q1["text"])}」의 {esc(v["week_label"])} 답변 {dv["total"]}개에서 ‘수수료 · 성공보수 · 수수료율 · %’가 나온 답을 셌습니다. ‘수수료가 없습니다’처럼 수수료가 없다고 말한 표현은 빼고 셉니다. ‘무료 · 공짜 · 수수료 없 · 0원’을 말한 답은 {dv["free_mentioned"]}개이고, 수수료를 말한 답 중 무료를 함께 말한 답은 {dv.get("both_mentioned", 0)}개, 수수료만 말한 답은 {dv.get("fee_only", 0)}개입니다. {seed_chip(seed)}</p>
+        <p class="story-text">질문 「{esc(q1["text"])}」의 {esc(v["week_label"])} 답변 {dv["total"]}개에서 ‘수수료 · 성공보수 · 수수료율 · %’가 나온 답을 셌습니다. ‘수수료가 없습니다’처럼 수수료가 없다고 말한 표현은 빼고 셉니다. ‘무료 · 공짜 · 수수료 없 · 0원’을 말한 답은 {dv["free_mentioned"]}개(동시 {dv.get("both_mentioned", 0)} · 무료만 {dv.get("free_only", 0)})이고, 수수료를 말한 답 중 무료를 함께 말한 답은 {dv.get("both_mentioned", 0)}개, 수수료만 말한 답은 {dv.get("fee_only", 0)}개입니다. {seed_chip(seed)}</p>
+        <p class="mention-head">4질문 {tot.get('answers', 0)}답 합계 — 핵심 수치</p>
+        {mention_breakdown_html(tot) if tot else ''}
         <p class="story-text story-caveat">{esc(totals_sentence)}</p>
         <p class="story-figure"><span data-count="{dv["fee_mentioned"]}">{dv["fee_mentioned"]}</span><span class="story-unit"> / {dv["total"]}답</span></p>
       </article>""")
     cards.append(f"""<article class="story-card" data-reveal>
         <p class="story-step">03</p>
-        <h3>무료 {n_pub}곳과 민간 {n_priv}곳</h3>
-        <p class="story-text">공공 앱 {n_pub}곳은 {esc(pub_names)} — 국세청과 행정안전부가 직접 운영합니다. 민간 앱 {n_priv}곳은 {esc(priv_names)} — {esc(priv_fee_note)}</p>
+        <h3>공공 {n_pub}곳과 민간 {n_priv}곳</h3>
+        <p class="story-text">공공 앱 {n_pub}곳은 {esc(pub_names)} — 국세청과 행정안전부가 직접 운영합니다. 공식 문서가 무료를 명시한 경우에만 ‘수수료 0원(공식 무료 안내)’으로 표기하고, 별도 이용료 안내만 확인하고 무료 명시 문서는 확인하지 못한 경우 ‘공공 직접 서비스 · 별도 이용료 안내 확인되지 않음’으로 표기합니다. 민간 앱 {n_priv}곳은 {esc(priv_names)} — {esc(priv_fee_note)}</p>
       </article>""")
     if st:
         cards.append(f"""<article class="story-card" data-reveal>
@@ -841,19 +952,19 @@ def home_body(v) -> tuple[str, str]:
     pub_ranks = "·".join(str(r["rank"]) for r in q1["rows"] if r.get("kind") == "public")
     priv_ranks = "·".join(str(r["rank"]) for r in q1["rows"] if r.get("kind") == "private")
     n_rows = len(q1["rows"])
-    strip_label = f"1위부터 {n_rows}위까지 — 공공 {pub_ranks}위, 민간 {priv_ranks}위" if q1["rows"] else "순위 없음"
+    strip_label = f"정렬 자리 1번부터 {n_rows}번까지 — 공공 {pub_ranks}번, 민간 {priv_ranks}번" if q1["rows"] else "순위 없음"
     window_trials = q1.get("window_trials") or 0
     if q1.get("scores_missing"):
-        ledger_caption = (f"공개 확인 점수가 없는 측정 주라 언급한 답의 수(cells_4w)가 많은 순서로 정렬했습니다(동점은 카테고리 순위 순). "
-                          f"‘n/{window_trials}답’은 최근 4주 창에서 AI {n_ai}곳이 답한 {window_trials}회 시도 중 그 앱을 언급한 횟수입니다. "
+        ledger_caption = (f"공개 확인 점수가 없는 측정 주라 언급한 답의 수(cells_4w)가 많은 순서로 정렬했습니다. 언급 수가 같으면 공동 선두로 적고, 나열 자리 번호는 카테고리 순위 기준 정렬 위치입니다. "
+                          f"‘n/{window_trials}회’는 최근 4주 창에서 AI {n_ai}곳이 답한 {window_trials}회 시도 중 그 앱을 언급한 횟수입니다. "
                           f"질문별 점수는 제공되지 않습니다.")
         rank_desc = (f'질문 「{q1["text"]}」의 {v["week_label"]} 최근 4주 언급 집계 순위입니다. '
                      + (tie_sentence + ' ' if tie_sentence else '')
                      + '공공·민간으로 걸러 볼 수 있습니다.')
     else:
         ledger_caption = (f"점수는 GenRank.com 점수(가중 합)이고 ±는 표준편차입니다. "
-                          f"‘n/{window_trials}답’은 최근 4주 창에서 AI {n_ai}곳이 답한 {window_trials}회 시도 중 그 앱을 언급한 횟수입니다.")
-        rank_desc = f'질문 「{q1["text"]}」의 {v["week_label"]} 순위입니다. 1위는 무료 공공 앱, 2위부터는 민간 앱이 섞여 있습니다. 공공·민간으로 걸러 볼 수 있습니다.'
+                          f"‘n/{window_trials}회’는 최근 4주 창에서 AI {n_ai}곳이 답한 {window_trials}회 시도 중 그 앱을 언급한 횟수입니다.")
+        rank_desc = f'질문 「{q1["text"]}」의 {v["week_label"]} 순위입니다. 1위는 손택스 앱, 2위는 삼쩜삼입니다. 공공·민간으로 걸러 볼 수 있습니다.'
 
     ranking_section = f"""<section class="section" id="ranking" aria-labelledby="rank-title">
   <div class="ranking-wrap">
@@ -864,14 +975,14 @@ def home_body(v) -> tuple[str, str]:
         <p class="sec-desc">{esc(rank_desc)}</p>
       </div>
       <div class="strip-wrap" data-reveal style="--reveal-delay:70ms">
-        <p class="strip-title">순위 자리 1–{n_rows} · 운영 주체</p>
+        <p class="strip-title">정렬 자리 1–{n_rows} · 운영 주체</p>
         <div class="strip" role="img" aria-label="{esc(strip_label)}">{"".join(strip)}</div>
-        <p class="strip-legend"><span class="lg-dot lg-public" aria-hidden="true"></span>공공 — 수수료 없음
+        <p class="strip-legend"><span class="lg-dot lg-public" aria-hidden="true"></span>공공 — 별도 이용료 안내 확인되지 않음
           <span class="lg-dot lg-private" aria-hidden="true"></span>민간 — 요율은 공식 문서 기준</p>
       </div>
       <div class="filter" role="group" aria-label="운영 주체로 거르기" data-reveal style="--reveal-delay:130ms">
         <button type="button" class="chip is-on" data-filter="all" aria-pressed="true">전체 {n_rows}</button>
-        <button type="button" class="chip" data-filter="public" aria-pressed="false">공공 무료 {sum(1 for r in q1["rows"] if r.get("kind") == "public")}</button>
+        <button type="button" class="chip" data-filter="public" aria-pressed="false">공공 직접 서비스 {sum(1 for r in q1["rows"] if r.get("kind") == "public")}</button>
         <button type="button" class="chip" data-filter="private" aria-pressed="false">민간 앱 {sum(1 for r in q1["rows"] if r.get("kind") == "private")}</button>
       </div>
     </div>
@@ -912,14 +1023,23 @@ def home_body(v) -> tuple[str, str]:
     if priv_pending_names:
         priv_fact_bits.append(priv_pending_names + " 요율 확인 중")
     priv_fact = " · ".join(priv_fact_bits)
+    n_pub_official_all = sum(1 for b in v["brands"] if b["kind"] == "public"
+                              and public_basis_level(b.get("fee")) == PUBLIC_BASIS_OFFICIAL)
+    n_pub_no_notice_all = n_pub - n_pub_official_all
+    if n_pub_official_all == n_pub and n_pub:
+        pub_basis_summary = "수수료 0원(공식 무료 안내)"
+    elif n_pub_no_notice_all == n_pub and n_pub:
+        pub_basis_summary = "공공 직접 서비스 · 별도 이용료 안내 확인되지 않음"
+    else:
+        pub_basis_summary = f"수수료 0원(공식 무료 안내) {n_pub_official_all}곳 · 공공 직접 서비스 · 별도 이용료 안내 확인되지 않음 {n_pub_no_notice_all}곳"
     fees_section = f"""<section class="section" id="fees" aria-labelledby="fees-title">
   <div class="section-head" data-reveal>
     <p class="sec-no">06 · 수수료</p>
     <h2 id="fees-title">수수료는 어디까지 확인했나</h2>
-    <p class="sec-desc">공공 앱 {n_pub}곳은 국세청·행정안전부가 직접 운영하는 공개 서비스입니다. 민간 앱 {n_priv}곳은 {esc(priv_fee_note)}</p>
+    <p class="sec-desc">공공 앱 {n_pub}곳은 국세청·행정안전부가 직접 운영하는 공개 서비스입니다. 공식 문서가 무료를 명시한 경우에만 ‘수수료 0원(공식 무료 안내)’으로 표기하고, 별도 이용료 안내만 확인하고 무료 명시 문서는 확인하지 못한 경우 ‘공공 직접 서비스 · 별도 이용료 안내 확인되지 않음’으로 표기합니다. 민간 앱 {n_priv}곳은 {esc(priv_fee_note)}</p>
   </div>
   <dl class="fact-rows" data-reveal-group>
-    <div class="fact-row" data-reveal><dt>공공 앱 {n_pub}곳</dt><dd>수수료 없음 · {esc(pub_names)}</dd></div>
+    <div class="fact-row" data-reveal><dt>공공 앱 {n_pub}곳</dt><dd>{esc(pub_basis_summary)} · {esc(pub_names)}</dd></div>
     <div class="fact-row" data-reveal style="--reveal-delay:70ms"><dt>민간 앱 {n_priv}곳</dt><dd>{esc(priv_fact)}</dd></div>
     <div class="fact-row" data-reveal style="--reveal-delay:140ms"><dt>부가세</dt><dd>부가세 별도로 공식 문서에 적힌 앱만 요율에 10%를 더하고, 부가세 포함 여부가 확인되지 않은 앱은 추가 가산 없이 ‘부가세 포함 여부 미확인’으로 표시합니다.</dd></div>
   </dl>
@@ -948,9 +1068,12 @@ def question_body(v, q) -> str:
                      if _tot else "(이 측정 주 소표본 · 정규식 집계)")
     _rows = q.get("rows") or []
     _top_m = max((r.get("mentions") or 0 for r in _rows), default=0)
-    _tied = [r for r in _rows if (r.get("mentions") or 0) == _top_m and _top_m > 0]
-    tie_line = (f"{'·'.join(r['name'] for r in _tied[:4])} 각 {_top_m}/{window_trials}회 "
-                f"{'공동 선두' if len(_tied) > 1 else '선두'}(동률은 카테고리 순위 정렬)" if _tied else "")
+    _tied = [r for r in _rows if r.get("leader")]
+    tie_line = ""
+    if _tied:
+        tie_line = f"{'·'.join(r['name'] for r in _tied[:4])} 각 {_top_m}/{window_trials}회 {_tied[0]['leader']}"
+        if len(_tied) > 1:
+            tie_line += (" — 나열 순서만 " + " · ".join(f"{r['name']} {r.get('sort_label', '')}".strip() for r in _tied[:4]))
 
     parts = []
     # breadcrumb
@@ -984,13 +1107,18 @@ def question_body(v, q) -> str:
       <div class="dark-stat" data-reveal style="--reveal-delay:100ms">
         <p class="dark-k">무료를 말한 답</p>
         <p class="dark-big"><span data-count="{dv["free_mentioned"]}">{dv["free_mentioned"]}</span><span class="dark-of"> / {dv["total"]}답</span> {seed_chip(seed)}</p>
+        <p class="dark-sub">수수료와 동시 {dv.get("both_mentioned", 0)}답 · 무료만 {dv.get("free_only", 0)}답 · 부정 표현만 {dv.get("negated_only", 0)}답</p>
       </div>
       <div class="dark-stat" data-reveal style="--reveal-delay:200ms">
         <p class="dark-k">답하는 AI 서피스</p>
         <p class="dark-big">{n_ai}<span class="dark-of">곳 × {per_model}회</span></p>
       </div>
     </div>
-    <p class="fact-note fact-note-dark">답변 원문에 ‘수수료 · 성공보수 · 수수료율 · %’가 나온 답을 ‘수수료를 말한 답’으로 셉니다. 단, ‘수수료가 없습니다 · 수수료 없이’처럼 수수료가 없다고 말한 표현은 빼고 셉니다. ‘무료 · 공짜 · 수수료 없 · 0원’은 ‘무료를 말한 답’이고, 두 표현이 함께 나온 답 {dv.get("both_mentioned", 0)}답은 겹침으로 따로 셉니다. <a href="{rel}about.html#rules">집계 규칙</a></p>
+    <div class="mention-breakdown mention-breakdown-dark">
+      <p class="mention-head">이 질문 {dv["total"]}답 — 핵심 수치</p>
+      {mention_breakdown_html(dv)}
+    </div>
+    <p class="fact-note fact-note-dark">플래그 정의: ‘수수료 언급’은 원문에서 ‘수수료가 없습니다 · 수수료 없이’처럼 수수료가 없다고 말한 표현(부정 표현)을 지운 뒤 ‘수수료 · 성공보수 · 수수료율 · %’가 남는 답, ‘무료 언급’은 ‘무료 · 공짜 · 수수료 없 · 0원’이 나온 답, ‘부정 표현만’은 부정 표현이어서 수수료 언급에서 빠진 답입니다. 세 플래그는 서로 독립이며 중복을 허용합니다. 동시·수수료만·무료만·둘 다 아님 네 집합은 상호 배타이고 합이 전체 답변 수와 같습니다. <a href="{rel}about.html#rules">집계 규칙과 예시</a></p>
   </div>
 </section>""")
 
@@ -1003,7 +1131,7 @@ def question_body(v, q) -> str:
     if q.get("ranking_note"):
         note_html = f'<p class="note">{esc(q["ranking_note"])}</p>'
     if q["ranking_complete"]:
-        rank_desc = f'{esc(v["week_label"])} · GenRank.com 점수 · ‘n/{window_trials}답’은 언급한 답의 수입니다.'
+        rank_desc = f'{esc(v["week_label"])} · GenRank.com 점수 · ‘n/{window_trials}회’는 언급한 답의 수입니다.'
     elif q.get("scores_missing"):
         _cat_top = [c for c in v["category_ranking"][:2] if c.get("score") is not None]
         _cat_names = "·".join(c["name"] for c in _cat_top)
@@ -1013,7 +1141,7 @@ def question_body(v, q) -> str:
         rank_desc = (f'{esc(v["week_label"])} · 최근 4주 언급 집계(cells_4w) 기준 정렬입니다. '
                      + (f'{esc(tie_line)}. ' if tie_line else '')
                      + f'질문별 점수는 제공되지 않습니다 — {esc(_cat_sentence)} '
-                     + f'‘n/{window_trials}답’은 최근 4주 창에서 그 앱을 언급한 횟수입니다.')
+                     + f'‘n/{window_trials}회’는 최근 4주 창에서 그 앱을 언급한 횟수입니다. 언급 수가 같으면 공동 선두로 적고, 나열 자리 번호는 카테고리 순위 기준 정렬 위치입니다.')
     else:
         rank_desc = f'{esc(v["week_label"])} · 공개 페이지에서 확인한 상위 {len(q["rows"])}개 이름입니다. 점수·언급 수는 API 연결 후 표시합니다.'
     parts.append(f"""<section class="section" aria-labelledby="q-rank-title">
@@ -1048,7 +1176,7 @@ def question_body(v, q) -> str:
     <tbody>{rows_html}</tbody>
   </table>
   </div>
-  <p class="table-note">답변·언급 수는 {('시드 답변에서 센 값입니다.' if seed else 'API 원문에서 정규식으로 센 값입니다.')} {esc(sample_caveat)}</p>
+  <p class="table-note">답변·언급 수는 {('시드 답변에서 센 값입니다.' if seed else 'API 원문에서 정규식으로 센 값입니다.')} {esc(sample_caveat)} ‘수수료 언급’과 ‘무료 언급’은 독립 이진 플래그라 한 답이 두 열에 동시에 셀 수 있습니다(이 질문 동시 {dv.get('both_mentioned', 0)}답).</p>
 </section>""")
 
     # 24답 원문
@@ -1075,6 +1203,8 @@ def question_body(v, q) -> str:
                     badges += '<span class="mark-tag mark-fee">수수료 언급</span>'
                 if r["free"]:
                     badges += '<span class="mark-tag mark-free">무료 언급</span>'
+                if r.get("fee_negated_only"):
+                    badges += '<span class="mark-tag mark-neg">부정 표현만 · 수수료 언급 제외</span>'
                 text_html = highlight_text(r["text"], [r.get("fee_snippet"), r.get("free_snippet")])
                 li.append(f'<li class="answer"><p class="a-meta">{esc(name_of.get(mid, mid))} · {j}번째 답 {badges}</p>'
                           f'<p class="a-text">{text_html}</p></li>')
@@ -1110,6 +1240,9 @@ def brand_body(v, b) -> str:
     if b.get("operator"):
         meta_bits.append(esc(b["operator"]))
     meta_bits.append(kind_label)
+    _q1_meta = b.get("q1") or {}
+    if _q1_meta.get("mention_label"):
+        meta_bits.append(f'최근 4주 언급 {_q1_meta["mention_label"]}')
     if cat_row:
         meta_bits.append(f'카테고리 {cat_row["rank"]}위 / {v["category_total"] or v["category"]["brands"]}곳')
     else:
@@ -1129,15 +1262,19 @@ def brand_body(v, b) -> str:
     # AI 추천에서의 자리
     rows = []
     for a in b["appearances"]:
-        bits = [f'언급 {a["rank"]}위' if not a.get("complete") else f'{a["rank"]}위']
-        if a.get("mentions") is not None and a.get("trials") is not None:
-            bits.append(f'{a["mentions"]}/{a["trials"]}답')
+        bits = []
+        if a.get("mention_label"):
+            bits.append(f'최근 4주 언급 {a["mention_label"]}')
+        elif a.get("rank"):
+            bits.append(f'정렬 {a["rank"]}번째')
+        if a.get("leader") == "공동 선두" and a.get("sort_label"):
+            bits.append(a["sort_label"])
         if a.get("score") is not None:
             s = f'점수 {fmt1(a["score"])}'
             if a.get("stdev") is not None:
                 s += f' ±{fmt1(a["stdev"])}'
             bits.append(s)
-        if not a.get("complete") and not any(x.startswith("언급 ") for x in bits):
+        if not a.get("complete") and not any(x.startswith("최근 4주 언급") for x in bits):
             bits.append("이름만 확인")
         rows.append(f'<div class="fact-row"><dt><a href="{rel}q/{esc(a["slug"])}.html">「{esc(a["text"])}」</a></dt>'
                     f'<dd>{esc(" · ".join(bits))}</dd></div>')
@@ -1149,7 +1286,7 @@ def brand_body(v, b) -> str:
   <div class="section-head" data-reveal>
     <p class="sec-no">01</p>
     <h2 id="b-pos-title">AI 추천에서의 자리</h2>
-    <p class="sec-desc">이 앱이 나온 질문과 최근 4주 언급 순위입니다. 순위는 4주 창 언급 수 기준이며 동률은 카테고리 순위 순이고, 질문별 점수는 제공되지 않습니다.</p>
+    <p class="sec-desc">이 앱이 나온 질문과 최근 4주 언급 수입니다. 언급 수가 같으면 공동 선두로 적고, 나열 순서는 카테고리 순위 기준 정렬입니다. 질문별 점수는 제공되지 않습니다.</p>
   </div>
   {pos_html}
   {source_line(v, q_first_url(v))}
@@ -1165,8 +1302,12 @@ def brand_body(v, b) -> str:
     if status != "public_free" and status != "needs_verification" and fee.get("vat_separate") is None:
         vat_line = '<p class="fee-evidence">부가세: 부가세 포함 여부 미확인(공식 문서에 표기 없음 · 추가 가산 없음)</p>'
     if status == "public_free":
-        fee_big = "0원"
-        fee_head = "수수료 없음"
+        if public_basis_level(fee) == PUBLIC_BASIS_OFFICIAL:
+            fee_big = "수수료 0원"
+            fee_head = "공식 무료 안내"
+        else:
+            fee_big = "공공 직접 서비스"
+            fee_head = "별도 이용료 안내 확인되지 않음"
         fee_sub = fee.get("basis") or (b.get("operator") or "") + " 공개 서비스"
         if fee.get("basis_scope"):
             extra_html = f'<p class="fee-evidence">판단 범위: {esc(fee.get("basis_scope"))}</p>'
@@ -1346,15 +1487,15 @@ def category_body(v) -> str:
 </section>""")
 
     app_items = []
-    _cat_rank_prefix = "질문 1 언급 " if v["questions"][0].get("scores_missing") else "질문 1 "
     for i, b in enumerate(sorted(v["brands"], key=lambda x: ((x.get("q1") or {}).get("rank") or 99))):
-        rank = (b.get("q1") or {}).get("rank")
+        q1r = b.get("q1") or {}
+        rank = q1r.get("rank")
         kind = b["kind"]
         meta_bits = [fee_kind_label(b)]
         if b.get("operator"):
             meta_bits.insert(0, b["operator"])
-        if rank:
-            meta_bits.append(f"{_cat_rank_prefix}{rank}위")
+        if q1r.get("mention_label"):
+            meta_bits.append(q1r["mention_label"])
         app_items.append(
             f'<li data-reveal style="--reveal-delay:{min(i, 6) * 45}ms"><a href="{rel}app/{esc(b["slug"])}.html"><span class="idx">{rank if rank else "–"}</span>'
             f'<span class="idx-main"><strong>{esc(b["name"])} <span class="tag tag-{kind}">{TAG_TEXT[kind]}</span></strong>'
@@ -1363,7 +1504,7 @@ def category_body(v) -> str:
   <div class="section-head" data-reveal>
     <p class="sec-no">03</p>
     <h2 id="c-apps-title">앱 {len(v["brands"])}곳</h2>
-    <p class="sec-desc">질문 「{esc(v["questions"][0]["text"])}」에 나온 앱 {len(v["brands"])}곳의 앱 페이지입니다.</p>
+    <p class="sec-desc">질문 「{esc(v["questions"][0]["text"])}」에 나온 앱 {len(v["brands"])}곳의 앱 페이지입니다. 질문 1 최근 4주 언급 수 기준 나열이며, 언급 수가 같으면 공동 선두로 적습니다 — 나열 자리 번호는 카테고리 순위 기준 정렬 위치입니다.</p>
   </div>
   <ol class="index-list index-apps">{"".join(app_items)}</ol>
 </section>""")
@@ -1417,9 +1558,14 @@ def fees_body(v) -> str:
 
         rows = [f'<div><dt>운영</dt><dd>{esc(b.get("operator") or "민간")}</dd></div>']
         if status == "public_free":
-            rate_txt = "0원"
-            rate_sub = "수수료 없음"
-            rate_html = '<strong>0원</strong> <span class="cell-sub">수수료 없음</span>'
+            if public_basis_level(fee) == PUBLIC_BASIS_OFFICIAL:
+                rate_txt = "수수료 0원"
+                rate_sub = "공식 무료 안내"
+                rate_html = '<strong>수수료 0원</strong> <span class="cell-sub">공식 무료 안내</span>'
+            else:
+                rate_txt = "공공 직접 서비스"
+                rate_sub = "별도 이용료 안내 확인되지 않음"
+                rate_html = '<strong>공공 직접 서비스</strong> <span class="cell-sub">별도 이용료 안내 확인되지 않음</span>'
             rows.append(f'<div><dt>근거</dt><dd>{esc(fee.get("basis") or "공공기관 공개 서비스")}</dd></div>')
             if fee.get("basis_scope"):
                 rows.append(f'<div><dt>판단 범위</dt><dd>{esc(fee["basis_scope"])}</dd></div>')
@@ -1510,19 +1656,19 @@ def fees_body(v) -> str:
 <header class="page-head">
   <p class="overline">수수료 근거</p>
   <h1>수수료 근거표</h1>
-  <p class="lede">앱마다 수수료가 붙는지, 붙으면 얼마인지 적어 둔 표입니다. 공공 앱은 0원이고, 민간 앱은 각 사 공식 고객센터·약관에서 확인한 요율을 범위와 원문 링크·확인일·원문 게시 시점과 함께 표시합니다. 공식 문서에 요율 표기가 없는 앱은 ‘확인 중’으로 두고 금액을 계산하지 않습니다. 삼쩜삼의 10~20%는 2022년 공식 게시물 참고 범위(현재 적용 여부 미확인)로 참고 시뮬레이션에만 씁니다. 부가세 포함 여부가 확인되지 않은 앱은 추가 가산 없이 ‘부가세 포함 여부 미확인’으로 표시합니다.</p>
+  <p class="lede">앱마다 수수료가 붙는지, 붙으면 얼마인지 적어 둔 표입니다. 공공 앱 5곳은 국세청·행정안전부가 직접 운영하는 공개 서비스로, 공식 문서가 무료를 명시한 경우에만 ‘수수료 0원(공식 무료 안내)’으로 표기하고 별도 이용료 안내만 확인하고 무료 명시 문서는 확인하지 못한 경우 ‘공공 직접 서비스 · 별도 이용료 안내 확인되지 않음’으로 표기합니다. 민간 앱은 각 사 공식 고객센터·약관에서 확인한 요율을 범위와 원문 링크·확인일·원문 게시 시점과 함께 표시합니다. 공식 문서에 요율 표기가 없는 앱은 ‘확인 중’으로 두고 금액을 계산하지 않습니다. 삼쩜삼의 10~20%는 2022년 공식 게시물 참고 범위(현재 적용 여부 미확인)로 참고 시뮬레이션에만 씁니다. 부가세 포함 여부가 확인되지 않은 앱은 추가 가산 없이 ‘부가세 포함 여부 미확인’으로 표시합니다.</p>
 </header>
 <section class="band-full band-dark fee-band" aria-labelledby="f-dark-title">
   <div class="band-in">
     <div class="cat-band-head" data-reveal>
       <p class="sec-no sec-no-dark">수수료 한 줄 요약</p>
-      <h2 id="f-dark-title">공공 {n_pub}곳은 0원,<br>민간 {n_priv}곳은 공식 원문 기준.</h2>
+      <h2 id="f-dark-title">공공 {n_pub}곳은 직접 운영,<br>민간 {n_priv}곳은 공식 원문 기준.</h2>
     </div>
     <div class="dark-stats dark-stats-4">
       <div class="dark-stat" data-reveal>
         <p class="dark-k">공공 앱</p>
         <p class="dark-big"><span data-count="{n_pub}">{n_pub}</span><span class="dark-of">곳</span></p>
-        <p class="dark-sub">수수료 0원 · 국세청·행정안전부 공개 서비스</p>
+        <p class="dark-sub">국세청·행정안전부 직접 운영 · 공공 직접 서비스 · 별도 이용료 안내 확인되지 않음</p>
       </div>
       <div class="dark-stat" data-reveal style="--reveal-delay:80ms">
         <p class="dark-k">민간 요율 확인</p>
@@ -1548,6 +1694,7 @@ def fees_body(v) -> str:
     <h2 id="f-compare-title" class="h2-line">비교 요약</h2>
     <p class="sec-desc">요율·기준액·무료 조회·결제 시점·부가세 상태를 먼저 비교하고, 앱별 상세 근거는 아래 02에서 펼쳐 볼 수 있습니다.</p>
   </div>
+  <p class="table-scroll-hint" aria-hidden="true">표를 좌우로 밀어 나머지 항목 보기 →</p>
   <div class="table-wrap" data-reveal>
   <table class="data-table fee-summary-table">
     <thead><tr><th scope="col">앱</th><th scope="col">요율</th><th scope="col">기준액</th><th scope="col">무료 조회</th><th scope="col">결제 시점</th><th scope="col">부가세 상태</th></tr></thead>
@@ -1560,7 +1707,7 @@ def fees_body(v) -> str:
   <div class="section-head" data-reveal>
     <p class="sec-no">02</p>
     <h2 id="f-table-title" class="h2-line">앱별 상세 근거</h2>
-    <p class="sec-desc">공공 앱 {n_pub}곳은 0원, 민간 앱 {n_priv}곳 중 {n_verified}곳은 공식 문서에서 확인한 요율로 계산하고 {n_reference}곳은 2022년 공개 게시물 참고 범위(참고 시뮬레이션), {n_pending}곳은 요율 확인 중입니다. 앱 이름을 누르면 상세 근거가 펼쳐집니다.</p>
+    <p class="sec-desc">공공 앱 {n_pub}곳은 ‘공공 직접 서비스 · 별도 이용료 안내 확인되지 않음’(공식 무료 명시 문서 미확인), 민간 앱 {n_priv}곳 중 {n_verified}곳은 공식 문서에서 확인한 요율로 계산하고 {n_reference}곳은 2022년 공개 게시물 참고 범위(참고 시뮬레이션), {n_pending}곳은 요율 확인 중입니다. 앱 이름을 누르면 상세 근거가 펼쳐집니다.</p>
   </div>
   <ol class="fee-list" data-reveal-group>{"".join(items)}</ol>
   <p class="table-note">‘확인일’은 이 사이트가 그 공식 문서를 확인한 날짜이고, 요율이 실린 원문의 게시·시행일과는 다릅니다. 요율이 범위면 최소~최대 범위로 계산하고, 부가세 별도(true)로 공식 확인된 앱만 요율에 부가세 10%를 더해 계산합니다. 부가세 포함 여부가 확인되지 않은 앱(null)은 추가 가산 없이 ‘부가세 포함 여부 미확인’으로 표시합니다.</p>
@@ -1574,6 +1721,7 @@ def fees_body(v) -> str:
   <p class="sec-desc" data-reveal>{esc(fees.get("formula", ""))}</p>
   <p class="note" data-reveal>{esc(notice)}</p>
   <ul class="rule-list" data-reveal>
+    <li>공공 앱의 ‘수수료 0원(공식 무료 안내)’ 표기는 공식 문서가 무료를 명시한 경우에만 씁니다. 공식 홈페이지·서비스 화면에서 별도 이용료 안내만 확인하고 무료 명시 문서는 확인하지 못한 경우 ‘공공 직접 서비스 · 별도 이용료 안내 확인되지 않음’으로 표기합니다. 현재 공공 앱 5곳은 모두 후자이며, 계산기 비교 기준은 입력한 예상 환급액 그대로입니다. 증명서 발급 등 개별 수수료는 포함하지 않습니다.</li>
     <li>요율이 범위(예: 10~20%)로 확인된 앱은 최소 요율과 최대 요율 각각으로 수수료를 계산해 삭감액과 예상 실수령액을 범위로 보여 줍니다.</li>
     <li>부가세 별도(true)로 공식 확인된 앱만 요율에 부가세 10%를 더해 계산합니다(예: 20% → 22%). 부가세 포함 여부가 확인되지 않은 앱(null)은 추가 가산하지 않고 ‘부가세 포함 여부 미확인’을 표시합니다.</li>
     <li>삼쩜삼 10~20%는 2022년 공식 게시물에 적힌 참고 범위로 현재 적용 여부가 확인되지 않아 참고 시뮬레이션으로만 표시합니다. 현행 고객센터 FAQ의 산정 방식·소액 환급 무료·예상 환급액 조회 무료·최초 1회 결제를 함께 적습니다.</li>
@@ -1600,7 +1748,7 @@ def about_body(v) -> str:
     per_model = answers_per_q // n_ai if n_ai and answers_per_q and answers_per_q % n_ai == 0 else 0
     limit_question = ("질문 2~4의 점수·언급 수는 공개 페이지에서 상위 3개 이름만 확인한 상태입니다. API 연결 빌드에서 채워집니다."
                       if seed else
-                      "질문별 점수는 API /questions/{slug}/results 응답에 포함되지 않아, 질문 페이지 순위는 최근 4주 셀(cells_4w)의 언급 수 기준으로 정렬합니다(동점은 카테고리 순위 순). 카테고리 점수(예: 189.1점·171.4점)는 /categories/{key}/rankings 값이며 질문별 점수와 다릅니다.")
+                      "질문별 점수는 API /questions/{slug}/results 응답에 포함되지 않아, 질문 페이지 순위는 최근 4주 셀(cells_4w)의 언급 수 기준으로 정렬합니다. 언급 수가 같으면 공동 선두로 적고 나열 순서만 카테고리 순위 기준 정렬입니다. 카테고리 점수(예: 189.1점·171.4점)는 /categories/{key}/rankings 값이며 질문별 점수와 다릅니다.")
     api_paths = [
         ("GET /runs?language=ko", "가장 최근 완료된 측정 주(week_start) 확인"),
         ("GET /categories?language=ko&q=세금", "카테고리 key 확인"),
@@ -1620,7 +1768,7 @@ def about_body(v) -> str:
 <header class="page-head">
   <p class="overline">소개와 방법론</p>
   <h1>환급 그대로</h1>
-  <p class="lede">환급금, 수수료에 깎이지 않게. 환급액 하나를 넣으면 AI 6곳이 언급한 무료 공공 앱과 민간 앱에서 받는 금액의 차이가 계산되는 정적 웹사이트입니다.</p>
+  <p class="lede">환급금, 수수료에 깎이지 않게. 환급액 하나를 넣으면 AI 6곳이 언급한 공공 앱과 민간 앱에서 받는 금액의 차이가 계산되는 정적 웹사이트입니다.</p>
 </header>
 
 <section class="band-full band-dark" aria-labelledby="a-dark-title">
@@ -1648,15 +1796,16 @@ def about_body(v) -> str:
 
 <section class="section" aria-labelledby="a-what-title" data-reveal>
   <h2 id="a-what-title" class="h2-line">무엇을 하나</h2>
-  <p class="body-p">1월은 연말정산 환급금을 조회하는 시즌입니다. AI에게 “세금 환급 조회해 주는 앱 뭐가 있어?”라고 물으면 상위에 국세청 손택스 앱과 민간 환급 앱이 함께 나옵니다. 이 사이트는 그 순위를 GenRank.com 데이터로 그대로 보여 주고, 환급액을 넣었을 때 무료 앱으로 받을 금액과 민간 앱에 맡길 때의 차이를 계산합니다. 민간 앱은 각 사 공식 고객센터·약관에서 요율을 확인한 앱만 그 범위로 계산하고, 요율이 확인되지 않은 앱은 ‘확인 중’으로 표시합니다.</p>
-  <p class="body-p">순위는 두 종류를 따로 적습니다. 질문 1의 최근 4주 언급 집계(cells_4w)에서는 손택스 앱·삼쩜삼이 각각 24회 중 23회 언급되어 공동 선두이고, 목록은 언급 수 기준으로 정렬하며 동률은 카테고리 순위 순입니다. 카테고리 점수(손택스 앱 189.1점·삼쩜삼 171.4점)는 질문별 점수가 아니라 세금 신고 소프트웨어 카테고리 점수입니다.</p>
+  <p class="body-p">1월은 연말정산 환급금을 조회하는 시즌입니다. AI에게 “세금 환급 조회해 주는 앱 뭐가 있어?”라고 물으면 상위에 국세청 손택스 앱과 민간 환급 앱이 함께 나옵니다. 이 사이트는 그 순위를 GenRank.com 데이터로 그대로 보여 주고, 환급액을 넣었을 때 공공 앱 기준 금액과 민간 앱에 맡길 때의 차이를 계산합니다. 공공 앱은 공식 문서가 무료를 명시한 경우에만 ‘수수료 0원(공식 무료 안내)’으로 표기하고, 별도 이용료 안내만 확인하고 무료 명시 문서는 확인하지 못한 경우 ‘공공 직접 서비스 · 별도 이용료 안내 확인되지 않음’으로 표기합니다. 민간 앱은 각 사 공식 고객센터·약관에서 요율을 확인한 앱만 그 범위로 계산하고, 요율이 확인되지 않은 앱은 ‘확인 중’으로 표시합니다.</p>
+  <p class="body-p">순위는 두 종류를 따로 적습니다. 질문 1의 최근 4주 언급 집계(cells_4w)에서는 손택스 앱·삼쩜삼이 각각 24회 중 23회 언급되어 공동 선두(23/24회 · 공동 선두)이고, 나열 순서만 카테고리 순위 기준 정렬입니다 — 손택스 앱 카테고리 순위 기준 정렬 1번째 · 삼쩜삼 카테고리 순위 기준 정렬 2번째. 카테고리 점수(손택스 앱 189.1점·삼쩜삼 171.4점)는 질문별 점수가 아니라 세금 신고 소프트웨어 카테고리 점수입니다.</p>
   <p class="body-p">{esc(ESTIMATION_NOTICE)}</p>
 </section>
 
 <section class="section" aria-labelledby="a-data-title" data-reveal>
   <h2 id="a-data-title" class="h2-line">데이터</h2>
   <dl class="fact-rows">
-    <div class="fact-row"><dt>측정 주</dt><dd>{esc(v["week"])} 주({esc(v["week_label"])}) · 방법론 v{esc(v["methodology_version"])} · {WEEK_LABEL_NOTE}</dd></div>
+    <div class="fact-row"><dt>측정 주</dt><dd>{esc(v["week"])} 주({esc(v["week_label"])} · {esc(v.get("week_range", ""))} (일요일 시작)) · 방법론 v{esc(v["methodology_version"])} · GenRank 자체 주간 측정 라벨</dd></div>
+    <div class="fact-row"><dt>주차 번호 규칙</dt><dd>{esc(v.get("week_number_rule", ""))}</dd></div>
     <div class="fact-row"><dt>카테고리</dt><dd>software-finance-tax · {esc(v["category"]["name_ko"])} · 질문 {v["category"]["questions"]}개 · 브랜드 {v["category"]["brands"]}곳</dd></div>
     <div class="fact-row"><dt>패널</dt><dd>AI {n_ai}곳 × 질문당 {per_model}회 = {answers_per_q}답</dd></div>
     <div class="fact-row"><dt>현재 빌드</dt><dd>{"시드 미리보기 (2026-52주 공개 페이지 확인값 + 시드 합성값)" if seed else "라이브 수집 (GENRANK_API_KEY)"}</dd></div>
@@ -1672,10 +1821,26 @@ def about_body(v) -> str:
 
 <section class="section" id="rules" aria-labelledby="a-rules-title" data-reveal>
   <h2 id="a-rules-title" class="h2-line">수수료를 말한 답 세는 규칙</h2>
-  <p class="body-p">질문마다 AI {n_ai}곳이 {per_model}회씩 답한 원문 {answers_per_q}개에서 아래 정규식으로 찾습니다. 먼저 ‘수수료가 없습니다 · 수수료 없이’처럼 수수료가 없다고 말한 표현(부정 표현 제외)을 지우고, 남은 문장에 수수료 정규식이 한 번이라도 나오면 그 답변을 ‘수수료를 말한 답’으로 셉니다.</p>
-  <pre class="formula formula-code">수수료 언급    {esc(rules.get("fee_pattern", ""))}
-무료 언급      {esc(rules.get("free_pattern", ""))}
-부정 표현 제외  {esc(rules.get("negation_pattern", ""))}</pre>
+  <p class="body-p">질문마다 AI {n_ai}곳이 {per_model}회씩 답한 원문 {answers_per_q}개에서 아래 정규식으로 찾습니다. ‘수수료 언급’·‘무료 언급’·‘부정 표현만’ 세 플래그는 서로 독립인 이진 플래그이고 중복을 허용합니다 — 한 답이 ‘수수료 언급’과 ‘무료 언급’에 동시에 true가 될 수 있습니다.</p>
+  <pre class="formula formula-code">수수료 언급(fee)      {esc(rules.get("fee_pattern", ""))}
+무료 언급(free)        {esc(rules.get("free_pattern", ""))}
+부정 표현 제외         {esc(rules.get("negation_pattern", ""))}</pre>
+  <ul class="rule-list mention-rule-list">
+    <li><strong>수수료 언급(fee)</strong> — 답변 원문에서 부정 표현(negation_pattern)을 지운 뒤 수수료 패턴이 한 번이라도 나오면 true. ‘수수료가 없습니다 · 수수료 없이’처럼 수수료가 없다고 말한 표현만 있으면 false입니다.</li>
+    <li><strong>무료 언급(free)</strong> — 원문에 무료 패턴(‘무료 · 공짜 · 수수료 없 · 0원’)이 한 번이라도 나오면 true. 부정 표현이어도 무료 패턴에 걸리면 true입니다.</li>
+    <li><strong>부정 표현만(fee_negated_only)</strong> — 원문에 수수료 패턴이 나오지만 모두 부정 표현이어서 fee=false로 빠진 답이면 true. 수수료 언급(fee)에는 산입하지 않는 보조 플래그입니다.</li>
+    <li><strong>네 집합(상호 배타)</strong> — 동시(both_mentioned)=fee·free 둘 다 true, 수수료만(fee_only)=fee만 true, 무료만(free_only)=free만 true, 둘 다 아님(neither)=둘 다 false. 이 네 집합의 합은 전체 답변 수와 같습니다. 부정 표현만 답은 무료 패턴에도 걸리면 ‘무료만’에, 걸리지 않으면 ‘둘 다 아님’에 듭니다.</li>
+  </ul>
+  <div class="table-wrap">
+  <table class="data-table mention-examples-table">
+    <thead><tr><th scope="col">플래그</th><th scope="col">매치(참) 예시</th><th scope="col">비매치(거짓) 예시</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">수수료 언급(fee)</th><td>환급 시 수수료가 붙습니다 · 성공보수 조건을 확인하세요 · 요율은 10%입니다</td><td>국세청 앱에서 조회하세요 · 수수료가 없습니다(부정 표현을 지우면 남는 수수료 패턴 없음)</td></tr>
+      <tr><th scope="row">무료 언급(free)</th><td>무료로 제공됩니다 · 수수료가 없습니다 · 0원입니다</td><td>요금 안내를 확인하세요</td></tr>
+      <tr><th scope="row">부정 표현 제외(지워지는 문장)</th><td>수수료가 없습니다 · 수수료는 없습니다 · 수수료 없이 무료로 조회 · 성공보수 없음 · 수수료율 0% · 수수료 부담이 없습니다</td><td>수수료가 3% 붙습니다(부정 표현이 아니라 지워지지 않고 수수료 언급으로 남음)</td></tr>
+    </tbody>
+  </table>
+  </div>
   <p class="body-p">‘수수료를 말한 답’ 중 ‘무료를 말한 답’과 겹치는 답은 겹침(both_mentioned)으로, 겹치지 않는 답은 수수료만 말한 답(fee_only)으로 따로 셉니다. 부정 표현만 있던 답은 수수료 언급에서 빼고 ‘무료를 말한 답’으로만 셉니다.</p>
   <p class="body-p">수치가 낮거나 0이면 0으로 적습니다. “AI가 수수료를 말하지 않는다”는 식의 해석 없이, 센 개수와 규칙만 둡니다.</p>
 </section>
@@ -1694,6 +1859,7 @@ def about_body(v) -> str:
 <section class="section" aria-labelledby="a-limit-title" data-reveal>
   <h2 id="a-limit-title" class="h2-line">한계</h2>
   <ul class="rule-list">
+    <li>공공 앱 5곳(손택스 앱·홈택스·위택스·정부24·스마트위택스)은 국세청·행정안전부가 직접 운영하는 공개 서비스입니다. 공식 문서가 무료를 명시한 경우에만 ‘수수료 0원(공식 무료 안내)’으로 표기합니다. 현재 5곳 모두 공식 홈페이지·서비스 화면에서 별도 이용료 안내가 없다는 점만 확인했고 무료를 명시한 공식 문서는 확인하지 못해 ‘공공 직접 서비스 · 별도 이용료 안내 확인되지 않음’으로 표기하며, 계산기 비교 기준은 입력한 예상 환급액 그대로입니다. 증명서 발급 등 개별 수수료는 포함하지 않습니다.</li>
     <li>민간 앱 5곳 중 토스인컴(15~20%)·덧셈(20%, 부가세 별도)은 각 사 공식 고객센터·약관 원문에서 현행 요율을 확인했습니다. 삼쩜삼의 10~20%는 2022년 공식 게시물에 적힌 참고 범위로 현재 적용 여부가 확인되지 않아 참고 시뮬레이션으로만 보여 주며, 현행 고객센터 FAQ의 산정 방식·소액 환급 무료·예상 환급액 조회 무료·최초 1회 결제를 함께 적습니다. 토스·카카오페이는 공식 문서에 자체 요율 표기가 없어 계산하지 않고 ‘확인 중’으로 둡니다. 카카오페이 안내에서 연결되는 SAVETAX 약관의 요율(프리랜서 10~30%, 부가세 별도)은 카카오페이 자체 요율이 아니므로 참고로만 적습니다.</li>
     <li>토스인컴은 입력 예상 환급액이 100만 원 이상이면 예상·실제 환급액이 모두 100만 원 이상일 때의 고정 수수료 조건을 확인할 수 없어 15~20% 곱셈을 보류하고 ‘고정 수수료 적용 가능(정액 비공개) — 실제 금액은 결제 화면 확인’으로 표시합니다. 100만 원 미만에서도 최소 결제 금액(FAQ 5771 100원 / FAQ 5926 900원 불일치)과 낮은 금액에서의 ceil(환급액×요율) 차이를 함께 표시합니다.</li>
     <li>부가세는 3상태로 저장합니다. 부가세 별도(true)로 공식 확인된 앱은 요율에 10%를 더해 계산하고, 부가세 포함 여부가 공식 문서에 표기되지 않은 앱(null)은 추가 가산 없이 ‘부가세 포함 여부 미확인’을 표시합니다.</li>
@@ -1738,24 +1904,24 @@ def build(data_dir=None, derived_dir=None, out_dir=None, week=None, with_og=True
     # 홈
     body, extra_end = home_body(v)
     q1 = next((q for q in v["questions"] if q["slug"] == v["primary_question_slug"]), v["questions"][0])
-    home_desc = (f"환급액을 넣으면 AI 6곳이 언급한 무료 공공 앱(손택스 앱)과 민간 앱에서 받는 금액의 차이를 계산해 보여 줍니다. "
+    home_desc = (f"환급액을 넣으면 AI 6곳이 언급한 공공 앱(손택스 앱)과 민간 앱에서 받는 금액의 차이를 계산해 보여 줍니다. "
                  f"질문 1 최근 4주 언급 집계에서 손택스 앱·삼쩜삼이 23/24회 공동 선두이며, 189.1점·171.4점은 카테고리 점수입니다. "
-                 f"GenRank.com {v['week_label']} 데이터.")
+                 f"GenRank.com {v['week_label']}({v.get('week_range', '')}) 데이터.")
     write_page("index.html", page_html(
         v, path="index.html", title="환급 그대로 — 환급금, 수수료에 깎이지 않게", desc=home_desc,
         body=body, active="calc", extra_body_end=extra_end))
 
     # 질문
     for q in v["questions"]:
-        top_name = q["rows"][0]["name"] if q["rows"] else "무료 앱"
+        top_name = q["rows"][0]["name"] if q["rows"] else "공공 앱"
         q_total = q["derived"]["total"]
-        _qm = q["rows"][0].get("mentions") if q["rows"] else None
         _qt = q["rows"][0].get("trials") if q["rows"] else None
         _top_ment = max((r.get("mentions") or 0 for r in q["rows"]), default=0)
         _tied_names = "·".join(r["name"] for r in q["rows"] if (r.get("mentions") or 0) == _top_ment and _top_ment > 0)
+        _tie_word = q.get("leader_word") or ""
         desc = (f"GenRank.com 질문 「{q['text']}」의 {v['week_label']} 최근 4주 언급 집계와 AI {len(v['models'])}곳 {q_total}답 중 수수료를 말한 답 "
                 f"{q['derived']['fee_mentioned']}개. 최근 4주 언급 최다는 {_tied_names or top_name}"
-                + (f"({_top_ment}/{_qt}답)." if _qt else "."))
+                + (f"({_top_ment}/{_qt}회 {_tie_word})." if _qt else "."))
         write_page(f"q/{q['slug']}.html", page_html(
             v, path=f"q/{q['slug']}.html", title=f"「{q['text']}」 — AI {q_total}답과 앱 순위 | 환급 그대로",
             desc=desc, body=question_body(v, q), active="questions"))
@@ -1764,16 +1930,16 @@ def build(data_dir=None, derived_dir=None, out_dir=None, week=None, with_og=True
     for b in v["brands"]:
         q1r = b.get("q1")
         fee_status = fee_status_of(b.get("fee"))
-        fee_txt = ("수수료 없음(공공)" if fee_status == "public_free"
+        fee_txt = (f"공공 직접 서비스 — {public_basis_label(b.get('fee'))}" if fee_status == "public_free"
                    else (f"수수료율 {fee_option_label(b.get('fee'))}" if fee_status in CALCULABLE_STATUSES
                          else "수수료율 확인 중(민간)"))
         if q1r:
             score_txt = f" · 점수 {fmt1(q1r.get('score'))}" if q1r.get("score") is not None else ""
             _p = "최근 4주 언급 " if q1.get("scores_missing") else ""
-            desc = (f"「{q1['text']}」 {_p}{b['name']} {q1r['rank']}위. "
-                    f"{q1r.get('mentions')}/{q1r.get('trials')}답{score_txt}. {fee_txt}.")
+            _ml = q1r.get("mention_label") or f"{q1r.get('mentions')}/{q1r.get('trials')}회"
+            desc = (f"「{q1['text']}」 {_p}{b['name']} {_ml}{score_txt}. {fee_txt}.")
         else:
-            desc = f"{b['name']} — 최근 4주 언급 순위와 {fee_txt}. GenRank.com {v['week_label']} 데이터."
+            desc = f"{b['name']} — 최근 4주 언급과 {fee_txt}. GenRank.com {v['week_label']} 데이터."
         write_page(f"app/{b['slug']}.html", page_html(
             v, path=f"app/{b['slug']}.html", title=f"{b['name']} — AI 추천 순위·수수료 | 환급 그대로",
             desc=desc, body=brand_body(v, b), active="apps"))
@@ -1790,7 +1956,7 @@ def build(data_dir=None, derived_dir=None, out_dir=None, week=None, with_og=True
     # 수수료 근거 · 소개
     write_page("fees.html", page_html(
         v, path="fees.html", title="수수료 근거표 — 환급 그대로",
-        desc="환급 앱별 수수료 근거표. 공공 앱은 수수료 없음, 민간 앱은 공식 고객센터·약관에서 확인한 요율 범위와 출처·확인일, 삼쩜삼 2022년 참고 범위(참고 시뮬레이션), 요율이 확인되지 않은 앱은 확인 중, 부가세 포함 여부 미확인을 표시합니다.",
+        desc="환급 앱별 수수료 근거표. 공공 앱은 공공 직접 서비스·별도 이용료 안내 확인되지 않음(공식 무료 명시 문서 확인 시 수수료 0원), 민간 앱은 공식 고객센터·약관에서 확인한 요율 범위와 출처·확인일, 삼쩜삼 2022년 참고 범위(참고 시뮬레이션), 요율이 확인되지 않은 앱은 확인 중, 부가세 포함 여부 미확인을 표시합니다.",
         body=fees_body(v), active="fees"))
     write_page("about.html", page_html(
         v, path="about.html", title="소개와 방법론 — 환급 그대로",

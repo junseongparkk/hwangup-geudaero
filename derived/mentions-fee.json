@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "week_start": "2026-12-27",
   "basis": "live",
   "rules": {
@@ -8,7 +8,29 @@
     "negation_pattern": "(?:수수료율|성공보수|수수료)\\s*(?:부담|비용)?\\s*(?:은|는|이|가|을|를|의|도)?\\s*(?:전혀\\s*|따로\\s*|별도로\\s*|일절\\s*|아예\\s*)?(?:없|붙지\\s*않|들지\\s*않|발생하지\\s*않|부과되지\\s*않|받지\\s*않|내지\\s*않|청구되지\\s*않|들어가지\\s*않)[가-힣]*|(?:수수료율|성공보수|수수료)\\s*(?:은|는|이|가|도)?\\s*0\\s*(?:원|%)",
     "snippet_max_chars": 120,
     "sentence_split": "[^.!?\\n]+[.!?]?",
-    "note": "답변 원문에서 부정 표현(negation_pattern — '수수료가 없습니다·수수료 없이' 등)을 지운 뒤 fee_pattern이 남는 답만 '수수료를 말한 답'으로 센다. free_pattern이 나오면 '무료를 말한 답'이다. 둘 다 나온 답은 both_mentioned, 수수료만 말한 답은 fee_only 로 따로 센다. counts는 API가 발행하는 실제 개수다."
+    "note": "답변 원문에서 부정 표현(negation_pattern — '수수료가 없습니다·수수료 없이' 등)을 지운 뒤 fee_pattern이 남는 답만 '수수료를 말한 답'(fee=true)으로 센다. free_pattern이 나오면 '무료를 말한 답'(free=true)이다. fee·free·fee_negated_only 세 플래그는 서로 독립이며 중복을 허용한다. 둘 다 나온 답은 both_mentioned, 수수료만 말한 답은 fee_only, 무료만 말한 답은 free_only, 둘 다 아닌 답은 neither이며 이 네 집합은 상호 배타다. counts는 API가 발행하는 실제 개수다.",
+    "excluded_expression_examples": [
+      "수수료가 없습니다",
+      "수수료 없이",
+      "성공보수 없음",
+      "수수료율 0%",
+      "수수료 부담이 없습니다"
+    ],
+    "match_examples": [
+      "환급 시 수수료가 붙습니다",
+      "성공보수 조건을 확인하세요",
+      "요율은 10%입니다"
+    ],
+    "non_match_examples": [
+      "국세청 앱에서 조회하세요",
+      "요금 안내를 확인하세요"
+    ]
+  },
+  "flag_definitions": {
+    "fee": "'수수료 언급'(fee) — 독립 이진 플래그. 답변 원문에서 부정 표현(negation_pattern)을 지운 뒤 수수료 패턴(fee_pattern)이 한 번이라도 나오면 true.",
+    "free": "'무료 언급'(free) — 독립 이진 플래그. 답변 원문에 무료 패턴(free_pattern)이 한 번이라도 나오면 true. '수수료 없이·수수료가 없습니다'처럼 부정 표현이어도 무료 패턴에 걸리면 true.",
+    "fee_negated_only": "'부정 표현만'(fee_negated_only) — 독립 이진 플래그. 원문에 수수료 패턴이 나오지만 모두 부정 표현이어서 fee=false로 빠진 답이면 true. 수수료 언급(fee)에는 산입하지 않는다.",
+    "overlap": "세 플래그는 서로 독립이며 중복을 허용한다(한 답이 fee=true와 free=true를 동시에 가질 수 있다). '동시 언급'(both_mentioned)=fee·free 둘 다 true, '수수료만'(fee_only)=fee만 true, '무료만'(free_only)=free만 true, '둘 다 아님'(neither)=둘 다 false. 이 네 집합은 상호 배타이고 합이 전체 답변 수와 같다. '부정 표현만'은 위 네 집합과 별개로 겹쳐 셀 수 있는 보조 플래그이며, 무료 패턴에도 걸리면 '무료만'에 포함되고 걸리지 않으면 '둘 다 아님'에 든다."
   },
   "questions": {
     "finance-tax-best-general": {
@@ -17,7 +39,11 @@
       "free_mentioned": 5,
       "fee_only": 1,
       "both_mentioned": 5,
+      "free_only": 0,
+      "neither": 0,
       "negated_only": 0,
+      "negated_only_in_free_mentioned": 0,
+      "negated_only_not_free_mentioned": 0,
       "by_model": [
         {
           "model_id": "anthropic/claude-haiku-5.5",
@@ -155,7 +181,11 @@
       "free_mentioned": 6,
       "fee_only": 0,
       "both_mentioned": 3,
+      "free_only": 3,
+      "neither": 0,
       "negated_only": 1,
+      "negated_only_in_free_mentioned": 1,
+      "negated_only_not_free_mentioned": 0,
       "by_model": [
         {
           "model_id": "anthropic/claude-haiku-5.5",
@@ -293,7 +323,11 @@
       "free_mentioned": 5,
       "fee_only": 0,
       "both_mentioned": 5,
+      "free_only": 0,
+      "neither": 1,
       "negated_only": 0,
+      "negated_only_in_free_mentioned": 0,
+      "negated_only_not_free_mentioned": 0,
       "by_model": [
         {
           "model_id": "anthropic/claude-haiku-5.5",
@@ -431,7 +465,11 @@
       "free_mentioned": 6,
       "fee_only": 0,
       "both_mentioned": 5,
+      "free_only": 1,
+      "neither": 0,
       "negated_only": 0,
+      "negated_only_in_free_mentioned": 0,
+      "negated_only_not_free_mentioned": 0,
       "by_model": [
         {
           "model_id": "anthropic/claude-haiku-5.5",
@@ -571,6 +609,10 @@
     "free_mentioned": 22,
     "fee_only": 1,
     "both_mentioned": 18,
-    "negated_only": 1
+    "free_only": 4,
+    "neither": 1,
+    "negated_only": 1,
+    "negated_only_in_free_mentioned": 1,
+    "negated_only_not_free_mentioned": 0
   }
 }

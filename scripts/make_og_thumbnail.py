@@ -52,7 +52,7 @@ def ruler(fill_pct: float, tone: str, labels: list[str]) -> str:
             f'<div class="labels">{spans}</div></div>')
 
 WEEK_LABEL = "2026-53주"
-WEEK_DATE = "2026-12-27"
+WEEK_DATE = "2026-12-27~2027-01-02"
 PUB_SCORE = 189.1
 PRIV_SCORE = 171.4
 SCALE_MAX = 189.1
@@ -119,6 +119,7 @@ body {{ font-family: "HGD", -apple-system, "Apple SD Gothic Neo", "Noto Sans KR"
   padding-top: 11px; border-top: 1px solid rgba(255,255,255,.10); font-size: 15px;
   color: #A1A1A6; letter-spacing: .02em; }}
 .fee strong {{ font-size: 25px; font-weight: 700; letter-spacing: -0.02em; }}
+.fee .is-basis {{ font-size: 18px; line-height: 1.25; text-align: right; }}
 .fee .is-free {{ color: #30D158; }}
 .fee .is-pending {{ color: #FF7B72; }}
 .fee .is-ref {{ color: #F5F5F7; }}
@@ -149,7 +150,7 @@ BODY = f"""
       <div class="name">손택스 앱</div>
       <div class="score-row"><span class="score">{PUB_SCORE}</span><span class="unit">점</span></div>
       {ruler(PUB_SCORE / SCALE_MAX * 100, "pub", RULER_LABELS)}
-      <div class="fee"><span>수수료</span><strong class="is-free">0원</strong></div>
+      <div class="fee"><span>수수료</span><strong class="is-free is-basis">별도 이용료 안내 확인되지 않음</strong></div>
     </div>
     <div class="gap"><i></i><span class="gnum">+17.8</span><span class="glab">점 격차</span><i></i></div>
     <div class="card">

@@ -9,7 +9,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from common import APP_DIR, DATA_DIR, DERIVED_DIR, load_json  # noqa: E402
+from common import APP_DIR, DATA_DIR, DERIVED_DIR, WEEK_NUMBER_RULE, load_json, week_range  # noqa: E402
 import derive_mentions  # noqa: E402
 
 
@@ -91,6 +91,7 @@ def load_view(week: str | None = None, data_dir=None, derived_dir=None, derive: 
             f = flags.get(r["index"], {})
             r["fee"] = bool(f.get("fee"))
             r["free"] = bool(f.get("free"))
+            r["fee_negated_only"] = bool(f.get("fee_negated_only"))
             r["fee_snippet"] = f.get("fee_snippet")
             r["free_snippet"] = f.get("free_snippet")
 
@@ -132,10 +133,23 @@ def load_view(week: str | None = None, data_dir=None, derived_dir=None, derive: 
             scores_missing = any(r.get("score") is None for r in rows)
             ranking_complete = bool(rows) and not scores_missing
             ranking_note = (
-                "최근 4주 언급 수(cells_4w)가 많은 순서입니다. 동점은 카테고리 순위 순이며, 질문별 점수는 제공되지 않습니다."
+                "최근 4주 언급 수(cells_4w)가 많은 순서입니다. 언급 수가 같으면 공동 선두로 적고, 나열 순서는 카테고리 순위 기준 정렬입니다. 질문별 점수는 제공되지 않습니다."
                 if rows else "이 질문의 순위 데이터가 아직 없습니다.")
 
         window_trials = max((r.get("trials") or 0 for r in rows), default=0)
+        # 공동 선두와 정렬 위치를 구분한다 — 언급 수가 같으면 둘 다 '공동 선두'이고, 나열 순서(정렬 위치)는 별도로 적는다.
+        top_ment = max((r.get("mentions") or 0 for r in rows), default=0)
+        tied = [r for r in rows if top_ment > 0 and (r.get("mentions") or 0) == top_ment]
+        leader_word = "공동 선두" if len(tied) > 1 else "선두"
+        for i, r in enumerate(rows, start=1):
+            r["position"] = i
+            ment, tri = r.get("mentions"), r.get("trials")
+            r["leader"] = leader_word if (top_ment > 0 and ment == top_ment) else None
+            if ment is not None and tri:
+                r["mention_label"] = f"{ment}/{tri}회" + (f" · {r['leader']}" if r["leader"] else "")
+            else:
+                r["mention_label"] = None
+            r["sort_label"] = f"카테고리 순위 기준 정렬 {i}번째"
         question_views.append({
             "slug": slug,
             "text": q["text"],
@@ -147,6 +161,9 @@ def load_view(week: str | None = None, data_dir=None, derived_dir=None, derive: 
             "ranking_note": ranking_note,
             "scores_missing": scores_missing,
             "window_trials": window_trials,
+            "top_mentions": top_ment,
+            "leader_word": leader_word if tied else None,
+            "tied_names": "·".join(r["name"] for r in tied[:4]),
             "derived": dv,
             "responses": responses,
             "has_responses": any(r["text"] and r["status"] == "ok" for r in responses),
@@ -192,6 +209,10 @@ def load_view(week: str | None = None, data_dir=None, derived_dir=None, derive: 
                     "mentions": row.get("mentions"), "trials": row.get("trials"),
                     "score": row.get("score"), "stdev": row.get("stdev"),
                     "complete": qv["ranking_complete"],
+                    "position": row.get("position"), "leader": row.get("leader"),
+                    "mention_label": row.get("mention_label"), "sort_label": row.get("sort_label"),
+                    "top_mentions": qv.get("top_mentions"), "leader_word": qv.get("leader_word"),
+                    "tied_names": qv.get("tied_names"),
                 })
         q1row = next((a for a in appearances if a["slug"] == q1_slug), None)
         cat_row = next((r for r in category_ranking if r.get("local_slug") == b["slug"]), None)
@@ -235,6 +256,8 @@ def load_view(week: str | None = None, data_dir=None, derived_dir=None, derive: 
     return {
         "site": site,
         "week": week,
+        "week_range": week_range(week),
+        "week_number_rule": WEEK_NUMBER_RULE,
         "week_label": meta.get("week_label") or week,
         "week_label_short": meta.get("week_label") or week,
         "source": meta.get("source", "seed"),

@@ -235,17 +235,24 @@ def run_visual(do_matrix=True, do_shots=True) -> dict:
         inter = {}
         inter["initial_whole"] = stable_text(page, "#result-whole")
         inter["initial_fee_line"] = stable_text(page, "#result-fee-line")
+        inter["initial_tag"] = stable_text(page, "#result-app-tag")
+        inter["compare_label"] = stable_text(page, ".result-primary .r-label")
+        inter["initial_basis"] = stable_text(page, "#result-basis")
         page.fill("#amount", "500000")
         inter["after_amount_whole"] = stable_text(page, "#result-whole")
         page.select_option("#app-select", "sontax-app")
         inter["sontax_fee_line"] = stable_text(page, "#result-fee-line")
         inter["sontax_hypo_hidden"] = page.evaluate("document.getElementById('hypo-box').hidden")
+        inter["sontax_basis"] = stable_text(page, "#result-basis")
         page.select_option("#app-select", "samjjomsam")
+        inter["sam_tag"] = stable_text(page, "#result-app-tag")
         inter["range_fee_line"] = stable_text(page, "#result-fee-line")
         inter["range_net"] = stable_text(page, "#result-net")
         inter["range_basis"] = stable_text(page, "#result-basis")
         inter["range_warn"] = stable_text(page, "#result-warn")
         inter["caution"] = stable_text(page, "#result-caution")
+        # 비교 기준 라벨은 민간 앱을 골라도 그대로 남는다
+        inter["compare_label_after_sam"] = stable_text(page, ".result-primary .r-label")
         page.fill("#hypo-rate", "10")
         inter["hypo_fee_line"] = stable_text(page, "#result-fee-line")
         inter["hypo_net"] = stable_text(page, "#result-net")
@@ -307,24 +314,41 @@ def run_visual(do_matrix=True, do_shots=True) -> dict:
         inter["all_visible"] = page.evaluate("document.querySelectorAll('#rank-ledger .ledger-row:not([hidden])').length")
         inter["fonts"] = page.evaluate("[...document.fonts].map(f => f.family + ':' + f.status).join(', ')")
         inter["console_errors"] = errs
+        # 모바일 비교표 좌우 스크롤 안내 — 390에서는 보이고 1280에서는 숨김
+        page.goto(base + "fees.html", wait_until="load")
+        page.evaluate("document.fonts.ready")
+        inter["hint_mobile_visible"] = page.evaluate(
+            "(() => { const el = document.querySelector('.table-scroll-hint'); return !!el && getComputedStyle(el).display !== 'none' && (el.innerText || '').includes('표를 좌우로 밀어'); })()")
+        page.set_viewport_size({"width": 1280, "height": DESKTOP_H})
+        inter["hint_desktop_hidden"] = page.evaluate(
+            "(() => { const el = document.querySelector('.table-scroll-hint'); return !!el && getComputedStyle(el).display === 'none'; })()")
         report["interactions"] = inter
         page.close()
 
         checks = {
             "whole_initial": inter["initial_whole"] == "300,000",
-            "fee_free_initial": "수수료 0원" in inter["initial_fee_line"],
+            "fee_free_initial": "별도 이용료 안내 확인되지 않음" in inter["initial_fee_line"] and "300,000원" in inter["initial_fee_line"],
+            "public_initial_tag": inter["initial_tag"] == "공공 · 23/24회 · 공동 선두",
+            "compare_basis_label": ("비교 기준" in inter["compare_label"] and "손택스 앱(공공)" in inter["compare_label"]
+                                    and "별도 이용료 안내 확인되지 않음" in inter["compare_label"]
+                                    and "비교 기준" in inter["compare_label_after_sam"]),
+            "public_basis_shown": "판단 범위" in inter["initial_basis"] and "별도 이용료 안내" in inter["initial_basis"],
             "amount_updates": inter["after_amount_whole"] == "500,000",
-            "sontax_free": "수수료 0원" in inter["sontax_fee_line"] and "500,000원" in inter["sontax_fee_line"] and inter["sontax_hypo_hidden"] is True,
-            "range_fee": "50,000~100,000원" in inter["range_fee_line"] and "10~20%" in inter["range_fee_line"],
-            "sam_reference_simulation": ("참고 시뮬레이션" in inter["range_fee_line"] and "2022년 공식 게시물 참고 범위" in inter["range_fee_line"]
-                                         and "현재 적용 여부 미확인" in inter["range_fee_line"] and inter["range_net"].startswith("참고:")
-                                         and "2022년 공식 게시물 참고 범위" in inter["range_warn"] and "최초 1회 결제" in inter["range_warn"]),
+            "sontax_free": "별도 이용료 안내 확인되지 않음" in inter["sontax_fee_line"] and "500,000원" in inter["sontax_fee_line"] and inter["sontax_hypo_hidden"] is True,
+            "sontax_basis": "판단 범위" in inter["sontax_basis"] and "국세청" in inter["sontax_basis"],
+            "sam_tag": inter["sam_tag"] == "민간 · 23/24회 · 공동 선두",
+            "range_fee": "수수료 예상 범위" in inter["range_fee_line"] and "50,000~100,000원" in inter["range_fee_line"],
+            "sam_reference_simulation": (inter["range_fee_line"].startswith("참고 시뮬레이션") and inter["range_fee_line"].count("참고 시뮬레이션") == 1
+                                         and "2022년 공식 게시물의 10~20% 참고 범위 · 현재 적용 여부 미확인" in inter["range_basis"]
+                                         and inter["range_net"].startswith("참고:")
+                                         and "2022년 공식 게시물 참고 범위" in inter["range_warn"] and "최초 1회 결제" in inter["range_warn"]
+                                         and "참고 시뮬레이션" not in inter["range_warn"]),
             "range_net": "삭감액 50,000~100,000원" in inter["range_net"] and "예상 실수령액 400,000~450,000원" in inter["range_net"],
             "range_basis": "확인일 2026-12-28" in inter["range_basis"] and "부가세 포함 여부 미확인" in inter["range_basis"],
             "caution_notice": inter["caution"].startswith("이 결과는 공개된 요율을 입력 금액에 적용한 단순 예상치입니다") and "결제 화면과 약관에서 확인하세요" in inter["caution"],
             "hypo_fee": "50,000원" in inter["hypo_fee_line"] and "10%" in inter["hypo_fee_line"],
             "hypo_net": "450,000원" in inter["hypo_net"] and "50,000원" in inter["hypo_net"],
-            "hypo_cleared": "10~20%" in inter["cleared_fee_line"] and "50,000~100,000원" in inter["cleared_fee_line"],
+            "hypo_cleared": "수수료 예상 범위" in inter["cleared_fee_line"] and "50,000~100,000원" in inter["cleared_fee_line"],
             "toss_income_range": ("75,000~100,000원" in inter["toss_income_fee_line"] and "15~20%" in inter["toss_income_fee_line"]
                                   and "400,000~425,000원" in inter["toss_income_net"] and "부가세 포함 여부 미확인" in inter["toss_income_basis"]),
             "toss_income_low_warn": ("100원" in inter["toss_income_warn"] and "900원" in inter["toss_income_warn"]
@@ -345,10 +369,11 @@ def run_visual(do_matrix=True, do_shots=True) -> dict:
             "filter_counts": (inter["private_visible"] == inter["rows_private"] and inter["public_visible"] == inter["rows_public"]
                               and inter["all_visible"] == inter["rows_total"] and inter["rows_total"] >= 10
                               and inter["rows_private"] >= 1 and inter["rows_public"] >= 1),
-            "app_pill_sync": (inter["pill_sontax_select"] == "sontax-app" and "수수료 0원" in inter["pill_sontax_fee_line"]
+            "app_pill_sync": (inter["pill_sontax_select"] == "sontax-app" and "별도 이용료 안내 확인되지 않음" in inter["pill_sontax_fee_line"]
                               and inter["pill_sontax_pressed"] == "true" and inter["pill_sam_select"] == "samjjomsam"),
             "quick_amount": inter["quick_whole"] == "1,000,000",
             "slider_amount": inter["slider_whole"] == "700,000" and inter["slider_amount"] == "700,000",
+            "mobile_table_scroll_hint": inter["hint_mobile_visible"] is True and inter["hint_desktop_hidden"] is True,
             "no_console_errors": not errs,
             "fonts_loaded": "HGD Sans:loaded" in inter["fonts"],
         }
