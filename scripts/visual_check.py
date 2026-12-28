@@ -190,7 +190,7 @@ def run_visual(do_matrix=True, do_shots=True) -> dict:
     port = srv.server_address[1]
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     base = f"http://127.0.0.1:{port}/"
-    report = {"pages": pages, "widths": WIDTHS, "overflow": [], "overlaps": [], "console_errors": [],
+    report = {"pages": pages, "widths": WIDTHS, "overflow": [], "overlaps": [], "console_errors": [], "console_warnings": [],
               "interactions": {}, "motion": {}, "screenshots": [], "pass": True}
 
     with sync_playwright() as p:
@@ -199,12 +199,15 @@ def run_visual(do_matrix=True, do_shots=True) -> dict:
         if do_matrix:
             page = browser.new_page()
             errs = []
+            warns = []
             page.on("console", lambda m: errs.append(m.text) if m.type == "error" else None)
+            page.on("console", lambda m: warns.append(m.text) if m.type == "warning" else None)
             page.on("pageerror", lambda e: errs.append("pageerror: " + str(e)))
             for w in WIDTHS:
                 page.set_viewport_size({"width": w, "height": MOBILE_H if w < 700 else DESKTOP_H})
                 for path in pages:
                     errs.clear()
+                    warns.clear()
                     page.goto(base + path, wait_until="load")
                     page.evaluate("document.fonts.ready")
                     page.wait_for_timeout(60)
@@ -218,6 +221,8 @@ def run_visual(do_matrix=True, do_shots=True) -> dict:
                             report["overlaps"].append({"path": path, "width": w, "hits": hits[:10]})
                     if errs:
                         report["console_errors"].append({"path": path, "width": w, "errors": errs[:5]})
+                    if warns:
+                        report["console_warnings"].append({"path": path, "width": w, "warnings": warns[:5]})
             page.close()
 
         # ---------------- 계산기·필터 동작 (부드러운 숫자 트윈이 멈춘 뒤 읽는다) ----------------
@@ -239,6 +244,8 @@ def run_visual(do_matrix=True, do_shots=True) -> dict:
         inter["range_fee_line"] = stable_text(page, "#result-fee-line")
         inter["range_net"] = stable_text(page, "#result-net")
         inter["range_basis"] = stable_text(page, "#result-basis")
+        inter["range_warn"] = stable_text(page, "#result-warn")
+        inter["caution"] = stable_text(page, "#result-caution")
         page.fill("#hypo-rate", "10")
         inter["hypo_fee_line"] = stable_text(page, "#result-fee-line")
         inter["hypo_net"] = stable_text(page, "#result-net")
@@ -249,9 +256,12 @@ def run_visual(do_matrix=True, do_shots=True) -> dict:
         page.select_option("#app-select", "toss-income")
         inter["toss_income_fee_line"] = stable_text(page, "#result-fee-line")
         inter["toss_income_net"] = stable_text(page, "#result-net")
+        inter["toss_income_warn"] = stable_text(page, "#result-warn")
+        inter["toss_income_basis"] = stable_text(page, "#result-basis")
         page.select_option("#app-select", "deotsum")
         inter["deotsum_fee_line"] = stable_text(page, "#result-fee-line")
         inter["deotsum_net"] = stable_text(page, "#result-net")
+        inter["deotsum_basis"] = stable_text(page, "#result-basis")
         page.select_option("#app-select", "toss")
         inter["toss_fee_line"] = stable_text(page, "#result-fee-line")
         inter["toss_net"] = stable_text(page, "#result-net")
@@ -272,6 +282,19 @@ def run_visual(do_matrix=True, do_shots=True) -> dict:
         page.evaluate("() => { const r = document.getElementById('amount-range'); r.value = '700000'; r.dispatchEvent(new Event('input', {bubbles:true})); }")
         inter["slider_whole"] = stable_text(page, "#result-whole")
         inter["slider_amount"] = page.input_value("#amount")
+        # 토스인컴: 100만 원 이상 → 고정 수수료 적용 가능(정액 비공개) 보류 / 100만 원 미만 → 15~20% 범위 + 최소 결제·저액 주의
+        page.select_option("#app-select", "toss-income")
+        page.fill("#amount", "1000000")
+        inter["ti_hold_fee_line"] = stable_text(page, "#result-fee-line")
+        inter["ti_hold_net"] = stable_text(page, "#result-net")
+        inter["ti_hold_warn"] = stable_text(page, "#result-warn")
+        inter["ti_hold_basis"] = stable_text(page, "#result-basis")
+        page.fill("#amount", "800000")
+        inter["ti_low_fee_line"] = stable_text(page, "#result-fee-line")
+        inter["ti_low_net"] = stable_text(page, "#result-net")
+        inter["ti_low_warn"] = stable_text(page, "#result-warn")
+        page.fill("#amount", "500000")
+        inter["ti_back_fee_line"] = stable_text(page, "#result-fee-line")
         # 필터
         inter["rows_total"] = page.evaluate("document.querySelectorAll('#rank-ledger .ledger-row').length")
         inter["rows_private"] = page.evaluate("document.querySelectorAll('#rank-ledger .ledger-row[data-kind=\"private\"]').length")
@@ -293,13 +316,29 @@ def run_visual(do_matrix=True, do_shots=True) -> dict:
             "amount_updates": inter["after_amount_whole"] == "500,000",
             "sontax_free": "수수료 0원" in inter["sontax_fee_line"] and "500,000원" in inter["sontax_fee_line"] and inter["sontax_hypo_hidden"] is True,
             "range_fee": "50,000~100,000원" in inter["range_fee_line"] and "10~20%" in inter["range_fee_line"],
+            "sam_reference_simulation": ("참고 시뮬레이션" in inter["range_fee_line"] and "2022년 공식 게시물 참고 범위" in inter["range_fee_line"]
+                                         and "현재 적용 여부 미확인" in inter["range_fee_line"] and inter["range_net"].startswith("참고:")
+                                         and "2022년 공식 게시물 참고 범위" in inter["range_warn"] and "최초 1회 결제" in inter["range_warn"]),
             "range_net": "삭감액 50,000~100,000원" in inter["range_net"] and "예상 실수령액 400,000~450,000원" in inter["range_net"],
-            "range_basis": "확인일 2026-12-28" in inter["range_basis"],
+            "range_basis": "확인일 2026-12-28" in inter["range_basis"] and "부가세 포함 여부 미확인" in inter["range_basis"],
+            "caution_notice": inter["caution"].startswith("이 결과는 공개된 요율을 입력 금액에 적용한 단순 예상치입니다") and "결제 화면과 약관에서 확인하세요" in inter["caution"],
             "hypo_fee": "50,000원" in inter["hypo_fee_line"] and "10%" in inter["hypo_fee_line"],
             "hypo_net": "450,000원" in inter["hypo_net"] and "50,000원" in inter["hypo_net"],
             "hypo_cleared": "10~20%" in inter["cleared_fee_line"] and "50,000~100,000원" in inter["cleared_fee_line"],
-            "toss_income_range": "75,000~100,000원" in inter["toss_income_fee_line"] and "15~20%" in inter["toss_income_fee_line"] and "400,000~425,000원" in inter["toss_income_net"],
-            "deotsum_vat": "110,000원" in inter["deotsum_fee_line"] and "부가세 10%" in inter["deotsum_fee_line"] and "390,000원" in inter["deotsum_net"],
+            "toss_income_range": ("75,000~100,000원" in inter["toss_income_fee_line"] and "15~20%" in inter["toss_income_fee_line"]
+                                  and "400,000~425,000원" in inter["toss_income_net"] and "부가세 포함 여부 미확인" in inter["toss_income_basis"]),
+            "toss_income_low_warn": ("100원" in inter["toss_income_warn"] and "900원" in inter["toss_income_warn"]
+                                      and "ceil" in inter["toss_income_warn"] and "고정 수수료" in inter["toss_income_warn"]),
+            "toss_income_hold": ("고정 수수료 적용 가능(정액 비공개) — 실제 금액은 결제 화면 확인" in inter["ti_hold_fee_line"]
+                                 and "고정 수수료가 적용" in inter["ti_hold_net"] and "단순 곱셈으로 계산하지 않습니다" in inter["ti_hold_net"]
+                                 and "100원" in inter["ti_hold_warn"] and "900원" in inter["ti_hold_warn"]
+                                 and "부가세 포함 여부 미확인" in inter["ti_hold_basis"]),
+            "toss_income_under_threshold": ("120,000~160,000원" in inter["ti_low_fee_line"] and "15~20%" in inter["ti_low_fee_line"]
+                                            and "예상 실수령액 640,000~680,000원" in inter["ti_low_net"]
+                                            and "100원" in inter["ti_low_warn"] and "900원" in inter["ti_low_warn"] and "ceil" in inter["ti_low_warn"]),
+            "toss_income_returns": "75,000~100,000원" in inter["ti_back_fee_line"],
+            "deotsum_vat": ("110,000원" in inter["deotsum_fee_line"] and "부가세 10%" in inter["deotsum_fee_line"]
+                            and "390,000원" in inter["deotsum_net"] and "부가가치세 별도" in inter["deotsum_basis"]),
             "toss_pending": "수수료율 확인 중" in inter["toss_fee_line"] and "15~20%" in inter["toss_net"],
             "kakaopay_linked": ("수수료율 확인 중" in inter["kakaopay_fee_line"] and "SAVETAX" in inter["kakaopay_basis"]
                                 and "10~30%" in inter["kakaopay_basis"]),
@@ -336,7 +375,7 @@ def run_visual(do_matrix=True, do_shots=True) -> dict:
         motion["count_total"] = mpage.evaluate("document.querySelectorAll('[data-count]').length")
         motion["count_done"] = mpage.evaluate("document.querySelectorAll('[data-count][data-counted=\"1\"]').length")
         motion["hero_stat_expected"] = mpage.evaluate("(() => { const el = document.querySelector('.hero .hf-num'); return el ? (el.getAttribute('data-count') || '') : ''; })()")
-        motion["hero_stat_final"] = mpage.evaluate("(document.querySelector('.hero .hf-num') || {textContent:''}).textContent.trim()")
+        motion["hero_stat_shown"] = mpage.evaluate("(document.querySelector('.hero .hf-num') || {textContent:''}).textContent.trim()")
         # 문서 중간에서 2px 진행선이 문서 비율만큼 자란다
         mpage.evaluate("() => { const h = document.documentElement.scrollHeight - window.innerHeight; window.scrollTo({ top: Math.round(h * 0.5), behavior: 'instant' }); }")
         mpage.wait_for_timeout(220)
@@ -392,7 +431,7 @@ def run_visual(do_matrix=True, do_shots=True) -> dict:
             "nav_starts_light": motion["nav_starts_light"] is True,
             "reveal_all_in": motion["reveal_total"] > 0 and motion["reveal_done"] == motion["reveal_total"],
             "count_up_done": motion["count_total"] > 0 and motion["count_done"] == motion["count_total"],
-            "hero_stat_final": motion["hero_stat_expected"] != "" and motion["hero_stat_final"] == motion["hero_stat_expected"],
+            "hero_stat_shown": motion["hero_stat_expected"] != "" and motion["hero_stat_shown"] == motion["hero_stat_expected"],
             "hero_parallax": motion["hero_parallax_opacity"] < 0.95 and "scale(" in motion["hero_parallax_transform"],
             "sticky_head_pinned": abs(motion["sticky_story_top"] - 92) <= 3,
             "progress_hairline": isinstance(motion["progress_scale"], (int, float)) and motion["progress_scale"] > 0.2,
@@ -421,6 +460,8 @@ def run_visual(do_matrix=True, do_shots=True) -> dict:
                 ("c/software-finance-tax.html", 390, MOBILE_H, "mobile-category-390.png", True, None),
                 ("fees.html", 1280, DESKTOP_H, "desktop-fees-1280.png", True, None),
                 ("fees.html", 390, MOBILE_H, "mobile-fees-390.png", True, None),
+                ("fees.html", 1280, DESKTOP_H, "desktop-fees-summary-1280.png", False, '[aria-labelledby="f-compare-title"]'),
+                ("fees.html", 390, MOBILE_H, "mobile-fees-summary-390.png", False, '[aria-labelledby="f-compare-title"]'),
                 ("about.html", 1280, DESKTOP_H, "desktop-about-1280.png", False, None),
                 # 스크롤로 드러난 밴드 단면 (검사용)
                 ("index.html", 1280, DESKTOP_H, "desktop-home-insight-1280.png", False, "#insight"),
@@ -463,7 +504,36 @@ def run_visual(do_matrix=True, do_shots=True) -> dict:
                     pg.wait_for_timeout(320)
                     pg.screenshot(path=str(SHOT_DIR / fname), full_page=False)
                 else:
-                    pg.locator("#simulator").screenshot(path=str(SHOT_DIR / fname))
+                    pg.set_viewport_size({"width": w, "height": 1180})
+                    pg.evaluate("() => { const el = document.querySelector('#calc-form'); "
+                                "window.scrollTo({ top: el.getBoundingClientRect().top + window.pageYOffset - 64, behavior: 'instant' }); }")
+                    pg.wait_for_timeout(350)
+                    pg.screenshot(path=str(SHOT_DIR / fname), full_page=False)
+                report["screenshots"].append(fname)
+                pg.close()
+
+            # 홈 시뮬레이터에서 토스인컴 100만 원 이상 → 고정 수수료 보류 화면 (데스크톱·모바일)
+            for w, h, fname in ((1280, DESKTOP_H, "desktop-simulator-toss-income-hold-1280.png"),
+                                (390, MOBILE_H, "mobile-simulator-toss-income-hold-390.png")):
+                pg = browser.new_page(viewport={"width": w, "height": h})
+                pg.goto(base + "index.html", wait_until="load")
+                pg.evaluate("document.fonts.ready")
+                pg.wait_for_timeout(120)
+                reveal_whole_page(pg)
+                pg.fill("#amount", "1000000")
+                pg.select_option("#app-select", "toss-income")
+                pg.wait_for_timeout(650)
+                if w < 700:
+                    pg.evaluate("() => { const el = document.querySelector('.tile-result'); "
+                                "window.scrollTo({ top: el.getBoundingClientRect().top + window.pageYOffset - 70, behavior: 'instant' }); }")
+                    pg.wait_for_timeout(320)
+                    pg.screenshot(path=str(SHOT_DIR / fname), full_page=False)
+                else:
+                    pg.set_viewport_size({"width": w, "height": 1180})
+                    pg.evaluate("() => { const el = document.querySelector('#calc-form'); "
+                                "window.scrollTo({ top: el.getBoundingClientRect().top + window.pageYOffset - 64, behavior: 'instant' }); }")
+                    pg.wait_for_timeout(350)
+                    pg.screenshot(path=str(SHOT_DIR / fname), full_page=False)
                 report["screenshots"].append(fname)
                 pg.close()
 
@@ -471,6 +541,7 @@ def run_visual(do_matrix=True, do_shots=True) -> dict:
     srv.shutdown()
 
     report["pass"] = bool(not report["overflow"] and not report["overlaps"] and not report["console_errors"]
+                          and not report["console_warnings"]
                           and all(report.get("interaction_checks", {}).values())
                           and all(report.get("motion_checks", {}).values()))
     (SHOT_DIR / "visual_report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
@@ -484,7 +555,7 @@ def main():
     args = ap.parse_args()
     rep = run_visual(do_matrix=not args.skip_matrix, do_shots=not args.no_shots)
     print(f"pages: {len(rep['pages'])} · widths: {len(rep['widths'])}")
-    print(f"overflow findings: {len(rep['overflow'])} · overlap findings: {len(rep['overlaps'])} · console errors: {len(rep['console_errors'])}")
+    print(f"overflow findings: {len(rep['overflow'])} · overlap findings: {len(rep['overlaps'])} · console errors: {len(rep['console_errors'])} · console warnings: {len(rep.get('console_warnings', []))}")
     for key, ok in rep.get("interaction_checks", {}).items():
         print(f"  [{'OK' if ok else 'FAIL'}] {key}")
     for key, ok in rep.get("motion_checks", {}).items():

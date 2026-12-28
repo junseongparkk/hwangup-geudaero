@@ -35,9 +35,10 @@
     return Math.ceil(amount * ratePercent / 100);
   }
 
-  // 부가세 별도로 적힌 앱은 요율에 부가세 10%를 더한 유효 요율을 쓴다(20% → 22%).
+  // 부가세 3상태(true | false | null): true(별도 확인)일 때만 요율에 10%를 더한다.
+  // false는 ‘별도 아님 확인’, null은 ‘미확인’ — 추가 가산하지 않고 결과에 미확인을 표시한다.
   function effectiveRate(ratePercent, vatSeparate) {
-    if (!vatSeparate) return ratePercent;
+    if (vatSeparate !== true) return ratePercent;
     return Math.round(ratePercent * 1.1 * 100) / 100;
   }
 
@@ -73,6 +74,7 @@
     var feeLineEl = document.getElementById('result-fee-line');
     var netEl = document.getElementById('result-net');
     var basisEl = document.getElementById('result-basis');
+    var warnEl = document.getElementById('result-warn');
     var hypoBox = document.getElementById('hypo-box');
     var hypoInput = document.getElementById('hypo-rate');
     var hypoClear = document.getElementById('hypo-clear');
@@ -184,9 +186,10 @@
 
       var meta = appMeta(appSelect.value);
       appNameEl.textContent = meta.name;
-      appTagEl.textContent = (meta.kind === 'public' ? '공공' : '민간') + (meta.rank ? ' · AI ' + meta.rank + '위' : '');
+      appTagEl.textContent = (meta.kind === 'public' ? '공공' : '민간') + (meta.rank ? ' · 질문 1 언급 ' + meta.rank + '위' : '');
       appTagEl.className = 'tag tag-' + meta.kind;
       syncPills(appSelect.value);
+      if (warnEl) { warnEl.hidden = true; warnEl.textContent = ''; }
 
       if (meta.fee_status === 'public_free') {
         hypoBox.hidden = true;
@@ -215,38 +218,78 @@
         return;
       }
 
-      var verified = (meta.fee_status === 'verified_range' || meta.fee_status === 'verified_fixed');
+      var verified = (meta.fee_status === 'verified_range' || meta.fee_status === 'verified_fixed'
+                      || meta.fee_status === 'historical_official_range');
       if (verified) {
-        var lo = meta.fee_status === 'verified_range' ? meta.rate_min : meta.rate;
-        var hi = meta.fee_status === 'verified_range' ? meta.rate_max : meta.rate;
+        var isRef = meta.fee_status === 'historical_official_range';
+        var threshold = meta.fixed_fee_threshold_krw || 0;
+        if (threshold && amount >= threshold) {
+          // 예상 환급액이 100만 원 이상이면 실제 환급액도 100만 원 이상인지 알 수 없어 곱셈 계산을 보류한다.
+          stopFeeNumber();
+          feeLineEl.className = 'r-fee is-pending';
+          feeLineEl.textContent = '고정 수수료 적용 가능(정액 비공개) — 실제 금액은 결제 화면 확인';
+          netEl.textContent = '예상 환급액·실제 환급액이 모두 ' + formatKRW(threshold) + '원 이상이면 금액 크기와 관계없이 고정 수수료가 적용됩니다(정액 비공개). 15~20% 단순 곱셈으로 계산하지 않습니다.';
+          if (basisEl) {
+            var hh = [];
+            if (meta.rate_basis) hh.push(meta.rate_basis);
+            if (meta.checked_at) hh.push('확인일 ' + meta.checked_at);
+            if (meta.vat_separate === null) hh.push('부가세 포함 여부 미확인');
+            if (meta.relation_note) hh.push(meta.relation_note);
+            basisEl.textContent = hh.join(' · ');
+            basisEl.hidden = !hh.length;
+          }
+          if (warnEl) {
+            var minVals = meta.min_payment_krw_values || [100, 900];
+            warnEl.textContent = '최소 결제 금액이 FAQ 5771에는 ' + formatKRW(minVals[0]) + '원, FAQ 5926에는 '
+              + formatKRW(minVals[1]) + '원으로 다르게 적혀 있습니다. 예상 환급액이 100만 원 이상이어도 실제 환급액이 100만 원 미만이면 15~20%가 적용될 수 있습니다. 실제 금액은 결제 화면과 약관에서 확인하세요 · 부가세 포함 여부 미확인.';
+            warnEl.hidden = false;
+          }
+          return;
+        }
+        var lo = meta.fee_status === 'verified_fixed' ? meta.rate : meta.rate_min;
+        var hi = meta.fee_status === 'verified_fixed' ? meta.rate : meta.rate_max;
         if (lo != null && hi != null) {
-          var fees = feeRange(amount, lo, hi, !!meta.vat_separate);
+          var fees = feeRange(amount, lo, hi, meta.vat_separate === true);
           var feeText = (fees.min === fees.max)
             ? formatKRW(fees.min)
             : formatKRW(fees.min) + '~' + formatKRW(fees.max);
           var rateNote;
-          if (meta.vat_separate) {
+          if (meta.vat_separate === true) {
             rateNote = ' (요율 ' + rateText(lo) + '% + 부가세 10%)';
+          } else if (isRef) {
+            rateNote = ' (참고 시뮬레이션 · 2022년 공식 게시물 참고 범위 ' + rateText(lo) + '~' + rateText(hi) + '% · 현재 적용 여부 미확인)';
           } else if (meta.fee_status === 'verified_range') {
             rateNote = ' (요율 ' + rateText(lo) + '~' + rateText(hi) + '%)';
           } else {
             rateNote = ' (요율 ' + rateText(lo) + '%)';
           }
           stopFeeNumber();
-          feeLineEl.className = 'r-fee ' + (fees.min === fees.max ? 'is-fixed' : 'is-range');
-          feeLineEl.innerHTML = '수수료 <span class="num" id="result-fee-num">' + feeText + '</span>원' + rateNote;
+          feeLineEl.className = 'r-fee ' + (isRef ? 'is-ref' : (fees.min === fees.max ? 'is-fixed' : 'is-range'));
+          feeLineEl.innerHTML = (isRef ? '참고 시뮬레이션 · 수수료 ' : '수수료 ')
+            + '<span class="num" id="result-fee-num">' + feeText + '</span>원' + rateNote;
           if (fees.min === fees.max) {
-            netEl.textContent = '삭감액 ' + formatKRW(fees.min) + '원 · 예상 실수령액 ' + formatKRW(amount - fees.min) + '원';
+            netEl.textContent = (isRef ? '참고: ' : '') + '삭감액 ' + formatKRW(fees.min) + '원 · 예상 실수령액 ' + formatKRW(amount - fees.min) + '원';
           } else {
-            netEl.textContent = '삭감액 ' + formatKRW(fees.min) + '~' + formatKRW(fees.max) + '원 · 예상 실수령액 '
+            netEl.textContent = (isRef ? '참고: ' : '') + '삭감액 ' + formatKRW(fees.min) + '~' + formatKRW(fees.max) + '원 · 예상 실수령액 '
               + formatKRW(amount - fees.max) + '~' + formatKRW(amount - fees.min) + '원';
           }
           if (basisEl) {
             var hits = [];
             if (meta.rate_basis) hits.push(meta.rate_basis);
             if (meta.checked_at) hits.push('확인일 ' + meta.checked_at);
+            if (meta.vat_separate === null) hits.push('부가세 포함 여부 미확인');
+            if (meta.relation_note) hits.push(meta.relation_note);
             basisEl.textContent = hits.join(' · ');
             basisEl.hidden = !hits.length;
+          }
+          if (warnEl) {
+            if (isRef) {
+              warnEl.textContent = '2022년 공식 게시물 참고 범위로 현재 적용 여부 미확인 · 참고 시뮬레이션입니다. 현행 고객센터 FAQ는 신고 유형·공제 반영 여부·최종 결정 환급액 등을 종합해 이용료를 정한다고 안내하며 구체 숫자 요율을 제시하지 않습니다. 예상 환급액 조회·소액 환급은 무료, 실제 이용료는 최종 확정 환급액 기준 최초 1회 결제 · 부가세 포함 여부 미확인.';
+              warnEl.hidden = false;
+            } else if (threshold) {
+              warnEl.textContent = '예상 환급액·실제 환급액이 모두 100만 원 이상이면 고정 수수료가 적용됩니다(정액 비공개). 최소 결제 금액이 FAQ 5771에는 100원, FAQ 5926에는 900원으로 다르게 적혀 있고, 낮은 금액에서는 ceil(환급액×요율) 결과가 실제 결제액과 다를 수 있습니다. 신고 유형·결제 방식에 따라 달라질 수 있습니다 · 부가세 포함 여부 미확인.';
+              warnEl.hidden = false;
+            }
           }
           return;
         }
@@ -258,6 +301,7 @@
       netEl.textContent = meta.note || '공식 약관에서 요율을 확인하기 전까지는 금액을 계산하지 않습니다.';
       if (basisEl) {
         var bits = [];
+        if (meta.relation_note) bits.push(meta.relation_note);
         if (meta.linked_provider) {
           bits.push('연결 서비스 ' + meta.linked_provider.name + ' 약관: ' + meta.linked_provider.display
             + ' — ' + meta.linked_provider.relation);

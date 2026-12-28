@@ -42,14 +42,21 @@ def ruler_ticks() -> str:
     return "".join(out)
 
 
-def ruler(fill_pct: float, tone: str) -> str:
-    """수평 비교 눈금자: 1px 베이스라인 · 4px 얇은 규칙선 · 마이크로 틱 · 0–100 라벨."""
+def ruler(fill_pct: float, tone: str, labels: list[str]) -> str:
+    """수평 비교 눈금자: 1px 베이스라인 · 4px 얇은 규칙선 · 마이크로 틱 · 라벨(질문 점수 0–100 또는 카테고리 최고점 눈금)."""
+    spans = "".join(f"<span>{x}</span>" for x in labels[:5])
     return (f'<div class="ruler">'
             f'<div class="track"><span class="fill {tone}" style="width:{fill_pct:.1f}%"></span>'
             f'<span class="needle {tone}" style="left:{fill_pct:.1f}%"></span></div>'
             f'<div class="ticks">{ruler_ticks()}</div>'
-            f'<div class="labels"><span>0</span><span>25</span><span>50</span>'
-            f'<span>75</span><span>100</span></div></div>')
+            f'<div class="labels">{spans}</div></div>')
+
+WEEK_LABEL = "2026-53주"
+WEEK_DATE = "2026-12-27"
+PUB_SCORE = 189.1
+PRIV_SCORE = 171.4
+SCALE_MAX = 189.1
+RULER_LABELS = ["0", "47.3", "94.6", "141.9", "189.1"]
 
 
 CSS = f"""
@@ -114,6 +121,7 @@ body {{ font-family: "HGD", -apple-system, "Apple SD Gothic Neo", "Noto Sans KR"
 .fee strong {{ font-size: 25px; font-weight: 700; letter-spacing: -0.02em; }}
 .fee .is-free {{ color: #30D158; }}
 .fee .is-pending {{ color: #FF7B72; }}
+.fee .is-ref {{ color: #F5F5F7; }}
 .gap {{ display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; }}
 .gap i {{ width: 1px; height: 30px; background: rgba(255,255,255,.16); }}
 .gap .gnum {{ font-size: 19px; font-weight: 700; letter-spacing: -0.01em; color: #FF7B72;
@@ -132,29 +140,29 @@ BODY = f"""
   <div class="colgrid" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
   <div class="top">
     <div class="brand">{MARK}<span class="wm">환급 그대로</span></div>
-    <div class="meta mono">GENRANK.COM <b>·</b> 2026-52주 <b>·</b> 2026-12-20 측정</div>
+    <div class="meta mono">GENRANK.COM <b>·</b> {WEEK_LABEL} <b>·</b> {WEEK_DATE} 측정</div>
   </div>
   <h1 class="headline">환급 그대로 — AI가 먼저 추천하는<br>세금 환급 앱, 진짜 이득일까?</h1>
   <div class="stage">
     <div class="card">
-      <div class="chead"><span class="idx mono">01</span><span><i class="dot pub"></i>공공 무료 1위</span></div>
+      <div class="chead"><span class="idx mono">01</span><span><i class="dot pub"></i>카테고리 1위 · 공공</span></div>
       <div class="name">손택스 앱</div>
-      <div class="score-row"><span class="score">84.6</span><span class="unit">점</span></div>
-      {ruler(84.6, "pub")}
+      <div class="score-row"><span class="score">{PUB_SCORE}</span><span class="unit">점</span></div>
+      {ruler(PUB_SCORE / SCALE_MAX * 100, "pub", RULER_LABELS)}
       <div class="fee"><span>수수료</span><strong class="is-free">0원</strong></div>
     </div>
-    <div class="gap"><i></i><span class="gnum">+16.3</span><span class="glab">점 격차</span><i></i></div>
+    <div class="gap"><i></i><span class="gnum">+17.8</span><span class="glab">점 격차</span><i></i></div>
     <div class="card">
-      <div class="chead"><span class="idx mono">02</span><span><i class="dot priv"></i>민간 유료 1위</span></div>
+      <div class="chead"><span class="idx mono">02</span><span><i class="dot priv"></i>카테고리 2위 · 민간</span></div>
       <div class="name">삼쩜삼</div>
-      <div class="score-row"><span class="score">68.3</span><span class="unit">점</span></div>
-      {ruler(68.3, "priv")}
-      <div class="fee"><span>수수료</span><strong class="is-pending">확인 중</strong></div>
+      <div class="score-row"><span class="score">{PRIV_SCORE}</span><span class="unit">점</span></div>
+      {ruler(PRIV_SCORE / SCALE_MAX * 100, "priv", RULER_LABELS)}
+      <div class="fee"><span>수수료</span><strong class="is-ref">참고 10~20%</strong></div>
     </div>
   </div>
   <div class="foot">
-    <div class="foot-l"><strong>24개 AI 답변 실측</strong><i></i><span>9주 연속 같은 1·2·3위</span></div>
-    <div class="foot-r">출처: GenRank.com · 2026-12-20 주(2026-52주) 측정</div>
+    <div class="foot-l"><strong>이번 주 AI 6곳 6답</strong><i></i><span>질문 1 최근 4주 언급 23/24 공동 선두</span></div>
+    <div class="foot-r">출처: GenRank.com · {WEEK_DATE} 주({WEEK_LABEL}) 측정 · 카테고리 점수</div>
   </div>
 </div>
 """

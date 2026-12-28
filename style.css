@@ -214,6 +214,7 @@ main > .band-full + .section { border-top: 0; }
 }
 .hero .overline i { width: 1px; height: 9px; background: rgba(255, 255, 255, .24); flex: none; }
 .hero .overline .ov-k { color: var(--ink); font-weight: 700; }
+.hero .week-rule { margin: -4px 0 clamp(8px, 1.2vh, 12px); font-size: 11.5px; line-height: 1.5; color: var(--dark-muted); letter-spacing: 0; }
 .hero-copy h1 {
   font-weight: 700; font-size: clamp(2.15rem, 4.4vw, 3.4rem);
   line-height: 1.04; letter-spacing: -0.035em; margin: 0 0 clamp(8px, 1.4vh, 14px);
@@ -406,6 +407,7 @@ main > .band-full + .section { border-top: 0; }
 /* 하위 페이지 다크 밴드 */
 .band-dark.q-facts, .band-dark.fee-band, .band-dark.cat-band { padding: clamp(52px, 6.5vw, 92px) 0; }
 .dark-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.dark-stats.dark-stats-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .dark-stat {
   min-width: 0; background: var(--dark-surface); border: 1px solid var(--dark-line);
   border-radius: 26px; padding: 24px 26px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08);
@@ -581,6 +583,12 @@ select#app-select:focus-visible { outline: 2px solid #2997FF; outline-offset: 2p
 .r-net { margin: 8px 0 0; font-size: 13px; color: var(--dark-muted); line-height: 1.55; }
 .r-basis { margin: 6px 0 0; font-size: 12px; color: var(--dark-muted); line-height: 1.55; overflow-wrap: anywhere; }
 .r-basis[hidden] { display: none; }
+.r-warn { margin: 8px 0 0; font-size: 12px; color: var(--dark-soft); line-height: 1.55; background: rgba(255, 255, 255, .06); border-radius: 10px; padding: 8px 10px; overflow-wrap: anywhere; }
+.r-warn[hidden] { display: none; }
+.r-caution { margin: 10px 0 0; font-size: 11.5px; color: var(--dark-muted); line-height: 1.55; overflow-wrap: anywhere; }
+.r-fee.is-ref { color: #FFFFFF; }
+.app-relation { margin: 10px 0 0; font-size: 12px; color: var(--muted); line-height: 1.55; }
+.app-relation strong { color: var(--ink); font-weight: 700; }
 
 .hypo { margin-top: auto; padding-top: 16px; border-top: 1px solid rgba(255, 255, 255, .16); }
 .result-compare .hypo { margin-top: 16px; }
@@ -627,6 +635,7 @@ select#app-select:focus-visible { outline: 2px solid #2997FF; outline-offset: 2p
 .source-line a { color: var(--ink-2); text-decoration-color: rgba(255, 255, 255, .25); }
 .source-line a:hover { color: var(--blue-ink); }
 .source-line .sep { margin: 0 5px; color: rgba(255, 255, 255, .3); }
+.source-line .week-note { color: var(--muted); }
 
 /* ---------- 섹션 ---------- */
 .section { padding: 64px 0 8px; border-top: 1px solid var(--line); }
@@ -833,6 +842,28 @@ a.ledger-link:hover { background: rgba(255, 255, 255, .05); }
 }
 .data-table .txt, .data-table thead th.txt { text-align: left; }
 .table-note { font-size: 12.5px; color: var(--muted); margin: 10px 0 0; line-height: 1.55; }
+.fee-summary-table { min-width: 820px; }
+.fee-summary-table th, .fee-summary-table td { vertical-align: top; line-height: 1.5; }
+.fee-summary-table td:nth-child(n+2), .fee-summary-table thead th:nth-child(n+2) { text-align: left; font-variant-numeric: normal; }
+.fee-summary-table tbody th { font-size: 14px; font-weight: 600; }
+.fee-summary-table .fee-name { font-size: 15px; }
+.fee-summary-table .cell-sub { display: block; margin-top: 3px; line-height: 1.45; }
+.fee-summary-table td strong { font-weight: 700; color: var(--ink); }
+.fee-detail summary.fee-item-head { margin-bottom: 0; cursor: pointer; list-style: none; }
+.fee-detail summary.fee-item-head::-webkit-details-marker { display: none; }
+.fee-detail summary.fee-item-head::after {
+  content: "상세 +"; flex: none; margin-left: auto; padding: 3px 9px; border-radius: 999px;
+  font-size: 11px; font-weight: 700; color: var(--ink-2); background: rgba(255, 255, 255, .08); white-space: nowrap;
+}
+.fee-detail[open] summary.fee-item-head { margin-bottom: 12px; padding-bottom: 12px; border-bottom: 1px solid rgba(255, 255, 255, .08); }
+.fee-detail[open] summary.fee-item-head::after { content: "접기 −"; color: var(--blue-ink); background: var(--blue-tint); }
+.fee-detail summary.fee-item-head .fee-rate { margin-left: 0; white-space: normal; text-align: left; min-width: 0; max-width: 100%; line-height: 1.45; }
+.fee-detail summary.fee-item-head .fee-rate .cell-sub { display: block; white-space: normal; overflow-wrap: anywhere; margin-top: 2px; }
+@media (min-width: 641px) {
+  .fee-detail summary.fee-item-head .fee-rate { margin-left: auto; text-align: right; }
+  .fee-detail summary.fee-item-head::after { order: 5; }
+}
+.story-caveat { margin-top: 8px; font-size: 12.5px; color: var(--muted); line-height: 1.55; }
 
 /* ---------- 답변 ---------- */
 .answer-groups { display: flex; flex-direction: column; gap: 10px; }
@@ -976,6 +1007,7 @@ mark { background: var(--blue-tint); color: inherit; padding: 1px 2px; border-ra
   .story-figure { padding-top: 22px; }
   .tile-foot .source-line { text-align: left; }
   .fee-list { grid-template-columns: minmax(0, 1fr); }
+  .dark-stats.dark-stats-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 760px) {
   .index-list { grid-template-columns: minmax(0, 1fr); }
@@ -1017,6 +1049,7 @@ mark { background: var(--blue-tint); color: inherit; padding: 1px 2px; border-ra
   .foot-item { font-size: 11px; padding: 8px 0; }
   .foot-item + .foot-item { margin-left: 0; padding-left: 0; border-left: 0; }
   .insight-stats, .dark-stats { grid-template-columns: minmax(0, 1fr); }
+  .dark-stats.dark-stats-4 { grid-template-columns: minmax(0, 1fr); }
   .insight-head h2, .cat-band-head h2 { font-size: clamp(2rem, 8.6vw, 2.7rem); }
   .versus { padding: 20px 18px; border-radius: 24px; }
   .versus-row { grid-template-columns: minmax(0, 1fr) auto; gap: 10px 12px; }

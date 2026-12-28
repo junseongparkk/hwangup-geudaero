@@ -35,7 +35,7 @@
 <header class="page-head">
   <p class="overline">소개와 방법론</p>
   <h1>환급 그대로</h1>
-  <p class="lede">환급금, 수수료에 깎이지 않게. 환급액 하나를 넣으면 AI 6곳이 1순위로 꼽은 무료 앱과 민간 앱에서 받는 금액의 차이가 계산되는 정적 웹사이트입니다.</p>
+  <p class="lede">환급금, 수수료에 깎이지 않게. 환급액 하나를 넣으면 AI 6곳이 언급한 무료 공공 앱과 민간 앱에서 받는 금액의 차이가 계산되는 정적 웹사이트입니다.</p>
 </header>
 
 <section class="band-full band-dark" aria-labelledby="a-dark-title">
@@ -64,12 +64,14 @@
 <section class="section" aria-labelledby="a-what-title" data-reveal>
   <h2 id="a-what-title" class="h2-line">무엇을 하나</h2>
   <p class="body-p">1월은 연말정산 환급금을 조회하는 시즌입니다. AI에게 “세금 환급 조회해 주는 앱 뭐가 있어?”라고 물으면 상위에 국세청 손택스 앱과 민간 환급 앱이 함께 나옵니다. 이 사이트는 그 순위를 GenRank.com 데이터로 그대로 보여 주고, 환급액을 넣었을 때 무료 앱으로 받을 금액과 민간 앱에 맡길 때의 차이를 계산합니다. 민간 앱은 각 사 공식 고객센터·약관에서 요율을 확인한 앱만 그 범위로 계산하고, 요율이 확인되지 않은 앱은 ‘확인 중’으로 표시합니다.</p>
+  <p class="body-p">순위는 두 종류를 따로 적습니다. 질문 1의 최근 4주 언급 집계(cells_4w)에서는 손택스 앱·삼쩜삼이 각각 24회 중 23회 언급되어 공동 선두이고, 목록은 언급 수 기준으로 정렬하며 동률은 카테고리 순위 순입니다. 카테고리 점수(손택스 앱 189.1점·삼쩜삼 171.4점)는 질문별 점수가 아니라 세금 신고 소프트웨어 카테고리 점수입니다.</p>
+  <p class="body-p">이 결과는 공개된 요율을 입력 금액에 적용한 단순 예상치입니다. 실제 결제액은 신고 유형, 적용 구간, 최종 확정 환급액, 최소·고정 요금 및 부가세 조건에 따라 달라질 수 있습니다. 최종 금액은 각 서비스의 결제 화면과 약관에서 확인하세요.</p>
 </section>
 
 <section class="section" aria-labelledby="a-data-title" data-reveal>
   <h2 id="a-data-title" class="h2-line">데이터</h2>
   <dl class="fact-rows">
-    <div class="fact-row"><dt>측정 주</dt><dd>2026-12-27 주(2026-53주) · 방법론 v7.3</dd></div>
+    <div class="fact-row"><dt>측정 주</dt><dd>2026-12-27 주(2026-53주) · 방법론 v7.3 · GenRank 자체 주간 측정 라벨(일요일 시작)</dd></div>
     <div class="fact-row"><dt>카테고리</dt><dd>software-finance-tax · 세금 신고 소프트웨어 · 질문 4개 · 브랜드 94곳</dd></div>
     <div class="fact-row"><dt>패널</dt><dd>AI 6곳 × 질문당 1회 = 6답</dd></div>
     <div class="fact-row"><dt>현재 빌드</dt><dd>라이브 수집 (GENRANK_API_KEY)</dd></div>
@@ -107,13 +109,15 @@
 <section class="section" aria-labelledby="a-limit-title" data-reveal>
   <h2 id="a-limit-title" class="h2-line">한계</h2>
   <ul class="rule-list">
-    <li>민간 앱 5곳 중 삼쩜삼(10~20%)·토스인컴(15~20%)·덧셈(20%, 부가세 별도)은 각 사 공식 고객센터·약관 원문에서 요율을 확인했습니다. 토스·카카오페이는 공식 문서에 자체 요율 표기가 없어 계산하지 않고 ‘확인 중’으로 둡니다. 카카오페이 안내에서 연결되는 SAVETAX 약관의 요율(프리랜서 10~30%, 부가세 별도)은 카카오페이 자체 요율이 아니므로 참고로만 적습니다.</li>
-    <li>금액 구간별 정확한 요율표(삼쩜삼·SAVETAX)·최소 결제 금액의 문서 간 차이(토스인컴 FAQ 100원/900원)·100만 원 이상 고정 수수료 금액 등 공개되지 않았거나 문서가 엇갈리는 세부 기준은 반영하지 않았습니다.</li>
-    <li>질문별 점수는 API /questions/{slug}/results 응답에 포함되지 않아, 질문 페이지 순위는 최근 4주 셀(cells_4w)의 언급 수 기준으로 정렬합니다(동점은 카테고리 순위 순). 카테고리 점수는 /categories/{key}/rankings 값을 그대로 씁니다.</li>
+    <li>민간 앱 5곳 중 토스인컴(15~20%)·덧셈(20%, 부가세 별도)은 각 사 공식 고객센터·약관 원문에서 현행 요율을 확인했습니다. 삼쩜삼의 10~20%는 2022년 공식 게시물에 적힌 참고 범위로 현재 적용 여부가 확인되지 않아 참고 시뮬레이션으로만 보여 주며, 현행 고객센터 FAQ의 산정 방식·소액 환급 무료·예상 환급액 조회 무료·최초 1회 결제를 함께 적습니다. 토스·카카오페이는 공식 문서에 자체 요율 표기가 없어 계산하지 않고 ‘확인 중’으로 둡니다. 카카오페이 안내에서 연결되는 SAVETAX 약관의 요율(프리랜서 10~30%, 부가세 별도)은 카카오페이 자체 요율이 아니므로 참고로만 적습니다.</li>
+    <li>토스인컴은 입력 예상 환급액이 100만 원 이상이면 예상·실제 환급액이 모두 100만 원 이상일 때의 고정 수수료 조건을 확인할 수 없어 15~20% 곱셈을 보류하고 ‘고정 수수료 적용 가능(정액 비공개) — 실제 금액은 결제 화면 확인’으로 표시합니다. 100만 원 미만에서도 최소 결제 금액(FAQ 5771 100원 / FAQ 5926 900원 불일치)과 낮은 금액에서의 ceil(환급액×요율) 차이를 함께 표시합니다.</li>
+    <li>부가세는 3상태로 저장합니다. 부가세 별도(true)로 공식 확인된 앱은 요율에 10%를 더해 계산하고, 부가세 포함 여부가 공식 문서에 표기되지 않은 앱(null)은 추가 가산 없이 ‘부가세 포함 여부 미확인’을 표시합니다.</li>
+    <li>금액 구간별 정확한 요율표(삼쩜삼·SAVETAX)·100만 원 이상 고정 수수료 금액 등 공개되지 않았거나 문서가 엇갈리는 세부 기준은 반영하지 않았습니다.</li>
+    <li>질문별 점수는 API /questions/{slug}/results 응답에 포함되지 않아, 질문 페이지 순위는 최근 4주 셀(cells_4w)의 언급 수 기준으로 정렬합니다(동점은 카테고리 순위 순). 카테고리 점수(예: 189.1점·171.4점)는 /categories/{key}/rankings 값이며 질문별 점수와 다릅니다.</li>
     <li>이 사이트는 투자·세무 조언이 아닙니다. 환급금은 국세청 홈택스·손택스 안내를 기준으로 확인해 주세요.</li>
   </ul>
   <p class="more-link"><a href="index.html">계산기로 돌아가기 →</a> · <a href="fees.html">수수료 근거표 →</a></p>
-  <p class="source-line"><span class="source-strong">출처: GenRank.com</span><span class="sep" aria-hidden="true">·</span><span>2026-12-27 주(2026-53주) 측정</span><span class="sep" aria-hidden="true">·</span><a href="https://www.genrank.com/ko-kr/c/software-finance-tax" rel="noopener">GenRank에서 보기</a></p>
+  <p class="source-line"><span class="source-strong">출처: GenRank.com</span><span class="sep" aria-hidden="true">·</span><span>2026-12-27 주(2026-53주) 측정</span><span class="sep" aria-hidden="true">·</span><span class="week-note">GenRank 자체 주간 측정 라벨(일요일 시작)</span><span class="sep" aria-hidden="true">·</span><a href="https://www.genrank.com/ko-kr/c/software-finance-tax" rel="noopener">GenRank에서 보기</a></p>
 </section>
 </main>
 <footer class="colophon"><div class="colophon-in"><div class="colophon-top"><div><p class="colophon-brand">환급 그대로</p><p class="colophon-tag">환급금, 수수료에 깎이지 않게.</p></div><ul class="colophon-links"><li><a href="index.html">계산기</a></li><li><a href="c/software-finance-tax.html">세금 신고 소프트웨어</a></li><li><a href="fees.html">수수료 근거표</a></li><li><a href="about.html">소개와 방법론</a></li></ul></div><div class="colophon-mid"><p class="colophon-sub">질문 4개</p><ul class="colophon-q"><li><a href="q/finance-tax-best-general.html">세금 환급 조회해 주는 앱 뭐가 있어?</a></li><li><a href="q/finance-tax-best-general-2.html">개인사업자 부가세 신고 쉽게 할 수 있는 앱 추천해 줘</a></li><li><a href="q/tax-software-freelancers-self-employed-ko.html">프리랜서나 자영업자에게 가장 좋은 세금 신고 소프트웨어는?</a></li><li><a href="q/finance-tax-best-general-3.html">세무사 비교해서 맡길 수 있는 앱 추천해 줘</a></li></ul></div><div class="colophon-bottom"><p><strong>출처: GenRank.com</strong> · GenRank.com 2026-12-27 주(2026-53주) · 방법론 v7.3</p><p><a href="https://www.genrank.com/ko-kr/c/software-finance-tax" rel="noopener">GenRank.com 세금 신고 소프트웨어 페이지</a> · 만든 사람 Junseong Park</p></div></div></footer>

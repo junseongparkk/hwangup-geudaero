@@ -72,13 +72,20 @@ PUBLIC_SLUGS = {"sontax-app", "hometax", "witax", "gov24", "smart-witax"}
 PRIVATE_SLUGS = {"samjjomsam", "toss", "toss-income", "deotsum", "kakaopay"}
 PRIVATE_VERIFIED_EXPECTED = {
     # slug: (fee_status, fee_rate_percent, fee_rate_min_percent, fee_rate_max_percent, vat_separate, display)
-    "samjjomsam": ("verified_range", None, 10, 20, False, "10~20%"),
-    "toss-income": ("verified_range", None, 15, 20, False, "15~20%"),
+    "samjjomsam": ("historical_official_range", None, 10, 20, None, "10~20% (2022년 참고 범위)"),
+    "toss-income": ("verified_range", None, 15, 20, None, "15~20%"),
     "deotsum": ("verified_fixed", 20, None, None, True, "20% (부가세 별도)"),
 }
 PRIVATE_PENDING = {"toss", "kakaopay"}
 FEE_CHECKED_AT = "2026-12-28"
 VERIFIED_STATUSES = ("verified_range", "verified_fixed")
+REFERENCE_STATUS = "historical_official_range"
+ESTIMATE_NOTICE = ("이 결과는 공개된 요율을 입력 금액에 적용한 단순 예상치입니다. 실제 결제액은 신고 유형, 적용 구간, "
+                   "최종 확정 환급액, 최소·고정 요금 및 부가세 조건에 따라 달라질 수 있습니다. "
+                   "최종 금액은 각 서비스의 결제 화면과 약관에서 확인하세요.")
+SAMPLE_CAVEAT = "이 측정 주 4질문 24답 소표본 · 정규식 집계"
+WEEK_RULE = "GenRank 자체 주간 측정 라벨(일요일 시작)"
+TOSS_RELATION = "토스 앱 내 환급 서비스 — 운영: 토스인컴"
 PAGES_EXPECTED = 18
 FORBIDDEN_COPY = ["AI 기반", "한눈에", "인사이트", "스마트한", "사기꾼", "바가지"]
 EMOJI_RE = re.compile("[\U0001F000-\U0001FAFF\u2600-\u27BF]")
@@ -306,8 +313,79 @@ class TestFees(unittest.TestCase):
             for src in app["sources"]:
                 self.assertTrue(src["url"].startswith("https://"), slug)
                 self.assertTrue(src["title"], slug)
-            if status == "verified_range":
+            if status in ("verified_range", REFERENCE_STATUS):
                 self.assertLess(app["fee_rate_min_percent"], app["fee_rate_max_percent"], slug)
+
+    def test_vat_separate_three_state(self):
+        # vat_separate는 true | false | null 3상태 — null은 ‘미확인’이지 ‘별도 아님(false)’이 아니다.
+        by_slug = {a["slug"]: a for a in self.fees["apps"]}
+        self.assertIsNone(by_slug["samjjomsam"]["vat_separate"])
+        self.assertIsNone(by_slug["toss-income"]["vat_separate"])
+        self.assertIsNone(by_slug["toss"]["vat_separate"])
+        self.assertIsNone(by_slug["kakaopay"]["vat_separate"])
+        self.assertIs(by_slug["deotsum"]["vat_separate"], True)
+        for app in self.fees["apps"]:
+            self.assertIn(app["vat_separate"], (True, False, None), app["slug"])
+        # 원문 JSON에 false로 저장된 앱이 없어야 한다(삼쩜삼·토스인컴은 null).
+        raw = json.dumps(self.fees, ensure_ascii=False)
+        self.assertRegex(raw, r'"slug": "samjjomsam"[\s\S]*?"vat_separate": null')
+        self.assertRegex(raw, r'"slug": "toss-income"[\s\S]*?"vat_separate": null')
+        self.assertIn("vat_legend", self.fees)
+        for k in ("true", "false", "null"):
+            self.assertIn(k, self.fees["vat_legend"])
+
+    def test_historical_samjjomsam_downgraded(self):
+        by_slug = {a["slug"]: a for a in self.fees["apps"]}
+        sam = by_slug["samjjomsam"]
+        self.assertEqual(sam["fee_status"], "historical_official_range")
+        self.assertEqual(sam["calculation_mode"], "reference_only")
+        self.assertEqual(sam["published_or_effective_date"], "2022-12")
+        self.assertEqual(sam["checked_at"], FEE_CHECKED_AT)
+        self.assertIn("54932862279065", sam["evidence_url"])  # 현행 FAQ 우선
+        self.assertIn("54932862279065", sam["sources"][0]["url"])
+        self.assertEqual(sam["sources"][0]["url"], sam["evidence_url"])
+        joined = " ".join(sam["conditions"])
+        for s in ("신고 유형", "소액 환급", "조회는 무료", "최초 1회 결제", "참고 시뮬레이션"):
+            self.assertIn(s, joined, s)
+        self.assertIn("부가세 포함 여부", joined)
+        # 현행 FAQ의 산정 방식이 조건 첫 줄에 온다
+        self.assertIn("현행 고객센터 FAQ", sam["conditions"][0])
+        self.assertIn("현재 적용 여부 미확인", sam["fee_rate_basis"])
+
+    def test_toss_income_exception_fields(self):
+        by_slug = {a["slug"]: a for a in self.fees["apps"]}
+        ti = by_slug["toss-income"]
+        self.assertEqual(ti["calculation_mode"], "conditional_fixed_threshold")
+        self.assertEqual(ti["fixed_fee_threshold_krw"], 1000000)
+        self.assertEqual(ti["min_payment_krw_values"], [100, 900])
+        self.assertIn("고정 수수료", ti["fixed_fee_rule"])
+        self.assertIn("100원", ti["min_payment_note"])
+        self.assertIn("900원", ti["min_payment_note"])
+        self.assertIn("ceil", ti["low_amount_floor_note"])
+        self.assertEqual(by_slug["toss"]["calculation_mode"], "unavailable")
+        self.assertEqual(by_slug["kakaopay"]["calculation_mode"], "unavailable")
+        self.assertEqual(by_slug["deotsum"]["calculation_mode"], "percentage_fixed")
+
+    def test_toss_relation_and_summary_fields(self):
+        by_slug = {a["slug"]: a for a in self.fees["apps"]}
+        self.assertEqual(by_slug["toss"]["relation_note"], TOSS_RELATION)
+        self.assertEqual(by_slug["toss-income"]["relation_note"], TOSS_RELATION)
+        for app in self.fees["apps"]:
+            for key in ("calculation_mode", "basis_amount_label", "free_lookup_label", "payment_timing_label"):
+                self.assertTrue(app.get(key), f"{app['slug']} missing {key}")
+        self.assertEqual(by_slug["deotsum"]["published_or_effective_date"], "2026-12-23")
+
+    def test_public_services_basis_scope_and_sources(self):
+        by_slug = {a["slug"]: a for a in self.fees["apps"]}
+        for slug in PUBLIC_SLUGS:
+            app = by_slug[slug]
+            self.assertTrue(app.get("basis_scope"), slug)
+            self.assertIn("판단 범위", app["basis_scope"], slug)
+            self.assertGreaterEqual(len(app.get("sources") or []), 2, slug)
+            for src in app["sources"]:
+                self.assertTrue(src["url"].startswith("https://"), slug)
+            self.assertEqual(app["checked_at"], FEE_CHECKED_AT, slug)
+            self.assertEqual(app["calculation_mode"], "free", slug)
 
     def test_kakaopay_linked_provider_is_reference_only(self):
         by_slug = {a["slug"]: a for a in self.fees["apps"]}
@@ -325,7 +403,7 @@ class TestFees(unittest.TestCase):
 
     def test_fees_status_legend_covers_statuses(self):
         legend = self.fees["status_legend"]
-        for status in ("public_free", "verified_range", "verified_fixed", "needs_verification"):
+        for status in ("public_free", "verified_range", "verified_fixed", "needs_verification", REFERENCE_STATUS):
             self.assertIn(status, legend)
         for app in self.fees["apps"]:
             self.assertIn(app["fee_status"], legend, app["slug"])
@@ -340,7 +418,7 @@ class TestFees(unittest.TestCase):
                 self.assertTrue(app["verification_note"])
             else:
                 self.assertIn(app["slug"], PRIVATE_SLUGS)
-                self.assertIn(app["fee_status"], ("needs_verification", *VERIFIED_STATUSES))
+                self.assertIn(app["fee_status"], ("needs_verification", *VERIFIED_STATUSES, REFERENCE_STATUS))
 
     def test_kind_in_brands_matches_fee_status(self):
         by_slug = {a["slug"]: a for a in self.fees["apps"]}
@@ -349,7 +427,7 @@ class TestFees(unittest.TestCase):
             if b["kind"] == "public":
                 self.assertEqual(status, "public_free", b["slug"])
             else:
-                self.assertIn(status, ("needs_verification", *VERIFIED_STATUSES), b["slug"])
+                self.assertIn(status, ("needs_verification", *VERIFIED_STATUSES, REFERENCE_STATUS), b["slug"])
                 self.assertNotEqual(status, "public_free", b["slug"])
 
     def test_no_negative_adjectives_in_fees(self):
@@ -824,20 +902,26 @@ class TestBuiltSite(unittest.TestCase):
         home = self.parsed["index.html"].text
         derived = load_json(APP_DIR / "derived" / "mentions-fee.json")
         q1_total = derived["questions"]["finance-tax-best-general"]["total"]
-        for s in ("0원 vs 10~20%", f"{q1_total}개 AI 답변", "공공 앱 1위", "민간 앱 1위"):
+        for s in ("0원 vs 참고 10~20%",):
             self.assertIn(s, home, f"hero missing {s}")
         hero_html = raw.split('class="hero-copy"', 1)[1].split("</section>", 1)[0]
         self.assertIn('class="sc-labels"', hero_html)
-        self.assertIn('<b>0</b><b>25</b><b>50</b><b>75</b><b>100</b>', hero_html)
         if IS_SEED:
-            for s in ("+16.3점 격차", "9주 연속 같은 1·2·3위", "84.6", "68.3"):
+            for s in ("공공 앱 1위", "민간 앱 1위", "+16.3점 격차", "9주 연속 같은 1·2·3위", "84.6", "68.3"):
                 self.assertIn(s, home, f"hero missing {s}")
             self.assertIn("data-count=\"84.6\"", hero_html)
             self.assertIn("--sx:0.846", hero_html)
             self.assertIn("--sx:0.683", hero_html)
+            self.assertIn('<b>0</b><b>25</b><b>50</b><b>75</b><b>100</b>', hero_html)
         else:
+            for s in ("카테고리 1위 · 공공", "카테고리 2위 · 민간", "AI 6곳 패널 가중 합"):
+                self.assertIn(s, home, f"hero missing {s}")
             self.assertIn("점 격차", hero_html)
             self.assertIn("카테고리 점수", hero_html)
+            # 카테고리 점수 눈금자는 0–100 질문 점수 눈금으로 보이지 않는다(끄트점 = 그 주 최고점)
+            self.assertNotIn('<b>0</b><b>25</b><b>50</b><b>75</b><b>100</b>', hero_html)
+            self.assertIn("<b>189.1</b>", hero_html)
+            self.assertIn(WEEK_RULE, home)
 
     def test_dark_default_contrast(self):
         css = (APP_DIR / "style.css").read_text(encoding="utf-8")
@@ -934,6 +1018,10 @@ class TestBuiltSite(unittest.TestCase):
         for s in ("세금 환급 조회해 주는 앱 뭐가 있어?", "손택스 앱", "23/24답",
                   f"{dv1['fee_mentioned']} / {dv1['total']}답"):
             self.assertIn(s, q1, f"q1 missing {s}")
+        if IS_SEED:
+            self.assertIn("소표본 · 정규식 집계", q1)
+        else:
+            self.assertIn(SAMPLE_CAVEAT, q1)
         cat_extra = ()
         if IS_SEED:
             for s in ("84.6", "삼쩜삼", "68.3"):
@@ -942,13 +1030,20 @@ class TestBuiltSite(unittest.TestCase):
             cat_extra = ("9주 연속", "146.4")
         else:
             self.assertIn("점 격차", home, "live hero missing gap")
+            self.assertIn("질문 1 최근 4주 언급 집계: 손택스 앱·삼쩜삼 각 23/24회 공동 선두(동률은 카테고리 순위 정렬).", home)
+            self.assertIn("189.1점과 171.4점은 질문별 점수가 아니라 카테고리 점수입니다.", home)
+            self.assertIn("189.1점과 171.4점은 질문별 점수가 아니라 카테고리 점수입니다.", q1)
+            self.assertNotIn("질문별 점수입니다", home)
+            for bad in ("무료 1위와 유료 1위", "AI 1위", "1순위로 꼽은"):
+                self.assertNotIn(bad, home, f"live home still mixes wording: {bad}")
         for slug, top3 in Q2_TO_Q4_TOP3.items():
             txt = self.parsed[f"q/{slug}.html"].text
             for name in top3:
                 self.assertIn(name, txt, f"{slug} missing {name}")
         app = self.parsed["app/samjjomsam.html"].text
-        for s in ("삼쩜삼", "23/24답", "10~20%", "공식 문서 확인 요율"):
+        for s in ("삼쩜삼", "23/24답", "10~20%", "2022년 공식 게시물 참고 범위", "현재 적용 여부 미확인", "참고 시뮬레이션"):
             self.assertIn(s, app, f"app missing {s}")
+        self.assertNotIn("공식 문서 확인 요율", app)
         if IS_SEED:
             self.assertIn("68.3", app, "app missing 68.3")
         cat = self.parsed["c/software-finance-tax.html"].text
@@ -958,9 +1053,40 @@ class TestBuiltSite(unittest.TestCase):
                   f"{rankings['total']}곳", f"{float(cat_top['score']):.1f}", *cat_extra):
             self.assertIn(s, cat, f"category missing {s}")
         fees = self.parsed["fees.html"].text
-        for s in ("수수료 근거표", "수수료 없음", "확인 중", "국세청 홈택스",
+        for s in ("수수료 근거표", "비교 요약", "수수료 없음", "확인 중", "국세청 홈택스",
                   "10~20%", "15~20%", "부가세 별도", "SAVETAX"):
             self.assertIn(s, fees, f"fees missing {s}")
+
+    def test_estimation_notice_and_cautions(self):
+        # P1-5 공통 안내 — 결과 카드·수수료 근거표·소개에 같은 문구
+        for p in ("index.html", "fees.html", "about.html"):
+            self.assertIn(ESTIMATE_NOTICE, self.parsed[p].text, p)
+        for slug in ("samjjomsam", "toss-income", "deotsum", "toss", "kakaopay", "sontax-app"):
+            self.assertIn(ESTIMATE_NOTICE, self.parsed[f"app/{slug}.html"].text, slug)
+        # 결과 카드에 경고 슬롯과 공통 안내가 함께 있다
+        raw = (APP_DIR / "index.html").read_text(encoding="utf-8")
+        self.assertIn('id="result-caution"', raw)
+        self.assertIn('id="result-warn"', raw)
+        # P1-3 부가세 미확인 문구가 계산기·표·앱 페이지에 있다
+        self.assertIn("부가세 포함 여부 미확인", self.parsed["index.html"].text)
+        self.assertIn("부가세 포함 여부 미확인", self.parsed["fees.html"].text)
+        self.assertIn("부가세 포함 여부 미확인", self.parsed["app/samjjomsam.html"].text)
+        self.assertIn("부가세 포함 여부 미확인", self.parsed["app/toss-income.html"].text)
+
+    def test_week_rule_and_sample_caveat_and_relation(self):
+        # P2-3 주차 산정 규칙이 18페이지 모두에 측정 주 옆에 있다
+        for p, doc in self.parsed.items():
+            self.assertIn(WEEK_RULE, doc.text, p)
+        # P2-5 소표본·정규식 집계 표시
+        if IS_SEED:
+            self.assertIn("소표본 · 정규식 집계", self.parsed["index.html"].text)
+        else:
+            self.assertIn(SAMPLE_CAVEAT, self.parsed["index.html"].text)
+            self.assertIn(SAMPLE_CAVEAT, self.parsed["q/finance-tax-best-general.html"].text)
+            self.assertIn("19답이 수수료를 말했습니다", self.parsed["index.html"].text)
+        # P2-2 토스 ↔ 토스인컴 관계 고정 표기
+        for p in ("index.html", "fees.html", "app/toss.html", "app/toss-income.html"):
+            self.assertIn(TOSS_RELATION, self.parsed[p].text, p)
 
     def test_seed_disclosure_present(self):
         if not IS_SEED:
@@ -1065,14 +1191,24 @@ class TestBuiltSite(unittest.TestCase):
     def test_calculator_js_contract(self):
         js = (APP_DIR / "app.js").read_text(encoding="utf-8")
         for token in ("calcFee", "Math.ceil", "parseRate", "수수료율 확인 중", "data-filter", "HGD",
-                      "effectiveRate", "feeRange", "예상 실수령액", "삭감액", "vat_separate"):
+                      "effectiveRate", "feeRange", "예상 실수령액", "삭감액", "vat_separate",
+                      "historical_official_range", "고정 수수료 적용 가능", "부가세 포함 여부 미확인",
+                      "참고 시뮬레이션", "fixed_fee_threshold_krw", "result-warn"):
             self.assertIn(token, js)
+        # bool 변환 제거(vat 3상태)
+        self.assertNotIn("!!meta.vat_separate", js)
+        self.assertNotIn("!!fee.get", js)
+        bs = (APP_DIR / "scripts" / "build_site.py").read_text(encoding="utf-8")
+        self.assertNotIn('bool(fee.get("vat_separate"))', bs)
+        self.assertNotIn("bool(fee.get('vat_separate'))", bs)
         # 계산기 초기 상태가 첫 HTML에 그대로 있다(JS 없이도 읽힘)
         home = self.parsed["index.html"]
         self.assertTrue(home.find("input", id="amount"))
         self.assertTrue(home.find("select", id="app-select"))
         self.assertTrue(home.find("output", id="result-whole") or home.find("span", id="result-whole"))
         self.assertTrue(home.find("p", id="result-basis"))
+        self.assertTrue(home.find("p", id="result-warn"))
+        self.assertTrue(home.find("p", id="result-caution"))
         opts = [d for t, d in home.tags if t == "option"]
         self.assertEqual(len(opts), 10)
         # 기본 선택은 공공 무료 1위(손택스 앱) — 첫 결과가 바로 계산되어 보인다
@@ -1091,28 +1227,41 @@ class TestBuiltSite(unittest.TestCase):
         self.assertEqual(apps["sontax-app"]["rate"], 0)
         sam = apps["samjjomsam"]
         self.assertEqual((sam["fee_status"], sam["rate_min"], sam["rate_max"], sam["vat_separate"]),
-                         ("verified_range", 10, 20, False))
-        self.assertEqual(sam["rate_display"], "10~20%")
+                         ("historical_official_range", 10, 20, None))
+        self.assertEqual(sam["calculation_mode"], "reference_only")
+        self.assertEqual(sam["published_or_effective_date"], "2022-12")
+        self.assertEqual(sam["rate_display"], "10~20% (2022년 참고 범위)")
         self.assertEqual(sam["checked_at"], FEE_CHECKED_AT)
+        self.assertIn("부가세 포함 여부 미확인", sam["vat_status"])
         self.assertTrue(sam["rate_basis"])
         ti = apps["toss-income"]
-        self.assertEqual((ti["fee_status"], ti["rate_min"], ti["rate_max"]), ("verified_range", 15, 20))
+        self.assertEqual((ti["fee_status"], ti["rate_min"], ti["rate_max"], ti["vat_separate"]),
+                         ("verified_range", 15, 20, None))
+        self.assertEqual(ti["calculation_mode"], "conditional_fixed_threshold")
+        self.assertEqual(ti["fixed_fee_threshold_krw"], 1000000)
+        self.assertEqual(ti["min_payment_krw_values"], [100, 900])
+        self.assertIn("부가세 포함 여부 미확인", ti["vat_status"])
+        self.assertEqual(ti["relation_note"], TOSS_RELATION)
         de = apps["deotsum"]
         self.assertEqual((de["fee_status"], de["rate"], de["vat_separate"]), ("verified_fixed", 20, True))
+        self.assertIn("부가세 별도", de["vat_status"])
         for slug in ("toss", "kakaopay"):
             self.assertEqual(apps[slug]["fee_status"], "needs_verification")
             self.assertIsNone(apps[slug]["rate"])
             self.assertIsNone(apps[slug]["rate_min"])
             self.assertIsNone(apps[slug]["rate_max"])
             self.assertTrue(apps[slug]["checked_at"])
+        self.assertEqual(apps["toss"]["relation_note"], TOSS_RELATION)
         self.assertIn("SAVETAX", apps["kakaopay"]["linked_provider"]["name"])
         self.assertIn("10~30%", apps["kakaopay"]["linked_provider"]["display"])
         # 선택 목록 라벨에 확인된 요율이 그대로 보인다
         opts = {d["value"]: d for t, d in self.parsed["index.html"].tags if t == "option"}
-        self.assertIn("10~20%", self._option_label("samjjomsam"))
+        self.assertIn("10~20% (2022년 참고 범위)", self._option_label("samjjomsam"))
         self.assertIn("15~20%", self._option_label("toss-income"))
         self.assertIn("20% (부가세 별도)", self._option_label("deotsum"))
         self.assertIn("요율 확인 중", self._option_label("toss"))
+        if not IS_SEED:
+            self.assertIn("질문 1 언급", self._option_label("samjjomsam"))
         self.assertTrue(opts)
 
     def _option_label(self, slug):
@@ -1124,22 +1273,34 @@ class TestBuiltSite(unittest.TestCase):
 
     def test_verified_fee_pages_show_range_and_sources(self):
         fees = self.parsed["fees.html"].text
-        for s in ("민간 요율 확인", "10~20%", "15~20%", "부가세 별도", "포함 22%", "SAVETAX",
-                  "요율 범위 10~20%", "요율 범위 15~20%", "확인일", FEE_CHECKED_AT,
-                  "최소 요율과 최대 요율", "부가세 10%"):
+        for s in ("비교 요약", "민간 요율 확인", "민간 참고 범위", "부가세 포함 여부 미확인",
+                  "10~20% (2022년 참고 범위)", "15~20%", "부가세 별도", "포함 22%", "SAVETAX",
+                  "요율 범위 15~20%", "확인일", FEE_CHECKED_AT,
+                  "최소 요율과 최대 요율", "부가세 10%", "2022년 공식 게시물", "현재 적용 여부 미확인",
+                  "참고 시뮬레이션", "고정 수수료 적용 가능", "100원", "900원", "판단 범위",
+                  "토스 앱 내 환급 서비스 — 운영: 토스인컴", "기준액", "무료 조회", "결제 시점", "부가세 상태"):
             self.assertIn(s, fees, f"fees missing {s}")
+        # P2-4 비교 요약표와 10개 상세(접힌 details) 구성
+        fees_raw = (APP_DIR / "fees.html").read_text(encoding="utf-8")
+        self.assertIn('class="data-table fee-summary-table"', fees_raw)
+        self.assertEqual(fees_raw.count('<details class="fee-detail">'), 10)
+        # P1-1 삼쩜삼 — 과거 참고 범위·참고 시뮬레이션으로 구분, 현행 FAQ 우선 문구
         sam = self.parsed["app/samjjomsam.html"].text
-        for s in ("10~20%", "공식 문서 확인 요율", "구간표 비공개", "확인일 " + FEE_CHECKED_AT, "삼쩜삼 고객센터"):
+        for s in ("10~20% (2022년 참고 범위)", "2022년 공식 게시물 참고 범위", "현재 적용 여부 미확인", "참고 시뮬레이션",
+                  "확인일 " + FEE_CHECKED_AT, "삼쩜삼 고객센터", "부가세 포함 여부 미확인",
+                  "최초 1회 결제", "소액 환급", "조회는 무료", "신고 유형", "원문 게시 시점 2022-12"):
             self.assertIn(s, sam, f"samjjomsam missing {s}")
         self.assertNotIn("수수료율 확인 중", sam)
+        self.assertNotIn("공식 문서 확인 요율", sam)
         ti = self.parsed["app/toss-income.html"].text
-        for s in ("15~20%", "100원", "900원", "확인일 " + FEE_CHECKED_AT):
+        for s in ("15~20%", "100원", "900원", "100만 원 이상", "고정 수수료", "부가세 포함 여부 미확인",
+                  "확인일 " + FEE_CHECKED_AT, TOSS_RELATION):
             self.assertIn(s, ti, f"toss-income missing {s}")
         de = self.parsed["app/deotsum.html"].text
         for s in ("20%", "부가세 별도", "부가세 포함 22%", "확인일 " + FEE_CHECKED_AT):
             self.assertIn(s, de, f"deotsum missing {s}")
         toss = self.parsed["app/toss.html"].text
-        for s in ("수수료율 확인 중", "15~20%", "확인일 " + FEE_CHECKED_AT):
+        for s in ("수수료율 확인 중", "15~20%", "확인일 " + FEE_CHECKED_AT, TOSS_RELATION):
             self.assertIn(s, toss, f"toss missing {s}")
         kp = self.parsed["app/kakaopay.html"].text
         for s in ("수수료율 확인 중", "SAVETAX", "10~30%", "자체 요율 아님"):
@@ -1147,22 +1308,37 @@ class TestBuiltSite(unittest.TestCase):
         pub = self.parsed["app/sontax-app.html"].text
         self.assertIn("수수료 없음", pub)
         self.assertIn("0원", pub)
-        # 공공 5페이지는 수수료 0원 유지
+        # 공공 5페이지는 수수료 0원 + 0원 판단 범위·공식 페이지 링크 유지
         for slug in PUBLIC_SLUGS:
             txt = self.parsed[f"app/{slug}.html"].text
             self.assertIn("수수료 없음", txt, slug)
             self.assertIn("0원", txt, slug)
+            self.assertIn("판단 범위", txt, slug)
+            self.assertIn("확인일 " + FEE_CHECKED_AT, txt, slug)
             self.assertNotIn("요율 확인 중", txt, slug)
 
     def test_fee_range_helper(self):
-        self.assertEqual(build_site.fee_range({"fee_status": "public_free", "fee_rate_percent": 0}), (0.0, 0.0, False))
+        self.assertEqual(build_site.fee_range({"fee_status": "public_free", "fee_rate_percent": 0}), (0.0, 0.0, None))
         self.assertEqual(build_site.fee_range({"fee_status": "verified_range", "fee_rate_min_percent": 10, "fee_rate_max_percent": 20}),
-                         (10.0, 20.0, False))
+                         (10.0, 20.0, None))
+        self.assertEqual(build_site.fee_range({"fee_status": "historical_official_range", "fee_rate_min_percent": 10,
+                                               "fee_rate_max_percent": 20, "vat_separate": None}),
+                         (10.0, 20.0, None))
         self.assertEqual(build_site.fee_range({"fee_status": "verified_fixed", "fee_rate_percent": 20, "vat_separate": True}),
                          (20.0, 20.0, True))
+        self.assertEqual(build_site.fee_range({"fee_status": "verified_fixed", "fee_rate_percent": 20, "vat_separate": False}),
+                         (20.0, 20.0, False))
         self.assertIsNone(build_site.fee_range({"fee_status": "needs_verification"}))
         self.assertEqual(build_site.fee_option_label({"fee_status": "verified_range", "fee_rate_display": "10~20%"}), "10~20%")
+        self.assertEqual(build_site.fee_option_label({"fee_status": "historical_official_range", "fee_rate_display": "10~20% (2022년 참고 범위)"}),
+                         "10~20% (2022년 참고 범위)")
         self.assertEqual(build_site.fee_option_label({"fee_status": "needs_verification"}), "요율 확인 중")
+        self.assertEqual(build_site.fee_inline_label({"fee_status": "historical_official_range", "fee_rate_min_percent": 10,
+                                                     "fee_rate_max_percent": 20}), "참고 10~20%")
+        self.assertEqual(build_site.vat_status_text({"fee_status": "verified_fixed", "vat_separate": True}), "부가세 별도(요율에 10% 가산)")
+        self.assertEqual(build_site.vat_status_text({"fee_status": "verified_range", "vat_separate": None}), "부가세 포함 여부 미확인")
+        self.assertEqual(build_site.vat_status_text({"fee_status": "public_free", "vat_separate": None}), "해당 없음(0원)")
+        self.assertEqual(build_site.vat_status_text({"fee_status": "needs_verification", "vat_separate": None}), "미확인")
 
 
 # --------------------------------------------------------------------------- 6. 오류 상태 빌드

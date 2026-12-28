@@ -132,7 +132,7 @@ def load_view(week: str | None = None, data_dir=None, derived_dir=None, derive: 
             scores_missing = any(r.get("score") is None for r in rows)
             ranking_complete = bool(rows) and not scores_missing
             ranking_note = (
-                "언급한 답의 수(cells_4w)가 많은 순서입니다. 질문별 점수는 공개 페이지 확인값이 있는 주에만 표시합니다."
+                "최근 4주 언급 수(cells_4w)가 많은 순서입니다. 동점은 카테고리 순위 순이며, 질문별 점수는 제공되지 않습니다."
                 if rows else "이 질문의 순위 데이터가 아직 없습니다.")
 
         window_trials = max((r.get("trials") or 0 for r in rows), default=0)
