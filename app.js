@@ -448,38 +448,46 @@
     return lo === hi ? formatKRW(lo) : formatKRW(lo) + '~' + formatKRW(hi);
   }
 
-  function diagCalc(amount, slug) {
+  // 영수증 계산 — build_site.py receipt_calc 와 같은 규칙·같은 문구 (스냅샷 JSON 결정론 계산)
+  function receiptCalc(amount, slug) {
     var meta = CALC.apps[slug];
     if (!meta) return null;
     var nr = netAt(amount, meta);
     var best = bestNetOf(amount);
     var tr = meta.tracked_rank;
+    var rawLo = meta.fee_status === 'verified_fixed' ? meta.rate : meta.rate_min;
+    var rawHi = meta.fee_status === 'verified_fixed' ? meta.rate : meta.rate_max;
+    var convAmts = [300000, 500000, 1000000];
+    var convLabels = ['30만', '50만', '100만'];
     var out = {
-      meta: meta, trackedRank: tr, pending: nr.pending,
-      mentionMeta: meta.name + ' · ' + (meta.mention_label || '') + ' · ' + (meta.kind === 'public' ? '공공' : '민간')
+      meta: meta, slug: slug, amount: amount, trackedRank: tr,
+      weekLabel: CALC.week_label || CALC.week || '',
+      mentionMeta: meta.name + ' · ' + (meta.mention_label || '') + ' · ' + (meta.kind === 'public' ? '공공' : '민간'),
+      noLine: (CALC.week_label || CALC.week || '') + ' · ' + meta.name + ' · ' + formatKRW(amount) + '원',
+      bestName: best.name || '손택스 앱', conv: []
     };
+    convAmts.forEach(function (a, i) {
+      var n = netAt(a, meta);
+      var txt, pend = false;
+      if (n.pending) { txt = '—'; pend = true; }
+      else if (n.kind === 'free') { txt = '0원'; }
+      else { txt = feeRangeText(n.feeMin, n.feeMax) + '원'; }
+      out.conv.push({ amt: a, label: convLabels[i], text: txt, pending: pend, on: a === amount });
+    });
     if (nr.pending) {
-      out.netText = '계산 보류';
-      out.feeText = nr.kind === 'unverified' ? '요율 확인 중 — 금액을 계산하지 않습니다'
+      out.status = 'pending';
+      out.lossText = '계산 보류';
+      out.lossSub = nr.kind === 'unverified' ? '요율 확인 중 — 공식 문서에 자체 요율이 없습니다'
         : '고정 수수료 적용 가능 — 정액 비공개(' + formatKRW(nr.threshold || 1000000) + '원 이상)';
       out.gapText = '—';
-      out.gapMeta = '최고 실수령 ' + best.name + '(공공) ' + formatKRW(best.net) + '원 · 실수령 순위 계산 불가';
-      out.meter = 0;
+      out.netText = '계산 보류';
+      out.rankText = tr + '위 → 계산 불가';
+      out.verdict = nr.kind === 'unverified'
+        ? (meta.name + ' — 공식 문서에 요율이 없어 금액을 계산하지 않습니다(요율 확인 중).')
+        : (meta.name + ' — 예상 환급액 100만 원 이상은 고정 수수료 적용 가능(정액 비공개)으로 계산을 보류합니다.');
+      out.annual = '—';
       return out;
     }
-    out.netText = nr.min === nr.max ? formatKRW(nr.min) : formatKRW(nr.min) + '~' + formatKRW(nr.max);
-    if (nr.kind === 'free') {
-      out.feeText = '수수료 없음 — 공공 직접 서비스 · 별도 이용료 안내 확인되지 않음';
-    } else if (nr.kind === 'reference') {
-      out.feeText = '수수료 ' + feeRangeText(nr.feeMin, nr.feeMax) + '원 · 참고 ' + rateText(nr.rateLo) + '~' + rateText(nr.rateHi)
-        + '% (2022년 공식 게시물, 현재 적용 여부 미확인)';
-    } else if (nr.kind === 'fixed') {
-      out.feeText = '수수료 ' + formatKRW(nr.feeMin) + '원 · 요율 ' + rateText(nr.rateLo) + '% + 부가세 10% 별도';
-    } else {
-      out.feeText = '수수료 ' + feeRangeText(nr.feeMin, nr.feeMax) + '원 · 요율 ' + rateText(nr.rateLo) + '~' + rateText(nr.rateHi) + '%';
-    }
-    var loGap = best.net - nr.max, hiGap = best.net - nr.min;
-    out.gapText = (loGap === 0 && hiGap === 0) ? '0' : (loGap === hiGap ? formatKRW(loGap) : formatKRW(loGap) + '~' + formatKRW(hiGap));
     var cal = [];
     Object.keys(CALC.apps).forEach(function (s) {
       var n = netAt(amount, CALC.apps[s]);
@@ -490,9 +498,36 @@
     var delta = netRank - tr;
     var arrow = delta > 0 ? '▼' + delta : (delta < 0 ? '▲' + (-delta) : '변동 없음');
     out.netRank = netRank; out.delta = delta;
-    out.gapMeta = '최고 실수령 ' + best.name + '(공공) ' + formatKRW(best.net) + '원 · 추적 10곳 언급 ' + tr
-      + '위 → 실수령 ' + (tied ? '공동 ' : '') + netRank + '위 (' + arrow + ')';
-    out.meter = amount ? nr.max / amount : 0;
+    out.rankText = tr + '위 → ' + (tied ? '공동 ' : '') + netRank + '위 (' + arrow + ')';
+    var loGap = best.net - nr.max, hiGap = best.net - nr.min;
+    out.gapText = (loGap === 0 && hiGap === 0) ? '0' : (loGap === hiGap ? formatKRW(loGap) : formatKRW(loGap) + '~' + formatKRW(hiGap));
+    if (nr.kind === 'free') {
+      out.status = 'free';
+      out.lossText = '0';
+      out.lossSub = '공공 직접 서비스 · 별도 이용료 안내 확인되지 않음';
+      out.netText = formatKRW(amount);
+      out.verdict = meta.operator
+        ? (meta.name + ' — 공공 직접 서비스(' + meta.operator + '). 별도 이용료 안내가 확인되지 않아 실수령 ' + formatKRW(amount) + '원 기준으로 비교합니다.')
+        : (meta.name + ' — 공공 직접 서비스. 별도 이용료 안내가 확인되지 않아 실수령 ' + formatKRW(amount) + '원 기준으로 비교합니다.');
+      out.annual = '공공 직접 서비스 · 누적 손실 0원';
+      return out;
+    }
+    out.status = 'loss';
+    out.lossText = feeRangeText(nr.feeMin, nr.feeMax);
+    out.netText = nr.min === nr.max ? formatKRW(nr.min) : formatKRW(nr.min) + '~' + formatKRW(nr.max);
+    if (nr.kind === 'reference') {
+      out.lossSub = '참고 ' + rateText(rawLo) + '~' + rateText(rawHi) + '% · 2022년 공식 게시물 참고 범위 · 현재 적용 여부 미확인';
+    } else if (nr.kind === 'fixed') {
+      out.lossSub = '요율 ' + rateText(rawLo) + '% + 부가세 10% 별도 (포함 ' + rateText(nr.rateHi) + '%) · 공식 고객센터·약관 확인';
+    } else {
+      var bits = ['요율 ' + rateText(rawLo) + '~' + rateText(rawHi) + '% · 공식 고객센터·약관 확인'];
+      if (meta.vat_separate === null || meta.vat_separate === undefined) bits.push('부가세 포함 여부 미확인');
+      if (meta.fixed_fee_threshold_krw) bits.push(formatKRW(meta.fixed_fee_threshold_krw) + '원 이상 고정 수수료 전환');
+      out.lossSub = bits.join(' · ');
+    }
+    out.verdict = meta.name + ' — ' + formatKRW(amount) + '원 중 ' + out.lossText + '원이 수수료로 나갑니다. 공공 경로('
+      + out.bestName + ') 대비 차액 ' + out.gapText + '원.';
+    out.annual = '연 1회 환급 기준 · 3년 누적 ' + feeRangeText(3 * nr.feeMin, 3 * nr.feeMax) + '원';
     return out;
   }
 
@@ -541,75 +576,248 @@
     } else { done(fallback()); }
   }
 
-  // ---- 히어로 역전 진단기 ----
-  var diagRoot = document.getElementById('hero-diag');
-  var diagAmountInput = document.getElementById('diag-amount');
-  var diagPills = document.querySelectorAll('.hd-pill');
-  var diagQuick = document.querySelectorAll('.hd-quick .hd-q');
-  var diagState = { slug: (CALC && CALC.defaultDiagApp) || 'samjjomsam', amount: (CALC && CALC.defaultDiagAmount) || 300000 };
-  var diagUserTouched = false;
+  // ---- 히어로: AI 오추천 손실액 영수증 (단 한 장의 인터랙티브 영수증) ----
+  var receiptRoot = document.getElementById('loss-receipt');
+  var rcAmountInput = document.getElementById('rc-amount');
+  var rcPills = document.querySelectorAll('.rc-pill');
+  var rcQuick = document.querySelectorAll('.rc-quick .rc-q');
+  var rcState = { slug: (CALC && CALC.defaultDiagApp) || 'samjjomsam', amount: (CALC && CALC.defaultDiagAmount) || 300000 };
+  var rcUserTouched = false;
 
-  function renderDiag(amount, slug) {
-    if (!diagRoot || !CALC || !CALC.apps[slug]) return;
-    var d = diagCalc(amount, slug);
+  function rcMoneyHtml(txt) {
+    var t = String(txt == null ? '' : txt);
+    if (t === '계산 보류' || t === '—') return escHtml(t);
+    return escHtml(t) + '<span class="rc-unit">원</span>';
+  }
+
+  function renderReceipt(amount, slug) {
+    if (!receiptRoot || !CALC || !CALC.apps[slug]) return;
+    var d = receiptCalc(amount, slug);
     if (!d) return;
-    document.getElementById('diag-mention-rank').textContent = String(d.trackedRank);
-    document.getElementById('diag-mention-meta').textContent = d.mentionMeta;
-    document.getElementById('diag-net').innerHTML = escHtml(d.netText) + '<span class="hd-unit">원</span>';
-    document.getElementById('diag-fee').textContent = d.feeText;
-    var gapEl = document.getElementById('diag-gap');
-    gapEl.innerHTML = escHtml(d.gapText) + '<span class="hd-unit">원</span>';
-    gapEl.classList.toggle('is-zero', d.gapText === '0');
-    document.getElementById('diag-gap-meta').textContent = d.gapMeta;
-    var meter = document.getElementById('diag-meter');
-    if (meter) meter.style.setProperty('--sx', Number(d.meter || 0).toFixed(3));
-    Array.prototype.forEach.call(diagPills, function (btn) {
+    var noEl = document.getElementById('rc-no');
+    if (noEl) noEl.textContent = d.noLine;
+    var lossEl = document.getElementById('rc-loss');
+    lossEl.innerHTML = rcMoneyHtml(d.lossText);
+    lossEl.classList.toggle('is-zero', d.status === 'free');
+    lossEl.classList.toggle('is-pending', d.status === 'pending');
+    document.getElementById('rc-loss-sub').textContent = d.lossSub;
+    document.getElementById('rc-gap').innerHTML = rcMoneyHtml(d.gapText);
+    document.getElementById('rc-net').innerHTML = rcMoneyHtml(d.netText);
+    document.getElementById('rc-rank').textContent = d.rankText;
+    document.getElementById('rc-verdict').textContent = d.verdict;
+    document.getElementById('rc-annual').textContent = d.annual;
+    var convEls = document.querySelectorAll('#rc-conv .rc-conv-item');
+    Array.prototype.forEach.call(convEls, function (li, i) {
+      var c = d.conv[i];
+      if (!c) return;
+      var strong = li.querySelector('strong');
+      if (strong) strong.textContent = c.text;
+      li.classList.toggle('is-on', c.on);
+      li.classList.toggle('is-pending', c.pending);
+    });
+    Array.prototype.forEach.call(rcPills, function (btn) {
       var on = btn.getAttribute('data-app') === slug;
       btn.classList.toggle('is-on', on);
       btn.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
-    try { window.HGD._diagLast = d; } catch (e) {}
+    Array.prototype.forEach.call(rcQuick, function (btn) {
+      btn.classList.toggle('is-on', parseInt(btn.getAttribute('data-amount'), 10) === amount);
+    });
+    try { window.HGD._receiptLast = d; } catch (e) {}
   }
 
-  function applyDiagChange(amount, slug, fromUser) {
-    diagState.amount = amount; diagState.slug = slug;
-    if (fromUser) diagUserTouched = true;
-    if (diagAmountInput && fromUser) diagAmountInput.value = amount ? parseInt(amount, 10).toLocaleString('ko-KR') : '';
-    renderDiag(amount, slug);
-    if (fromUser) {
-      if (window.HGD.applyCondition) window.HGD.applyCondition(amount ? String(amount) : '', slug);
+  function applyReceiptChange(amount, slug, fromUser) {
+    rcState.amount = amount; rcState.slug = slug;
+    if (fromUser) rcUserTouched = true;
+    if (rcAmountInput && fromUser) rcAmountInput.value = amount ? parseInt(amount, 10).toLocaleString('ko-KR') : '';
+    renderReceipt(amount, slug);
+    if (fromUser && window.HGD.applyCondition) window.HGD.applyCondition(amount ? String(amount) : '', slug);
+  }
+
+  // 영수증 이미지 저장 — 브라우저 canvas 로 그려 PNG 다운로드 (외부 라이브러리 없음)
+  function saveReceiptImage(amount, slug) {
+    if (!CALC || !CALC.apps[slug]) return;
+    var d = receiptCalc(amount, slug);
+    var st = document.getElementById('rc-status');
+    var W = 1080, pad = 64, LW = W - pad * 2;
+    var FONT = '"HGD Sans", "Noto Sans CJK KR", "Apple SD Gothic Neo", sans-serif';
+    var MONO = 'ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace';
+    var cv = document.createElement('canvas');
+    cv.width = W; cv.height = 16;
+    var ctx = cv.getContext('2d');
+    if (!ctx) { if (st) st.textContent = '이 브라우저에서는 이미지 저장을 지원하지 않습니다'; return; }
+    var ops = [], y = 0;
+    function setFont(w, s, mono) { ctx.font = w + ' ' + s + 'px ' + (mono ? MONO : FONT); }
+    function wrap(text, maxW) {
+      var out = [], cur = '';
+      for (var i = 0; i < text.length; i++) {
+        var ch = text.charAt(i);
+        if (ch === '\n') { out.push(cur); cur = ''; continue; }
+        var t = cur + ch;
+        if (ctx.measureText(t).width > maxW && cur) { out.push(cur); cur = ch; } else cur = t;
+      }
+      if (cur) out.push(cur);
+      return out;
+    }
+    function text(t, opt) {
+      opt = opt || {};
+      var s = opt.s || 26, w = opt.w || 400, mono = !!opt.mono;
+      setFont(w, s, mono);
+      var lines = opt.wrap ? wrap(String(t), opt.maxW || LW) : [String(t)];
+      var lh = Math.round(s * (opt.lh || 1.48));
+      var x = opt.x != null ? opt.x : pad;
+      var align = opt.align || 'left';
+      var yStart = opt.at !== undefined ? opt.at : y;
+      lines.forEach(function (ln, i) {
+        ops.push({ k: 't', t: ln, x: x, y: yStart + Math.round(s * 0.98) + i * lh, s: s, w: w, c: opt.c || '#F5F5F7', mono: mono, a: align });
+      });
+      var end = yStart + lh * lines.length;
+      if (opt.at === undefined) y = end;
+      return end;
+    }
+    function gap(g) { y += g; }
+    function rule(c) { ops.push({ k: 'l', y: y, c: c || 'rgba(255,255,255,.22)' }); y += 1; }
+
+    gap(52);
+    var topY = y;
+    text('GenRank.com · ' + (d.weekLabel || '') + ' · 질문 1 · AI 6곳 24답 · 추적 10곳', { s: 21, mono: true, c: '#A1A1A6', at: topY });
+    text(d.noLine, { s: 21, mono: true, c: '#A1A1A6', x: W - pad, align: 'right', at: topY });
+    y = topY + 38;
+    text('AI 오추천 손실액 영수증', { s: 54, w: 700 });
+    text('AI가 많이 추천한 앱에서 받으면 내 환급금 중 얼마가 수수료로 나가는지, 영수증 한 장으로 계산합니다.', { s: 25, c: '#A1A1A6', wrap: true });
+    gap(22); rule('rgba(255,255,255,.28)'); gap(24);
+    text('내가 낼 환급금', { s: 25, c: '#A1A1A6' });
+    text(formatKRW(amount) + '원', { s: 40, w: 700 });
+    gap(12);
+    text('AI가 많이 추천한 앱', { s: 25, c: '#A1A1A6' });
+    text(d.mentionMeta, { s: 32, w: 700 });
+    gap(22); rule(); gap(22);
+    text('실제 나가는 수수료 · 손실액', { s: 26, c: '#A1A1A6' });
+    var zero = d.status === 'free', pend = d.status === 'pending';
+    text(pend ? d.lossText : (d.lossText + '원'), { s: pend ? 56 : 86, w: 700, c: zero ? '#30D158' : '#FF7B72' });
+    text(d.lossSub, { s: 24, c: '#A1A1A6', wrap: true });
+    gap(18);
+    text('공공 직접 서비스(' + d.bestName + ') 대비 차액', { s: 25, c: '#A1A1A6' });
+    text(pend ? d.gapText : (d.gapText + '원'), { s: 40, w: 700 });
+    gap(8);
+    text('예상 실수령', { s: 25, c: '#A1A1A6' });
+    text(pend ? d.netText : (d.netText + '원'), { s: 40, w: 700 });
+    gap(8);
+    text('AI 언급 순위 → 실수령 순위', { s: 25, c: '#A1A1A6' });
+    text(d.rankText, { s: 32, w: 700 });
+    gap(22); rule(); gap(20);
+    text('한 줄 판정', { s: 23, w: 700, c: '#2997FF' });
+    text(d.verdict, { s: 30, w: 700, wrap: true });
+    gap(20); rule(); gap(20);
+    text('연간·조건별 손실액 환산', { s: 23, w: 700, c: '#2997FF' });
+    text(d.conv.map(function (c) { return c.label + ' ' + c.text; }).join(' · '), { s: 28, w: 700, wrap: true });
+    gap(4);
+    text(d.annual, { s: 26, c: '#D2D2D7' });
+    gap(18); rule(); gap(20);
+    text('스냅샷 JSON 계산', { s: 23, w: 700, c: '#2997FF' });
+    var insightEl = document.getElementById('rc-insight');
+    var insightTxt = insightEl ? insightEl.textContent.replace(/^스냅샷 JSON 계산/, '').trim() : '';
+    text(insightTxt, { s: 24, c: '#D2D2D7', wrap: true });
+    gap(22); rule(); gap(20);
+    text('공공 앱은 ‘공공 직접 서비스 · 별도 이용료 안내 확인되지 않음’, 민간 앱은 공식 문서에서 확인한 요율만 계산합니다. 세무 조언이 아닙니다.', { s: 21, c: '#A1A1A6', wrap: true });
+    gap(8);
+    var shareBase = (CALC.siteBase || location.href.split('#')[0].split('?')[0]);
+    var shareTxt = shareBase + '?amt=' + encodeURIComponent(String(amount)) + '&app=' + encodeURIComponent(String(slug));
+    text('출처: GenRank.com · ' + (d.weekLabel || '') + ' 측정 · ' + shareTxt, { s: 19, c: '#86868B', wrap: true });
+    gap(22);
+    var pat = [1, 2, 4, 1, 3, 1, 2, 1, 4, 2, 1, 3, 1, 1, 2, 3];
+    var bx = pad;
+    for (var bi = 0; bi < 48 && bx < W - pad; bi++) {
+      var bw = pat[bi % pat.length];
+      ops.push({ k: 'r', x: bx, y: y, w: bw, h: 30, c: 'rgba(255,255,255,.80)' });
+      bx += bw + 3;
+    }
+    gap(30 + 40);
+
+    cv.height = Math.max(320, y);
+    ctx = cv.getContext('2d');
+    ctx.fillStyle = '#0D0D0F'; ctx.fillRect(0, 0, W, cv.height);
+    ctx.strokeStyle = 'rgba(255,255,255,.18)'; ctx.lineWidth = 2; ctx.strokeRect(2, 2, W - 4, cv.height - 4);
+    ops.forEach(function (o) {
+      if (o.k === 'l') {
+        ctx.strokeStyle = o.c; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(pad, o.y); ctx.lineTo(W - pad, o.y); ctx.stroke();
+      } else if (o.k === 'r') {
+        ctx.fillStyle = o.c; ctx.fillRect(o.x, o.y, o.w, o.h);
+      } else {
+        ctx.font = o.w + ' ' + o.s + 'px ' + (o.mono ? MONO : FONT);
+        ctx.fillStyle = o.c; ctx.textAlign = o.a; ctx.textBaseline = 'alphabetic';
+        ctx.fillText(o.t, o.x, o.y);
+      }
+    });
+    try {
+      var url = cv.toDataURL('image/png');
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = 'hwangup-loss-receipt-' + amount + '-' + slug + '.png';
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      try { window.HGD._receiptPngLength = url.length; } catch (e2) {}
+      if (st) { st.textContent = '영수증 이미지를 저장했습니다'; clearTimeout(st._t); st._t = setTimeout(function () { st.textContent = ''; }, 3500); }
+    } catch (e) {
+      if (st) st.textContent = '이미지 저장에 실패했습니다 — 내용 복사를 이용해 주세요';
     }
   }
+  window.HGD.saveReceiptImage = saveReceiptImage;
 
-  if (diagRoot && CALC) {
-    if (diagAmountInput) {
-      diagAmountInput.addEventListener('input', function () {
-        var digits = toDigits(diagAmountInput.value);
-        if (diagAmountInput.value !== digits && digits !== '') diagAmountInput.value = parseInt(digits, 10).toLocaleString('ko-KR');
-        applyDiagChange(digits ? parseInt(digits, 10) : 0, diagState.slug, true);
+  if (receiptRoot && CALC) {
+    if (rcAmountInput) {
+      rcAmountInput.addEventListener('input', function () {
+        var digits = toDigits(rcAmountInput.value);
+        if (rcAmountInput.value !== digits && digits !== '') rcAmountInput.value = parseInt(digits, 10).toLocaleString('ko-KR');
+        applyReceiptChange(digits ? parseInt(digits, 10) : 0, rcState.slug, true);
       });
     }
-    Array.prototype.forEach.call(diagQuick, function (btn) {
+    Array.prototype.forEach.call(rcQuick, function (btn) {
       btn.addEventListener('click', function () {
         var amt = parseInt(btn.getAttribute('data-amount'), 10) || 0;
-        if (diagAmountInput) diagAmountInput.value = formatKRW(amt);
-        applyDiagChange(amt, diagState.slug, true);
+        if (rcAmountInput) rcAmountInput.value = formatKRW(amt);
+        applyReceiptChange(amt, rcState.slug, true);
       });
     });
-    Array.prototype.forEach.call(diagPills, function (btn) {
+    Array.prototype.forEach.call(rcPills, function (btn) {
       btn.addEventListener('click', function () {
-        applyDiagChange(diagState.amount, btn.getAttribute('data-app'), true);
+        applyReceiptChange(rcState.amount, btn.getAttribute('data-app'), true);
       });
     });
-    renderDiag(diagState.amount, diagState.slug);
+    renderReceipt(rcState.amount, rcState.slug);
+
+    var rcShare = document.getElementById('rc-share');
+    if (rcShare) {
+      rcShare.addEventListener('click', function () {
+        var url = buildShareUrl(rcState.amount || 0, rcState.slug);
+        var st = document.getElementById('rc-status');
+        if (navigator.share) {
+          navigator.share({ title: 'AI 오추천 손실액 영수증 — 환급 그대로', url: url }).then(function () {
+            if (st) { st.textContent = '공유 창을 열었습니다'; setTimeout(function () { st.textContent = ''; }, 2800); }
+          }, function () { copyText(url, st, '조건 링크를 복사했습니다'); });
+        } else {
+          copyText(url, st, '조건 링크를 복사했습니다');
+        }
+      });
+    }
+    var rcCopy = document.getElementById('rc-copy');
+    if (rcCopy) {
+      rcCopy.addEventListener('click', function () {
+        copyText(buildSummaryText(), document.getElementById('rc-status'), '영수증 내용을 복사했습니다');
+      });
+    }
+    var rcSave = document.getElementById('rc-save-img');
+    if (rcSave) {
+      rcSave.addEventListener('click', function () { saveReceiptImage(rcState.amount, rcState.slug); });
+    }
   }
 
   window.HGD._onMainChange = function (slug, amount) {
     currentSlug = slug; currentAmount = amount;
     if (CALC && CALC.apps[slug]) {
-      diagState.slug = slug; diagState.amount = amount;
-      if (diagAmountInput) diagAmountInput.value = amount ? formatKRW(amount) : '';
-      renderDiag(amount, slug);
+      rcState.slug = slug; rcState.amount = amount;
+      if (rcAmountInput) rcAmountInput.value = amount ? formatKRW(amount) : '';
+      renderReceipt(amount, slug);
       pushUrlState(amount, slug);
       if (amount > 0) scheduleHistory(amount, slug);
       updateStepAppLink(slug);
@@ -678,8 +886,8 @@
       var amt = parseInt(btn.getAttribute('data-amt'), 10) || 0;
       var slug = btn.getAttribute('data-app');
       if (window.HGD.applyCondition) window.HGD.applyCondition(String(amt), slug);
-      applyDiagChange(amt, slug, false);
-      if (diagAmountInput) diagAmountInput.value = formatKRW(amt);
+      applyReceiptChange(amt, slug, false);
+      if (rcAmountInput) rcAmountInput.value = formatKRW(amt);
       var sim = document.getElementById('simulator');
       if (sim && sim.scrollIntoView) sim.scrollIntoView({ behavior: REDUCE ? 'auto' : 'smooth', block: 'start' });
     });
@@ -705,7 +913,7 @@
     btn.addEventListener('click', function () {
       if (!currentSlug) return;
       var url = buildShareUrl(currentAmount || 0, currentSlug);
-      var statusId = btn.id === 'share-link' ? 'share-status' : 'diag-share-status';
+      var statusId = btn.id === 'share-link' ? 'share-status' : 'rc-status';
       copyText(url, document.getElementById(statusId), '조건 링크를 복사했습니다');
     });
   });
@@ -749,14 +957,16 @@
     var amount = currentAmount || (window.HGD.getCondition ? window.HGD.getCondition().amount : 0);
     var meta = CALC.apps[slug];
     if (!meta) return '';
-    var d = diagCalc(amount, slug);
+    var d = receiptCalc(amount, slug);
+    var won = function (t) { return (t === '계산 보류' || t === '—') ? '' : '원'; };
     var lines = [
-      '[환급 그대로] ' + (CALC.week_label || CALC.week || '') + ' GenRank.com 스냅샷 기준',
+      '[환급 그대로] ' + (CALC.week_label || CALC.week || '') + ' GenRank.com 스냅샷 기준 — AI 오추천 손실액 영수증',
       '예상 환급액: ' + formatKRW(amount) + '원 · 선택한 앱: ' + meta.name + ' (' + (meta.kind === 'public' ? '공공' : '민간') + ')',
       'AI 언급 순위: 추적 10곳 중 ' + d.trackedRank + '위 (' + (meta.mention_label || '') + ')',
-      '수수료: ' + d.feeText,
-      '예상 실수령: ' + d.netText + '원',
-      '최고 실수령 대비 적게 받는 금액: ' + d.gapText + '원 (' + d.gapMeta + ')',
+      '실제 나가는 수수료(손실액): ' + d.lossText + won(d.lossText),
+      '예상 실수령: ' + d.netText + won(d.netText),
+      '공공 경로(' + d.bestName + ') 대비 차액: ' + d.gapText + won(d.gapText),
+      '한 줄 판정: ' + d.verdict,
       '조건 링크: ' + buildShareUrl(amount, slug),
       '출처: GenRank.com · 세무 조언이 아니며 실제 금액은 결제 화면과 약관에서 확인하세요.'
     ];
@@ -787,56 +997,89 @@
       var startAmt = amt !== null ? amt : 300000;
       var startSlug = slug || (CALC.defaultApp || 'sontax-app');
       if (window.HGD.applyCondition) window.HGD.applyCondition(String(startAmt), startSlug);
-      applyDiagChange(startAmt, startSlug, false);
-      if (diagAmountInput) diagAmountInput.value = formatKRW(startAmt);
+      applyReceiptChange(startAmt, startSlug, false);
+      if (rcAmountInput) rcAmountInput.value = formatKRW(startAmt);
     } else {
       var mainCond = window.HGD.getCondition ? window.HGD.getCondition() : { slug: CALC.defaultApp, amount: 300000 };
       currentSlug = mainCond.slug; currentAmount = mainCond.amount;
-      renderDiag(diagState.amount, diagState.slug);
+      renderReceipt(rcState.amount, rcState.slug);
       updateStepAppLink(mainCond.slug);
       updateShareButtonTitle();
     }
   })();
 
-  // ---- 런타임 스냅샷 비동기 fetch — 로딩 스켈레톤 · 빈 결과 · 오류+재시도 · 오프라인 캐시 폴백 ----
+  // ---- 런타임 스냅샷 비동기 fetch — 정적 HTML 상태 패널(#ds-loading · #ds-slow · #ds-error · #ds-empty · #ds-cached · #ds-recovered)을 켜고 끈다 ----
   var dsEl = document.getElementById('data-status');
   if (dsEl) {
     var snapUrl = dsEl.getAttribute('data-snapshot-url') || 'data/snapshot.json';
     var snapWeek = dsEl.getAttribute('data-week') || '';
+    var dsLine = document.getElementById('ds-line');
+    var dsCachedText = document.getElementById('ds-cached-text');
+    var dsNodes = {
+      loading: document.getElementById('ds-loading'),
+      slow: document.getElementById('ds-slow'),
+      error: document.getElementById('ds-error'),
+      empty: document.getElementById('ds-empty'),
+      cached: document.getElementById('ds-cached'),
+      recovered: document.getElementById('ds-recovered')
+    };
     var snapLoaded = false;
+    var slowTimer = 0;
+    var hadIssue = false;
+    var inFlight = false;
 
-    function dsSet(state, html) {
+    function dsSetLine(html) { if (dsLine) dsLine.innerHTML = html; }
+    function dsShow(state) {
       dsEl.setAttribute('data-state', state);
-      dsEl.innerHTML = html;
+      Object.keys(dsNodes).forEach(function (k) { if (dsNodes[k]) dsNodes[k].hidden = (k !== state); });
     }
     function dsLoading() {
-      dsSet('loading', '<div class="ds-skel" aria-hidden="true"><span></span><span></span><span></span></div>'
-        + '<p class="ds-line">최신 스냅샷(data/snapshot.json)을 불러오는 중…</p>');
+      clearTimeout(slowTimer);
+      dsShow('loading');
+      dsSetLine('<span class="ds-dot" aria-hidden="true"></span>내장 스냅샷(' + escHtml(snapWeek) + ' 주)으로 동작합니다 · data/snapshot.json 불러오는 중…');
+      slowTimer = setTimeout(function () {
+        if (dsEl.getAttribute('data-state') !== 'loading') return;
+        hadIssue = true;
+        dsEl.setAttribute('data-state', 'slow');
+        if (dsNodes.loading) dsNodes.loading.hidden = false;
+        if (dsNodes.slow) dsNodes.slow.hidden = false;
+      }, 2500);
     }
-    function dsOkHtml(d) {
+    function dsOk(d) {
+      clearTimeout(slowTimer);
+      inFlight = false;
       var when = d.generated_at ? String(d.generated_at).replace('T', ' ').slice(0, 16) : '';
-      return '<p class="ds-line"><span class="ds-dot ds-ok" aria-hidden="true"></span>스냅샷 동기화됨 · '
+      dsShow('ok');
+      if (dsNodes.recovered) dsNodes.recovered.hidden = !hadIssue;
+      hadIssue = false;
+      dsSetLine('<span class="ds-dot ds-ok" aria-hidden="true"></span><span id="ds-ok-text">스냅샷 동기화됨 · '
         + escHtml(d.week) + ' 주(' + escHtml(d.week_label || '') + ') · 앱 ' + Object.keys(d.apps || {}).length
-        + '곳 · 스냅샷 생성 ' + escHtml(when) + ' · <a href="data/snapshot.json">data/snapshot.json</a></p>';
+        + '곳 · 스냅샷 생성 ' + escHtml(when) + ' · <a href="data/snapshot.json">data/snapshot.json</a></span>');
     }
-    function dsCachedHtml(d, why) {
-      var head = why === 'offline' ? '오프라인' : '네트워크 오류';
-      return '<div class="ds-banner ds-warn" role="status"><span>' + head + ' — 저장된 캐시 스냅샷('
-        + escHtml(d.week) + ' 주)으로 계속 동작합니다. 화면의 계산은 내장 스냅샷과 같은 값입니다.</span>'
-        + '<button type="button" class="btn-mini" id="ds-retry">다시 시도</button></div>';
+    function dsCached(d, why) {
+      clearTimeout(slowTimer);
+      inFlight = false;
+      hadIssue = true;
+      if (dsCachedText) {
+        dsCachedText.textContent = (why === 'offline' ? '오프라인' : '네트워크 오류') + ' — 저장된 캐시 스냅샷('
+          + (d.week || snapWeek) + ' 주)으로 계속 동작합니다. 화면의 계산은 내장 스냅샷과 같은 값입니다.';
+      }
+      dsShow('cached');
+      dsSetLine('<span class="ds-dot" aria-hidden="true"></span>내장 스냅샷(' + escHtml(snapWeek) + ' 주)과 저장된 캐시 스냅샷으로 동작합니다 · data/snapshot.json 연결 끊김');
     }
-    function dsErrorHtml() {
-      return '<div class="ds-banner ds-err" role="alert"><span>스냅샷을 불러오지 못했습니다 — 내장 스냅샷('
-        + escHtml(snapWeek) + ' 주)으로 계속 동작합니다.</span>'
-        + '<button type="button" class="btn-mini" id="ds-retry">다시 시도</button></div>';
+    function dsError() {
+      clearTimeout(slowTimer);
+      inFlight = false;
+      hadIssue = true;
+      dsShow('error');
+      dsSetLine('<span class="ds-dot" aria-hidden="true"></span>내장 스냅샷(' + escHtml(snapWeek) + ' 주)으로 계속 동작합니다 · data/snapshot.json 연결 실패');
     }
-    function dsEmptyHtml() {
-      return '<div class="ds-banner ds-warn" role="status"><span>스냅샷에 앱 데이터가 없습니다 — 내장 스냅샷('
-        + escHtml(snapWeek) + ' 주)으로 표시합니다.</span><button type="button" class="btn-mini" id="ds-retry">다시 시도</button></div>';
-    }
-    function bindRetry() {
-      var rb = document.getElementById('ds-retry');
-      if (rb) rb.addEventListener('click', function () { loadSnapshot(); });
+    function dsEmpty() {
+      clearTimeout(slowTimer);
+      inFlight = false;
+      hadIssue = true;
+      dsShow('empty');
+      dsSetLine('<span class="ds-dot" aria-hidden="true"></span>내장 스냅샷(' + escHtml(snapWeek) + ' 주)으로 표시합니다 · data/snapshot.json에 앱 데이터 없음');
     }
     function applySnapshot(d) {
       snapLoaded = true;
@@ -849,15 +1092,17 @@
     }
     function finishWithCache() {
       var c = readSnapCache();
-      if (c) { applySnapshot(c); dsSet('cached', dsCachedHtml(c, navigator.onLine === false ? 'offline' : 'error')); bindRetry(); }
-      else { dsSet('error', dsErrorHtml()); bindRetry(); }
+      if (c) { applySnapshot(c); dsCached(c, navigator.onLine === false ? 'offline' : 'error'); }
+      else { dsError(); }
     }
     function loadSnapshot() {
+      if (inFlight) return;
+      inFlight = true;
       dsLoading();
       if (navigator.onLine === false) {
         var c0 = readSnapCache();
-        if (c0) { applySnapshot(c0); dsSet('cached', dsCachedHtml(c0, 'offline')); bindRetry(); }
-        else { dsSet('error', dsErrorHtml()); bindRetry(); }
+        if (c0) { applySnapshot(c0); dsCached(c0, 'offline'); }
+        else { dsError(); }
         return;
       }
       if (!window.fetch) { finishWithCache(); return; }
@@ -867,24 +1112,25 @@
         if (!res.ok) throw new Error('HTTP ' + res.status);
         return res.json();
       }).then(function (d) {
-        if (timedOut) return;
+        if (timedOut) { inFlight = false; return; }
         clearTimeout(timer);
-        if (!d || !d.apps || Object.keys(d.apps).length === 0) {
-          dsSet('empty', dsEmptyHtml()); bindRetry(); return;
-        }
+        if (!d || !d.apps || Object.keys(d.apps).length === 0) { dsEmpty(); return; }
         applySnapshot(d);
         writeStore(SNAP_KEY, d);
-        dsSet('ok', dsOkHtml(d));
+        dsOk(d);
       }).catch(function () {
-        if (timedOut) return;
+        if (timedOut) { inFlight = false; return; }
         clearTimeout(timer);
         finishWithCache();
       });
     }
+    Array.prototype.forEach.call(document.querySelectorAll('.ds-retry'), function (btn) {
+      btn.addEventListener('click', function () { loadSnapshot(); });
+    });
     loadSnapshot();
     window.addEventListener('offline', function () {
       if (snapLoaded && dsEl.getAttribute('data-state') === 'ok') {
-        dsSet('cached', dsCachedHtml(window.HGD.snapshot || {}, 'offline')); bindRetry();
+        dsCached(window.HGD.snapshot || {}, 'offline');
       }
     });
     window.addEventListener('online', function () {

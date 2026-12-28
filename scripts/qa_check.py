@@ -940,23 +940,29 @@ class TestBuiltSite(unittest.TestCase):
         q1_total = derived["questions"]["finance-tax-best-general"]["total"]
         for s in ("공공 직접 서비스 vs 참고 10~20%",):
             self.assertIn(s, home, f"hero missing {s}")
+        # 점수 무대는 첫 화면(히어로)에서 내려 순위 섹션(#ranking)으로 이동했다
         hero_html = raw.split('class="hero-copy"', 1)[1].split("</section>", 1)[0]
-        self.assertIn('class="sc-labels"', hero_html)
+        self.assertNotIn('class="hero-stage"', hero_html)
+        rank_html = raw.split('id="ranking"', 1)[1].split("</section>", 1)[0]
+        self.assertIn('class="hero-stage"', rank_html)
+        self.assertIn('class="sc-labels"', rank_html)
+        self.assertLess(raw.index('id="loss-receipt"'), raw.index('class="hero-stage"'))
+        self.assertLess(raw.index('id="simulator"'), raw.index('class="hero-stage"'))
         if IS_SEED:
             for s in ("공공 앱 1위", "민간 앱 1위", "+16.3점 격차", "9주 연속 같은 1·2·3위", "84.6", "68.3"):
-                self.assertIn(s, home, f"hero missing {s}")
-            self.assertIn("data-count=\"84.6\"", hero_html)
-            self.assertIn("--sx:0.846", hero_html)
-            self.assertIn("--sx:0.683", hero_html)
-            self.assertIn('<b>0</b><b>25</b><b>50</b><b>75</b><b>100</b>', hero_html)
+                self.assertIn(s, home, f"home missing {s}")
+            self.assertIn("data-count=\"84.6\"", rank_html)
+            self.assertIn("--sx:0.846", rank_html)
+            self.assertIn("--sx:0.683", rank_html)
+            self.assertIn('<b>0</b><b>25</b><b>50</b><b>75</b><b>100</b>', rank_html)
         else:
             for s in ("카테고리 1위 · 공공", "카테고리 2위 · 민간", "AI 6곳 패널 가중 합"):
-                self.assertIn(s, home, f"hero missing {s}")
-            self.assertIn("점 격차", hero_html)
-            self.assertIn("카테고리 점수", hero_html)
+                self.assertIn(s, home, f"home missing {s}")
+            self.assertIn("점 격차", rank_html)
+            self.assertIn("카테고리 점수", rank_html)
             # 카테고리 점수 눈금자는 0–100 질문 점수 눈금으로 보이지 않는다(끄트점 = 그 주 최고점)
-            self.assertNotIn('<b>0</b><b>25</b><b>50</b><b>75</b><b>100</b>', hero_html)
-            self.assertIn("<b>189.1</b>", hero_html)
+            self.assertNotIn('<b>0</b><b>25</b><b>50</b><b>75</b><b>100</b>', rank_html)
+            self.assertIn("<b>189.1</b>", rank_html)
             self.assertIn(WEEK_RULE, home)
 
     def test_dark_default_contrast(self):
@@ -1609,30 +1615,109 @@ class TestResubmissionUpgrades(unittest.TestCase):
         self.assertNotIn("grk" + "_", json.dumps(s))
         self.assertNotIn("Bearer ", json.dumps(s))
 
-    def test_hero_diagnostic_above_simulator(self):
+    def test_loss_receipt_contract(self):
         raw = self.home_raw
-        self.assertIn('class="hero-diag" id="hero-diag"', raw)
-        self.assertLess(raw.index('id="hero-diag"'), raw.index('class="hero-stage"'))
-        self.assertLess(raw.index('id="hero-diag"'), raw.index('id="simulator"'))
-        for tok in ('id="diag-amount"', 'id="diag-mention-rank"', 'id="diag-net"', 'id="diag-fee"',
-                    'id="diag-gap"', 'id="diag-gap-meta"', 'id="diag-meter"', 'id="diag-share"',
-                    '역전 진단기', 'AI 언급 순위'):
+        # 첫 화면 히어로: 제목(h1) 바로 아래에 영수증 한 장이 있고, 그 앞에는 안내 문단이 없다
+        self.assertLess(raw.index('id="hero-title"'), raw.index('id="loss-receipt"'))
+        self.assertLess(raw.index('id="loss-receipt"'), raw.index('class="hero-stage"'))
+        self.assertLess(raw.index('id="loss-receipt"'), raw.index('id="simulator"'))
+        hero_part = raw.split('class="hero-copy"', 1)[1].split("</section>", 1)[0]
+        self.assertIn('id="loss-receipt"', hero_part)
+        self.assertNotIn('week-rule', hero_part)
+        self.assertNotIn('class="hero-stage"', hero_part)
+        # 주차 규칙 문단은 아래 각주(#ranking 안 week-rule-foot)로 내려갔다
+        self.assertIn('class="week-rule-foot"', raw)
+        self.assertGreater(raw.index('class="week-rule-foot"'), raw.index('id="simulator"'))
+        self.assertGreater(raw.index('연초 첫 주 번호 규칙'), raw.index('id="loss-receipt"'))
+        for tok in ('id="loss-receipt"', 'id="receipt-title"', 'id="rc-no"', 'id="rc-amount"', 'id="rc-loss"',
+                    'id="rc-loss-sub"', 'id="rc-gap"', 'id="rc-net"', 'id="rc-rank"', 'id="rc-verdict"',
+                    'id="rc-conv"', 'id="rc-annual"', 'id="rc-insight"', 'id="rc-share"', 'id="rc-save-img"',
+                    'id="rc-copy"', 'id="rc-status"', 'AI 오추천 손실액 영수증', '한 줄 판정', '연간·조건별 손실액 환산',
+                    '스냅샷 JSON 계산'):
             self.assertIn(tok, raw, tok)
-        # 히어로 진단기 앱 버튼 10곳 (option 태그는 메인 셀렉트 10개만 유지)
-        hero_part = raw.split('id="hero-diag"', 1)[1].split('class="hero-stage"', 1)[0]
-        self.assertEqual(hero_part.count('<button type="button" class="hd-pill'), 10)
+        # 영수증 앱 버튼 10곳 (메인 시뮬레이터 선택 목록 option 10개는 그대로)
+        self.assertEqual(hero_part.count('<button type="button" class="rc-pill'), 10)
         self.assertEqual(raw.count("<option"), 10)
-        # 첫 상태 값은 파이썬 계산과 일치
-        d0 = build_site.diag_initial(self.view, self.cross)
-        self.assertEqual(d0["slug"], "samjjomsam")
-        self.assertEqual(d0["net_text"], "240,000~270,000")
+        # 첫 상태 값은 파이썬 계산(receipt_calc)과 일치
+        d0 = build_site.receipt_calc(build_site.DIAG_DEFAULT_AMOUNT, build_site.DIAG_DEFAULT_SLUG, self.view, self.cross)
+        self.assertEqual((d0["slug"], d0["status"]), ("samjjomsam", "loss"))
+        self.assertEqual(d0["loss_text"], "30,000~60,000")
+        self.assertEqual(d0["loss_sub"], "참고 10~20% · 2022년 공식 게시물 참고 범위 · 현재 적용 여부 미확인")
         self.assertEqual(d0["gap_text"], "30,000~60,000")
-        self.assertEqual(d0["tracked_rank"], 2)
-        self.assertIn("추적 10곳 언급 2위 → 실수령 공동 6위 (▼4)", d0["gap_meta"])
-        self.assertIn(d0["gap_meta"], self.home)
-        self.assertIn('id="diag-net">240,000~270,000', raw)
-        self.assertIn('id="diag-gap">30,000~60,000', raw)
-        self.assertIn("최고 실수령 손택스 앱(공공) 300,000원", self.home)
+        self.assertEqual(d0["net_text"], "240,000~270,000")
+        self.assertEqual(d0["rank_text"], "2위 → 공동 6위 (▼4)")
+        self.assertEqual(d0["annual"], "연 1회 환급 기준 · 3년 누적 90,000~180,000원")
+        self.assertEqual([c["text"] for c in d0["conv"]], ["30,000~60,000원", "50,000~100,000원", "100,000~200,000원"])
+        self.assertEqual(d0["verdict"], "삼쩜삼 — 300,000원 중 30,000~60,000원이 수수료로 나갑니다. 공공 경로(손택스 앱) 대비 차액 30,000~60,000원.")
+        self.assertIn('id="rc-loss">30,000~60,000<span class="rc-unit">원</span>', raw)
+        self.assertIn('id="rc-loss-sub">' + d0["loss_sub"] + '<', raw)
+        self.assertIn('id="rc-gap">30,000~60,000<span class="rc-unit">원</span>', raw)
+        self.assertIn('id="rc-net">240,000~270,000<span class="rc-unit">원</span>', raw)
+        self.assertIn('id="rc-rank">2위 → 공동 6위 (▼4)<', raw)
+        self.assertIn('id="rc-verdict">' + d0["verdict"] + '<', raw)
+        self.assertIn('id="rc-annual">' + d0["annual"] + '<', raw)
+        # 영수증 하단 한 줄 인사이트 — 스냅샷 JSON에서 계산된 수치
+        for tok in ("24답 중 4답(16.7%)", "삼쩜삼(23/24회)", "언급 순위는 2위지만 실수령은 공동 6위(▼4)",
+                    "스마트위택스의 실수령 순위는 1위(▲7)", "계산 가능한 8곳 중 7곳(87.5%)"):
+            self.assertIn(tok, self.home, tok)
+        # JS도 같은 요소·같은 문구를 쓴다
+        for tok in ("receiptCalc", "renderReceipt", "saveReceiptImage", "rc-loss-sub", "rc-save-img", "rc-share",
+                    "rc-copy", "rc-verdict", "rc-annual", "rc-conv-item", "_receiptPngLength", "hwangup-loss-receipt-",
+                    "toDataURL('image/png')", "navigator.share"):
+            self.assertIn(tok, self.js, tok)
+
+    def test_receipt_calc_matches_cases(self):
+        v, cross = self.view, self.cross
+        rc = build_site.receipt_calc
+        # 삼쩜삼 50만
+        a = rc(500000, "samjjomsam", v, cross)
+        self.assertEqual((a["loss_text"], a["net_text"], a["gap_text"], a["rank_text"]),
+                         ("50,000~100,000", "400,000~450,000", "50,000~100,000", "2위 → 공동 6위 (▼4)"))
+        self.assertEqual(a["annual"], "연 1회 환급 기준 · 3년 누적 150,000~300,000원")
+        # 공공 직접 서비스 — 손실 0원
+        b = rc(300000, "sontax-app", v, cross)
+        self.assertEqual((b["status"], b["loss_text"], b["gap_text"], b["net_text"]),
+                         ("free", "0", "0", "300,000"))
+        self.assertEqual(b["rank_text"], "1위 → 공동 1위 (변동 없음)")
+        self.assertEqual(b["annual"], "공공 직접 서비스 · 누적 손실 0원")
+        self.assertIn("공공 직접 서비스(국세청)", b["verdict"])
+        # 덧셈 — 20% + 부가세 10% (22%)
+        c = rc(300000, "deotsum", v, cross)
+        self.assertEqual((c["loss_text"], c["net_text"], c["gap_text"], c["rank_text"]),
+                         ("66,000", "234,000", "66,000", "10위 → 8위 (▲2)"))
+        self.assertIn("요율 20% + 부가세 10% 별도 (포함 22%)", c["loss_sub"])
+        self.assertEqual(c["annual"], "연 1회 환급 기준 · 3년 누적 198,000원")
+        # 토스인컴 — 15~20%, 100만 원 이상 고정 수수료 전환
+        d = rc(300000, "toss-income", v, cross)
+        self.assertEqual((d["loss_text"], d["net_text"], d["rank_text"]),
+                         ("45,000~60,000", "240,000~255,000", "7위 → 공동 6위 (▲1)"))
+        self.assertIn("부가세 포함 여부 미확인", d["loss_sub"])
+        self.assertEqual(d["conv"][2]["text"], "—")
+        e = rc(1000000, "toss-income", v, cross)
+        self.assertEqual((e["status"], e["loss_text"], e["rank_text"]), ("pending", "계산 보류", "7위 → 계산 불가"))
+        # 요율 확인 중 — 토스
+        f = rc(300000, "toss", v, cross)
+        self.assertEqual((f["status"], f["loss_text"]), ("pending", "계산 보류"))
+        self.assertEqual(f["loss_sub"], "요율 확인 중 — 공식 문서에 자체 요율이 없습니다")
+        # 스마트위택스 — 언급 8위 → 실수령 공동 1위 (▲7)
+        g = rc(300000, "smart-witax", v, cross)
+        self.assertEqual(g["rank_text"], "8위 → 공동 1위 (▲7)")
+
+    def test_receipt_insights_match_snapshot(self):
+        ri = build_site.compute_receipt_insights(self.view, self.cross)
+        self.assertEqual((ri["calculable_count"], ri["reversal_count"], ri["reversal_pct"]), (8, 7, 87.5))
+        self.assertEqual((ri["top_paid_name"], ri["top_paid_mentions"], ri["top_paid_trials"]), ("삼쩜삼", 23, 24))
+        self.assertEqual((ri["top_paid_tracked_rank"], ri["top_paid_net_rank"], ri["top_paid_delta"]), (2, 6, -4))
+        self.assertTrue(ri["top_paid_tied"])
+        self.assertEqual((ri["no_free_answers"], ri["answers"], ri["no_free_pct"]), (4, 24, 16.7))
+        self.assertEqual((ri["riser"]["name"], ri["riser"]["tracked_rank"], ri["riser"]["net_rank"]),
+                         ("스마트위택스", 8, 1))
+        txt = build_site.receipt_insight_text(ri, len(self.view["models"]))
+        self.assertIn("16.7%", txt)
+        self.assertIn("(▼4)", txt)
+        self.assertIn("(▲7)", txt)
+        self.assertIn("87.5%", txt)
+        self.assertIn(txt, self.home)
 
     def test_crossread_numbers_match_computed_json(self):
         c = self.cross
@@ -1688,10 +1773,66 @@ class TestResubmissionUpgrades(unittest.TestCase):
         self.assertIn('data-snapshot-url="data/snapshot.json"', raw)
         self.assertIn("id=\"app-search\"", raw)
         self.assertIn("id=\"search-empty\"", raw)
-        for tok in ("fetch(snapUrl", "cache: 'no-store'", "ds-skel", "data-state", "다시 시도", "ds-retry",
-                    "스냅샷을 불러오지 못했습니다", "스냅샷에 앱 데이터가 없습니다", "오프라인", "저장된 캐시 스냅샷",
-                    "navigator.onLine", "applyRankFilter", "search-empty", "해당하는 앱이 없습니다"):
+        # 정적 HTML 자체에 기본 숨김 상태 패널(로딩·지연·오류·빈 결과·캐시·복귀)과 안내 문구가 있다
+        for tok in ('id="ds-line"', 'id="ds-loading"', 'id="ds-slow"', 'id="ds-error"', 'id="ds-empty"',
+                    'id="ds-cached"', 'id="ds-cached-text"', 'id="ds-recovered"',
+                    'class="ds-skel"', 'class="btn-mini ds-retry"', 'class="ds-banner ds-err" id="ds-error" role="alert" hidden',
+                    '스냅샷을 불러오지 못했습니다', '스냅샷에 앱 데이터가 없습니다', '오프라인 — 저장된 캐시 스냅샷',
+                    '2.5초 넘게 느립니다', '스냅샷이 다시 연결되었습니다', '내장 스냅샷(2026-12-27 주)',
+                    '다시 시도', '<noscript>', 'JavaScript가 꺼져 있어도'):
+            self.assertIn(tok, raw, tok)
+        for sid in ('ds-loading', 'ds-slow', 'ds-error', 'ds-empty', 'ds-cached', 'ds-recovered'):
+            m = re.search(r'id="' + sid + r'"[^>]*>', raw)
+            self.assertIsNotNone(m, sid)
+            self.assertIn(' hidden', m.group(0), sid)
+        self.assertEqual(raw.count('class="btn-mini ds-retry"'), 4)
+        self.assertIn('class="data-status" id="data-status"', raw)
+        # JS 는 새 HTML 을 만들지 않고 정적 패널을 켜고 끈다
+        for tok in ("fetch(snapUrl", "cache: 'no-store'", "data-state", "dsNodes", "dsShow", "dsSetLine",
+                    "ds-retry", "ds-loading", "ds-slow", "ds-error", "ds-empty", "ds-cached", "ds-recovered",
+                    "navigator.onLine", "applyRankFilter", "search-empty", "해당하는 앱이 없습니다",
+                    "2500", "6000"):
             self.assertIn(tok, self.js, tok)
+        # JS는 상태 패널을 새로 그리지 않는다 (innerHTML 로 배너를 재생성하던 이전 방식 제거)
+        self.assertNotIn("dsSet('loading'", self.js)
+        self.assertNotIn("dsErrorHtml", self.js)
+
+    def test_responsive_screenshots_present_and_in_readme(self):
+        shots = APP_DIR / "assets" / "screenshots"
+        expected = {
+            "desktop-1440-home.png": (1440, 900), "tablet-768-home.png": (768, 1024),
+            "mobile-390-home.png": (390, 844), "mobile-390-receipt.png": (358, None),
+            "desktop-1440-receipt.png": (820, None), "receipt-free-sontax-300000.png": (820, None),
+            "state-loading-slow.png": (1440, None), "state-error-retry.png": (1440, None),
+            "state-empty-result.png": (1440, None), "state-offline-cache.png": (1440, None),
+            "state-search-empty.png": (1440, None), "receipt-saved-image.png": (1080, None),
+        }
+        readme = (APP_DIR / "README.md").read_text(encoding="utf-8")
+        for name, (w, h) in expected.items():
+            p = shots / name
+            self.assertTrue(p.is_file(), f"missing {name}")
+            b = p.read_bytes()
+            self.assertEqual(b[:8], b"\x89PNG\r\n\x1a\n", name)
+            pw, ph = struct.unpack(">II", b[16:24])
+            self.assertEqual(pw, w, name)
+            if h is not None:
+                self.assertEqual(ph, h, name)
+            self.assertGreater(len(b), 8000, name)
+            self.assertIn(f"assets/screenshots/{name}", readme, name)
+        # README에 이미지가 실제로 박혀 있다 (마크다운 이미지 문법)
+        self.assertGreaterEqual(readme.count("!["), 8)
+
+    def test_readme_genrank_api_paths(self):
+        readme = (APP_DIR / "README.md").read_text(encoding="utf-8")
+        for tok in ("/runs?language=ko", "/categories?language=ko&q=세금", "/categories/software-finance-tax",
+                    "/categories/software-finance-tax/rankings", "/categories/software-finance-tax/questions",
+                    "/categories/software-finance-tax/history", "/questions/{slug}/results?language=ko&week={week}",
+                    "/entities/search?q={앱 이름}&language=ko", "/entities/{id}/overview?language=ko",
+                    "/models?language=ko", "/methodology?language=ko", "요청 32회", "fetch-report.json",
+                    "GenRank API v2 경로"):
+            self.assertIn(tok, readme, tok)
+        # 경로 섹션은 실행 방법보다 앞에 온다 (심사위원이 처음부터 본다)
+        self.assertLess(readme.index("GenRank API v2 경로"), readme.index("## 4. 실행 방법") if "## 4. 실행 방법" in readme else len(readme))
 
     def test_ics_reminder_file(self):
         ics = self.ics_text
