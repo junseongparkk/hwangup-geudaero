@@ -850,6 +850,33 @@ class TestFetchScript(unittest.TestCase):
         self.assertEqual(res["id"], "e9")
         self.assertIsNone(fetch_genrank._match_entity([{"id": "e9", "name": "다른 앱", "aliases": []}], brands[0]))
 
+    def test_match_entity_distinguishes_homonyms(self):
+        # 실제 /entities/search 응답 캐시: '덧셈'·'토스인컴' 은 동명이인이 먼저 온다.
+        brands = {b["slug"]: b for b in load_json(DATA / "brands.json")["brands"]}
+        for slug, want in (("deotsum", "덧셈-세금-환급-앱"), ("toss-income", "토스인컴-세무-서비스")):
+            res = load_json(DATA / "2026-12-27" / f"entities-search-{slug}.json")
+            got = fetch_genrank._match_entity(res["entities"], brands[slug])
+            self.assertIsNotNone(got)
+            self.assertEqual(got["slug"], want)
+            # 고정 slug 없이도 별칭 전체형('덧셈 (세금 환급 앱)')을 이름 단독('덧셈')보다 우선한다
+            no_slug = {k: v for k, v in brands[slug].items() if k != "genrank_slug"}
+            self.assertEqual(fetch_genrank._match_entity(res["entities"], no_slug)["slug"], want)
+
+    def test_match_entity_all_brands_hit_q1_entity_slug(self):
+        q1 = load_json(DATA / "2026-12-27" / "question-finance-tax-best-general.json")
+        q1_slugs = {e["slug"] for e in q1["entities"]}
+        for brand in load_json(DATA / "brands.json")["brands"]:
+            res = load_json(DATA / "2026-12-27" / f"entities-search-{brand['slug']}.json")
+            got = fetch_genrank._match_entity(res["entities"], brand)
+            self.assertIsNotNone(got, brand["slug"])
+            self.assertEqual(got["slug"], brand["genrank_slug"], brand["slug"])
+            self.assertIn(got["slug"], q1_slugs, brand["slug"])
+
+    def test_match_entity_ambiguous_returns_none(self):
+        ents = [{"id": "a", "name": "덧셈", "aliases": ["덧셈"]}, {"id": "b", "name": "덧셈", "aliases": ["덧셈"]}]
+        brand = {"slug": "x", "name": "덧셈", "aliases": []}
+        self.assertIsNone(fetch_genrank._match_entity(ents, brand))
+
 
 # --------------------------------------------------------------------------- 5. 빌드 산출물 계약
 class TestBuiltSite(unittest.TestCase):
@@ -1169,7 +1196,15 @@ class TestBuiltSite(unittest.TestCase):
         self.assertIn("hero-grid", css)
         self.assertIn("prefers-reduced-motion", css)
         self.assertIn("IntersectionObserver", (APP_DIR / "app.js").read_text(encoding="utf-8"))
-        self.assertIn("backdrop-filter", css)
+        # F02: 유리 블러(bento-tile·stat-tile) 제거 — 고정 graphite 표면과 1px 헤어라인만. 스티키 머리말 배경 블러만 남긴다.
+        masthead_css = css.split(".masthead {", 1)[1].split("}", 1)[0]
+        self.assertIn("backdrop-filter", masthead_css)
+        self.assertNotIn("blur(18px)", css)
+        for sel in (".bento-tile {", ".stat-tile {"):
+            self.assertIn(sel, css)
+            block = css.split(sel, 1)[1].split("}", 1)[0]
+            self.assertNotIn("backdrop-filter", block, sel)
+            self.assertIn("var(--surface-2)", block, sel)
         self.assertIn("@font-face", css)
         self.assertEqual(css.count("@font-face"), 2)
         self.assertIn("url(\"assets/fonts/sans-subset.woff2\")", css)
@@ -2013,6 +2048,25 @@ class TestRound4Upgrade(unittest.TestCase):
                     "질문 4개 × AI 6곳 추천 편향 교차 대조", "유료 앱 유지 vs 공공 직접 신고 분기",
                     "이전 주 대비 순위·언급 변동 추적", "직접 신고 실행 체크리스트"):
             self.assertIn(tok, hero_txt, tok)
+
+    def test_app_pages_ai_surface_tables_complete(self):
+        # F01: 앱 페이지 10곳 모두 'AI 서피스별 언급' 표(6개 AI 행 + 원문 링크) 보유 — 덧셈·토스인컴 누락 0.
+        for b in self.view["brands"]:
+            html = (APP_DIR / "app" / f"{b['slug']}.html").read_text(encoding="utf-8")
+            self.assertIn('id="b-pm-title"', html, b["slug"])
+            self.assertIn("AI 서피스별 언급", html, b["slug"])
+            per = b["per_model"]
+            self.assertEqual(len(per), 6, b["slug"])
+            tbody = html.split('id="b-pm-title"', 1)[1].split("</tbody>", 1)[0]
+            self.assertEqual(tbody.count('class="src-mini"'), 6, b["slug"])
+            for m in per:
+                row = f'<th scope="row">{m["name"]}</th><td>{m["trials"]}</td><td>{m["mentions"]}</td>'
+                self.assertIn(row, tbody, b["slug"])
+        for slug in ("deotsum", "toss-income"):
+            b = next(x for x in self.view["brands"] if x["slug"] == slug)
+            self.assertGreater(sum(m["mentions"] or 0 for m in b["per_model"]), 0, slug)
+            self.assertIn(f"https://www.genrank.com/ko-kr/e/{b['entity_slug']}",
+                          (APP_DIR / "app" / f"{slug}.html").read_text(encoding="utf-8"), slug)
 
 
 if __name__ == "__main__":

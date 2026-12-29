@@ -16,7 +16,7 @@
 ```bash
 python3 -m http.server 8000 --directory .      # → http://localhost:8000/index.html (빌드된 정적 사이트)
 python3 scripts/build_site.py                  # 사이트 빌드: 18페이지 + data/snapshot.json + refund-season-reminder.ics
-python3 scripts/qa_check.py                    # QA 95개 unittest
+python3 scripts/qa_check.py                    # QA 99개 unittest
 ```
 
 - `build_site.py` 는 `data/2026-12-27/` 의 API 응답만 읽습니다(키 불필요, 결정적). og 이미지·폰트는 원본이 없으면 기존 파일을 그대로 두고 건너뜁니다(`--no-og --no-fonts` 로 생략 가능).
@@ -178,7 +178,7 @@ function boardCalc(amount, slug) {
 | 질문 페이지 4장 · 앱 페이지 10장 | AI 서피스별 표의 각 행 `src-mini` → `#model-answers` · 앱의 질문별 자리 `src-mini` → 질문 원문 · 머리 출처 줄 | 표 행마다 1 |
 | 카테고리·방법론 | `https://www.genrank.com/ko-kr/c/software-finance-tax` · `https://www.genrank.com/methodology?hl=ko` | 페이지별 |
 
-- `index.html` 한 장에만 `genrank.com` 링크 79개(고유 36개)가 있고, 모두 `https://www.genrank.com/ko-kr/…` 또는 `https://www.genrank.com/methodology…` 형식입니다(QA·Playwright 검사). 슬러그가 엇갈리는 앱(‘덧셈’ vs ‘덧셈 (세금 환급 앱)’, ‘토스인컴’ vs ‘토스인컴 (세무 서비스)’)은 **실제 순위가 붙은 `rankings.json` slug**(`덧셈-세금-환급-앱`, `토스인컴-세무-서비스`)를 씁니다 — 엔티티 overview slug 는 랭킹 없는 동명 페이지를 가리켜서 제외했습니다.
+- `index.html` 한 장에만 `genrank.com` 링크 79개(고유 36개)가 있고, 모두 `https://www.genrank.com/ko-kr/…` 또는 `https://www.genrank.com/methodology…` 형식입니다(QA·Playwright 검사). `/entities/search` 는 동명이인(가계부 ‘덧셈’·법인 ‘토스인컴’)을 먼저 돌려줄 수 있어 `brands.json` 의 **`genrank_slug`**(`덧셈-세금-환급-앱`, `토스인컴-세무-서비스` … 10곳)와 엔티티 slug 를 완전 일치로 대조해 수집하고(`fetch_genrank.py::_match_entity`), 빌드는 질문 1 원문 엔티티의 slug 로 링크와 「AI 서피스별 언급」 표(10개 앱 페이지 전부 6개 AI 행)를 채웁니다.
 
 ---
 
@@ -214,7 +214,7 @@ function boardCalc(amount, slug) {
 │   ├── fetch_genrank.py       라이브 수집기 (스키마 검증 · ETag · 429/503 · 폴백)
 │   ├── build_site.py          SSG (18페이지 + sitemap + robots + snapshot.json + .ics)
 │   ├── make_og.py · make_og_thumbnail.py · make_fonts.py
-│   ├── qa_check.py            unittest 95개
+│   ├── qa_check.py            unittest 99개
 │   └── visual_check.py        Playwright 폭 매트릭스 · 겹침 검사 · 동작 · 스크롤 모션
 ├── .github/workflows/weekly.yml   주간 갱신 + GitHub Pages 배포
 └── .nojekyll
@@ -333,7 +333,7 @@ function boardCalc(amount, slug) {
 
 - **한 가지 무대, 어두운 리듬**: 바탕은 처음부터 끝까지 블랙(`#000000`). 히어로는 매트 옵시디언 위 1px 헤어라인 칼럼 그리드 + **graphite(`#0D0D0F`) 검증 보드 한 장** — 모노 라벨, 대시 구분선, 3단계 로드맵 스텝, 좌우로 갈라지는 두 경로 카드(권장 경로에 블루 테두리·틴트), 하단 재방문 스트립. 이어서 실행 카드 → 변동 추적 표 → 핵심 숫자 밴드 → 정밀 계산기 → 교차 진단 → 스토리 → 순위 무대 → 질문·수수료 → 꼬리말.
 - **팔레트**: 바탕 `#000000` · graphite `#0A0A0C` · 히어로 패널 `#0D0D0F` · 입력 `#141418` · 잉크 `#F5F5F7` · 보조 `#D2D2D7` · 흐린 글자 `#A1A1A6` · 블루 `#2997FF` · 에메랄드 `#30D158`(공공 0원·복구·상승) · 코랄 `#FF7B72`(수수료·하락). 92% 는 흰색·회색·옵시디언이고 색은 의미가 있는 곳에만. 모던 산세리프 하나(Noto Sans CJK KR 400/700 서브셋, `font-variant-numeric: tabular-nums`) + 숫자·라벨용 모노 스택, 제목 자간 `-0.035em`.
-- **하지 않은 것**: 선형·원뿔·방사형 그라데이션, 글자 그림자, 이모지, 세리프, 종이 질감, 바코드 장식, 외부 스크립트, 외부 폰트 요청, 문구 "AI 기반/한눈에/인사이트/스마트한". 그라데이션은 종류를 막론하고 쓰지 않으며 QA 가 검사한다. 3차의 ‘영수증’ 프레임은 이름·문구·바코드·이미지 저장까지 전부 걷어냈다(코드·마크업에 `receipt` 0건).
+- **하지 않은 것**: 선형·원뿔·방사형 그라데이션, 글자 그림자, 이모지, 세리프, 종이 질감, 바코드 장식, 외부 스크립트, 외부 폰트 요청, 문구 "AI 기반/한눈에/인사이트/스마트한". 그라데이션은 종류를 막론하고 쓰지 않으며 QA 가 검사한다. 3차의 ‘영수증’ 프레임은 이름·문구·바코드·이미지 저장까지 전부 걷어냈다(코드·마크업에 `receipt` 0건). **유리 블러 없음**: 정밀 계산기 타일(`.bento-tile`)과 카테고리 상위 타일(`.stat-tile`)은 반투명 `backdrop-filter` 대신 고정 graphite `#141418` 표면 + 14% 헤어라인 보더이며, `backdrop-filter` 는 스티키 머리말 배경에만 남긴다(QA 가 타일 블록에 `backdrop-filter` 0건을 검사).
 - **접근성·복원력**: 건너뛰기 링크, `aria-current`, `aria-live="polite"`(보드 판정), `aria-pressed`(앱 알약·필터), `role="img"` + `aria-label`(순위 자리 띠), `:focus-visible` 블루 2px, `<label for>`·`aria-label`, 표 머리글 `scope`. `prefers-reduced-motion: reduce` 에서는 등장·카운트업·패럴랙스·트윈이 모두 꺼진다. JS 가 없어도 보드 첫 값·계산기 첫 값·안내 문구가 정적 HTML 에 그대로 있다.
 - **대비비(WCAG, QA 검사)**: `#F5F5F7`/검정 19.3 · `#D2D2D7`/검정 13.9 · `#A1A1A6`/검정 8.2 · `#2997FF`/검정 7.0 · `#30D158`/검정 10.4 · `#FF7B72`/검정 8.3 · graphite `#0A0A0C` 18.2·13.1·7.7·6.6·9.8·7.8 · 히어로 패널 `#0D0D0F` 17.8·12.9·7.5·6.4·9.6·7.7 · 흰 글자/버튼 블루 4.7 · 검정 글자/흰 알약 19.3 — 모두 4.5 이상.
 
@@ -357,4 +357,5 @@ function boardCalc(amount, slug) {
 3. **핵심 기능 — 결과 뒤 다음 행동**: 결과(보드) 바로 아래 `#switch-plan` 3단계 실행 카드 — 준비물 체크(약 3분)·홈택스/손택스 이동 버튼(약 5분)·5월 `.ics` 알림·조건 저장·요약 복사·PDF 인쇄(약 2분) + 유지 시 확인 3가지.
 4. **GenRank.com 연결 — 데이터별 원문 딥링크 1:1**: 순위 원장 30행 · AI 6곳 답변 수치(`#model-answers`) · 편향 카드 4장 · 변동 표 10행 · 교차 행렬 14 · 질문 카드 4장 · 질문·앱 페이지 표의 각 행에 실제 원문 URL 을 붙였습니다(추측 URL 0).
 5. **안정성 README · 디자인 반응형**: README 최상단 1~2장에 실행 방법 3줄과 실제 호출한 API v2 경로 11개를 나란히 두었고, 390·768·1440 스크린샷 16장을 새 UI 로 다시 찍어 `assets/screenshots/` 와 README 를 갱신했습니다.
-6. **검증**: `python3 scripts/qa_check.py` → **95개 통과**(보드 계약·변동 추적·딥링크·재방문·실행 카드·`receipt` 0건 계약 포함). `round4_verify/verify_round4.py` → **80/80 통과**(1440·768·390, 파이썬↔JS 8케이스, 상태 6종, JS 꺼짐, 딥링크 79개, 18페이지 × 1440·390).
+6. **검증**: `python3 scripts/qa_check.py` → **99개 통과**(보드 계약·변동 추적·딥링크·재방문·실행 카드·`receipt` 0건 계약 포함). `round4_verify/verify_round4.py` → **80/80 통과**(1440·768·390, 파이썬↔JS 8케이스, 상태 6종, JS 꺼짐, 딥링크 79개, 18페이지 × 1440·390).
+7. **사전 감사 F01·F02 반영**: ① `_match_entity` 가 이름 교집합 첫 후보 대신 `genrank_slug` 완전 일치 → 별칭 전체형 → 이름 → 별칭 순으로 고르고, 모호하면 `None` 을 돌려줍니다. 빌드는 질문 1 원문 엔티티 id 로 「AI 서피스별 언급」을 계산해 **덧셈·토스인컴 두 앱 페이지의 누락 표(6개 AI 행)를 복원**했습니다(10개 앱 페이지 전부 표 보유, 다른 8곳 회귀 0). ② `.bento-tile`·`.stat-tile` 의 `backdrop-filter: blur(18px)` 를 제거하고 `#141418` 고정 표면 + 14% 헤어라인으로 바꿨습니다(`qa_check.py` 가 두 블록의 `backdrop-filter` 0건을 검사).

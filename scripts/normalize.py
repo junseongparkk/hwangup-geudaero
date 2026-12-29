@@ -227,12 +227,20 @@ def load_view(week: str | None = None, data_dir=None, derived_dir=None, derive: 
         q1row = next((a for a in appearances if a["slug"] == q1_slug), None)
         cat_row = next((r for r in category_ranking if r.get("local_slug") == b["slug"]), None)
 
-        ent_id = ent.get("id")
-        if not ent_id and q1_doc.get("entities"):
-            e = next((x for x in q1_doc["entities"]
-                      if x["name"] == b["name"] or x["name"] in b.get("aliases", [])), None)
-            ent_id = e["id"] if e else None
+        # 이번 주 질문 1 원문의 엔티티 목록에서 이 브랜드의 정확한 엔티티를 먼저 고른다.
+        # /entities/search 첫 후보는 동명이인(가계부 '덧셈'·법인 '토스인컴')일 수 있어
+        # overview 파일(entity-{slug}.json)의 id 를 그대로 믿지 않는다.
+        q1_ents = q1_doc.get("entities") or []
+        q1_ent = None
+        if b.get("genrank_slug"):
+            q1_ent = next((x for x in q1_ents if x.get("slug") == b["genrank_slug"]), None)
+        if q1_ent is None:
+            q1_ent = next((x for x in q1_ents
+                           if x.get("name") == b["name"] or x.get("name") in b.get("aliases", [])), None)
+        ent_id = (q1_ent or {}).get("id") or ent.get("id")
         by_ent = [c for c in q1_cells if ent_id and c.get("entity_id") == ent_id]
+        # overview 파일이 다른 동명 엔티티(예: 가계부 '덧셈')를 가리키면 그 설명·웹사이트는 쓰지 않는다.
+        ent_same = ent if (ent.get("id") and ent.get("id") == ent_id) else {}
         per_model = [{
             "model_id": c["model_id"],
             "name": q1_models.get(c["model_id"], c["model_id"]),
@@ -240,11 +248,13 @@ def load_view(week: str | None = None, data_dir=None, derived_dir=None, derive: 
         } for c in by_ent]
 
         # 카테고리 순위표(rankings.json)의 slug 가 실제 순위가 붙은 원문 엔티티다.
-        # 엔티티 overview 의 slug 가 다른 동명 엔티티를 가리키는 경우(예: 덧셈·토스인컴)가 있어 순위 slug 를 우선한다.
+        # 엔티티 overview 의 slug 가 다른 동명 엔티티를 가리키는 경우(예: 덧셈·토스인컴)가 있어
+        # 순위 slug → 질문 1 원문 엔티티 slug → brands.json genrank_slug 순으로 고른다.
         rank_slug = None
         if cat_row and cat_row.get("genrank_url"):
             rank_slug = cat_row["genrank_url"].rsplit("/", 1)[-1]
-        gslug = rank_slug or ent.get("slug") or None  # 시드에서는 null — 라이브에서만 GenRank 엔티티 주소가 생긴다
+        gslug = (rank_slug or (q1_ent or {}).get("slug") or b.get("genrank_slug") or ent.get("slug")
+                 or None)  # 시드에서는 null — 라이브에서만 GenRank 엔티티 주소가 생긴다
         brands_out.append({
             "slug": b["slug"], "name": b["name"], "aliases": b.get("aliases", []),
             "kind": b["kind"], "operator": b.get("operator"), "official_url": b.get("official_url"),
@@ -255,8 +265,8 @@ def load_view(week: str | None = None, data_dir=None, derived_dir=None, derive: 
             "appearances": appearances,
             "category_rank": cat_row,
             "per_model": per_model,
-            "website": ent.get("website"),
-            "description": ent.get("description"),
+            "website": ent_same.get("website"),
+            "description": ent_same.get("description"),
         })
 
     cat = load_json(week_dir / "category.json").get("category", {})

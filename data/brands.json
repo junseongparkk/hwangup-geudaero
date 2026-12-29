@@ -1,5 +1,5 @@
 {
-  "note": "로컬 페이지를 만드는 앱 10곳. slug는 이 사이트의 주소에 쓰는 고정 값이고, GenRank의 엔티티 slug가 아니다(라이브 수집 시 /entities/search로 실제 id·slug를 확인해 entity 파일에 기록).",
+  "note": "로컬 페이지를 만드는 앱 10곳. slug는 이 사이트의 주소에 쓰는 고정 값이고, GenRank의 엔티티 slug가 아니다. genrank_slug는 /entities/search 응답에서 동명이인(예: 가계부 '덧셈', 법인 '토스인컴')을 가르는 정확한 GenRank 엔티티 slug이며, 수집기(_match_entity)는 이 slug와 완전 일치하는 후보를 먼저 고른다.",
   "category_key": "software-finance-tax",
   "question_slug": "finance-tax-best-general",
   "brands": [
@@ -9,7 +9,8 @@
       "aliases": ["손택스"],
       "kind": "public",
       "operator": "국세청",
-      "official_url": "https://www.hometax.go.kr/"
+      "official_url": "https://www.hometax.go.kr/",
+      "genrank_slug": "손택스-앱"
     },
     {
       "slug": "samjjomsam",
@@ -17,7 +18,8 @@
       "aliases": [],
       "kind": "private",
       "operator": null,
-      "official_url": null
+      "official_url": null,
+      "genrank_slug": "삼쩜삼"
     },
     {
       "slug": "hometax",
@@ -25,7 +27,8 @@
       "aliases": [],
       "kind": "public",
       "operator": "국세청",
-      "official_url": "https://www.hometax.go.kr/"
+      "official_url": "https://www.hometax.go.kr/",
+      "genrank_slug": "홈택스"
     },
     {
       "slug": "toss",
@@ -33,7 +36,8 @@
       "aliases": [],
       "kind": "private",
       "operator": null,
-      "official_url": null
+      "official_url": null,
+      "genrank_slug": "토스"
     },
     {
       "slug": "witax",
@@ -41,7 +45,8 @@
       "aliases": [],
       "kind": "public",
       "operator": "행정안전부",
-      "official_url": "https://www.wetax.go.kr/"
+      "official_url": "https://www.wetax.go.kr/",
+      "genrank_slug": "위택스"
     },
     {
       "slug": "gov24",
@@ -49,7 +54,8 @@
       "aliases": [],
       "kind": "public",
       "operator": "행정안전부",
-      "official_url": "https://www.gov.kr/"
+      "official_url": "https://www.gov.kr/",
+      "genrank_slug": "정부24"
     },
     {
       "slug": "toss-income",
@@ -57,7 +63,8 @@
       "aliases": ["토스인컴 (세무 서비스)"],
       "kind": "private",
       "operator": null,
-      "official_url": null
+      "official_url": null,
+      "genrank_slug": "토스인컴-세무-서비스"
     },
     {
       "slug": "smart-witax",
@@ -65,7 +72,8 @@
       "aliases": [],
       "kind": "public",
       "operator": "행정안전부",
-      "official_url": "https://www.wetax.go.kr/"
+      "official_url": "https://www.wetax.go.kr/",
+      "genrank_slug": "스마트위택스"
     },
     {
       "slug": "deotsum",
@@ -73,7 +81,8 @@
       "aliases": ["덧셈 (세금 환급 앱)"],
       "kind": "private",
       "operator": null,
-      "official_url": null
+      "official_url": null,
+      "genrank_slug": "덧셈-세금-환급-앱"
     },
     {
       "slug": "kakaopay",
@@ -81,7 +90,8 @@
       "aliases": [],
       "kind": "private",
       "operator": null,
-      "official_url": null
+      "official_url": null,
+      "genrank_slug": "카카오페이"
     }
   ]
 }

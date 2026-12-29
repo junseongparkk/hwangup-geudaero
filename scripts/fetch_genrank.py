@@ -327,12 +327,50 @@ class GenRankClient:
 
 
 # --------------------------------------------------------------------------- 수집 흐름
+def _norm_entity_text(value):
+    """엔티티 이름·slug 비교용 정규화 — 공백 축약 + 대소문자 무시."""
+    return " ".join(str(value or "").split()).casefold()
+
+
 def _match_entity(entities, brand):
-    names = {brand["name"], *brand.get("aliases", [])}
-    for e in entities:
-        cand = {e.get("name") or ""} | set(e.get("aliases") or [])
-        if cand & names:
-            return e
+    """브랜드에 해당하는 GenRank 엔티티를 정확히 고른다.
+
+    이름·별칭 집합의 교집합에서 '첫 후보'를 돌려주면 검색 순서에 따라 동명이인을 잘못 고른다
+    (예: 덧셈 → 가계부 '덧셈', 토스인컴 → 법인 '토스인컴'). 그래서 다음 순서로 좁힌다.
+      1) brand['genrank_slug'] 와 엔티티 slug 완전 일치 (후보가 하나면 즉시 선택)
+      2) 브랜드 별칭 전체형(예: '덧셈 (세금 환급 앱)')이 엔티티 이름과 완전 일치
+      3) 브랜드 이름이 엔티티 이름과 완전 일치
+      4) 브랜드 이름·별칭이 엔티티 별칭과 완전 일치
+    같은 순위 후보가 둘 이상이면 조용히 첫 번째를 고르지 않고 None 을 돌려준다.
+    """
+    ents = [e for e in (entities or []) if isinstance(e, dict) and e.get("id")]
+    if not ents:
+        return None
+
+    keys = [(e, _norm_entity_text(e.get("name")), _norm_entity_text(e.get("slug")),
+             {_norm_entity_text(a) for a in (e.get("aliases") or []) if _norm_entity_text(a)})
+            for e in ents]
+
+    target_slug = _norm_entity_text(brand.get("genrank_slug"))
+    if target_slug:
+        slug_hits = [e for e, _name, slug, _al in keys if slug == target_slug]
+        if len(slug_hits) == 1:
+            return slug_hits[0]
+
+    brand_name = _norm_entity_text(brand.get("name"))
+    brand_aliases = {_norm_entity_text(a) for a in (brand.get("aliases") or []) if _norm_entity_text(a)}
+    brand_keys = {k for k in ({brand_name} | brand_aliases) if k}
+
+    for cond in (
+        lambda name, _slug, _al: bool(brand_aliases) and name in brand_aliases,
+        lambda name, _slug, _al: bool(brand_name) and name == brand_name,
+        lambda _name, _slug, al: bool(al & brand_keys),
+    ):
+        hits = [e for e, name, slug, al in keys if cond(name, slug, al)]
+        if len(hits) == 1:
+            return hits[0]
+        if len(hits) > 1:
+            return None  # 동명이인 모호 — 첫 후보를 임의로 고르지 않는다
     return None
 
 
