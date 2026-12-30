@@ -1,0 +1,81 @@
+{
+  "workflow_name": "weekly-refresh-and-deploy",
+  "workflow_file": ".github/workflows/weekly.yml",
+  "workflow_id": 468790336,
+  "workflow_state": "active",
+  "workflow_url": "https://github.com/junseongparkk/hwangup-geudaero/blob/main/.github/workflows/weekly.yml",
+  "actions_url": "https://github.com/junseongparkk/hwangup-geudaero/actions/workflows/weekly.yml",
+  "schedule_cron": "0 22 * * 0",
+  "schedule_label": "매주 월요일 07:00 KST (일요일 22:00 UTC)",
+  "triggers": [
+    "schedule: 0 22 * * 0",
+    "push: main",
+    "workflow_dispatch"
+  ],
+  "last_scheduled": {
+    "id": 52181816269,
+    "event": "schedule",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-12-27T22:33:15Z",
+    "created_kst": "2026-12-28 07:33 KST",
+    "head_sha": "29abdb3ed5adbd89d51b7f8aa61baceb08d9d47b",
+    "url": "https://github.com/junseongparkk/hwangup-geudaero/actions/runs/52181816269",
+    "fetch_step": "skipped_no_secret",
+    "note": "이 실행의 로그: \"GENRANK_API_KEY secret is not set — skipping fetch, using the committed snapshot.\" — 수집 단계를 건너뛰고 체크인 스냅샷으로 다시 빌드·Pages 배포했습니다. 시크릿이 설정되면 같은 예약 실행이 scripts/fetch_genrank.py 로 새 측정 주를 수집합니다."
+  },
+  "last_run": {
+    "id": 52548320668,
+    "event": "push",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-12-29T15:05:51Z",
+    "created_kst": "2026-12-30 00:05 KST",
+    "head_sha": "7f3e14ff45aee6170017475d5808358e9865b73c",
+    "url": "https://github.com/junseongparkk/hwangup-geudaero/actions/runs/52548320668",
+    "note": "main 푸시로 실행된 같은 워크플로 — 빌드·QA·Pages 배포 성공."
+  },
+  "recent_runs": [
+    {
+      "id": 52548320668,
+      "event": "push",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-29T15:05:51Z",
+      "created_kst": "2026-12-30 00:05 KST",
+      "head_sha": "7f3e14ff45aee6170017475d5808358e9865b73c",
+      "url": "https://github.com/junseongparkk/hwangup-geudaero/actions/runs/52548320668"
+    },
+    {
+      "id": 52322140462,
+      "event": "push",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-28T15:06:42Z",
+      "created_kst": "2026-12-29 00:06 KST",
+      "head_sha": "6865da76308303762b069150583b2eb9aa39e1d4",
+      "url": "https://github.com/junseongparkk/hwangup-geudaero/actions/runs/52322140462"
+    },
+    {
+      "id": 52311075303,
+      "event": "push",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-28T14:04:43Z",
+      "created_kst": "2026-12-28 23:04 KST",
+      "head_sha": "0304b49a0b0f2e321b115257d9bfe71c680e98f9",
+      "url": "https://github.com/junseongparkk/hwangup-geudaero/actions/runs/52311075303"
+    },
+    {
+      "id": 52243204362,
+      "event": "push",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-28T06:54:02Z",
+      "created_kst": "2026-12-28 15:54 KST",
+      "head_sha": "5901e804189684c1de71f6b09cd5dcdd6fd9cbfe",
+      "url": "https://github.com/junseongparkk/hwangup-geudaero/actions/runs/52243204362"
+    }
+  ],
+  "recorded_at": "2026-12-30T01:10:00+09:00"
+}

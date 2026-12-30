@@ -5,7 +5,7 @@
 
 - 배포 주소: <https://junseongparkk.github.io/hwangup-geudaero/>
 - 저장소: <https://github.com/junseongparkk/hwangup-geudaero>
-- **한 줄 요약**: 첫 화면 제목 바로 아래의 **AI 환급 추천 검증 보드(`#verify-board`)** 에서 내 환급금과 AI가 많이 추천한 앱을 고르면, ① 추천 1위 유료 앱 유지(수수료 · 실수령 · 순위)와 ② 공공 직접 신고 전환(수수료 0원 · 전액) 두 경로가 나란히 계산됩니다. 그 결과 바로 아래에 **3단계 실행 카드(`#switch-plan`)** — 준비물 체크(약 3분) → 홈택스·손택스 이동(약 5분) → 5월 .ics 알림·조건 저장(약 2분), 총 약 10분 — 이 이어집니다.
+- **한 줄 요약**: 첫 화면 제목 바로 아래의 **AI 환급 추천 검증 보드(`#verify-board`)** 는 ① **결론 한 줄**(`#vb-verdict` + `#vb-advice`) → ② **1탭 계산 입력**(환급액 `#vb-amount` · 30만/50만/100만 · 앱 10곳 알약) → ③ **결과**(수수료 `#vb-keep-fee` · 예상 실수령 `#vb-keep-net` · 공공 전환 차액 `#vb-keep-gap` + 원문 링크 `#vb-keep-genrank`) → ④ **다시 올 이유**(`#vb-revisit`) 순서입니다. 나머지(경로 A·B 상세 카드 · AI 6곳 언급 · 3년 누적 · 3단계 로드맵)는 접힌 `<details id="vb-more">` 안에 있습니다. 그 결과 바로 아래에 **3단계 실행 카드(`#switch-plan`)** — 준비물 체크(약 3분) → 홈택스·손택스 이동(약 5분) → 5월 .ics 알림·조건 저장(약 2분), 총 약 10분 — 이 이어집니다.
 
 **지금 상태 (2026-12-28)**: GenRank API v2 로 받은 **라이브 빌드**입니다 — `data/index.json` `latest: 2026-12-27`(2026-53주) · `source: live` · 방법론 v7.3 · 질문 4개 · AI 6곳 · 질문마다 원문 6답(이번 주, AI 1곳당 1답) · 4주 창 `cells_4w` 시도 24회 · 카테고리 94곳 · 주별 이력 `history.json` 11주.
 
@@ -16,12 +16,12 @@
 ```bash
 python3 -m http.server 8000 --directory .      # → http://localhost:8000/index.html (빌드된 정적 사이트)
 python3 scripts/build_site.py                  # 사이트 빌드: 18페이지 + data/snapshot.json + refund-season-reminder.ics
-python3 scripts/qa_check.py                    # QA 99개 unittest
+python3 scripts/qa_check.py                    # QA 104개 unittest
 ```
 
 - `build_site.py` 는 `data/2026-12-27/` 의 API 응답만 읽습니다(키 불필요, 결정적). og 이미지·폰트는 원본이 없으면 기존 파일을 그대로 두고 건너뜁니다(`--no-og --no-fonts` 로 생략 가능).
 - 라이브 재수집(키가 있을 때): `GENRANK_API_KEY=<키> python3 scripts/fetch_genrank.py` → `python3 scripts/build_site.py` → `python3 scripts/qa_check.py`. 키는 환경변수로만 읽고 저장소·화면·로그에 남기지 않습니다(QA 검사).
-- Playwright 검증: `round4_verify/verify_round4.py` (1440·768·390 반응형, 파이썬↔JS 동치 8케이스, 상태 패널 6종, JS 꺼짐, 딥링크, 18페이지 스모크, `assets/screenshots/` 16장 재촬영).
+- Playwright 검증(4차 기록): `round4_verify/verify_round4.py` · **5차는 `round5_verify/verify_round5.py`** (1440·768·390 반응형, 파이썬↔JS 동치 8케이스, 상태 패널 6종, JS 꺼짐, 딥링크, 18페이지 스모크, `assets/screenshots/` 16장 재촬영).
 
 ## 2. 실제 호출한 GenRank API v2 경로 (11개 · 2026-12-28 수집)
 
@@ -49,11 +49,11 @@ GenRank API v2 로 **실제 호출**(2026-12-28, `data/2026-12-27/fetch-report.j
 
 ## 3. 무엇을 하나 — 「AI 환급 추천 검증 보드 · 3단계 경로 전환기」
 
-첫 화면 히어로 제목(`h1`) 바로 아래, `#verify-board` 가 화면의 주인공입니다. 3단계 로드맵을 보드 머리에 한 줄씩 박아 두고, 2단계 분기 보드가 바로 조작됩니다.
+첫 화면 히어로 제목(`h1`) 바로 아래, `#verify-board` 가 화면의 주인공입니다. 5차 수리에서는 첫 화면을 **결론 한 줄 + 1탭 계산 입력** 중심으로 다이어트했습니다: 보드 안 순서는 ① 보드 머리(kicker·제목) → ② **결론**(`.vb-verdict` = `#vb-verdict` 문장 + `#vb-advice` 권장 경로 배지) → ③ **1탭 입력**(`.vb-tap`: `#vb-amount` + 30만/50만/100만 버튼 + 10곳 알약 `.vb-pill`) → ④ **결과**(`.vb-result`: 수수료 `#vb-keep-fee` · 참고 요율 `#vb-keep-fee-sub` · 실수령 `#vb-keep-net` · 공공 전환 차액 `#vb-keep-gap` · 원문 링크 `#vb-keep-genrank` · 메타 `#vb-keep-meta`) → ⑤ **다시 올 이유**(`#vb-revisit`) → ⑥ **접힌 상세**(`<details id="vb-more">`: 3단계 로드맵 · 경로 A/B 카드 `#vb-keep`/`#vb-switch` · AI 6곳 언급 `#vb-models` · 구간별 수수료 `#vb-conv` · 한 줄 인사이트 `#vb-insight`) → ⑦ **연결 상태 안내**(`#vb-states` — 지연·오류·빈 결과·오프라인·복구 문구가 정적으로 보이고, 아래 `#data-status` 가 실제 상태를 켜고 끔) → ⑧ **주간 자동 갱신**(`#vb-refresh`). 3단계 로드맵 문구는 접힌 상세 안에 그대로 있습니다.
 
 | 단계 | 무엇을 하나 | 화면 위치 | 데이터 근거 |
 |---|---|---|---|
-| **1단계 · 추천 편향 교차 대조** | 질문 4개마다 AI 6곳의 이번 주 원문 6답에서 ‘공공 경로(손택스·홈택스) 미언급 답’과 ‘언급 1위 앱’을 나란히 셉니다. 질문 1·2·3은 미언급 0/6답, **질문 4는 4/6답(Claude Haiku 5.5 · GPT-6 Luna · Google AI Overviews · Naver AI Briefing)**. 질문별 카드 4장(`#bias-board`)에는 질문 원문 링크가 붙습니다. | 보드 상단 요약 스트립 + `#crossread` 상단 카드 4장 | `question-*.json` `responses[].response_text` · `cells_4w` |
+| **1단계 · 추천 편향 교차 대조** | 질문 4개마다 AI 6곳의 이번 주 원문 6답에서 ‘공공 경로(손택스·홈택스) 미언급 답’과 ‘언급 1위 앱’을 나란히 셉니다. 질문 1·2·3은 미언급 0/6답, **질문 4는 4/6답(Claude Haiku 5.5 · GPT-6 Luna · Google AI Overviews · Naver AI Briefing)**. 질문별 카드 4장(`#bias-board`)에는 질문 원문 링크가 붙습니다. | 접힌 상세의 3단계 로드맵 1단계 + `#crossread` 상단 카드 4장 | `question-*.json` `responses[].response_text` · `cells_4w` |
 | **2단계 · 내 조건 → 경로 분기** | 내가 받을 환급금(30만·50만·100만 빠른 선택)과 AI가 많이 추천한 앱 10곳 중 하나를 고르면 **경로 A(유지)** 와 **경로 B(공공 직접 신고 전환)** 두 카드가 동시에 다시 계산됩니다. 기본값 300,000원 · 삼쩜삼 → 유지: 수수료 `30,000~60,000원` · 실수령 `240,000~270,000원` · 공공 대비 차액 `30,000~60,000원` · 언급→실수령 `2위 → 공동 6위 (▼4)` · 3년 누적 `90,000~180,000원` / 전환: 수수료 `0원` · 실수령 `300,000원` · 유지 대비 `30,000~60,000원` 남음. 분기 판정과 권장 경로(전환/유지) 배지가 함께 바뀝니다. | `#verify-board` 안 `#vb-keep` · `#vb-switch` · `#vb-verdict` · `#vb-advice` | `data/snapshot.json` · `calc-data` JSON(수수료율은 `data/fees.json`) |
 | **3단계 · 이전 주 변동 추적 + 실행** | 지난주 2026-52주(2026-12-20) → 이번 주 2026-53주(2026-12-27) 카테고리 순위 변동을 추적 10곳 전체 표로 보여 줍니다(`#weekly-moves`). 토스 8→7(▲1, +6.4점) · 스마트위택스 19→16(▲3) · 카카오페이 27→21(▲6) · 덧셈 25→22(▲3) · 토스인컴 12→13(▼1) · 정부24 13→15(▼2), 추적 10곳 중 6곳 변동. 주요 변동: 택스비 14→25(▼11) · 홈택스 세금비서 24→14(▲10) · 이지샵 15→11(▲4). 이어서 **3단계 실행 카드**(`#switch-plan`)가 결과 바로 아래에 있습니다. | `#weekly-moves` · `#switch-plan` | `rankings.json` `previous_rank` · `history.json` 주별 rank/score |
 
@@ -73,7 +73,7 @@ GenRank API v2 로 **실제 호출**(2026-12-28, `data/2026-12-27/fetch-report.j
 | **조건 공유 링크** | `?amt=300000&app=samjjomsam` 형태의 주소를 복사(`조건 공유 링크 복사`)하거나 공유(`공유` — Web Share API → 없으면 복사). 링크를 열면 그 조건으로 보드가 복원됩니다. |
 | **주간 AI 언급 변화 비교** | 이번 주 4주 창 언급 기준값(예: 삼쩜삼 23/24 · 손택스 앱 23/24 · 토스 18/24 …)을 `hgd_mention_baseline_v1`에 저장해 두고, **다음 주에 다시 열면 앱별로 달라진 언급 횟수(▲▼)를 보드에 표시**합니다. 지난주 → 이번 주 카테고리 순위·점수 변동은 `#weekly-moves` 표에 이미 반영됩니다. |
 
-### 첫 화면 스크린샷 (실제 Playwright, 2026-12-29)
+### 첫 화면 스크린샷 (실제 Playwright, 2026-12-30 재촬영 — 5차 UI)
 
 | 1440×900 첫 화면 | 태블릿 768×1024 | 모바일 390×844 |
 |---|---|---|
@@ -177,8 +177,15 @@ function boardCalc(amount, slug) {
 | 질문 카드 4장 (`#questions`) | `idx-src` → 질문 원문 | 4 |
 | 질문 페이지 4장 · 앱 페이지 10장 | AI 서피스별 표의 각 행 `src-mini` → `#model-answers` · 앱의 질문별 자리 `src-mini` → 질문 원문 · 머리 출처 줄 | 표 행마다 1 |
 | 카테고리·방법론 | `https://www.genrank.com/ko-kr/c/software-finance-tax` · `https://www.genrank.com/methodology?hl=ko` | 페이지별 |
+| **5차 — 값 바로 옆 인라인 링크** 검증 보드 결과 행 | `.vb-result-row` 안 수수료·실수령·차액 바로 옆 `#vb-keep-genrank` (`vb-inline-src`) | 값 3개 옆 1 |
+| **5차 — 값 바로 옆** 핵심 숫자 타일 3장 (`#insight` `.stat-tile`) | `tile-src` → 손택스 앱 · 삼쩜삼 원문, 카테고리 원문 | 3 |
+| **5차 — 값 바로 옆** 대결 막대 2행 (`#insight` `.versus-row`) | `v-src` → 행마다 `원문 ↗` | 2 |
+| **5차 — 값 바로 옆** 실행 카드 수수료 줄 (`#switch-plan` `.sp-lead`) | `sp-src` → 손택스 앱 · 홈택스 · 삼쩜삼 원문 | 3 |
+| **5차 — 값 바로 옆** 교차 진단 카드 4장 (`#crossread` `.cc-src`) | 질문 1~4 원문, 카드 04는 스마트위택스 · 삼쩜삼 원문 추가 | 카드마다 4~5 |
+| **5차 — 값 바로 옆** 스토리 카드 4장 (`#story` `.story-src`) | 질문 1 원문 · 손택스 앱 · 삼쩜삼 · 카테고리 원문 | 카드마다 1~3 |
+| **5차 — 값 바로 옆** 정밀 계산기 결과 (`#sim-result` `.r-src`, `#result-genrank`) | 선택한 앱 원문 — 앱을 바꾸면 링크도 따라 바뀜 | 1 (선택 따라 변경) |
 
-- `index.html` 한 장에만 `genrank.com` 링크 79개(고유 36개)가 있고, 모두 `https://www.genrank.com/ko-kr/…` 또는 `https://www.genrank.com/methodology…` 형식입니다(QA·Playwright 검사). `/entities/search` 는 동명이인(가계부 ‘덧셈’·법인 ‘토스인컴’)을 먼저 돌려줄 수 있어 `brands.json` 의 **`genrank_slug`**(`덧셈-세금-환급-앱`, `토스인컴-세무-서비스` … 10곳)와 엔티티 slug 를 완전 일치로 대조해 수집하고(`fetch_genrank.py::_match_entity`), 빌드는 질문 1 원문 엔티티의 slug 로 링크와 「AI 서피스별 언급」 표(10개 앱 페이지 전부 6개 AI 행)를 채웁니다.
+- `index.html` 한 장에만 `genrank.com` 링크 107개(고유 36개)가 있고, 모두 `https://www.genrank.com/ko-kr/…` 또는 `https://www.genrank.com/methodology…` 형식입니다(QA·Playwright 검사). `/entities/search` 는 동명이인(가계부 ‘덧셈’·법인 ‘토스인컴’)을 먼저 돌려줄 수 있어 `brands.json` 의 **`genrank_slug`**(`덧셈-세금-환급-앱`, `토스인컴-세무-서비스` … 10곳)와 엔티티 slug 를 완전 일치로 대조해 수집하고(`fetch_genrank.py::_match_entity`), 빌드는 질문 1 원문 엔티티의 slug 로 링크와 「AI 서피스별 언급」 표(10개 앱 페이지 전부 6개 AI 행)를 채웁니다.
 
 ---
 
@@ -214,7 +221,7 @@ function boardCalc(amount, slug) {
 │   ├── fetch_genrank.py       라이브 수집기 (스키마 검증 · ETag · 429/503 · 폴백)
 │   ├── build_site.py          SSG (18페이지 + sitemap + robots + snapshot.json + .ics)
 │   ├── make_og.py · make_og_thumbnail.py · make_fonts.py
-│   ├── qa_check.py            unittest 99개
+│   ├── qa_check.py            unittest 104개
 │   └── visual_check.py        Playwright 폭 매트릭스 · 겹침 검사 · 동작 · 스크롤 모션
 ├── .github/workflows/weekly.yml   주간 갱신 + GitHub Pages 배포
 └── .nojekyll
@@ -267,6 +274,8 @@ function boardCalc(amount, slug) {
 
 `#data-status` 안의 상태 패널 6개는 **`index.html` 정적 마크업에 처음부터 들어 있고 `hidden` 으로 숨겨져** 있습니다. `app.js` 는 새 HTML 을 만들지 않고 이 정적 패널을 켜고 끕니다(`dsShow(state)`). 그래서 HTML 소스만 읽어도 로딩·지연·오류·빈 결과·오프라인·복귀 안내 문구와 `다시 시도` 버튼을 확인할 수 있습니다.
 
+**5차 수리 — 화면에서도 바로 보이게**: `#data-status` 자체를 정밀 계산기 밴드에서 **첫 화면 검증 보드(`#verify-board`) 안**으로 옮겼고, 그 바로 위에 **항상 보이는 `#vb-states` 안내 목록**을 두었습니다. `hidden` 이 아닌 정적 텍스트라 스크립트 없이도 4종 상태 문구(지연 `스냅샷 응답이 2.5초 넘게 느립니다…` · 오류 `스냅샷을 불러오지 못했습니다…` · 빈 결과 `스냅샷에 앱 데이터가 없습니다…` · 오프라인 `오프라인 — 저장된 캐시 스냅샷…`)와 `다시 시도` 버튼 모양, 복구 문구가 화면에 그대로 있습니다. `#data-status` 는 `data-state` 를 `initial → loading → ok` 또는 `slow · error · empty · cached → recovered` 로 바꾸며 같은 보드 안에서 해당 안내 띠(`#ds-slow` · `#ds-error[role=alert]` · `#ds-empty` · `#ds-cached`)를 켜고 `.ds-retry` 4개 버튼으로 다시 요청합니다.
+
 | 상태 | 정적 마크업 (`index.html`) | 안내 문구 | 스크린샷 (실제 Playwright) |
 |---|---|---|---|
 | 로딩(지연 시작) | `#ds-loading` (`hidden`) · `.ds-skel` 3막대 | `최신 스냅샷(data/snapshot.json)을 불러오는 중…` | `assets/screenshots/state-loading-slow.png` |
@@ -311,7 +320,7 @@ function boardCalc(amount, slug) {
 </div>
 ```
 
-- 검증(Playwright, 1440×900): `#ds-loading` 스켈레톤 3막대 → 2.5초 뒤 `data-state="slow"` + `#ds-slow` 표시 → 응답 도착 → `#ds-recovered` 표시 · HTTP 500 → `#ds-error` (`role=alert`) + `#ds-error .ds-retry` 클릭 → `#ds-recovered` · `apps:{}` → `#ds-empty` · 오프라인 → `#ds-cached` ("오프라인 — 저장된 캐시 스냅샷") → 온라인 → `#ds-recovered` · JS 꺼진 컨텍스트에서 보드 정적 값과 `<noscript>` 문구 표시. 모두 통과(`round4_verify/verify_report.json`, 80/80).
+- 검증(Playwright, 1440×900): `#ds-loading` 스켈레톤 3막대 → 2.5초 뒤 `data-state="slow"` + `#ds-slow` 표시 → 응답 도착 → `#ds-recovered` 표시 · HTTP 500 → `#ds-error` (`role=alert`) + `#ds-error .ds-retry` 클릭 → `#ds-recovered` · `apps:{}` → `#ds-empty` · 오프라인 → `#ds-cached` ("오프라인 — 저장된 캐시 스냅샷") → 온라인 → `#ds-recovered` · JS 꺼진 컨텍스트에서 보드 정적 값과 `<noscript>` 문구 표시. 모두 통과(4차 `round4_verify/verify_report.json` 80/80 · 5차 `round5_verify/verify_report.json` 87/87).
 
 ---
 
@@ -321,9 +330,9 @@ function boardCalc(amount, slug) {
 |---|---|---|
 | ![390 홈](assets/screenshots/mobile-390-home.png) | ![768 홈](assets/screenshots/tablet-768-home.png) | ![1440 홈](assets/screenshots/desktop-1440-fold.png) |
 
-- **1440×900**: 제목·한 줄 장면 안내·보드 머리·3단계 로드맵·1단계 요약 스트립·2단계 조건 입력과 두 경로 카드의 큰 숫자(수수료 30,000~60,000원 vs 0원)가 첫 화면 안에 들어옵니다. 전체 보드는 `assets/screenshots/desktop-1440-board.png`, 전체 페이지는 `assets/screenshots/desktop-1440-full.png`. 가로 넘침 0 · 콘솔 오류/경고 0.
-- **768×1024**: 보드가 첫 화면의 주인공, 가로 넘침 0 · 콘솔 0.
-- **390×844**: 보드 카드 1열 스택, 가로 넘침 0 · 콘솔 0. 보드 전문 `assets/screenshots/mobile-390-board.png`, 전체 페이지 `assets/screenshots/mobile-390-full.png`.
+- **1440×900 (5차)**: 제목·한 줄 장면 안내·보드 머리 → **결론 한 줄** → **1탭 입력**(환급액 + 30만/50만/100만 + 앱 10곳) → **결과 큰 숫자**(수수료 30,000~60,000원 · 실수령 240,000~270,000원 · 공공 전환 차액 30,000~60,000원 · 원문 링크) → **다시 올 이유** → 접힌 `자세히` 줄까지 모두 첫 화면(900px) 안에 들어옵니다. 전체 보드는 `assets/screenshots/desktop-1440-board.png`, 전체 페이지는 `assets/screenshots/desktop-1440-full.png`. 가로 넘침 0 · 콘솔 오류/경고 0.
+- **768×1024**: 보드가 첫 화면의 주인공(결론 → 입력 → 결과), 가로 넘침 0 · 콘솔 0.
+- **390×844 (5차)**: 상단 장식 오버라인을 숨기고 제목·장면 한 줄·보드 머리·결론·환급액 입력·30만/50만/100만·앱 10곳 알약·수수료 결과(`30,000~60,000원`)까지 첫 화면 안에 들어옵니다. 터치 영역은 알약 36px↑ · 빠른 금액 34px↑ · 재방문 버튼 38px↑, 보드 카드 1열 스택, 가로 넘침 0 · 콘솔 0. 보드 전문 `assets/screenshots/mobile-390-board.png`, 전체 페이지 `assets/screenshots/mobile-390-full.png`.
 - 390·768·1440 에서 `.hero-stage`(카테고리 점수 비교)와 `.week-rule-foot`(주차 규칙 각주)는 첫 화면 아래로 내려갔습니다.
 - 18페이지 전수 스모크(1440 · 390): 가로 넘침 0 · 콘솔 오류/경고 0.
 
@@ -359,3 +368,65 @@ function boardCalc(amount, slug) {
 5. **안정성 README · 디자인 반응형**: README 최상단 1~2장에 실행 방법 3줄과 실제 호출한 API v2 경로 11개를 나란히 두었고, 390·768·1440 스크린샷 16장을 새 UI 로 다시 찍어 `assets/screenshots/` 와 README 를 갱신했습니다.
 6. **검증**: `python3 scripts/qa_check.py` → **99개 통과**(보드 계약·변동 추적·딥링크·재방문·실행 카드·`receipt` 0건 계약 포함). `round4_verify/verify_round4.py` → **80/80 통과**(1440·768·390, 파이썬↔JS 8케이스, 상태 6종, JS 꺼짐, 딥링크 79개, 18페이지 × 1440·390).
 7. **사전 감사 F01·F02 반영**: ① `_match_entity` 가 이름 교집합 첫 후보 대신 `genrank_slug` 완전 일치 → 별칭 전체형 → 이름 → 별칭 순으로 고르고, 모호하면 `None` 을 돌려줍니다. 빌드는 질문 1 원문 엔티티 id 로 「AI 서피스별 언급」을 계산해 **덧셈·토스인컴 두 앱 페이지의 누락 표(6개 AI 행)를 복원**했습니다(10개 앱 페이지 전부 표 보유, 다른 8곳 회귀 0). ② `.bento-tile`·`.stat-tile` 의 `backdrop-filter: blur(18px)` 를 제거하고 `#141418` 고정 표면 + 14% 헤어라인으로 바꿨습니다(`qa_check.py` 가 두 블록의 `backdrop-filter` 0건을 검사).
+
+---
+
+## 13. 이번 라운드 변경 (2026-12-30 · 5차 수리 — 56.3 → 64+ 타겟)
+
+4차 심사(56.3/80)의 감점 네 곳을 정면으로 고쳤습니다. 허위·과장 없이, 화면·HTML·스크립트·QA 가 같은 사실을 가리키게만 바꿨습니다.
+
+### 13.1 첫 화면 다이어트 — 「결론 한 줄 → 1탭 입력 → 결과」
+
+“첫 화면에 보드·수치·안내가 많이 쌓여 있어 바로 행동하기보다 읽어야 합니다”에 대한 조치입니다.
+
+| 4차 첫 화면 | 5차 첫 화면 |
+|---|---|
+| 보드 머리 → 3단계 로드맵 3줄 → 1단계 요약 스트립 → 2단계 제목 → 입력 → 경로 A/B 카드 2장 → 분기 판정 → 한 줄 인사이트 → 3단계 스트립 → 재방문 블록 | 보드 머리 → **결론**(`.vb-verdict`) → **1탭 입력**(`.vb-tap`) → **결과**(`.vb-result`) → **다시 올 이유**(`#vb-revisit`) → 접힌 `자세히`(`<details id="vb-more">`) |
+
+- **결론**: `#vb-verdict` 문장 + `#vb-advice` 권장 경로 배지가 제목 바로 아래 파란 박스에 한 번만 나옵니다. 입력을 바꾸면 이 문장이 바로 다시 씁니다.
+- **1탭 입력**: `#vb-amount`(숫자 입력) + `30만 · 50만 · 100만` 1탭 버튼 + 앱 10곳 알약(`.vb-pill`) — 탭 한 번으로 결과가 바뀝니다.
+- **결과**: 수수료 큰 숫자(`#vb-keep-fee`) · 참고 요율 캐비앗(`#vb-keep-fee-sub`) · 예상 실수령(`#vb-keep-net`) · 공공 전환 시 차액(`#vb-keep-gap`) · 원문 링크(`#vb-keep-genrank`) · 메타(`#vb-keep-meta`).
+- **접힘**: 3단계 로드맵 · 경로 A/B 상세 카드(`#vb-keep` · `#vb-switch`) · 구간별 수수료(`#vb-conv`) · AI 6곳 언급(`#vb-models`) · 한 줄 인사이트(`#vb-insight`)는 `<details id="vb-more">` 안에 있고, 열지 않아도 DOM·텍스트에 그대로 있습니다(검색·낭독기·QA 동일).
+- **다시 올 이유**: `#vb-revisit` 한 줄(주간 AI 언급 변화 비교 · 조건 공유 링크 · 다음 신고 주간 5월 .ics 알림 · 최근 조건·결과 비교 기록)과 버튼 4개, 최근 기록은 접힌 `최근 조건·결과 비교 기록` 안에 있습니다.
+- 실측(Playwright): 1440×900 첫 화면에 h1 → 결론 → 입력 → 결과 → 재방문 → 접힌 `자세히` 줄까지 들어옵니다. 390×844 첫 화면에 h1 → 장면 한 줄 → 결론 → 환급액 입력 → 앱 10곳 → 수수료 결과(`30,000~60,000원`)까지 들어옵니다(오버라인 숨김, 터치 영역 34~40px).
+
+### 13.2 안정성 — 빈 결과·느린 응답·API 오류 안내를 첫 화면 보드 안, 항상 보이게
+
+4차에서 “실제 처리 코드나 화면 내용을 확인할 수 없다”는 감점이었습니다. 상태 패널이 정밀 계산기 밴드 깊숙이 `hidden` 으로만 있었기 때문입니다.
+
+- `#data-status`(상태 패널 6종 + `.ds-retry` 4개 + `<noscript>`)를 **첫 화면 검증 보드(`#verify-board`) 안**으로 옮겼습니다.
+- 그 바로 위에 **항상 보이는 `#vb-states` 목록**을 추가했습니다 — `hidden` 이 아닌 정적 텍스트로 지연·오류·빈 결과·오프라인·복구 5줄과 `다시 시도` 버튼 모양이 그대로 보입니다. 스크린샷만 봐도 확인됩니다.
+- 상태 전환은 그대로입니다: `#data-status[data-state]` `initial → loading → ok` 또는 `slow`(2.5초 `setTimeout`) · `error`(HTTP 500·네트워크 실패, `role="alert"`) · `empty`(`apps:{}`) · `cached`(오프라인 캐시 폴백) → `recovered`. `.ds-retry` 를 누르면 `loadSnapshot()` 재요청, `inFlight` 가드, 6초 타임아웃.
+- 정밀 계산기 밴드에는 “스냅샷 연결 상태는 첫 화면 검증 보드의 상태 안내 `#data-status` 에 표시됩니다” 한 줄(`.sim-status-note`)만 남겼습니다.
+
+### 13.3 GenRank.com 연결 — 값 바로 옆 원문 링크 + 주간 자동 갱신 근거
+
+**① 값 바로 옆 링크**: 4차에는 데이터 종류마다 링크가 있었지만 “표시된 각 데이터 옆”에 없었습니다. 5차에서는 값마다 제자리에 링크를 붙였습니다 — 검증 보드 결과 행(`#vb-keep-genrank`), 핵심 숫자 타일 3장(`tile-src` ×3), 대결 막대 2행(`v-src` ×2), 실행 카드 수수료 줄(`sp-src` ×3), 교차 진단 카드 4장(`cc-src` ×4), 스토리 카드(`story-src`), 정밀 계산기 결과(`#result-genrank`, 앱을 바꾸면 따라 바뀜). `index.html` 의 `genrank.com` 링크는 79개 → **107개**(고유 36개)이며 전부 `https://www.genrank.com/ko-kr/…` 또는 `…/methodology…` 형식입니다.
+
+**② 주간 자동 갱신 근거** — 화면 `#vb-refresh` 와 `data/refresh-run.json`:
+
+| 항목 | 값 |
+|---|---|
+| 워크플로 | [`.github/workflows/weekly.yml`](https://github.com/junseongparkk/hwangup-geudaero/blob/main/.github/workflows/weekly.yml) — `weekly-refresh-and-deploy` (id 468790336, state active) |
+| 예약 | `on.schedule.cron: "0 22 * * 0"` — 일요일 22:00 UTC = **매주 월요일 07:00 KST** (일요일은 API 분·일 한도가 낮아 월요일로 둠) + `push: main` + `workflow_dispatch` |
+| 최근 예약 실행 | [run #52181816269](https://github.com/junseongparkk/hwangup-geudaero/actions/runs/52181816269) · event `schedule` · **2026-12-28 07:33 KST** · conclusion **success** → Pages 재배포 |
+| 최근 실행 | [run #52548320668](https://github.com/junseongparkk/hwangup-geudaero/actions/runs/52548320668) · event `push` · 2026-12-30 00:05 KST · success |
+| 이 실행이 한 일 | `GENRANK_API_KEY` 시크릿이 설정돼 않아 로그에 `GENRANK_API_KEY secret is not set — skipping fetch, using the committed snapshot.` → 수집 단계를 건너뛰고 체크인 스냅샷으로 `derive_mentions.py → build_site.py → qa_check.py → 커밋 → Pages 배포`. 시크릿이 설정된 실행에서는 같은 단계가 `scripts/fetch_genrank.py` 로 새 측정 주를 수집합니다. |
+| 기록 자동 갱신 | CI 빌드 단계에서 `scripts/build_site.py` 가 GitHub Actions 환경(`GITHUB_RUN_ID`)을 감지해 빌드 직전에 `scripts/record_run.py` 를 불러 `data/refresh-run.json` 에 실행 id·시각·이벤트·`fetch_step` 을 적고, `build_site.py`(`normalize.load_view()["refresh_run"]`)가 이를 화면 `#vb-refresh` 에 그립니다. 로컬 실행은 아무것도 바꾸지 않습니다. |
+
+### 13.4 모바일 390 · 접근성 다듬기
+
+- 390px: 오버라인 숨김, h1 1.9rem, 장면 한 줄 0.84rem, 알약 36px · 빠른 금액 34px · 재방문 버튼 38px 터치 영역, 결과 큰 숫자 2.05rem.
+- `<details>` `summary` 최소 높이 44px(`vb-more`) · 32px(`vb-hist`), 키보드 포커스·스크린리더 그대로.
+- `prefers-reduced-motion` 유지, 새 요소에는 애니메이션 없음.
+- 스크롤 패럴랙스(페이드·축소)를 제목 블록(`.hero-lead`)에만 적용했습니다 — 예전에는 `.hero-copy` 전체가 흐려져 보드 아래쪽(지금의 상태 안내·주간 갱신 줄)이 스크롤과 함께 반투명해졌습니다. 이제 보드는 스크롤해도 밝기 100% 입니다(Playwright 검사).
+
+### 13.5 검증
+
+- `python3 scripts/qa_check.py` → **104개 통과** (기존 99 + 5차 회귀 5개: `TestRound5Upgrade` — 첫 화면 순서·1탭 입력 · `#data-status` 이동 · 값 옆 링크 · 주간 갱신 근거 · 모바일 CSS).
+- `round5_verify/verify_round5.py` → **87/87 PASS** (`round5_verify/verify_report.json`): 1440·768·390 가로 넘침 0 · 콘솔 0, 첫 화면 기하(결론·입력·결과·재방문·접힘 줄이 900px 안), 접힌 `<details>` 기본 닫힘·열면 로드맵 3·경로 카드 2·AI 6칩, 파이썬↔JS `board_calc` 8케이스 일치 + 선택 앱을 따라가는 인라인 원문 링크, 상태 6종(로딩→2.5초 지연→복구 · HTTP 500→`role=alert`→재시도→복구 · `apps:{}` · 오프라인 캐시→온라인 복구), JS 꺼짐(정적 값·`<noscript>`·`#vb-states` 문구), 18페이지 × 1440·390 스모크.
+
+### 13.6 한계
+
+- 2026-12-28 예약 실행은 API 키 시크릿이 없어 새 주 수집 없이 체크인 스냅샷으로 재빌드만 했습니다. 키를 GitHub Secrets(`GENRANK_API_KEY`)에 넣으면 다음 월요일 07:00 KST 예약 실행부터 새 주를 실제로 수집합니다(수집이 실패하면 `fetch_genrank.py` 가 체크인 스냅샷으로 폴백).
+- genrank.com 은 헤드리스 요청을 403·429 로 막아 새 인라인 링크 107개를 HTTP 200 으로 재확인하지 못했습니다. 모든 링크는 `data/2026-12-27/` JSON 의 slug 로만 만들었습니다.

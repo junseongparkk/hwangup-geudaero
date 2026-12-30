@@ -292,6 +292,7 @@ def load_view(week: str | None = None, data_dir=None, derived_dir=None, derive: 
         "notes": meta.get("notes", []),
         "index": index,
         "freshness": index.get("last_fetch") or {},
+        "refresh_run": load_json(data_dir / "refresh-run.json", default=None),
         "category": category,
         "category_ranking": category_ranking,
         "category_total": rankings_doc.get("total"),

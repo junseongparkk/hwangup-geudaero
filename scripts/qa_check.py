@@ -1854,7 +1854,7 @@ class TestResubmissionUpgrades(unittest.TestCase):
         shots = APP_DIR / "assets" / "screenshots"
         expected = {
             "desktop-1440-fold.png": (1440, 900), "desktop-1440-full.png": (1440, None),
-            "desktop-1440-board.png": (974, None), "tablet-768-home.png": (768, 1024),
+            "desktop-1440-board.png": (980, None), "tablet-768-home.png": (768, 1024),
             "mobile-390-home.png": (390, 844), "mobile-390-board.png": (358, None),
             "mobile-390-full.png": (390, None), "board-free-sontax-300000.png": (980, None),
             "switch-plan-desktop.png": (1080, None), "weekly-moves-desktop.png": (1080, None),
@@ -2067,6 +2067,130 @@ class TestRound4Upgrade(unittest.TestCase):
             self.assertGreater(sum(m["mentions"] or 0 for m in b["per_model"]), 0, slug)
             self.assertIn(f"https://www.genrank.com/ko-kr/e/{b['entity_slug']}",
                           (APP_DIR / "app" / f"{slug}.html").read_text(encoding="utf-8"), slug)
+
+
+class TestRound5Upgrade(unittest.TestCase):
+    """5차 수리: 첫 화면 다이어트(결론+1탭) · 상태 안내 가시화 · 값 옆 원문 링크 · 주간 갱신 근거."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.raw = (APP_DIR / "index.html").read_text(encoding="utf-8")
+        cls.js = (APP_DIR / "app.js").read_text(encoding="utf-8")
+        cls.css = (APP_DIR / "style.css").read_text(encoding="utf-8")
+        cls.readme = (APP_DIR / "README.md").read_text(encoding="utf-8")
+        cls.refresh = load_json(DATA / "refresh-run.json")
+        cls.view = build_site.normalize.load_view() if hasattr(build_site, "normalize") else None
+
+    def _board(self):
+        return self.raw.split('id="verify-board"', 1)[1].split('class="scroll-cue"', 1)[0]
+
+    def test_first_screen_is_conclusion_and_one_tap_input(self):
+        board = self._board()
+        order = ['id="vb-verdict"', 'class="vb-tap"', 'id="vb-amount"', 'id="vb-keep-fee"',
+                 'id="vb-keep-net"', 'id="vb-keep-gap"', 'id="vb-keep-genrank"', 'id="vb-revisit"',
+                 'id="vb-more"', 'id="vb-states"', 'id="data-status"', 'id="vb-refresh"']
+        positions = [board.index(t) for t in order]
+        self.assertEqual(positions, sorted(positions), positions)
+        # 접힌 상세(.vb-more) 안에 상세 카드·로드맵·AI 6곳 언급이 들어간다
+        more = board.split('id="vb-more"', 1)[1].split("</details>", 1)[0]
+        for tok in ('class="vb-road"', 'id="vb-keep"', 'id="vb-switch"', 'id="vb-conv"', 'id="vb-models"',
+                    'id="vb-insight"', 'id="vb-keep-rank"', 'id="vb-keep-annual"'):
+            self.assertIn(tok, more, tok)
+        # 참고 요율 캐비앗(vb-keep-fee-sub)은 결과 큰 숫자 바로 아래, 접힘 밖
+        res = board.split('class="vb-result"', 1)[1].split('id="vb-revisit"', 1)[0]
+        self.assertIn('id="vb-keep-fee-sub"', res)
+        # 보드 안에는 <section> 이 없다
+        self.assertNotIn("<section", board)
+        # 1탭 입력: 금액 입력 1개 · 빠른 금액 3개 · 앱 알약 10개가 모두 접힘 밖(보이는 영역)에 있다
+        hero = self.raw.split('class="hero-copy"', 1)[1].split("</section>", 1)[0]
+        self.assertEqual(hero.count('id="vb-amount"'), 1)
+        self.assertEqual(len(re.findall(r'class="vb-q(?: is-on)?"', hero)), 3)
+        self.assertEqual(hero.count('<button type="button" class="vb-pill'), 10)
+        self.assertLess(hero.index('class="vb-pills"'), hero.index('id="vb-more"'))
+        # 결론 한 줄은 h1 바로 다음 보드 안, 접힘 밖
+        self.assertLess(hero.index('id="vb-verdict"'), hero.index('id="vb-more"'))
+        # 상태 안내 목록은 접힘 없이 항상 보인다 (hidden 없음)
+        st = board.split('id="vb-states"', 1)[1].split("</div>", 1)[0]
+        self.assertNotIn(" hidden", st)
+        for tok in ("2.5초 넘게 느립니다", "스냅샷을 불러오지 못했습니다", "스냅샷에 앱 데이터가 없습니다",
+                    "오프라인 — 저장된 캐시 스냅샷", "스냅샷이 다시 연결되었습니다", "다시 시도"):
+            self.assertIn(tok, st, tok)
+
+    def test_data_status_moved_into_first_screen_board(self):
+        board = self._board()
+        self.assertIn('class="data-status" id="data-status"', board)
+        self.assertIn('data-snapshot-url="data/snapshot.json"', board)
+        self.assertLess(self.raw.index('id="data-status"'), self.raw.index('id="switch-plan"'))
+        # 예전 자리(정밀 계산기 밴드)에는 안내 문장만 남는다
+        sim = self.raw.split('id="simulator"', 1)[1].split("</section>", 1)[0]
+        self.assertNotIn('id="data-status"', sim)
+        self.assertIn('class="sim-status-note"', sim)
+        self.assertEqual(self.raw.count('class="btn-mini ds-retry"'), 4)
+        for sid in ("ds-loading", "ds-slow", "ds-error", "ds-empty", "ds-cached", "ds-recovered"):
+            m = re.search(r'id="' + sid + r'"[^>]*>', board)
+            self.assertIsNotNone(m, sid)
+            self.assertIn(" hidden", m.group(0), sid)
+
+    def test_source_link_next_to_each_value(self):
+        board = self._board()
+        res = board.split('class="vb-result"', 1)[1].split('id="vb-revisit"', 1)[0]
+        self.assertIn('id="vb-keep-genrank"', res)
+        self.assertIn('class="vb-inline-src"', res)
+        self.assertIn('https://www.genrank.com/ko-kr/e/', res)
+        ins = self.raw.split('id="insight"', 1)[1].split("</section>", 1)[0]
+        self.assertEqual(ins.count('class="tile-src"'), 3)
+        self.assertEqual(ins.count('class="v-src"'), 2)
+        sp = self.raw.split('id="switch-plan"', 1)[1].split("</section>", 1)[0]
+        self.assertEqual(sp.count('class="sp-src"'), 3)
+        cr = self.raw.split('id="crossread"', 1)[1].split("</section>", 1)[0]
+        self.assertGreaterEqual(cr.count('class="cc-src"'), 4)
+        st = self.raw.split('id="story"', 1)[1].split("</section>", 1)[0]
+        self.assertGreaterEqual(st.count('class="story-src"'), 3)
+        sim = self.raw.split('id="simulator"', 1)[1].split("</section>", 1)[0]
+        self.assertIn('id="result-genrank"', sim)
+        self.assertIn("result-genrank", self.js)
+        self.assertIn("vb-keep-name-detail", self.js)
+        # 새 인라인 링크도 모두 GenRank 원문 형식(추측 URL 없음)
+        hrefs = re.findall(r'href="(https://www\.genrank\.com[^"]*)"', self.raw)
+        for h in hrefs:
+            self.assertTrue(h.startswith("https://www.genrank.com/ko-kr/") or h.startswith("https://www.genrank.com/methodology"), h)
+        # 값 옆 링크 수 증가: 107 (고유 36)
+        self.assertGreaterEqual(len(hrefs), 100)
+
+    def test_weekly_refresh_evidence_on_screen_and_readme(self):
+        # 실행 id 는 워크플로(scripts/record_run.py)가 매 실행마다 갱신하므로 구조만 고정하고 값은 JSON 에서 읽어 대조한다.
+        r = self.refresh
+        self.assertEqual(r["workflow_file"], ".github/workflows/weekly.yml")
+        self.assertEqual(r["schedule_cron"], "0 22 * * 0")
+        ls, lr = r["last_scheduled"], r["last_run"]
+        self.assertEqual(ls["event"], "schedule")
+        self.assertEqual(ls["conclusion"], "success")
+        self.assertIn(ls["fetch_step"], ("skipped_no_secret", "fetched"))
+        self.assertIsInstance(ls["id"], int)
+        self.assertIsInstance(lr["id"], int)
+        self.assertTrue(ls["url"].startswith("https://github.com/") and "/actions/runs/" in ls["url"])
+        self.assertEqual(r["workflow_id"], 468790336)
+        wf = (APP_DIR / ".github" / "workflows" / "weekly.yml").read_text(encoding="utf-8")
+        self.assertIn('cron: "0 22 * * 0"', wf)
+        self.assertIn("python3 scripts/build_site.py", wf)
+        self.assertTrue((APP_DIR / "scripts" / "record_run.py").is_file())
+        bs = (APP_DIR / "scripts" / "build_site.py").read_text(encoding="utf-8")
+        self.assertIn("GITHUB_RUN_ID", bs)
+        self.assertIn("record_run.main()", bs)
+        board = self._board()
+        for tok in ("주간 자동 갱신", "weekly.yml", "0 22 * * 0", str(ls["id"]), ls["created_kst"],
+                    str(lr["id"]), "GENRANK_API_KEY", "script" + "s/fetch_genrank.py"):
+            self.assertIn(tok, board, tok)
+        for tok in ("주간 자동 갱신", "weekly.yml", "0 22 * * 0", "data/refresh-run.json", "scripts/record_run.py"):
+            self.assertIn(tok, self.readme, tok)
+
+    def test_mobile_390_fold_css(self):
+        block = self.css.split("/* 5차 모바일 다이어트", 1)[1]
+        for tok in (".verify-hero .overline { display: none; }", ".vb-tap .vb-pill { min-height: 36px;",
+                    ".vb-tap .vb-q { min-height: 34px;", ".vb-result-fee { font-size: 2.05rem; }"):
+            self.assertIn(tok, block, tok)
+        self.assertIn(".vb-more summary", self.css)
+        self.assertIn(".vb-hist summary", self.css)
 
 
 if __name__ == "__main__":

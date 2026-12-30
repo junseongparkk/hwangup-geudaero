@@ -11,6 +11,7 @@ from __future__ import annotations
 import argparse
 import html
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -1041,9 +1042,6 @@ def home_body(v) -> tuple[str, str]:
     q1_url = q1["genrank_url"]
     q1_anchor = q1_url + "#model-answers"
     window_trials = q1.get("window_trials") or 24
-    hero_lede = ("5월 종합소득세·연말정산 환급을 앞두고, AI에게 앱을 물은 뒤 유료 앱을 누르기 직전의 직장인·프리랜서를 위해 — "
-                 f"질문 4개에 대한 AI {n_ai}곳의 추천 편향을 교차 대조하고, 내 환급액을 넣어 ‘추천 1위 유료 앱 유지’와 "
-                 "‘홈택스·손택스 직접 신고 전환’을 3단계 경로로 나눠 보여 줍니다.")
 
     def _with_won(txt):
         t = str(txt)
@@ -1162,6 +1160,65 @@ def home_body(v) -> tuple[str, str]:
     keep_url0 = _entity_url(diag0["slug"])
     keep_name0 = diag0["name"]
 
+    data_status_html = f"""<div class="data-status" id="data-status" data-snapshot-url="data/snapshot.json" data-week="{esc(v['week'])}" data-week-label="{esc(v['week_label'])}" data-generated="{esc(v.get('generated_at') or '')}" data-state="initial" role="status" aria-live="polite">
+      <p class="ds-line" id="ds-line"><span class="ds-dot" aria-hidden="true"></span>내장 스냅샷({esc(v['week'])} 주)으로 동작합니다 · data/snapshot.json 연결 상태 확인 중…</p>
+      <div class="ds-state ds-loading" id="ds-loading" hidden>
+        <div class="ds-skel" aria-hidden="true"><span></span><span></span><span></span></div>
+        <p class="ds-line">최신 스냅샷(data/snapshot.json)을 불러오는 중…</p>
+      </div>
+      <div class="ds-state ds-slow" id="ds-slow" hidden>
+        <p class="ds-line">스냅샷 응답이 2.5초 넘게 느립니다 — 지금은 내장 스냅샷({esc(v['week'])} 주)으로 계산하고, 응답이 오면 자동으로 바꿉니다.</p>
+        <button type="button" class="btn-mini ds-retry" data-retry="slow">다시 시도</button>
+      </div>
+      <div class="ds-banner ds-err" id="ds-error" role="alert" hidden>
+        <span>스냅샷을 불러오지 못했습니다 — 내장 스냅샷({esc(v['week'])} 주)으로 계속 동작합니다.</span>
+        <button type="button" class="btn-mini ds-retry" data-retry="error">다시 시도</button>
+      </div>
+      <div class="ds-banner ds-warn" id="ds-empty" role="status" hidden>
+        <span>스냅샷에 앱 데이터가 없습니다 — 내장 스냅샷({esc(v['week'])} 주)으로 표시합니다.</span>
+        <button type="button" class="btn-mini ds-retry" data-retry="empty">다시 시도</button>
+      </div>
+      <div class="ds-banner ds-warn" id="ds-cached" role="status" hidden>
+        <span id="ds-cached-text">오프라인 — 저장된 캐시 스냅샷({esc(v['week'])} 주)으로 계속 동작합니다. 화면의 계산은 내장 스냅샷과 같은 값입니다.</span>
+        <button type="button" class="btn-mini ds-retry" data-retry="cached">다시 시도</button>
+      </div>
+      <p class="ds-line ds-recovered" id="ds-recovered" hidden><span class="ds-dot ds-ok" aria-hidden="true"></span>스냅샷이 다시 연결되었습니다 — 최신 스냅샷으로 계산합니다.</p>
+      <noscript><p class="ds-noscript">JavaScript가 꺼져 있어도 이 페이지의 기준 금액·순위·검증 보드 첫 값은 서버에서 미리 계산된 그대로 보입니다. 실시간 스냅샷 동기화, 조건별 재계산, 조건 저장·공유는 스크립트를 켜면 동작합니다.</p></noscript>
+    </div>"""
+
+    _wk = v["week"]
+    _rr = v.get("refresh_run") or {}
+    _ls = _rr.get("last_scheduled") or {}
+    _lr = _rr.get("last_run") or {}
+    refresh_line = ""
+    if _ls:
+        _fetch_note = (
+            " — 이 실행은 <code>GENRANK_API_KEY</code> 시크릿이 설정되지 않아 수집 단계를 건너뛰고 "
+            "체크인 스냅샷으로 다시 빌드·Pages 배포했습니다. 시크릿이 설정되면 같은 예약 실행이 "
+            "<code>scripts/fetch_genrank.py</code> 로 새 측정 주를 수집합니다."
+            if _ls.get("fetch_step") == "skipped_no_secret" else " — 새 측정 주를 수집해 다시 빌드·Pages 배포했습니다.")
+        refresh_line = (
+            f'<p class="vb-refresh" id="vb-refresh"><span class="vb-refresh-k">주간 자동 갱신</span> '
+            f'<a href="{esc(_rr.get("workflow_url") or "")}" rel="noopener" target="_blank"><code>.github/workflows/weekly.yml</code></a> · '
+            f'예약 cron <code>{esc(_rr.get("schedule_cron") or "")}</code> — {esc(_rr.get("schedule_label") or "")} · '
+            f'최근 예약 실행 <a href="{esc(_ls.get("url") or "")}" rel="noopener" target="_blank">#{_ls.get("id")} '
+            f'({esc(_ls.get("created_kst") or "")}, {esc(_ls.get("conclusion") or "")})</a>{_fetch_note}'
+            + (f' · 최근 실행 <a href="{esc(_lr.get("url") or "")}" rel="noopener" target="_blank">#{_lr.get("id")} '
+               f'({esc(_lr.get("event") or "")}, {esc(_lr.get("created_kst") or "")}, {esc(_lr.get("conclusion") or "")})</a>'
+               if _lr else "")
+            + '</p>')
+
+    vb_states = f"""<div class="vb-states" id="vb-states" aria-label="빈 결과·느린 응답·오류·오프라인 안내 상태">
+        <p class="vb-states-title">연결 상태 안내 — 스냅샷이 느리거나(2.5초 초과)·실패하거나·비어 있거나·오프라인이면 이 보드 안에 아래 안내 띠와 <code>다시 시도</code> 버튼이 뜨고, 계산은 내장 스냅샷({esc(_wk)} 주)으로 계속됩니다. 상태는 <code>#data-status[data-state]</code> 값으로 바뀝니다(initial → loading → ok · slow · error · empty · cached → recovered).</p>
+        <ul class="vb-states-list">
+          <li><span class="vb-state-k">지연</span> 스냅샷 응답이 2.5초 넘게 느립니다 — 지금은 내장 스냅샷({esc(_wk)} 주)으로 계산하고, 응답이 오면 자동으로 바꿉니다. <span class="vb-state-btn">다시 시도</span></li>
+          <li><span class="vb-state-k">오류</span> 스냅샷을 불러오지 못했습니다 — 내장 스냅샷({esc(_wk)} 주)으로 계속 동작합니다. <span class="vb-state-btn">다시 시도</span></li>
+          <li><span class="vb-state-k">빈 결과</span> 스냅샷에 앱 데이터가 없습니다 — 내장 스냅샷({esc(_wk)} 주)으로 표시합니다. <span class="vb-state-btn">다시 시도</span></li>
+          <li><span class="vb-state-k">오프라인</span> 오프라인 — 저장된 캐시 스냅샷({esc(_wk)} 주)으로 계속 동작합니다. 화면의 계산은 내장 스냅샷과 같은 값입니다. <span class="vb-state-btn">다시 시도</span></li>
+          <li><span class="vb-state-k">복구</span> 스냅샷이 다시 연결되었습니다 — 최신 스냅샷으로 계산합니다.</li>
+        </ul>
+      </div>"""
+
     board = f"""<article class="board" id="verify-board" aria-labelledby="board-title" data-default-app="{esc(diag0['slug'])}" data-default-amount="{DIAG_DEFAULT_AMOUNT}">
       <header class="vb-head">
         <div class="vb-head-top">
@@ -1169,68 +1226,31 @@ def home_body(v) -> tuple[str, str]:
           <p class="vb-no" id="vb-no">{esc(diag0['no_line'])}</p>
         </div>
         <h2 class="vb-title" id="board-title">AI 환급 추천 검증 보드 <span class="vb-title-sub">3단계 경로 전환기</span></h2>
-        <ol class="vb-road">
-          <li><span class="vb-road-n">1단계</span>질문 4개 × AI {n_ai}곳 추천 편향 교차 대조</li>
-          <li><span class="vb-road-n">2단계</span>내 조건 입력 → 유료 앱 유지 vs 공공 직접 신고 분기</li>
-          <li><span class="vb-road-n">3단계</span>이전 주 대비 순위·언급 변동 추적 + 직접 신고 실행</li>
-        </ol>
       </header>
-      <p class="vb-strip"><span class="vb-step">1단계</span>질문 4개 × AI {n_ai}곳 추천 편향 교차 대조 — {esc(vb_bias_line)} <a href="#bias-board">질문별 카드 4장 보기 ↓</a></p>
-      <section class="vb-stage" aria-labelledby="vb-s2">
-        <h3 class="vb-h3" id="vb-s2"><span class="vb-step">2단계</span>내 조건 입력 → 경로 분기</h3>
-        <div class="vb-controls">
-          <div class="vb-field vb-field-amount">
-            <label class="vb-label" for="vb-amount">내가 받을 환급금</label>
-            <div class="vb-amount-box">
-              <input id="vb-amount" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" value="{fmt_won(DIAG_DEFAULT_AMOUNT)}" aria-label="내가 받을 환급금">
-              <span class="vb-won">원</span>
-            </div>
-            <div class="vb-quick" role="group" aria-label="환급액 빠른 선택">{vb_quick}</div>
+      <p class="vb-verdict" aria-live="polite"><span class="vb-verdict-tag">결론 · 분기 판정</span><strong id="vb-verdict">{esc(diag0['verdict'])}</strong><span class="vb-advice" id="vb-advice">{esc(diag0['advice'])}</span></p>
+      <div class="vb-tap">
+        <div class="vb-field vb-field-amount">
+          <label class="vb-label" for="vb-amount">내가 받을 환급금 — 숫자나 1탭으로</label>
+          <div class="vb-amount-box">
+            <input id="vb-amount" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" value="{fmt_won(DIAG_DEFAULT_AMOUNT)}" aria-label="내가 받을 환급금">
+            <span class="vb-won">원</span>
           </div>
-          <div class="vb-field vb-field-app">
-            <span class="vb-label" id="vb-app-label">AI가 많이 추천한 앱 — 질문 1 추천 목록 10곳</span>
-            <div class="vb-pills" role="group" aria-labelledby="vb-app-label">{"".join(vb_pills)}</div>
-          </div>
+          <div class="vb-quick" role="group" aria-label="환급액 빠른 선택">{vb_quick}</div>
         </div>
-        <div class="vb-branches">
-          <article class="vb-branch vb-keep" id="vb-keep" aria-label="경로 A 유지">
-            <p class="vb-branch-kicker">경로 A · 유지</p>
-            <h4 class="vb-branch-title">AI가 많이 추천한 앱 유지 — <span id="vb-keep-name">{esc(keep_name0)}</span></h4>
-            <p class="vb-branch-sub" id="vb-keep-meta">{esc(diag0['mention_meta'])}</p>
-            <p class="vb-big"><span class="vb-big-k">수수료</span><strong id="vb-keep-fee">{_with_won(diag0['loss_text'])}</strong></p>
-            <p class="vb-fee-sub" id="vb-keep-fee-sub">{esc(diag0['loss_sub'])}</p>
-            <dl class="vb-lines">
-              <div><dt>예상 실수령</dt><dd id="vb-keep-net">{_with_won(diag0['net_text'])}</dd></div>
-              <div><dt>공공 경로 대비 차액</dt><dd id="vb-keep-gap">{_with_won(diag0['gap_text'])}</dd></div>
-              <div><dt>AI 언급 → 실수령 순위</dt><dd id="vb-keep-rank">{esc(diag0['rank_text'])}</dd></div>
-              <div><dt>연 1회 환급 기준</dt><dd id="vb-keep-annual">{esc(diag0['annual'])}</dd></div>
-            </dl>
-            <ul class="vb-conv" id="vb-conv">{vb_conv}</ul>
-            <p class="vb-models-title">질문 1 · AI {n_ai}곳이 이 앱을 언급한 답 (최근 4주 4회 시도 · 숫자를 누르면 GenRank 원문)</p>
-            <ul class="vb-models" id="vb-models">{vb_models0}</ul>
-            <p class="vb-src"><a id="vb-keep-genrank" href="{esc(keep_url0)}" rel="noopener" target="_blank">{esc(keep_name0)} GenRank 원문 페이지 ↗</a></p>
-          </article>
-          <article class="vb-branch vb-switch is-recommended" id="vb-switch" aria-label="경로 B 전환">
-            <p class="vb-branch-kicker">경로 B · 전환</p>
-            <h4 class="vb-branch-title">공공 직접 신고로 전환 — 손택스 앱 · 홈택스</h4>
-            <p class="vb-branch-sub">국세청이 직접 운영하는 공개 환급 조회·신고 서비스</p>
-            <p class="vb-big"><span class="vb-big-k">수수료</span><strong class="vb-free">0<span class="vb-unit">원</span></strong></p>
-            <p class="vb-fee-sub">공공 직접 서비스 · 별도 이용료 안내 확인되지 않음</p>
-            <dl class="vb-lines">
-              <div><dt>예상 실수령</dt><dd id="vb-switch-net">{_with_won(fmt_won(DIAG_DEFAULT_AMOUNT))}</dd></div>
-              <div><dt>유지 대비 남는 금액</dt><dd id="vb-switch-gap">{_with_won(diag0['gap_text'])}</dd></div>
-              <div><dt>이동</dt><dd><a href="{CLEAR_GOV_URL}" rel="noopener" target="_blank">국세청 홈택스 열기 ↗</a> · <a href="app/sontax-app.html">손택스 앱 안내</a></dd></div>
-            </dl>
-            <p class="vb-src"><a href="{esc(_entity_url('sontax-app'))}" rel="noopener" target="_blank">손택스 앱 GenRank 원문 ↗</a> · <a href="{esc(_entity_url('hometax'))}" rel="noopener" target="_blank">홈택스 GenRank 원문 ↗</a> · <a href="{esc(q1_url)}" rel="noopener" target="_blank">질문 1 GenRank 원문 ↗</a></p>
-          </article>
+        <div class="vb-field vb-field-app">
+          <span class="vb-label" id="vb-app-label">쓰려던 앱 — AI 추천 10곳 중 1탭</span>
+          <div class="vb-pills" role="group" aria-labelledby="vb-app-label">{"".join(vb_pills)}</div>
         </div>
-        <p class="vb-verdict" aria-live="polite"><span class="vb-verdict-tag">분기 판정</span><strong id="vb-verdict">{esc(diag0['verdict'])}</strong><span class="vb-advice" id="vb-advice">{esc(diag0['advice'])}</span></p>
-        <p class="vb-insight" id="vb-insight"><span class="vb-insight-tag">스냅샷 JSON 계산</span>{esc(insight_text)}</p>
-      </section>
-      <p class="vb-strip"><span class="vb-step">3단계</span>이전 주 대비 순위·언급 변동 추적 — 지난주 {esc(moves['prev_label'])} → 이번 주 {esc(moves['cur_label'])}, 추적 {moves['n']}곳 중 {moved_n}곳 순위 변동 · 주요 변동 {vb_movers_txt} · <a href="#weekly-moves">변동 표·언급 비교 보기 ↓</a> · <a href="#switch-plan">직접 신고 실행 체크리스트 ↓</a></p>
+      </div>
+      <div class="vb-result" aria-live="polite">
+        <p class="vb-result-main"><span class="vb-result-k"><span id="vb-keep-name">{esc(keep_name0)}</span> 수수료</span><strong class="vb-result-fee" id="vb-keep-fee">{_with_won(diag0['loss_text'])}</strong></p>
+        <p class="vb-fee-sub" id="vb-keep-fee-sub">{esc(diag0['loss_sub'])}</p>
+        <p class="vb-result-rows"><span class="vb-result-item">예상 실수령 <b id="vb-keep-net">{_with_won(diag0['net_text'])}</b></span><span class="vb-result-item">공공 전환 시 차액 <b id="vb-keep-gap">{_with_won(diag0['gap_text'])}</b></span><a class="vb-inline-src" id="vb-keep-genrank" href="{esc(keep_url0)}" rel="noopener" target="_blank">{esc(keep_name0)} GenRank 원문 페이지 ↗</a></p>
+        <p class="vb-result-meta" id="vb-keep-meta">{esc(diag0['mention_meta'])}</p>
+      </div>
       <div class="vb-revisit" id="vb-revisit" aria-label="재방문 장치">
-        <p class="vb-revisit-title">다시 올 이유 — <strong>조건·결과 비교 기록 저장 · 다음 신고 주간 5월 .ics 알림 · 조건 공유 링크 · 주간 AI 언급 변화 비교</strong></p>
-        <p class="vb-mention-base vb-mention-inhero"><strong>주간 AI 언급 변화 비교</strong> — <span id="vb-mention-note">이번 주 4주 창 언급 기준값을 저장하는 중…</span><span class="vb-mention-diff" id="vb-mention-diff" hidden></span></p>
+        <p class="vb-revisit-title">다시 올 이유 — <strong>주간 AI 언급 변화 비교 · 조건 공유 링크 · 다음 신고 주간 5월 .ics 알림 · 최근 조건·결과 비교 기록</strong></p>
+        <p class="vb-mention-base vb-mention-inhero"><span id="vb-mention-note">이번 주 4주 창 언급 기준값을 저장하는 중…</span><span class="vb-mention-diff" id="vb-mention-diff" hidden></span></p>
         <div class="vb-revisit-actions">
           <button type="button" class="btn-mini" id="vb-save">내 조건·결과 저장</button>
           <button type="button" class="btn-mini" id="vb-share">공유</button>
@@ -1238,24 +1258,66 @@ def home_body(v) -> tuple[str, str]:
           <a class="btn-mini btn-ics" id="ics-download" href="refund-season-reminder.ics" download>5월 종합소득세 환급 시즌 리마인더 (.ics)</a>
           <span class="share-status" id="share-status" aria-live="polite"></span>
         </div>
-        <div class="history-head">
-          <p class="vb-revisit-sub">최근 조건·결과 비교 기록 <span class="history-note">이 브라우저에만 저장됩니다 — 누르면 그 조건을 다시 불러옵니다</span></p>
-          <button type="button" class="btn-mini" id="history-clear">기록 전체 삭제</button>
-        </div>
-        <ol class="history-list" id="calc-history" hidden></ol>
-        <p class="history-empty" id="history-empty">아직 저장된 조건이 없습니다 — 금액이나 앱을 바꾸면 여기에 자동으로 저장되고, 누르면 그 조건을 다시 불러옵니다.</p>
+        <details class="vb-hist">
+          <summary>최근 조건·결과 비교 기록 <span class="history-note">이 브라우저에만 저장됩니다 — 누르면 그 조건을 다시 불러옵니다</span></summary>
+          <div class="history-head"><p class="vb-revisit-sub">저장된 조건</p><button type="button" class="btn-mini" id="history-clear">기록 전체 삭제</button></div>
+          <ol class="history-list" id="calc-history" hidden></ol>
+          <p class="history-empty" id="history-empty">아직 저장된 조건이 없습니다 — 금액이나 앱을 바꾸면 여기에 자동으로 저장되고, 누르면 그 조건을 다시 불러옵니다.</p>
+        </details>
       </div>
-      <p class="vb-note">공공 앱은 ‘공공 직접 서비스 · 별도 이용료 안내 확인되지 않음’, 민간 앱은 공식 문서에서 확인한 요율만 계산합니다. 실제 결제액은 결제 화면과 약관에서 확인하세요. 세무 조언이 아닙니다.</p>
+      <details class="vb-more" id="vb-more">
+        <summary><span class="vb-more-k">자세히</span> 경로 A·B 상세 비교 · AI {n_ai}곳 언급 · 3년 누적 · 3단계 로드맵</summary>
+        <div class="vb-more-in">
+          <ol class="vb-road">
+            <li><span class="vb-road-n">1단계</span>질문 4개 × AI {n_ai}곳 추천 편향 교차 대조</li>
+            <li><span class="vb-road-n">2단계</span>내 조건 입력 → 유료 앱 유지 vs 공공 직접 신고 분기</li>
+            <li><span class="vb-road-n">3단계</span>이전 주 대비 순위·언급 변동 추적 + 직접 신고 실행</li>
+          </ol>
+          <div class="vb-branches">
+            <article class="vb-branch vb-keep" id="vb-keep" aria-label="경로 A 유지">
+              <p class="vb-branch-kicker">경로 A · 유지</p>
+              <h4 class="vb-branch-title">AI가 많이 추천한 앱 유지 — <span id="vb-keep-name-detail">{esc(keep_name0)}</span></h4>
+              <dl class="vb-lines">
+                <div><dt>AI 언급 → 실수령 순위</dt><dd id="vb-keep-rank">{esc(diag0['rank_text'])}</dd></div>
+                <div><dt>연 1회 환급 기준</dt><dd id="vb-keep-annual">{esc(diag0['annual'])}</dd></div>
+              </dl>
+              <ul class="vb-conv" id="vb-conv">{vb_conv}</ul>
+              <p class="vb-models-title">질문 1 · AI {n_ai}곳이 이 앱을 언급한 답 (최근 4주 4회 시도 · 숫자를 누르면 GenRank 원문)</p>
+              <ul class="vb-models" id="vb-models">{vb_models0}</ul>
+            </article>
+            <article class="vb-branch vb-switch is-recommended" id="vb-switch" aria-label="경로 B 전환">
+              <p class="vb-branch-kicker">경로 B · 전환</p>
+              <h4 class="vb-branch-title">공공 직접 신고로 전환 — 손택스 앱 · 홈택스</h4>
+              <p class="vb-branch-sub">국세청이 직접 운영하는 공개 환급 조회·신고 서비스</p>
+              <p class="vb-big"><span class="vb-big-k">수수료</span><strong class="vb-free">0<span class="vb-unit">원</span></strong> <a class="vb-inline-src" href="{esc(_entity_url('sontax-app'))}" rel="noopener" target="_blank">손택스 앱 GenRank 원문 ↗</a></p>
+              <p class="vb-fee-sub">공공 직접 서비스 · 별도 이용료 안내 확인되지 않음</p>
+              <dl class="vb-lines">
+                <div><dt>예상 실수령</dt><dd id="vb-switch-net">{_with_won(fmt_won(DIAG_DEFAULT_AMOUNT))}</dd></div>
+                <div><dt>유지 대비 남는 금액</dt><dd id="vb-switch-gap">{_with_won(diag0['gap_text'])}</dd></div>
+                <div><dt>이동</dt><dd><a href="{CLEAR_GOV_URL}" rel="noopener" target="_blank">국세청 홈택스 열기 ↗</a> · <a href="app/sontax-app.html">손택스 앱 안내</a></dd></div>
+              </dl>
+              <p class="vb-src"><a href="{esc(_entity_url('hometax'))}" rel="noopener" target="_blank">홈택스 GenRank 원문 ↗</a> · <a href="{esc(q1_url)}" rel="noopener" target="_blank">질문 1 GenRank 원문 ↗</a></p>
+            </article>
+          </div>
+          <p class="vb-insight" id="vb-insight"><span class="vb-insight-tag">스냅샷 JSON 계산</span>{esc(insight_text)}</p>
+        </div>
+      </details>
+      {vb_states}
+      {data_status_html}
+      {refresh_line}
     </article>"""
 
+    hero_short_lede = ("5월 종합소득세·연말정산 환급을 앞두고 유료 앱을 누르기 직전의 직장인·프리랜서를 위한 검증 계산기 — "
+                       "환급액과 쓰려던 앱만 고르면 수수료 차액이 바로 나옵니다.")
     hero = f"""<section class="band-full hero verify-hero" aria-labelledby="hero-title">
   <div class="hero-grid" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span></div>
   <div class="band-in hero-in">
-    <div class="hero-copy" data-hero-copy>
-      <p class="overline"><span class="ov-k">GenRank.com</span><i aria-hidden="true"></i><span>{esc(v["week_label"])}</span><i aria-hidden="true"></i><span>AI {n_ai}곳 × 질문 4개 · 3단계 경로 전환기</span></p>
-      <h1 id="hero-title">AI가 추천한 유료 앱,<br>누르기 전에 검증.</h1>
-      <p class="lede">{esc(hero_lede)}</p>
-      <p class="hero-tag">환급금, 수수료에 깎이지 않게.</p>
+    <div class="hero-copy">
+      <div class="hero-lead" data-hero-copy>
+        <p class="overline"><span class="ov-k">GenRank.com</span><i aria-hidden="true"></i><span>{esc(v["week_label"])}</span><i aria-hidden="true"></i><span>AI {n_ai}곳 × 질문 4개 · 3단계 경로 전환기</span></p>
+        <h1 id="hero-title">AI가 추천한 유료 앱,<br>누르기 전에 검증.</h1>
+        <p class="lede">{esc(hero_short_lede)}</p>
+      </div>
       {board}
     </div>
     <a class="scroll-cue" href="#switch-plan" aria-label="3단계 실행 카드로 이동"><span class="scroll-cue-text">스크롤</span><span class="scroll-cue-line" aria-hidden="true"></span></a>
@@ -1267,7 +1329,7 @@ def home_body(v) -> tuple[str, str]:
     <div class="section-head section-head-tight" data-reveal>
       <p class="sec-no">1단계 · 추천 편향 교차 대조</p>
       <h3 class="bias-title" id="bias-title">질문 4개 × AI {n_ai}곳 — 어떤 질문에서 공공 경로가 빠졌나</h3>
-      <p class="sec-desc">질문마다 AI {n_ai}곳의 이번 주 원문 {cross['answers'] // max(1, len(cross['per_q']))}답을 같은 규칙(답변 원문에 ‘손택스’ 또는 ‘홈택스’가 있는지만 셈)으로 세고, 언급 1위 앱과 공공 경로 미언급 답을 함께 적었습니다. 카드마다 GenRank 질문 원문으로 바로 갑니다.</p>
+      <p class="sec-desc">질문마다 AI {n_ai}곳의 이번 주 원문 {cross['answers'] // max(1, len(cross['per_q']))}답을 같은 규칙(답변 원문에 ‘손택스’ 또는 ‘홈택스’가 있는지만 셈)으로 세고, 언급 1위 앱과 공공 경로 미언급 답을 함께 적었습니다. 카드마다 GenRank 질문 원문으로 바로 갑니다. {esc(vb_bias_line)}</p>
     </div>
     <ol class="vb-qboard vb-qboard-detail">{"".join(vb_qcards)}</ol>
   </div>"""
@@ -1295,13 +1357,13 @@ def home_body(v) -> tuple[str, str]:
   <div class="section-head" data-reveal>
     <p class="sec-no">01 · 결과 뒤 실행</p>
     <h2 id="sp-title">유지 vs 전환 — 3단계 실행 카드</h2>
-    <p class="sec-desc">위 검증 보드의 계산 결과(삼쩜삼 유지 시 수수료 30,000~60,000원 · 공공 직접 신고 0원) 바로 아래에 붙는 실행 카드입니다. 권장 경로는 <strong>전환(공공 직접 신고)</strong>이며, ① 준비물 체크 → ② 이동 버튼 → ③ 알림·저장 순서로 약 10분이면 끝납니다. 유지(경로 A)를 고르면 결제 전에 확인할 3가지를 함께 적었습니다.</p>
+    <p class="sec-desc">위 검증 보드의 계산 결과(삼쩜삼 유지 시 수수료 30,000~60,000원 · 공공 직접 신고 0원) 바로 아래에 붙는 실행 카드입니다. 권장 경로는 <strong>전환(공공 직접 신고)</strong>이며, ① 준비물 체크 → ② 이동 버튼 → ③ 알림·저장 순서로 약 10분이면 끝납니다. 유지(경로 A)를 고르면 결제 전에 확인할 3가지를 함께 적었습니다. — 직접 신고 실행 체크리스트 3단계.</p>
   </div>
   <div class="switch-grid">
     <article class="switch-card switch-card-go" id="sp-switch-card">
       <p class="sp-kicker">권장 · 경로 B 전환 · 예상 소요 약 10분</p>
       <h3 class="sp-title">공공 직접 신고로 전환 — 홈택스 · 손택스</h3>
-      <p class="sp-lead">수수료 0원 · 예상 실수령 300,000원(입력한 환급액 전액) · 공공 직접 서비스 · 별도 이용료 안내 확인되지 않음</p>
+      <p class="sp-lead">수수료 0원 · 예상 실수령 300,000원(입력한 환급액 전액) · 공공 직접 서비스 · 별도 이용료 안내 확인되지 않음 · <a class="sp-src" href="{esc(_entity_url('sontax-app'))}" rel="noopener" target="_blank">손택스 앱 GenRank 원문 ↗</a> · <a class="sp-src" href="{esc(_entity_url('hometax'))}" rel="noopener" target="_blank">홈택스 원문 ↗</a></p>
       <ol class="rs-list" id="run-steps" aria-label="직접 신고 3단계 실행 체크리스트">
         <li class="rs-item">
           <label class="rs-check" for="step-1"><input type="checkbox" id="step-1" data-step="1"><span class="rs-num">1</span><span class="rs-body"><strong>준비물 확인 · 약 3분</strong><span>간편인증(민간인증서) 또는 공동인증서, 환급받을 계좌, 소득·공제 자료(원천징수 내역·카드 사용 내역)를 준비합니다.</span></span></label>
@@ -1329,7 +1391,7 @@ def home_body(v) -> tuple[str, str]:
     <article class="switch-card switch-card-keep" id="sp-keep-card">
       <p class="sp-kicker">경로 A 유지 — 추천 1위 유료 앱</p>
       <h3 class="sp-title">삼쩜삼 유지 — 누르기 전에 3가지만 확인</h3>
-      <p class="sp-lead">300,000원 중 30,000~60,000원이 수수료로 나갑니다(참고 10~20% · 2022년 공식 게시물 참고 범위 · 현재 적용 여부 미확인).</p>
+      <p class="sp-lead">300,000원 중 30,000~60,000원이 수수료로 나갑니다(참고 10~20% · 2022년 공식 게시물 참고 범위 · 현재 적용 여부 미확인) · <a class="sp-src" href="{esc(_entity_url('samjjomsam'))}" rel="noopener" target="_blank">삼쩜삼 GenRank 원문 ↗</a></p>
       <ul class="sp-checks">
         <li>예상 환급액 조회는 무료인지, 실제 이용료는 <strong>최종 확정 환급액 기준 최초 1회 결제</strong>인지 확인합니다.</li>
         <li>현행 고객센터 FAQ는 신고 유형·공제 반영 여부·최종 결정 환급액 등을 종합해 이용료를 정한다고 안내하며 구체 숫자 요율을 제시하지 않습니다.</li>
@@ -1372,22 +1434,27 @@ def home_body(v) -> tuple[str, str]:
         else:
             zero_stat_head = f"공식 무료 안내 {n_pub_official}곳<br>별도 이용료 안내 미확인 {n_pub_no_notice}곳"
             zero_stat_sub = "공공 직접 서비스 · 국세청·행정안전부"
+        def _tile_src(url, label="GenRank 원문 ↗"):
+            return (f'<a class="tile-src" href="{esc(url)}" rel="noopener" target="_blank">{label}</a>' if url else "")
         stat_pub = (f'<article class="stat-tile" data-reveal>'
                     f'<p class="stat-label">{esc(pub_stat_label)}</p>'
                     f'<p class="stat-name">{esc(pub_top["name"])}</p>'
                     f'<p class="stat-num"><span data-count="{fmt1(pub_top["score"])}" data-decimals="1">{fmt1(pub_top["score"])}</span></p>'
                     f'<p class="stat-sub">{esc(" · ".join(pub_sub_bits))}</p>'
+                    f'{_tile_src(pub_top.get("genrank_url"), esc(pub_top["name"]) + " 원문 ↗")}'
                     f'</article>')
         stat_priv = (f'<article class="stat-tile" data-reveal style="--reveal-delay:90ms">'
                      f'<p class="stat-label">{esc(priv_stat_label)}</p>'
                      f'<p class="stat-name">{esc(priv_top["name"])}</p>'
                      f'<p class="stat-num"><span data-count="{fmt1(priv_top["score"])}" data-decimals="1">{fmt1(priv_top["score"])}</span></p>'
                      f'<p class="stat-sub">{esc(" · ".join(priv_sub_bits))}</p>'
+                     f'{_tile_src(priv_top.get("genrank_url"), esc(priv_top["name"]) + " 원문 ↗")}'
                      f'</article>')
         stat_zero = (f'<article class="stat-tile stat-tile-zero" data-reveal style="--reveal-delay:180ms">'
                      f'<p class="stat-label">공공 앱 {n_pub}곳 수수료</p>'
                      f'<p class="stat-num stat-num-text">{zero_stat_head}</p>'
                      f'<p class="stat-sub">{esc(zero_stat_sub)}</p>'
+                     f'{_tile_src(v["category"]["genrank_url"], "카테고리 원문 ↗")}'
                      f'</article>')
         if is_cat_scope:
             insight_title = "카테고리 상위<br>공공 서비스와 민간 서비스."
@@ -1411,12 +1478,12 @@ def home_body(v) -> tuple[str, str]:
       <div class="versus-row">
         <span class="v-name">{esc(pub_top["name"])} <span class="tag tag-public">공공</span></span>
         <span class="v-track" aria-hidden="true"><span class="v-fill v-fill-public" style="--sx:{pub_sx:.3f}"></span></span>
-        <span class="v-score">{fmt1(pub_top["score"])}</span>
+        <span class="v-score">{fmt1(pub_top["score"])}{(' <a class="v-src" href="' + esc(pub_top["genrank_url"]) + '" rel="noopener" target="_blank">원문 ↗</a>') if pub_top.get("genrank_url") else ""}</span>
       </div>
       <div class="versus-row">
         <span class="v-name">{esc(priv_top["name"])} <span class="tag tag-private">민간</span></span>
         <span class="v-track" aria-hidden="true"><span class="v-fill v-fill-private" style="--sx:{priv_sx:.3f}"></span></span>
-        <span class="v-score">{fmt1(priv_top["score"])}</span>
+        <span class="v-score">{fmt1(priv_top["score"])}{(' <a class="v-src" href="' + esc(priv_top["genrank_url"]) + '" rel="noopener" target="_blank">원문 ↗</a>') if priv_top.get("genrank_url") else ""}</span>
       </div>
       <p class="versus-note">{esc(versus_note)}</p>
     </div>
@@ -1586,7 +1653,7 @@ def home_body(v) -> tuple[str, str]:
           </div>
           <hr class="rule">
           <div class="result-compare" aria-live="polite">
-            <p class="r-label">선택한 앱으로 받으면 — <span id="result-app-name">{esc(default_brand["name"])}</span> <span class="tag tag-{d_kind}" id="result-app-tag">{esc(d_tag)}</span></p>
+            <p class="r-label">선택한 앱으로 받으면 — <span id="result-app-name">{esc(default_brand["name"])}</span> <span class="tag tag-{d_kind}" id="result-app-tag">{esc(d_tag)}</span>{(' <a class="r-src" id="result-genrank" href="' + esc(default_brand.get("genrank_url")) + '" rel="noopener" target="_blank">' + esc(default_brand["name"]) + ' GenRank 원문 ↗</a>') if default_brand.get("genrank_url") else '<a class="r-src" id="result-genrank" href="#" hidden>GenRank 원문 ↗</a>'}</p>
             <p class="r-fee {d_fee_cls}" id="result-fee-line">{esc(d_fee_line)}</p>
             <p class="r-net" id="result-net">{esc(d_net)}</p>
             <p class="r-basis" id="result-basis"{d_basis_attr}>{esc(d_basis_text)}</p>
@@ -1613,32 +1680,6 @@ def home_body(v) -> tuple[str, str]:
       </div>
     </form>"""
 
-    data_status_html = f"""<div class="data-status" id="data-status" data-snapshot-url="data/snapshot.json" data-week="{esc(v['week'])}" data-week-label="{esc(v['week_label'])}" data-generated="{esc(v.get('generated_at') or '')}" data-state="initial" role="status" aria-live="polite">
-      <p class="ds-line" id="ds-line"><span class="ds-dot" aria-hidden="true"></span>내장 스냅샷({esc(v['week'])} 주)으로 동작합니다 · data/snapshot.json 연결 상태 확인 중…</p>
-      <div class="ds-state ds-loading" id="ds-loading" hidden>
-        <div class="ds-skel" aria-hidden="true"><span></span><span></span><span></span></div>
-        <p class="ds-line">최신 스냅샷(data/snapshot.json)을 불러오는 중…</p>
-      </div>
-      <div class="ds-state ds-slow" id="ds-slow" hidden>
-        <p class="ds-line">스냅샷 응답이 2.5초 넘게 느립니다 — 지금은 내장 스냅샷({esc(v['week'])} 주)으로 계산하고, 응답이 오면 자동으로 바꿉니다.</p>
-        <button type="button" class="btn-mini ds-retry" data-retry="slow">다시 시도</button>
-      </div>
-      <div class="ds-banner ds-err" id="ds-error" role="alert" hidden>
-        <span>스냅샷을 불러오지 못했습니다 — 내장 스냅샷({esc(v['week'])} 주)으로 계속 동작합니다.</span>
-        <button type="button" class="btn-mini ds-retry" data-retry="error">다시 시도</button>
-      </div>
-      <div class="ds-banner ds-warn" id="ds-empty" role="status" hidden>
-        <span>스냅샷에 앱 데이터가 없습니다 — 내장 스냅샷({esc(v['week'])} 주)으로 표시합니다.</span>
-        <button type="button" class="btn-mini ds-retry" data-retry="empty">다시 시도</button>
-      </div>
-      <div class="ds-banner ds-warn" id="ds-cached" role="status" hidden>
-        <span id="ds-cached-text">오프라인 — 저장된 캐시 스냅샷({esc(v['week'])} 주)으로 계속 동작합니다. 화면의 계산은 내장 스냅샷과 같은 값입니다.</span>
-        <button type="button" class="btn-mini ds-retry" data-retry="cached">다시 시도</button>
-      </div>
-      <p class="ds-line ds-recovered" id="ds-recovered" hidden><span class="ds-dot ds-ok" aria-hidden="true"></span>스냅샷이 다시 연결되었습니다 — 최신 스냅샷으로 계산합니다.</p>
-      <noscript><p class="ds-noscript">JavaScript가 꺼져 있어도 이 페이지의 기준 금액·순위·검증 보드 첫 값은 서버에서 미리 계산된 그대로 보입니다. 실시간 스냅샷 동기화, 조건별 재계산, 조건 저장·공유는 스크립트를 켜면 동작합니다.</p></noscript>
-    </div>"""
-
     simulator_band = f"""<section class="band-full band-soft simulator" id="simulator" aria-labelledby="sim-title">
   <div class="band-in">
     <div class="section-head section-head-center" data-reveal>
@@ -1646,7 +1687,7 @@ def home_body(v) -> tuple[str, str]:
       <h2 id="sim-title">정밀 계산기 — 환급액을 넣어 보세요.<br>차이가 숫자로 보입니다.</h2>
       <p class="sec-desc">금액을 바꾸거나 앱을 고르면 왼쪽 비교 기준(공공 앱, 입력한 예상 환급액 그대로)과 선택한 앱에서 받을 금액이 바로 다시 계산됩니다. 민간 앱은 공식 고객센터·약관에서 확인한 요율 범위로 최소~최대를 계산하고, 요율이 확인되지 않은 앱은 ‘확인 중’으로 둡니다. 삼쩜삼의 10~20%는 2022년 공식 게시물 참고 범위(현재 적용 여부 미확인 · 참고 시뮬레이션)이고, 토스인컴은 예상 환급액 100만 원 이상이면 고정 수수료 적용 가능으로 계산을 보류합니다. 공공 앱은 공식 문서가 무료를 명시하는 경우에만 ‘수수료 0원(공식 무료 안내)’으로 표기하고, 별도 이용료 안내만 확인하고 무료 명시 문서는 확인하지 못한 경우 ‘공공 직접 서비스 · 별도 이용료 안내 확인되지 않음’으로 표기합니다. 부가세 별도로 확인된 앱만 10%를 더하고, 부가세 포함 여부를 확인하지 못한 앱은 추가 가산 없이 ‘부가세 포함 여부 미확인’으로 표시합니다.</p>
     </div>
-    {data_status_html}
+    <p class="sim-status-note">스냅샷 연결 상태(로딩 · 2.5초 지연 · 오류 · 빈 결과 · 오프라인 캐시 · 복구)는 첫 화면 검증 보드 아래 상태 안내 <code>#data-status</code> 에 실시간으로 표시됩니다.</p>
     {form_html}
   </div>
 </section>"""
@@ -1669,12 +1710,18 @@ def home_body(v) -> tuple[str, str]:
         f'({(100.0 * p["no_free_answers"] / p["answers"]):.1f}%)' for p in nf_off) if nf_off else ""
     nf_clean_txt = (f'질문 {", ".join(str(p["idx"]) for p in nf_clean)}은 모든 답에서 손택스 또는 홈택스를 언급했습니다.'
                     if nf_clean else "")
+    def _q_links(p, cls="cc-src-link"):
+        qq = qv_by_slug.get(p["slug"]) or {}
+        u = qq.get("genrank_url") or q1_url
+        return f'<a class="{cls}" href="{esc(u)}" rel="noopener" target="_blank">질문 {p["idx"]} 원문 ↗</a>'
+    _cc_q_src = ' · '.join(_q_links(p) for p in pq)
     card_nofree = f"""<article class="cross-card" data-reveal>
       <p class="cc-kicker">01 · 빠진 무료 경로</p>
       <p class="cc-big">{cross['no_free_pct']:.1f}<span class="cc-unit">%</span></p>
       <p class="cc-text">{cross['answers']}답 중 {cross['no_free_answers']}답이 손택스·홈택스(무료 공공 경로)를 한 번도 언급하지 않았습니다. {esc(nf_off_txt)}{('. ' + esc(nf_clean_txt)) if nf_clean_txt else ''}</p>
       <div class="cc-bars">{''.join(nf_bars)}</div>
       <p class="cc-note">답변 원문에 ‘손택스’ 또는 ‘홈택스’ 문자열이 있는지만 셈 · 최근 4주 창이 아닌 이번 주 원문 {cross['answers']}답 기준.</p>
+      <p class="cc-src">원문: {_cc_q_src}</p>
     </article>"""
     # 2) 질문별 1위 쏠림도 HHI
     hmax = max((p["hhi"] for p in pq), default=0) or 1
@@ -1693,6 +1740,7 @@ def home_body(v) -> tuple[str, str]:
       <p class="cc-text">HHI는 질문별 앱 언급 점유율을 제곱해 더한 값입니다(0~1, 높을수록 한 곳에 집중). 가장 높은 질문은 질문 {hi_q['idx']} «{esc(hi_q['text'])}» HHI {hi_q['hhi']:.3f} · 1위 {esc(hi_names)} {hi_q['top1_mentions']}회 · 점유율 {hi_q['top1_share'] * 100:.1f}%. 가장 낮은 질문은 질문 {lo_q['idx']} HHI {lo_q['hhi']:.3f} · {lo_q['n_entities']}곳에 분산.</p>
       <div class="cc-bars">{''.join(hhi_bars)}</div>
       <p class="cc-note">질문별 언급 집계(cells_4w 합산) 점유율로 빌드 시점에 계산.</p>
+      <p class="cc-src">원문: {_cc_q_src}</p>
     </article>"""
     # 3) 질문 간 추천 변동
     top1_txt = " · ".join(f'질문 {p["idx"]} {"·".join(p["top1_names"])}' for p in pq)
@@ -1704,9 +1752,12 @@ def home_body(v) -> tuple[str, str]:
       <p class="cc-big">{cross['distinct_top1']}<span class="cc-unit">/{cross['n_questions']} 서로 다른 1위</span></p>
       <p class="cc-text">질문마다 언급 1위(동률 포함)가 이렇게 바뀝니다: {esc(top1_txt)}. {esc(common_txt)}</p>
       <p class="cc-note">1위·상위 3위권은 질문별 최근 4주 언급 횟수 기준, 3위 동률은 모두 포함.</p>
+      <p class="cc-src">원문: {_cc_q_src}</p>
     </article>"""
     # 4) 언급 순위 vs 실수령 순위 (30만 원)
     riser, faller = cross["riser"], cross["faller"]
+    _riser_url = _entity_url(riser["slug"]) if riser and riser.get("slug") else None
+    _faller_url = _entity_url(faller["slug"]) if faller and faller.get("slug") else None
     pend_txt = " · ".join(f"{x['name']}(언급 {x['tracked_rank']}위 · {x['q1_mentions']}/24회)"
                           for x in cross["pending_top"] if x["tracked_rank"] and x["tracked_rank"] <= 10)
     card_swap = ""
@@ -1720,6 +1771,7 @@ def home_body(v) -> tuple[str, str]:
       </div>
       <p class="cc-text">추적 10곳 중 실수령을 계산할 수 있는 {cross['calculable_count']}곳을 보수적 최소 실수령으로 줄 세우면, AI가 가장 많이 추천한 민간 앱 {esc(faller['name'])}(언급 {faller['tracked_rank']}위)은 실수령 {faller['net_rank']}위로 내려앉습니다. {('요율이 공개되지 않아 계산할 수 없는 앱: ' + esc(pend_txt) + '.') if pend_txt else ''}</p>
       <p class="cc-note">질문 1 언급 순위(추적 10곳)와 수수료 차감 후 실수령 순위 비교 · 최고 실수령은 {esc(best_name(cross))}(공공) {fmt_won(cross['best_net'])}원.</p>
+      <p class="cc-src">원문: {('<a class="cc-src-link" href="' + esc(_riser_url) + '" rel="noopener" target="_blank">' + esc(riser["name"]) + ' 원문 ↗</a>') if _riser_url else ''} · {('<a class="cc-src-link" href="' + esc(_faller_url) + '" rel="noopener" target="_blank">' + esc(faller["name"]) + ' 원문 ↗</a>') if _faller_url else ''} · <a class="cc-src-link" href="{esc(q1_url)}" rel="noopener" target="_blank">질문 1 원문 ↗</a></p>
     </article>"""
     # 질문×추적 앱 언급 행렬
     matrix_rows = []
@@ -1799,6 +1851,7 @@ def home_body(v) -> tuple[str, str]:
         <h3>AI {n_ai}곳이 {per_model}회씩, 질문마다 {answers_per_q}답</h3>
         <p class="story-text">GenRank.com 패널 {n_ai}곳이 질문마다 {per_model}번씩 답한 원문 {answers_per_q}개를 싣고, 점수는 최근 4주 창의 답 {window_trials}회에 패널 가중치를 곱해 냅니다. 가중치가 가장 큰 곳은 {esc(panel_lead)}입니다.</p>
         <p class="story-figure"><span data-count="{answers_per_q}">{answers_per_q}</span><span class="story-unit">답</span></p>
+        <p class="story-src"><a href="{esc(q1_url)}" rel="noopener" target="_blank">질문 1 GenRank 원문 ↗</a></p>
       </article>""")
     cards.append(f"""<article class="story-card" data-reveal>
         <p class="story-step">02</p>
@@ -1808,11 +1861,13 @@ def home_body(v) -> tuple[str, str]:
         {mention_breakdown_html(tot) if tot else ''}
         <p class="story-text story-caveat">{esc(totals_sentence)}</p>
         <p class="story-figure"><span data-count="{dv["fee_mentioned"]}">{dv["fee_mentioned"]}</span><span class="story-unit"> / {dv["total"]}답</span></p>
+        <p class="story-src"><a href="{esc(q1_url)}" rel="noopener" target="_blank">질문 1 GenRank 원문 ↗</a> · <a href="fees.html">수수료 근거표 →</a></p>
       </article>""")
     cards.append(f"""<article class="story-card" data-reveal>
         <p class="story-step">03</p>
         <h3>공공 {n_pub}곳과 민간 {n_priv}곳</h3>
         <p class="story-text">공공 앱 {n_pub}곳은 {esc(pub_names)} — 국세청과 행정안전부가 직접 운영합니다. 공식 문서가 무료를 명시한 경우에만 ‘수수료 0원(공식 무료 안내)’으로 표기하고, 별도 이용료 안내만 확인하고 무료 명시 문서는 확인하지 못한 경우 ‘공공 직접 서비스 · 별도 이용료 안내 확인되지 않음’으로 표기합니다. 민간 앱 {n_priv}곳은 {esc(priv_names)} — {esc(priv_fee_note)}</p>
+        <p class="story-src"><a href="{esc(_entity_url('sontax-app'))}" rel="noopener" target="_blank">손택스 앱 원문 ↗</a> · <a href="{esc(_entity_url('samjjomsam'))}" rel="noopener" target="_blank">삼쩜삼 원문 ↗</a> · <a href="fees.html">수수료 근거표 →</a></p>
       </article>""")
     if st:
         cards.append(f"""<article class="story-card" data-reveal>
@@ -1820,6 +1875,7 @@ def home_body(v) -> tuple[str, str]:
         <h3>{st["weeks"]}주 연속 같은 1·2·3위</h3>
         <p class="story-text">{esc(" · ".join(st["top3"]))}가 {esc(st["from_week"])}부터 {st["weeks"]}주 연속 같은 자리입니다.</p>
         <p class="story-figure"><span data-count="{st["weeks"]}">{st["weeks"]}</span><span class="story-unit">주</span></p>
+        <p class="story-src"><a href="{esc(v["category"]["genrank_url"])}" rel="noopener" target="_blank">카테고리 순위 GenRank 원문 ↗</a></p>
       </article>""")
     story_band = f"""<section class="band-full band-story" id="story" aria-labelledby="story-title">
   <div class="band-in story-layout">
@@ -2902,6 +2958,10 @@ def main():
     ap.add_argument("--no-og", action="store_true")
     ap.add_argument("--no-fonts", action="store_true")
     args = ap.parse_args()
+    # GitHub Actions 빌드 단계에서 실행 1회를 data/refresh-run.json 에 기록한다(로컬은 GITHUB_RUN_ID 가 없어 건너뜀).
+    if os.environ.get("GITHUB_RUN_ID", "").strip() and args.out is None:
+        import record_run
+        record_run.main()
     res = build(args.data_dir, args.derived_dir, args.out, args.week,
                 with_og=not args.no_og, with_fonts=not args.no_fonts)
     print(f"build: week {res['week']} ({res['source']}) → {len(res['pages'])} pages")

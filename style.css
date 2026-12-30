@@ -1513,3 +1513,132 @@ mark { background: var(--blue-tint); color: inherit; padding: 1px 2px; border-ra
 }
 
 .sec-desc code, .moves-section code { white-space: nowrap; word-break: normal; }
+
+/* ---------- 5차 수리: 첫 화면 다이어트 — 결론 · 1탭 입력 · 결과 · 재방문 · 접힌 상세 ---------- */
+.vb-verdict { margin: 10px 0 0; padding: 10px 14px 12px; border: 1px solid rgba(41, 151, 255, .34); border-radius: 12px; background: rgba(41, 151, 255, .06); }
+.vb-verdict strong { font-size: clamp(14.5px, 1.45vw, 17px); line-height: 1.45; letter-spacing: -.015em; }
+.vb-advice { align-self: center; font-size: 11.5px; padding: 3px 10px; }
+
+.vb-tap { display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); gap: 12px 24px; margin-top: 14px; align-items: end; }
+.vb-tap .vb-label { margin-bottom: 7px; font-size: 12px; color: var(--ink-2); }
+.vb-tap .vb-amount-box { padding: 9px 14px; border-radius: 12px; }
+.vb-tap .vb-amount-box input { font-size: 1.6rem; }
+.vb-tap .vb-quick { margin-top: 9px; gap: 8px; }
+.vb-tap .vb-q { min-height: 36px; padding: 7px 15px; font-size: 13px; border-radius: 999px; }
+.vb-tap .vb-pills { gap: 8px; }
+.vb-tap .vb-pill { min-height: 38px; padding: 0 13px; font-size: 13px; border-radius: 10px; display: inline-flex; align-items: center; }
+
+.vb-result { margin-top: 14px; padding-top: 13px; border-top: 1px solid rgba(255, 255, 255, .10); }
+.vb-result-main { margin: 0; display: flex; align-items: baseline; gap: 6px 12px; flex-wrap: wrap; }
+.vb-result-k { font-size: 13px; font-weight: 700; color: var(--ink-2); }
+.vb-result-fee { font-size: clamp(2rem, 3.4vw, 2.8rem); font-weight: 700; letter-spacing: -.045em; line-height: 1.02; color: var(--red-ink); font-variant-numeric: tabular-nums; }
+.vb-result-fee.is-zero { color: var(--green-ink); }
+.vb-result-fee.is-pending { color: var(--ink-2); font-size: clamp(1.4rem, 2.2vw, 1.8rem); letter-spacing: -.02em; }
+.vb-result .vb-fee-sub { margin: 3px 0 0; font-size: 12px; }
+.vb-result-rows { margin: 9px 0 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 22px; font-size: 13.5px; color: var(--ink-2); line-height: 1.5; }
+.vb-result-item b { color: #FFFFFF; font-weight: 700; font-variant-numeric: tabular-nums; margin-left: 2px; }
+.vb-inline-src { color: var(--blue-ink); font-size: 12.5px; font-weight: 600; text-decoration: none; white-space: nowrap; }
+.vb-inline-src:hover { text-decoration: underline; text-underline-offset: 3px; }
+.vb-result-meta { margin: 5px 0 0; font-size: 11.5px; color: var(--muted); letter-spacing: .01em; }
+
+.vb-hist { margin-top: 6px; }
+.vb-hist summary { cursor: pointer; display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; min-height: 32px; font-size: 12px; font-weight: 700; color: var(--ink-2); }
+.vb-hist summary .history-note { font-weight: 400; margin-left: 0; }
+.vb-hist[open] summary { margin-bottom: 6px; }
+.vb-hist .history-head { margin-top: 4px; }
+
+.vb-more { margin-top: 12px; padding-top: 8px; border-top: 1px dashed rgba(255, 255, 255, .18); }
+.vb-more summary { list-style: none; cursor: pointer; min-height: 44px; padding: 8px 0; display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; color: var(--ink); }
+.vb-more summary::-webkit-details-marker { display: none; }
+.vb-more summary::before { content: '▸'; color: var(--blue-ink); font-size: 12px; }
+.vb-more[open] summary::before { content: '▾'; }
+.vb-more-k { flex: none; font-size: 11px; font-weight: 700; color: var(--blue-ink); border: 1px solid rgba(41, 151, 255, .45); border-radius: 999px; padding: 2px 8px; }
+.vb-more-in { padding-top: 4px; }
+.vb-more-in .vb-branches { margin-top: 10px; }
+.vb-more-in .vb-insight { margin-top: 10px; }
+
+.vb-states { margin-top: 12px; padding: 10px 12px 9px; border: 1px solid rgba(255, 255, 255, .10); border-radius: 12px; background: rgba(255, 255, 255, .025); }
+.vb-states-title { margin: 0 0 6px; font-size: 11.5px; color: var(--muted); line-height: 1.55; }
+.vb-states-title code, .vb-refresh code { font-family: var(--mono); font-size: 10.5px; color: var(--ink-2); }
+.vb-states-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 3px; font-size: 11.5px; color: var(--ink-2); line-height: 1.55; }
+.vb-state-k { display: inline-block; min-width: 46px; margin-right: 4px; font-weight: 700; color: #FFFFFF; }
+.vb-state-btn { display: inline-block; margin-left: 4px; padding: 0 7px; border: 1px solid rgba(255, 255, 255, .18); border-radius: 999px; font-size: 10.5px; color: var(--ink-2); }
+
+.board .data-status { max-width: none; margin: 8px 0 0; padding: 9px 0 0; border-top: 1px dashed rgba(255, 255, 255, .14); min-height: 0; }
+.board .data-status .ds-line { justify-content: flex-start; }
+.board .ds-state { align-items: flex-start; }
+.board .ds-banner { max-width: none; margin: 0; }
+
+.vb-refresh { margin: 8px 0 0; font-size: 11px; color: var(--muted); line-height: 1.6; }
+.vb-refresh-k { font-weight: 700; color: var(--ink-2); margin-right: 4px; }
+.vb-refresh a { color: var(--blue-ink); text-decoration: none; }
+.vb-refresh a:hover { text-decoration: underline; }
+.sim-status-note { margin: 0 auto 14px; max-width: 860px; font-size: 12px; color: var(--muted); line-height: 1.5; }
+.sim-status-note code { font-family: var(--mono); font-size: 11px; color: var(--ink-2); }
+
+@media (max-width: 860px) {
+  .vb-tap { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+}
+@media (max-width: 640px) {
+  .board { padding: 14px 14px 13px; }
+  .vb-verdict { padding: 9px 11px 10px; }
+  .vb-verdict strong { font-size: 14px; }
+  .vb-result-fee { font-size: clamp(1.9rem, 8.4vw, 2.4rem); }
+  .vb-tap .vb-amount-box input { font-size: 1.55rem; }
+  .vb-tap .vb-pill { min-height: 40px; }
+  .vb-tap .vb-q { min-height: 38px; padding: 7px 16px; }
+  .vb-result-rows { font-size: 13px; gap: 3px 16px; }
+  .vb-revisit-actions .btn-mini { min-height: 36px; }
+}
+
+/* 5차 모바일 다이어트 — 390×844 첫 화면 안에 결론 · 1탭 입력 · 결과가 들어오게 */
+@media (max-width: 640px) {
+  .verify-hero .overline { display: none; }
+  .hero-copy h1 { font-size: 1.9rem; margin-bottom: 4px; }
+  .hero .lede { font-size: .84rem; line-height: 1.5; padding: 0 6px; }
+  .vb-kicker { font-size: 10px; letter-spacing: .01em; line-height: 1.4; }
+  .vb-head { gap: 2px; }
+  .vb-title { font-size: 1.32rem; }
+  .vb-title-sub { font-size: .44em; vertical-align: 2px; padding: 2px 8px; }
+  .vb-verdict { margin-top: 8px; }
+  .vb-verdict strong { font-size: 13.5px; line-height: 1.45; }
+  .vb-tap { gap: 8px; margin-top: 10px; }
+  .vb-tap .vb-label { font-size: 11px; margin-bottom: 4px; }
+  .vb-tap .vb-amount-box { padding: 7px 12px; }
+  .vb-tap .vb-amount-box input { font-size: 1.45rem; }
+  .vb-tap .vb-quick { margin-top: 6px; gap: 6px; }
+  .vb-tap .vb-q { min-height: 34px; padding: 5px 14px; font-size: 12.5px; }
+  .vb-tap .vb-pills { gap: 6px; }
+  .vb-tap .vb-pill { min-height: 36px; padding: 0 11px; font-size: 12.5px; }
+  .vb-result { margin-top: 10px; padding-top: 10px; }
+  .vb-result-main { gap: 2px 10px; }
+  .vb-result-k { font-size: 12.5px; }
+  .vb-result-fee { font-size: 2.05rem; }
+  .vb-result-rows { margin-top: 7px; gap: 3px 14px; font-size: 12.5px; }
+  .vb-result-meta { margin-top: 4px; }
+  .vb-revisit { margin-top: 10px; padding-top: 9px; }
+  .vb-revisit-title { font-size: 12px; margin-bottom: 5px; }
+  .vb-mention-base { font-size: 11px; }
+  .vb-revisit-actions { gap: 6px; }
+  .vb-revisit-actions .btn-mini { min-height: 38px; padding: 6px 11px; font-size: 12px; }
+}
+
+/* 5차: 값 바로 옆 원문 링크 — 타일 · 대결 막대 · 실행 카드 · 교차 진단 카드 · 스토리 카드 · 정밀 계산기 결과 */
+.tile-src { display: inline-block; margin-top: 8px; font-size: 11.5px; font-weight: 600; color: var(--blue-ink); text-decoration: none; }
+.tile-src:hover { text-decoration: underline; text-underline-offset: 3px; }
+.v-src { margin-left: 4px; font-size: 11px; font-weight: 600; color: var(--blue-ink); text-decoration: none; vertical-align: 2px; white-space: nowrap; }
+.v-src:hover { text-decoration: underline; text-underline-offset: 3px; }
+.sp-src { font-size: 12px; font-weight: 600; color: var(--blue-ink); text-decoration: none; white-space: nowrap; }
+.sp-src:hover { text-decoration: underline; text-underline-offset: 3px; }
+.cc-src { margin: 8px 0 0; font-size: 11.5px; color: var(--muted); line-height: 1.6; }
+.cc-src-link { color: var(--blue-ink); font-weight: 600; text-decoration: none; }
+.cc-src-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+.story-src { margin: 10px 0 0; font-size: 12px; line-height: 1.5; }
+.story-src a { color: var(--blue-ink); font-weight: 600; text-decoration: none; }
+.story-src a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.r-src { margin-left: 6px; font-size: 11.5px; font-weight: 600; color: var(--blue-ink); text-decoration: none; white-space: nowrap; }
+.r-src:hover { text-decoration: underline; text-underline-offset: 3px; }
+.r-src[hidden] { display: none; }
+
+/* 5차: 스크롤 패럴랙스는 제목 블록(.hero-lead)에만 — 보드·상태 안내는 스크롤해도 밝기 100% 유지 */
+.hero-lead { display: flex; flex-direction: column; align-items: center; width: 100%; }

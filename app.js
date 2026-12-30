@@ -190,6 +190,16 @@
         + (meta.mention_label ? ' · ' + meta.mention_label
           : (meta.rank ? ' · 질문 1 ' + meta.rank + '번째' : ''));
       appTagEl.className = 'tag tag-' + meta.kind;
+      var rSrc = document.getElementById('result-genrank');
+      if (rSrc) {
+        if (meta.genrank_url) {
+          rSrc.href = meta.genrank_url;
+          rSrc.textContent = meta.name + ' GenRank 원문 ↗';
+          rSrc.hidden = false;
+        } else {
+          rSrc.hidden = true;
+        }
+      }
       syncPills(appSelect.value);
       if (warnEl) { warnEl.hidden = true; warnEl.textContent = ''; }
 
@@ -626,6 +636,7 @@
     var setText = function (id, val) { var el = document.getElementById(id); if (el) el.textContent = val; };
     var setHtml = function (id, val) { var el = document.getElementById(id); if (el) el.innerHTML = val; };
     setText('vb-keep-name', meta.name);
+    setText('vb-keep-name-detail', meta.name);
     setText('vb-keep-meta', d.mentionMeta);
     var feeEl = document.getElementById('vb-keep-fee');
     if (feeEl) {
