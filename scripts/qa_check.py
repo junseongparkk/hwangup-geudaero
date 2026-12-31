@@ -2193,5 +2193,130 @@ class TestRound5Upgrade(unittest.TestCase):
         self.assertIn(".vb-hist summary", self.css)
 
 
+class TestRound6Upgrade(unittest.TestCase):
+    """6차 수리: GenRank API만으로 계산한 1번 자리 의석표 · 답변 평균 순번 · 관심 앱 고정 · 인쇄 체크리스트."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.raw = (APP_DIR / "index.html").read_text(encoding="utf-8")
+        cls.js = (APP_DIR / "app.js").read_text(encoding="utf-8")
+        cls.css = (APP_DIR / "style.css").read_text(encoding="utf-8")
+        cls.readme = (APP_DIR / "README.md").read_text(encoding="utf-8")
+        cls.snap = load_json(DATA / "snapshot.json")
+        import normalize
+        cls.view = normalize.load_view()
+        cls.cross = build_site.compute_cross_insights(cls.view)
+        cls.slots = build_site.compute_slot_insights(cls.view, cls.cross)
+
+    def test_first_slot_matches_raw_question_json(self):
+        # 원본 question-*.json 에서 독립 재계산 — responses[].entities 중 rank 최소값의 name
+        total = pub = 0
+        per_q_expected = []
+        for q in self.view["questions"]:
+            doc = load_json(DATA / LATEST / f"question-{q['slug']}.json")
+            names = []
+            for r in doc["responses"]:
+                ents = [e for e in (r.get("entities") or []) if e.get("rank") is not None]
+                if not ents:
+                    continue
+                first = min(ents, key=lambda e: e["rank"])["name"]
+                names.append(first)
+                total += 1
+                if first in ("손택스 앱", "홈택스"):
+                    pub += 1
+            per_q_expected.append(names)
+        self.assertEqual((self.slots["total"], self.slots["public"], self.slots["private"]), (total, pub, total - pub))
+        self.assertEqual((total, pub), (24, 11))
+        for p, names in zip(self.slots["per_q"], per_q_expected):
+            self.assertEqual([s["app"] for s in p["seats"]], names)
+            self.assertEqual(p["public"], sum(1 for n in names if n in ("손택스 앱", "홈택스")))
+        self.assertEqual([p["public"] for p in self.slots["per_q"]], [5, 2, 4, 0])
+        self.assertTrue(self.slots["per_q"][3]["unanimous"])
+        # Gemini 3.5 Flash-Lite 는 4개 질문 모두 민간 앱이 1번 자리
+        gem = next(m for m in self.slots["per_model"] if m["name"] == "Gemini 3.5 Flash-Lite")
+        self.assertEqual((gem["public"], gem["private"]), (0, 4))
+        cl = next(m for m in self.slots["per_model"] if m["name"] == "Claude Haiku 5.5")
+        self.assertEqual((cl["public"], cl["private"]), (3, 1))
+
+    def test_answer_position_matches_cells_4w(self):
+        doc = load_json(DATA / LATEST / "question-finance-tax-best-general.json")
+        agg = {}
+        for c in doc["cells_4w"]["cells"]:
+            nm = c.get("_name")
+            ent = next((e for e in doc["entities"] if e["id"] == c["entity_id"]), None)
+            nm = ent["name"] if ent else None
+            if not nm or not c.get("mentions") or c.get("mean_rank") is None:
+                continue
+            a = agg.setdefault(nm, [0, 0.0])
+            a[0] += c["mentions"]
+            a[1] += c["mentions"] * c["mean_rank"]
+        sam = next(r for r in self.slots["pos_rows"] if r["slug"] == "samjjomsam")
+        son = next(r for r in self.slots["pos_rows"] if r["slug"] == "sontax-app")
+        self.assertAlmostEqual(son["mean_rank"], round(agg["손택스 앱"][1] / agg["손택스 앱"][0], 2), places=2)
+        self.assertAlmostEqual(sam["mean_rank"], round(agg["삼쩜삼"][1] / agg["삼쩜삼"][0], 2), places=2)
+        self.assertEqual((sam["mentions"], son["mentions"]), (23, 23))
+        self.assertGreater(sam["mean_rank"], son["mean_rank"])
+        # 순번 순위 = 평균 순번이 더 낮은 앱 수 + 1 (경쟁 순위, 동률은 같은 순위)
+        for r in self.slots["pos_rows"]:
+            if r["mean_rank"] is None:
+                continue
+            expect = 1 + sum(1 for x in self.slots["pos_rows"]
+                             if x["mean_rank"] is not None and x["mean_rank"] < r["mean_rank"] - 1e-9)
+            self.assertEqual(r["pos_rank"], expect, r["name"])
+        self.assertEqual((sam["pos_rank"], sam["pos_delta"]), (5, -4))
+        self.assertEqual((son["pos_rank"], son["pos_delta"]), (1, 0))
+        self.assertEqual(round(self.slots["top_gap"], 2), 1.48)
+
+    def test_slot_board_contract(self):
+        raw = self.raw
+        for tok in ('id="vb-slots"', 'id="vb-slots-fact"', 'id="slot-matrix"', 'class="slot-matrix"',
+                    'class="slot-pos-table"', 'id="slot-title"'):
+            self.assertIn(tok, raw, tok)
+        # 의석 띠는 보드 헤더 바로 뒤, 결론(vb-verdict) 앞 · 접힘 밖
+        board = raw.split('id="verify-board"', 1)[1].split('class="scroll-cue"', 1)[0]
+        self.assertLess(board.index('id="vb-slots"'), board.index('id="vb-verdict"'))
+        self.assertLess(board.index('id="vb-slots"'), board.index('id="vb-more"'))
+        self.assertEqual(board.count('class="vb-seat is-pub"'), 11)
+        self.assertEqual(board.count('class="vb-seat is-priv"'), 13)
+        self.assertIn('공공 11석', board)
+        self.assertIn('민간 13석', board)
+        # 매트릭스 6행 × 4질문 셀 = 24셀 (공공 11 · 민간 13), 셀마다 GenRank 원문 앵커
+        mat = raw.split('class="slot-matrix"', 1)[1].split("</table>", 1)[0]
+        self.assertEqual(mat.count('class="slot-ai"'), 6)
+        self.assertEqual(mat.count('class="slot-cell is-pub"'), 11)
+        self.assertEqual(mat.count('class="slot-cell is-priv"'), 13)
+        for name in ("Claude Haiku 5.5", "Gemini 3.5 Flash-Lite", "GPT-6 Luna", "Google AI Overviews",
+                     "Naver AI Tab", "Naver AI Briefing"):
+            self.assertIn(name, mat)
+        self.assertEqual(mat.count("#model-answers"), 24)
+        # 순번 표 10행 · 삼쩜삼 평균 3.7번째 · ▼4
+        pos = raw.split('class="slot-pos-table"', 1)[1].split("</table>", 1)[0]
+        self.assertEqual(pos.count("<tr>"), 11)
+        self.assertIn("3.7</b>번째", pos)
+        self.assertIn("▼4", pos)
+        self.assertIn("2.2</b>번째", pos)
+
+    def test_watchlist_url_state_and_print_sheet(self):
+        for tok in ('id="vb-watch"', 'id="vb-watch-toggle"', 'id="vb-watch-note"', 'id="vb-watch-diff"',
+                    'id="vb-print"', 'id="print-sheet"', 'id="ps-amount"', 'id="ps-fee"', 'id="ps-net"',
+                    'id="ps-steps"', 'id="ps-url"', 'id="ps-verdict"'):
+            self.assertIn(tok, self.raw, tok)
+        for tok in ("WATCH_KEY", "hgd_watch_v1", "watchSnap", "watchDiffHtml", "renderWatch", "&w=",
+                    "fillPrintSheet", "beforeprint", "ps-verdict"):
+            self.assertIn(tok, self.js, tok)
+        for tok in ("@media print", "#print-sheet { display: none; }", ".vb-seat.is-pub", ".slot-matrix",
+                    ".vb-watch-btn", ".slot-pos-table"):
+            self.assertIn(tok, self.css, tok)
+        # 스냅샷에 slot 요약과 평균 순번이 들어간다
+        self.assertEqual((self.snap["slot"]["public"], self.snap["slot"]["private"]), (11, 13))
+        self.assertEqual(self.snap["apps"]["samjjomsam"]["mean_rank"], 3.7)
+        for tok in ("1번 자리", "의석", "mean_rank", "관심 앱", "인쇄", "hgd_watch_v1"):
+            self.assertIn(tok, self.readme, tok)
+        home = parse_html(APP_DIR / "index.html").text
+        for bad in FORBIDDEN_COPY:
+            self.assertNotIn(bad, home, bad)
+        self.assertIsNone(EMOJI_RE.search(home))
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

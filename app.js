@@ -551,6 +551,7 @@
   var HIST_KEY = 'hgd_calc_history_v1';
   var STEP_KEY = 'hgd_run_steps_v1';
   var SNAP_KEY = 'hgd_snapshot_cache_v1';
+  var WATCH_KEY = 'hgd_watch_v1';
   var currentSlug = null, currentAmount = null;
 
   function readStore(key, fallback) {
@@ -564,7 +565,14 @@
   }
   function buildShareUrl(amount, slug) {
     var base = location.href.split('#')[0].split('?')[0];
-    return base + '?amt=' + encodeURIComponent(String(amount)) + '&app=' + encodeURIComponent(String(slug));
+    var url = base + '?amt=' + encodeURIComponent(String(amount)) + '&app=' + encodeURIComponent(String(slug));
+    var ws = [];
+    try {
+      var w = readStore(WATCH_KEY, null);
+      if (w && w.apps && typeof w.apps === 'object') ws = Object.keys(w.apps);
+    } catch (e) { ws = []; }
+    if (ws.length) url += '&w=' + encodeURIComponent(ws.join(','));
+    return url;
   }
   function pushUrlState(amount, slug) {
     if (!window.history || !window.history.replaceState) return;
@@ -685,6 +693,7 @@
       btn.classList.toggle('is-on', parseInt(btn.getAttribute('data-amount'), 10) === amount);
     });
     try { window.HGD._boardLast = d; } catch (e) {}
+    renderWatch();
   }
 
   function applyBoardChange(amount, slug, fromUser) {
@@ -793,6 +802,141 @@
     }
     if (!prev || prev.week !== cur.week) writeStore(MENT_KEY, cur);
   })();
+
+  // ---- 관심 앱 고정 — 이번 주 값을 저장해 두고 다음 방문 때 달라진 점을 보여 준다 ----
+  var watchBtn = document.getElementById('vb-watch-toggle');
+  var watchNote = document.getElementById('vb-watch-note');
+  var watchDiff = document.getElementById('vb-watch-diff');
+  var WATCH_NOTE_DEFAULT = watchNote ? watchNote.textContent : '';
+
+  function watchSnap(slug) {
+    var m = CALC && CALC.apps ? CALC.apps[slug] : null;
+    if (!m) return null;
+    return {
+      name: m.name, mentions: m.mentions, trials: m.trials, tracked_rank: m.tracked_rank,
+      cat_rank: (m.cat_rank === undefined ? null : m.cat_rank),
+      mean_rank: (m.mean_rank === undefined ? null : m.mean_rank),
+      fee_status: m.fee_status, checked_at: m.checked_at || null
+    };
+  }
+  function readWatch() {
+    var w = readStore(WATCH_KEY, null);
+    if (!w || !w.apps || typeof w.apps !== 'object') return { at: 0, week: '', label: '', apps: {} };
+    return w;
+  }
+  function fmtWatchWhen(ts) {
+    var d = new Date(ts);
+    if (isNaN(d.getTime())) return '';
+    function p(n) { return (n < 10 ? '0' : '') + n; }
+    return (d.getMonth() + 1) + '.' + d.getDate() + '. ' + p(d.getHours()) + ':' + p(d.getMinutes());
+  }
+  function watchDiffHtml() {
+    var w = readWatch();
+    var keys = Object.keys(w.apps);
+    if (!keys.length) return '';
+    var parts = [];
+    keys.forEach(function (slug) {
+      var old = w.apps[slug] || {};
+      var cur = watchSnap(slug);
+      if (!cur) return;
+      var bits = [];
+      if (old.mentions !== cur.mentions) bits.push('언급 ' + old.mentions + '→' + cur.mentions + '회');
+      if (old.tracked_rank !== cur.tracked_rank) bits.push('언급 순위 ' + old.tracked_rank + '→' + cur.tracked_rank + '위');
+      if (old.cat_rank != null && cur.cat_rank != null && old.cat_rank !== cur.cat_rank) bits.push('카테고리 순위 ' + old.cat_rank + '→' + cur.cat_rank + '위');
+      if (old.mean_rank != null && cur.mean_rank != null && Math.abs(old.mean_rank - cur.mean_rank) >= 0.05) {
+        bits.push('평균 순번 ' + Number(old.mean_rank).toFixed(1) + '→' + Number(cur.mean_rank).toFixed(1) + '번째');
+      }
+      if ((old.checked_at || '') !== (cur.checked_at || '')) bits.push('요율 확인일 ' + (old.checked_at || '없음') + '→' + (cur.checked_at || '없음'));
+      if (bits.length) parts.push('<strong>' + escHtml(cur.name) + '</strong> <span class="w-down">' + escHtml(bits.join(' · ')) + '</span>');
+    });
+    var when = fmtWatchWhen(w.at);
+    var weekBit = (w.week && CALC.week && w.week !== CALC.week)
+      ? ('새 측정 주 ' + escHtml(CALC.week_label || CALC.week) + ' · ') : '';
+    var who = '지난 방문' + (when ? '(' + when + ')' : '');
+    if (!parts.length) {
+      return weekBit + who + '에 저장한 관심 앱 ' + keys.length + '곳은 그대로입니다 — 달라진 값이 없습니다.';
+    }
+    return weekBit + who + ' 이후 달라진 값: ' + parts.join(' / ') + ' — 관심 앱을 다시 고정하면 지금 값으로 새로 저장합니다.';
+  }
+  function renderWatch() {
+    if (!watchBtn || !CALC || !CALC.apps) return;
+    var w = readWatch();
+    var slug = (vbState && vbState.slug) || (CALC.board && CALC.board.defaultApp) || CALC.defaultApp;
+    var on = !!w.apps[slug];
+    var nm = CALC.apps[slug] ? CALC.apps[slug].name : '';
+    watchBtn.textContent = on ? (nm || '이 앱') + ' 관심 고정됨 (해제)' : '이 앱 관심 고정' + (nm ? ': ' + nm : '');
+    watchBtn.classList.toggle('is-on', on);
+    watchBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    var keys = Object.keys(w.apps);
+    if (watchNote) {
+      watchNote.textContent = keys.length
+        ? '관심 앱 ' + keys.length + '곳 고정됨 — 이 브라우저에만 저장되고, 다음 방문 때 달라진 값을 아래에 표시합니다.'
+        : WATCH_NOTE_DEFAULT;
+    }
+    if (watchDiff) {
+      var txt = watchDiffHtml();
+      if (txt) { watchDiff.hidden = false; watchDiff.innerHTML = txt; }
+      else { watchDiff.hidden = true; watchDiff.textContent = ''; }
+    }
+  }
+  if (watchBtn) {
+    watchBtn.addEventListener('click', function () {
+      if (!CALC || !CALC.apps) return;
+      var slug = (vbState && vbState.slug) || CALC.defaultApp;
+      if (!CALC.apps[slug]) return;
+      var w = readWatch();
+      var st = document.getElementById('share-status');
+      if (w.apps[slug]) {
+        delete w.apps[slug];
+        if (st) { st.textContent = CALC.apps[slug].name + ' 관심 고정을 해제했습니다'; clearTimeout(st._t); st._t = setTimeout(function () { st.textContent = ''; }, 2800); }
+      } else {
+        w.apps[slug] = watchSnap(slug);
+        w.at = Date.now();
+        w.week = CALC.week;
+        w.label = CALC.week_label || '';
+        if (st) { st.textContent = CALC.apps[slug].name + '을(를) 관심 앱으로 고정했습니다 — 다음 방문 때 달라진 값을 표시합니다'; clearTimeout(st._t); st._t = setTimeout(function () { st.textContent = ''; }, 2800); }
+      }
+      if (!Object.keys(w.apps).length) { w.at = 0; w.week = ''; w.label = ''; }
+      writeStore(WATCH_KEY, w);
+      renderWatch();
+      pushUrlState((vbState && vbState.amount) || 0, slug);
+    });
+  }
+  renderWatch();
+
+  // ---- 인쇄 전용 체크리스트(#print-sheet) — 지금 조건과 체크 상태를 채운다 ----
+  function fillPrintSheet() {
+    if (!CALC || !CALC.apps) return;
+    var slug = (vbState && vbState.slug) || currentSlug || CALC.defaultApp;
+    var amount = (vbState && vbState.amount) || currentAmount || 300000;
+    var meta = CALC.apps[slug];
+    if (!meta) return;
+    var d = boardCalc(amount, slug);
+    if (!d) return;
+    var setT = function (id, v) { var el = document.getElementById(id); if (el) el.textContent = v; };
+    var won = function (t) { return (t === '계산 보류' || t === '—') ? '' : '원'; };
+    setT('ps-amount', formatKRW(amount) + '원');
+    setT('ps-app', meta.name + ' (' + (meta.kind === 'public' ? '공공' : '민간') + ')');
+    setT('ps-obs', '언급 ' + (meta.mention_label || (meta.mentions != null ? meta.mentions + '/' + meta.trials + '회' : '—'))
+      + (meta.mean_rank != null ? ' · 답변 평균 순번 ' + Number(meta.mean_rank).toFixed(1) + '번째' : ''));
+    setT('ps-fee', d.lossText + won(d.lossText));
+    setT('ps-net', d.netText + won(d.netText));
+    setT('ps-gap', d.gapText + won(d.gapText));
+    setT('ps-verdict', d.verdict + ' ' + d.advice);
+    setT('ps-url', buildShareUrl(amount, slug));
+    var s = readSteps();
+    var labels = ['1. 준비물 확인 (약 3분) · 간편인증 또는 공동인증서, 환급받을 계좌, 소득·공제 자료',
+                  '2. 경로 이동 (약 5분) · 국세청 홈택스·손택스에서 환급 조회·신고 열기 (https://www.hometax.go.kr/)',
+                  '3. 알림·저장 (약 2분) · 5월 신고 시즌 알림(.ics)을 캘린더에 넣고 결과 저장'];
+    var box = document.getElementById('ps-steps');
+    if (box) {
+      box.innerHTML = labels.map(function (t, i) {
+        var done = !!s[String(i + 1)];
+        return '<li' + (done ? ' class="is-done"' : '') + '>' + (done ? '[완료] ' : '[ ] ') + escHtml(t) + '</li>';
+      }).join('');
+    }
+  }
+  window.addEventListener('beforeprint', fillPrintSheet);
 
   // ---- 최근 계산 기록 (localStorage) ----
   var histList = document.getElementById('calc-history');
@@ -949,17 +1093,30 @@
   }
   var printBtn = document.getElementById('print-report');
   if (printBtn) {
-    printBtn.addEventListener('click', function () { window.print(); });
+    printBtn.addEventListener('click', function () { fillPrintSheet(); window.print(); });
+  }
+  var vbPrintBtn = document.getElementById('vb-print');
+  if (vbPrintBtn) {
+    vbPrintBtn.addEventListener('click', function () { fillPrintSheet(); window.print(); });
   }
   renderSteps();
 
-  // ---- 초기 상태: URL 쿼리 (?amt=&app=) 우선, 없으면 기본값 ----
+  // ---- 초기 상태: URL 쿼리 (?amt=&app=&w=) 우선, 없으면 기본값 ----
   (function initState() {
     if (!CALC) return;
     var qs = '';
     try { qs = new URLSearchParams(location.search); } catch (e) { qs = null; }
     var qAmt = qs ? toDigits(qs.get('amt') || '') : '';
     var qApp = qs ? (qs.get('app') || '') : '';
+    var qWatch = qs ? (qs.get('w') || '') : '';
+    if (qWatch) {
+      var wNow = readWatch();
+      if (!Object.keys(wNow.apps).length) {
+        var seeded = { at: Date.now(), week: CALC.week, label: CALC.week_label || '', apps: {} };
+        qWatch.split(',').forEach(function (s) { var sn = watchSnap(s); if (sn) seeded.apps[s] = sn; });
+        if (Object.keys(seeded.apps).length) writeStore(WATCH_KEY, seeded);
+      }
+    }
     var amt = qAmt ? parseInt(qAmt, 10) : null;
     var slug = (qApp && CALC.apps[qApp]) ? qApp : null;
     if (amt !== null || slug) {
@@ -975,6 +1132,8 @@
       updateStepAppLink(mainCond.slug);
       updateShareButtonTitle();
     }
+    renderWatch();
+    fillPrintSheet();
   })();
 
   // ---- 런타임 스냅샷 비동기 fetch — 정적 HTML 상태 패널(#ds-loading · #ds-slow · #ds-error · #ds-empty · #ds-cached · #ds-recovered)을 켜고 끈다 ----

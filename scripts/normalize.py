@@ -80,11 +80,18 @@ def load_view(week: str | None = None, data_dir=None, derived_dir=None, derive: 
         responses = []
         for i, r in enumerate(doc.get("responses", [])):
             mid = r.get("model_id")
+            # 응답별 엔티티에 GenRank 가 매긴 순번(rank)을 보존한다 — '1번 자리' 계산의 원자료.
+            ent_ranks = sorted(
+                [{"name": e.get("name"), "slug": e.get("slug"), "rank": e.get("rank"), "role": e.get("role")}
+                 for e in (r.get("entities") or []) if e.get("name")],
+                key=lambda e: (e["rank"] if e.get("rank") is not None else 9999))
             responses.append({
                 "index": i, "model_id": mid, "model_name": model_names.get(mid, mid or "AI"),
                 "text": (r.get("response_text") or "").strip(),
                 "status": r.get("status", "ok"), "synthetic": bool(r.get("synthetic")),
                 "entities": [e.get("name") for e in (r.get("entities") or [])],
+                "entity_ranks": ent_ranks,
+                "first_entity": ent_ranks[0] if ent_ranks else None,
             })
         dv = derived["questions"].get(slug, {"total": 0, "fee_mentioned": 0, "free_mentioned": 0,
                                              "by_model": [], "answer_flags": []})
@@ -245,7 +252,13 @@ def load_view(week: str | None = None, data_dir=None, derived_dir=None, derive: 
             "model_id": c["model_id"],
             "name": q1_models.get(c["model_id"], c["model_id"]),
             "trials": c.get("trials"), "mentions": c.get("mentions"),
+            "mean_rank": c.get("mean_rank"),
         } for c in by_ent]
+        # 답변 안 평균 순번 — AI별 mean_rank(4주 창)를 언급 횟수로 가중 평균한 값(GenRank cells_4w 만 사용).
+        _mr_w = sum((c.get("mentions") or 0) * c.get("mean_rank") for c in by_ent
+                    if (c.get("mentions") or 0) and c.get("mean_rank") is not None)
+        _mr_m = sum((c.get("mentions") or 0) for c in by_ent if c.get("mean_rank") is not None)
+        q1_mean_rank = round(_mr_w / _mr_m, 2) if _mr_m else None
 
         # 카테고리 순위표(rankings.json)의 slug 가 실제 순위가 붙은 원문 엔티티다.
         # 엔티티 overview 의 slug 가 다른 동명 엔티티를 가리키는 경우(예: 덧셈·토스인컴)가 있어
@@ -265,6 +278,7 @@ def load_view(week: str | None = None, data_dir=None, derived_dir=None, derive: 
             "appearances": appearances,
             "category_rank": cat_row,
             "per_model": per_model,
+            "q1_mean_rank": q1_mean_rank,
             "website": ent_same.get("website"),
             "description": ent_same.get("description"),
         })

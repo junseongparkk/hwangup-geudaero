@@ -10,6 +10,81 @@
   "questions": 4,
   "answers": 24
  },
+ "slot": {
+  "total": 24,
+  "public": 11,
+  "private": 13,
+  "per_q": [
+   {
+    "idx": 1,
+    "slug": "finance-tax-best-general",
+    "public": 5,
+    "answers": 6,
+    "top_apps": [
+     {
+      "name": "손택스 앱",
+      "n": 3
+     },
+     {
+      "name": "홈택스",
+      "n": 2
+     },
+     {
+      "name": "삼쩜삼",
+      "n": 1
+     }
+    ]
+   },
+   {
+    "idx": 2,
+    "slug": "finance-tax-best-general-2",
+    "public": 2,
+    "answers": 6,
+    "top_apps": [
+     {
+      "name": "SSEM",
+      "n": 4
+     },
+     {
+      "name": "손택스 앱",
+      "n": 2
+     }
+    ]
+   },
+   {
+    "idx": 3,
+    "slug": "tax-software-freelancers-self-employed-ko",
+    "public": 4,
+    "answers": 6,
+    "top_apps": [
+     {
+      "name": "홈택스",
+      "n": 4
+     },
+     {
+      "name": "SSEM",
+      "n": 1
+     },
+     {
+      "name": "삼쩜삼",
+      "n": 1
+     }
+    ]
+   },
+   {
+    "idx": 4,
+    "slug": "finance-tax-best-general-3",
+    "public": 0,
+    "answers": 6,
+    "top_apps": [
+     {
+      "name": "세무통",
+      "n": 6
+     }
+    ]
+   }
+  ]
+ },
  "defaultApp": "sontax-app",
  "apps": {
   "sontax-app": {
@@ -22,6 +97,8 @@
    "trials": 24,
    "mention_label": "23/24회 · 공동 선두",
    "leader": "공동 선두",
+   "mean_rank": 2.22,
+   "cat_rank": 1,
    "fee_status": "public_free",
    "calculation_mode": "free",
    "rate": 0,
@@ -41,6 +118,8 @@
    "trials": 24,
    "mention_label": "23/24회 · 공동 선두",
    "leader": "공동 선두",
+   "mean_rank": 3.7,
+   "cat_rank": 2,
    "fee_status": "historical_official_range",
    "calculation_mode": "reference_only",
    "rate": null,
@@ -60,6 +139,8 @@
    "trials": 24,
    "mention_label": "16/24회",
    "leader": null,
+   "mean_rank": 2.69,
+   "cat_rank": 3,
    "fee_status": "public_free",
    "calculation_mode": "free",
    "rate": 0,
@@ -79,6 +160,8 @@
    "trials": 24,
    "mention_label": "18/24회",
    "leader": null,
+   "mean_rank": 3.61,
+   "cat_rank": 7,
    "fee_status": "needs_verification",
    "calculation_mode": "unavailable",
    "rate": null,
@@ -98,6 +181,8 @@
    "trials": 24,
    "mention_label": "8/24회",
    "leader": null,
+   "mean_rank": 3.75,
+   "cat_rank": 9,
    "fee_status": "public_free",
    "calculation_mode": "free",
    "rate": 0,
@@ -117,6 +202,8 @@
    "trials": 24,
    "mention_label": "7/24회",
    "leader": null,
+   "mean_rank": 3.0,
+   "cat_rank": 15,
    "fee_status": "public_free",
    "calculation_mode": "free",
    "rate": 0,
@@ -136,6 +223,8 @@
    "trials": 24,
    "mention_label": "5/24회",
    "leader": null,
+   "mean_rank": 4.0,
+   "cat_rank": 13,
    "fee_status": "verified_range",
    "calculation_mode": "conditional_fixed_threshold",
    "rate": null,
@@ -155,6 +244,8 @@
    "trials": 24,
    "mention_label": "5/24회",
    "leader": null,
+   "mean_rank": 4.0,
+   "cat_rank": 16,
    "fee_status": "public_free",
    "calculation_mode": "free",
    "rate": 0,
@@ -174,6 +265,8 @@
    "trials": 24,
    "mention_label": "4/24회",
    "leader": null,
+   "mean_rank": 5.0,
+   "cat_rank": 22,
    "fee_status": "verified_fixed",
    "calculation_mode": "percentage_fixed",
    "rate": 20,
@@ -193,6 +286,8 @@
    "trials": 24,
    "mention_label": "4/24회",
    "leader": null,
+   "mean_rank": 4.5,
+   "cat_rank": 21,
    "fee_status": "needs_verification",
    "calculation_mode": "unavailable",
    "rate": null,

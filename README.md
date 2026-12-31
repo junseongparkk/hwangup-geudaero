@@ -5,7 +5,7 @@
 
 - 배포 주소: <https://junseongparkk.github.io/hwangup-geudaero/>
 - 저장소: <https://github.com/junseongparkk/hwangup-geudaero>
-- **한 줄 요약**: 첫 화면 제목 바로 아래의 **AI 환급 추천 검증 보드(`#verify-board`)** 는 ① **결론 한 줄**(`#vb-verdict` + `#vb-advice`) → ② **1탭 계산 입력**(환급액 `#vb-amount` · 30만/50만/100만 · 앱 10곳 알약) → ③ **결과**(수수료 `#vb-keep-fee` · 예상 실수령 `#vb-keep-net` · 공공 전환 차액 `#vb-keep-gap` + 원문 링크 `#vb-keep-genrank`) → ④ **다시 올 이유**(`#vb-revisit`) 순서입니다. 나머지(경로 A·B 상세 카드 · AI 6곳 언급 · 3년 누적 · 3단계 로드맵)는 접힌 `<details id="vb-more">` 안에 있습니다. 그 결과 바로 아래에 **3단계 실행 카드(`#switch-plan`)** — 준비물 체크(약 3분) → 홈택스·손택스 이동(약 5분) → 5월 .ics 알림·조건 저장(약 2분), 총 약 10분 — 이 이어집니다.
+- **한 줄 요약**: 첫 화면 제목 바로 아래의 **AI 환급 추천 검증 보드(`#verify-board`)** 는 ⓪ **GenRank API만으로 센 1번 자리 의석 띠**(`#vb-slots` — AI 6곳 × 질문 4개 = 24개 답변에서 GenRank가 순번 1로 매긴 앱: 공공 11석 · 민간 13석) → ① **결론 한 줄**(`#vb-verdict` + `#vb-advice`) → ② **1탭 계산 입력**(환급액 `#vb-amount` · 30만/50만/100만 · 앱 10곳 알약) → ③ **결과**(수수료 `#vb-keep-fee` · 예상 실수령 `#vb-keep-net` · 공공 전환 차액 `#vb-keep-gap` + 원문 링크 `#vb-keep-genrank`) → ④ **다시 올 이유**(`#vb-revisit` — 관심 앱 고정·다음 방문 때 달라진 점 · 주간 AI 언급 변화 비교 · 조건 공유 링크(관심 앱 포함) · 5월 .ics · 최근 조건·결과 비교 기록 · 인쇄 체크리스트) 순서입니다. 나머지(경로 A·B 상세 카드 · AI 6곳 언급 · 3년 누적 · 3단계 로드맵)는 접힌 `<details id="vb-more">` 안에 있습니다. 그 결과 바로 아래에 **3단계 실행 카드(`#switch-plan`)** — 준비물 체크(약 3분) → 홈택스·손택스 이동(약 5분) → 5월 .ics 알림·조건 저장(약 2분), 총 약 10분 — 이 이어지고, 그 앞에 **1번 자리 의석표 섹션(`#slot-matrix`)** 이 있습니다.
 
 **지금 상태 (2026-12-28)**: GenRank API v2 로 받은 **라이브 빌드**입니다 — `data/index.json` `latest: 2026-12-27`(2026-53주) · `source: live` · 방법론 v7.3 · 질문 4개 · AI 6곳 · 질문마다 원문 6답(이번 주, AI 1곳당 1답) · 4주 창 `cells_4w` 시도 24회 · 카테고리 94곳 · 주별 이력 `history.json` 11주.
 
@@ -16,12 +16,12 @@
 ```bash
 python3 -m http.server 8000 --directory .      # → http://localhost:8000/index.html (빌드된 정적 사이트)
 python3 scripts/build_site.py                  # 사이트 빌드: 18페이지 + data/snapshot.json + refund-season-reminder.ics
-python3 scripts/qa_check.py                    # QA 104개 unittest
+python3 scripts/qa_check.py                    # QA 108개 unittest
 ```
 
 - `build_site.py` 는 `data/2026-12-27/` 의 API 응답만 읽습니다(키 불필요, 결정적). og 이미지·폰트는 원본이 없으면 기존 파일을 그대로 두고 건너뜁니다(`--no-og --no-fonts` 로 생략 가능).
 - 라이브 재수집(키가 있을 때): `GENRANK_API_KEY=<키> python3 scripts/fetch_genrank.py` → `python3 scripts/build_site.py` → `python3 scripts/qa_check.py`. 키는 환경변수로만 읽고 저장소·화면·로그에 남기지 않습니다(QA 검사).
-- Playwright 검증(4차 기록): `round4_verify/verify_round4.py` · **5차는 `round5_verify/verify_round5.py`** (1440·768·390 반응형, 파이썬↔JS 동치 8케이스, 상태 패널 6종, JS 꺼짐, 딥링크, 18페이지 스모크, `assets/screenshots/` 16장 재촬영).
+- Playwright 검증(4차 기록): `round4_verify/verify_round4.py` · 5차 `round5_verify/verify_round5.py` · **6차는 `round6_verify/verify_round6.py` → 69/69 PASS** (1440·768·390 반응형, 의석 띠·의석표 24셀·답변 순번 표, 파이썬↔JS 동치 8케이스, 관심 앱 고정·다음 방문 diff, URL 상태 `?amt&app&w`, 인쇄 체크리스트, 상태 패널 6종, JS 꺼짐, 18페이지 스모크, `assets/screenshots/` 16장 재촬영).
 
 ## 2. 실제 호출한 GenRank API v2 경로 (11개 · 2026-12-28 수집)
 
@@ -49,7 +49,7 @@ GenRank API v2 로 **실제 호출**(2026-12-28, `data/2026-12-27/fetch-report.j
 
 ## 3. 무엇을 하나 — 「AI 환급 추천 검증 보드 · 3단계 경로 전환기」
 
-첫 화면 히어로 제목(`h1`) 바로 아래, `#verify-board` 가 화면의 주인공입니다. 5차 수리에서는 첫 화면을 **결론 한 줄 + 1탭 계산 입력** 중심으로 다이어트했습니다: 보드 안 순서는 ① 보드 머리(kicker·제목) → ② **결론**(`.vb-verdict` = `#vb-verdict` 문장 + `#vb-advice` 권장 경로 배지) → ③ **1탭 입력**(`.vb-tap`: `#vb-amount` + 30만/50만/100만 버튼 + 10곳 알약 `.vb-pill`) → ④ **결과**(`.vb-result`: 수수료 `#vb-keep-fee` · 참고 요율 `#vb-keep-fee-sub` · 실수령 `#vb-keep-net` · 공공 전환 차액 `#vb-keep-gap` · 원문 링크 `#vb-keep-genrank` · 메타 `#vb-keep-meta`) → ⑤ **다시 올 이유**(`#vb-revisit`) → ⑥ **접힌 상세**(`<details id="vb-more">`: 3단계 로드맵 · 경로 A/B 카드 `#vb-keep`/`#vb-switch` · AI 6곳 언급 `#vb-models` · 구간별 수수료 `#vb-conv` · 한 줄 인사이트 `#vb-insight`) → ⑦ **연결 상태 안내**(`#vb-states` — 지연·오류·빈 결과·오프라인·복구 문구가 정적으로 보이고, 아래 `#data-status` 가 실제 상태를 켜고 끔) → ⑧ **주간 자동 갱신**(`#vb-refresh`). 3단계 로드맵 문구는 접힌 상세 안에 그대로 있습니다.
+첫 화면 히어로 제목(`h1`) 바로 아래, `#verify-board` 가 화면의 주인공입니다. 5차 수리에서 첫 화면을 **결론 한 줄 + 1탭 계산 입력** 중심으로 다이어트했고, 6차에서는 보드 머리 바로 아래에 **GenRank API만으로 계산한 1번 자리 의석 띠(`#vb-slots`)** 를 넣었습니다 — AI 6곳 × 질문 4개 = 24개 답변에서 GenRank가 순번 1로 매긴 앱: 공공 11석 · 민간 13석(질문별 5/6 · 2/6 · 4/6 · 0/6). 보드 안 순서는 ⓿ 보드 머리(kicker·제목) → ⓿ **1번 자리 의석 띠**(`#vb-slots` → `#slot-matrix` 섹션) → ② **결론**(`.vb-verdict` = `#vb-verdict` 문장 + `#vb-advice` 권장 경로 배지) → ③ **1탭 입력**(`.vb-tap`: `#vb-amount` + 30만/50만/100만 버튼 + 10곳 알약 `.vb-pill`) → ④ **결과**(`.vb-result`: 수수료 `#vb-keep-fee` · 참고 요율 `#vb-keep-fee-sub` · 실수령 `#vb-keep-net` · 공공 전환 차액 `#vb-keep-gap` · 원문 링크 `#vb-keep-genrank` · 메타 `#vb-keep-meta`) → ⑤ **다시 올 이유**(`#vb-revisit` + 관심 앱 고정 `#vb-watch`) → ⑥ **접힌 상세**(`<details id="vb-more">`: 3단계 로드맵 · 경로 A/B 카드 `#vb-keep`/`#vb-switch` · AI 6곳 언급 `#vb-models` · 구간별 수수료 `#vb-conv` · 한 줄 인사이트 `#vb-insight`) → ⑦ **연결 상태 안내**(`#vb-states` — 지연·오류·빈 결과·오프라인·복구 문구가 정적으로 보이고, 아래 `#data-status` 가 실제 상태를 켜고 끔) → ⑧ **주간 자동 갱신**(`#vb-refresh`). 3단계 로드맵 문구는 접힌 상세 안에 그대로 있습니다.
 
 | 단계 | 무엇을 하나 | 화면 위치 | 데이터 근거 |
 |---|---|---|---|
@@ -73,7 +73,7 @@ GenRank API v2 로 **실제 호출**(2026-12-28, `data/2026-12-27/fetch-report.j
 | **조건 공유 링크** | `?amt=300000&app=samjjomsam` 형태의 주소를 복사(`조건 공유 링크 복사`)하거나 공유(`공유` — Web Share API → 없으면 복사). 링크를 열면 그 조건으로 보드가 복원됩니다. |
 | **주간 AI 언급 변화 비교** | 이번 주 4주 창 언급 기준값(예: 삼쩜삼 23/24 · 손택스 앱 23/24 · 토스 18/24 …)을 `hgd_mention_baseline_v1`에 저장해 두고, **다음 주에 다시 열면 앱별로 달라진 언급 횟수(▲▼)를 보드에 표시**합니다. 지난주 → 이번 주 카테고리 순위·점수 변동은 `#weekly-moves` 표에 이미 반영됩니다. |
 
-### 첫 화면 스크린샷 (실제 Playwright, 2026-12-30 재촬영 — 5차 UI)
+### 첫 화면 스크린샷 (실제 Playwright, 2026-12-31 재촬영 — 6차 UI)
 
 | 1440×900 첫 화면 | 태블릿 768×1024 | 모바일 390×844 |
 |---|---|---|
@@ -184,8 +184,11 @@ function boardCalc(amount, slug) {
 | **5차 — 값 바로 옆** 교차 진단 카드 4장 (`#crossread` `.cc-src`) | 질문 1~4 원문, 카드 04는 스마트위택스 · 삼쩜삼 원문 추가 | 카드마다 4~5 |
 | **5차 — 값 바로 옆** 스토리 카드 4장 (`#story` `.story-src`) | 질문 1 원문 · 손택스 앱 · 삼쩜삼 · 카테고리 원문 | 카드마다 1~3 |
 | **5차 — 값 바로 옆** 정밀 계산기 결과 (`#sim-result` `.r-src`, `#result-genrank`) | 선택한 앱 원문 — 앱을 바꾸면 링크도 따라 바뀜 | 1 (선택 따라 변경) |
+| **6차 — 1번 자리 의석표** `#slot-matrix` 매트릭스 24셀 | 셀마다 그 AI·그 질문의 답변 원문 `…/q/{slug}#model-answers` · 질문 열 머리 4 | 24 + 4 |
+| **6차 — 1번 자리 의석 띠** `#vb-slots` 질문 그룹 4 | `…/q/{slug}` | 4 |
+| **6차 — 답변 순번 표** `#slot-matrix .slot-pos` | 질문 1 원문 1 | 1 |
 
-- `index.html` 한 장에만 `genrank.com` 링크 107개(고유 36개)가 있고, 모두 `https://www.genrank.com/ko-kr/…` 또는 `https://www.genrank.com/methodology…` 형식입니다(QA·Playwright 검사). `/entities/search` 는 동명이인(가계부 ‘덧셈’·법인 ‘토스인컴’)을 먼저 돌려줄 수 있어 `brands.json` 의 **`genrank_slug`**(`덧셈-세금-환급-앱`, `토스인컴-세무-서비스` … 10곳)와 엔티티 slug 를 완전 일치로 대조해 수집하고(`fetch_genrank.py::_match_entity`), 빌드는 질문 1 원문 엔티티의 slug 로 링크와 「AI 서피스별 언급」 표(10개 앱 페이지 전부 6개 AI 행)를 채웁니다.
+- `index.html` 한 장에만 `genrank.com` 링크 **144개(고유 39개)** 가 있고(6차 의석표 셀 24 + 의석 띠 질문 링크 4 추가), 모두 `https://www.genrank.com/ko-kr/…` 또는 `https://www.genrank.com/methodology…` 형식입니다(QA·Playwright 검사). `/entities/search` 는 동명이인(가계부 ‘덧셈’·법인 ‘토스인컴’)을 먼저 돌려줄 수 있어 `brands.json` 의 **`genrank_slug`**(`덧셈-세금-환급-앱`, `토스인컴-세무-서비스` … 10곳)와 엔티티 slug 를 완전 일치로 대조해 수집하고(`fetch_genrank.py::_match_entity`), 빌드는 질문 1 원문 엔티티의 slug 로 링크와 「AI 서피스별 언급」 표(10개 앱 페이지 전부 6개 AI 행)를 채웁니다.
 
 ---
 
@@ -221,7 +224,7 @@ function boardCalc(amount, slug) {
 │   ├── fetch_genrank.py       라이브 수집기 (스키마 검증 · ETag · 429/503 · 폴백)
 │   ├── build_site.py          SSG (18페이지 + sitemap + robots + snapshot.json + .ics)
 │   ├── make_og.py · make_og_thumbnail.py · make_fonts.py
-│   ├── qa_check.py            unittest 104개
+│   ├── qa_check.py            unittest 108개
 │   └── visual_check.py        Playwright 폭 매트릭스 · 겹침 검사 · 동작 · 스크롤 모션
 ├── .github/workflows/weekly.yml   주간 갱신 + GitHub Pages 배포
 └── .nojekyll
@@ -335,6 +338,8 @@ function boardCalc(amount, slug) {
 - **390×844 (5차)**: 상단 장식 오버라인을 숨기고 제목·장면 한 줄·보드 머리·결론·환급액 입력·30만/50만/100만·앱 10곳 알약·수수료 결과(`30,000~60,000원`)까지 첫 화면 안에 들어옵니다. 터치 영역은 알약 36px↑ · 빠른 금액 34px↑ · 재방문 버튼 38px↑, 보드 카드 1열 스택, 가로 넘침 0 · 콘솔 0. 보드 전문 `assets/screenshots/mobile-390-board.png`, 전체 페이지 `assets/screenshots/mobile-390-full.png`.
 - 390·768·1440 에서 `.hero-stage`(카테고리 점수 비교)와 `.week-rule-foot`(주차 규칙 각주)는 첫 화면 아래로 내려갔습니다.
 - 18페이지 전수 스모크(1440 · 390): 가로 넘침 0 · 콘솔 오류/경고 0.
+- **1440×900 (6차)**: 보드 머리 아래에 1번 자리 의석 띠(질문 4그룹 × 점 6개)가 들어와도 결론·입력·수수료 결과·다시 올 이유가 첫 화면 안입니다. 바로 아래 `#slot-matrix` 섹션에 의석표(6×4)·질문별 분포·답변 순번 표가 이어집니다.
+- **390×844 (6차)**: 의석 띠는 2×2 그룹(점 9px)·한 줄 요약, 판정·입력·결과 간격을 줄여 **수수료 결과(`30,000~60,000원`)가 여전히 844px 접힘 안**에 들어옵니다(실측 `#vb-keep-fee` bottom ≈ 838px). 의석표·순번 표는 카드 안에서만 가로 스크롤되고 페이지 가로 넘침은 0입니다.
 
 ---
 
@@ -430,3 +435,52 @@ function boardCalc(amount, slug) {
 
 - 2026-12-28 예약 실행은 API 키 시크릿이 없어 새 주 수집 없이 체크인 스냅샷으로 재빌드만 했습니다. 키를 GitHub Secrets(`GENRANK_API_KEY`)에 넣으면 다음 월요일 07:00 KST 예약 실행부터 새 주를 실제로 수집합니다(수집이 실패하면 `fetch_genrank.py` 가 체크인 스냅샷으로 폴백).
 - genrank.com 은 헤드리스 요청을 403·429 로 막아 새 인라인 링크 107개를 HTTP 200 으로 재확인하지 못했습니다. 모든 링크는 `data/2026-12-27/` JSON 의 slug 로만 만들었습니다.
+
+---
+
+## 14. 이번 라운드 변경 (2026-12-31 · 6차 수리 · 60.5 → 64~70 타겟)
+
+5차(60.5/80)에서 가장 크게 놓친 곳은 ① 독창성(1.0/10): "AI 6곳 언급 집계와 AI별 추천 차이를 견주는 형식"이라 흔한 형식이고 다른 참가작(추천 성적표·순위 점검)과 결과 형식이 겹침 ② 데이터의 새 쓰임(5.5/10)·핵심 기능(9.5/10): "수수료와 실수령액은 코드에 적은 요율로 계산됨", "핵심 결과인 수수료는 공식 약관 요율을 적어 둔 값으로 GenRank 데이터 결과가 아님" ③ "언급 순위와 실수령 순위가 다르다는 발견은 있으나 강하지 않음" ④ 디자인: 휴대폰 완성도·정보 순서 ⑤ 사용자와 문제: "다시 올 이유를 주는 기능이 강하게 드러나지 않음". 6차는 이 다섯 곳을 정면으로 고쳤습니다.
+
+### 14.1 GenRank API만으로 계산한 새 사실 · 「1번 자리 의석표」 (`#slot-matrix`, 히어로 띠 `#vb-slots`)
+
+수수료·약관 요율(fees.json)을 한 글자도 쓰지 않고, **이번 주 GenRank API 응답만으로** 새 지표를 빌드 시점에 계산했습니다(`build_site.py::compute_slot_insights`).
+
+- **1번 자리**: 질문 4개 × AI 6곳 = 24개 답변마다 `question-*.json` `responses[].entities[].rank` 의 최솟값(순번 1) 앱. 24석 중 **공공 앱(손택스 앱·홈택스) 11석, 민간 앱 13석**.
+- 질문별 공공 1번 자리: **질문 1 5/6 · 질문 2 2/6 · 질문 3 4/6 · 질문 4 0/6**. 질문 4는 6곳 모두 세무통(민간)을 1번 자리에 놓았습니다.
+- AI별: **Gemini 3.5 Flash-Lite는 4개 질문 모두 민간 앱(삼쩜삼·SSEM·삼쩜삼·세무통)** 이 1번 자리(공공 0/4). Claude Haiku 5.5와 Naver AI Briefing은 3/4, GPT-6 Luna는 1/4, Google AI Overviews·Naver AI Tab은 2/4 질문에서 공공을 1번 자리에 놓았습니다.
+- **의석 띠**(`#vb-slots`): 보드 머리 바로 아래 질문 4그룹의 점 24개(공공 초록 · 민간 코랄)와 "공공 11석 · 민간 13석", 질문별 5/6 · 2/6 · 4/6 · 0/6. 점마다 `title` 에 질문·AI·앱 이름이 있고, 그룹 링크는 GenRank 질문 원문입니다.
+- **의석표**(`#slot-matrix .slot-matrix`): 행 = AI 6곳, 열 = 질문 4개, 셀 = 그 AI가 그 질문 답변에서 1번으로 매긴 앱(24셀, 공공 11 · 민간 13). 셀마다 `https://www.genrank.com/ko-kr/q/{slug}#model-answers` 로 갑니다. 접지 않고 그대로 보입니다.
+- **질문별 분포**: 질문 1 손택스 앱 3 · 홈택스 2 · 삼쩜삼 1 / 질문 2 SSEM 4 · 손택스 앱 2 / 질문 3 홈택스 4 · SSEM 1 · 삼쩜삼 1 / 질문 4 세무통 6.
+
+### 14.2 「언급 횟수는 같은데, AI가 놓은 순번은 다릅니다」 · 답변 평균 순번(`mean_rank`)
+
+- 질문 1 최근 4주 창 `cells_4w` 의 AI별 `mean_rank`(답변 안 평균 순번)를 언급 횟수로 가중 평균했습니다. **손택스 앱 23/24회 · 평균 2.2번째 vs 삼쩜삼 23/24회 · 평균 3.7번째: 언급은 공동 1위로 같지만 답변 순번은 1.5칸 차이**입니다.
+- 언급 순위(동률 포함) → 순번 순위: 손택스 앱 1위 → 1위(변동 없음) · 삼쩜삼 공동 1위 → 5위(▼4) · 홈택스 4위 → 2위(▲2) · 정부24 6위 → 3위(▲3) · 토스 3위 → 4위(▼1). 표는 `#slot-matrix .slot-pos-table` 10행입니다.
+- AI별 삼쩜삼 평균 순번: Gemini 3.5 Flash-Lite 1.0번째에서 Google AI Overviews 6.8번째까지.
+- **API 계산인 것과 공식 약관 요율인 것을 화면에서 분리**했습니다: 1번 자리·답변 순번·언급 순위·미언급 답은 모두 GenRank API 응답(question-*.json · cells_4w)이며, 수수료·실수령·차액만 `data/fees.json` 공식 약관 요율(확인일 2026-12-28)입니다. `data/snapshot.json` 에 `slot`(공공 11 · 민간 13 · 질문별)과 앱별 `mean_rank` 가 들어갑니다.
+
+### 14.3 다시 올 이유 · 관심 앱 고정 · 다음 방문 때 달라진 점 · URL 상태 · 인쇄 체크리스트
+
+- **관심 앱 고정**(`#vb-watch-toggle`): 지금 고른 앱의 이번 주 값(언급 · 언급 순위 · 카테고리 순위 · `mean_rank` · 요율 확인일)을 `localStorage` **`hgd_watch_v1`** 에 저장합니다. 다시 열면 지난 방문 때와 달라진 값만 "언급 21→23회 · 언급 순위 3→2위 · 평균 순번 4.1→3.7번째 · 요율 확인일 2026-12-20→2026-12-28" 처럼 `#vb-watch-diff` 에 표시하고, 같으면 "달라진 값이 없습니다" 를 표시합니다.
+- **URL 상태**: `?amt=300000&app=samjjomsam&w=samjjomsam` · 금액·앱에 더해 관심 앱(`w=`)까지 주소에 실려 공유 링크에도 따라갑니다. 링크를 열면 조건과 관심 앱이 복원됩니다.
+- **인쇄 체크리스트**(`#print-sheet` · `#vb-print` · `beforeprint`): 지금 조건의 환급액·앱·AI 언급 순위와 평균 순번·수수료·실수령·차액·분기 판정과 3단계 실행 체크리스트(완료 표시 포함)를 종이 한 장으로 인쇄합니다. `@media print` 에서는 머리말·본문·꼬리말을 숨기고 `#print-sheet` 만 보입니다. 기존 `리포트 인쇄·PDF 저장`(`#print-report`)도 같은 종이를 인쇄합니다.
+- 첫 화면의 주간 언급 기준값 비교(2026-53주) · 최근 조건·결과 기록 · 5월 .ics 는 그대로입니다.
+
+### 14.4 모바일 390 완성도
+
+- 의석 띠를 2×2 그룹·점 9px·한 줄 요약으로 압축하고 판정·입력·결과 간격을 줄여, 844px 접힘 안에 제목 → 의석 띠 → 결론 → 환급액 → 앱 10곳 → 수수료 결과(`30,000~60,000원`)까지 들어옵니다(실측 `#vb-keep-fee` bottom ≈ 838px).
+- 의석표는 10px 글자·고정 열 폭으로 카드 안에 들어가고(가로 넘침 0), 답변 순번 표만 카드 안 가로 스크롤입니다.
+- 관심 앱 버튼·체크리스트 인쇄 버튼은 36px 이상 터치 영역입니다.
+
+### 14.5 검증
+
+- `python3 scripts/qa_check.py` → **108개 통과** (기존 104 + 6차 회귀 4개: `TestRound6Upgrade` · 원본 question JSON 독립 재계산과 의석표 일치 · cells_4w 로 답변 순번 재계산 · 의석 띠·의석표·순번 표 HTML 계약 · 관심 앱·인쇄·README 계약).
+- Playwright 69/69 PASS · `round6_verify/verify_round6.py` → 69/69 (`round6_verify/verify_report.json`): 1440·768·390 가로 넘침 0 · 콘솔 0, 390 접힘 안 수수료 결과, 의석 띠 24점(공공 11 · 민간 13) · 의석표 24셀 일치 · 원문 앵커 24, 답변 순번 표 10행(손택스 앱 2.2번째 1위 · 삼쩜삼 3.7번째 5위 ▼4), 관심 앱 고정 → URL `&w=` → 같은 주 재방문 "변경 없음" → 다음 주 변화 diff, URL `?amt&app&w` 복원, 인쇄 종이 채움·`@media print` 에서 `#print-sheet` 만 보임, 상태 6종·JS 꺼짐·18페이지 전수 스모크, `assets/screenshots/` 16장 재촬영.
+- 새 스크린샷: `round6_verify/shots/slot-matrix-desktop.png` · `slot-matrix-mobile.png` · `watch-diff-desktop.png` · `print-sheet.png`.
+
+### 14.6 한계
+
+- "1번 자리" 는 GenRank API 가 답변 원문에서 엔티티로 뽑아 매긴 순번 1을 뜻합니다. 사람이 읽기에는 1번째로 추천한 앱과 같지만, 언급 횟수 1위와는 다른 값입니다(예: 질문 1은 손택스 앱·삼쩜삼이 언급 공동 1위, 1번 자리는 손택스 앱 3 · 홈택스 2 · 삼쩜삼 1).
+- SSEM·세무통은 추적 10곳 밖의 엔티티라 공공 앱이 아니라는 이유로만 "민간"으로 분류했고, 요율 계산에는 들어가지 않습니다.
+- 6차는 허위·과장 없이 로컬에서만 만들고 검증했습니다(푸시·제출 없음).
