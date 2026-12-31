@@ -458,7 +458,42 @@
     return lo === hi ? formatKRW(lo) : formatKRW(lo) + '~' + formatKRW(hi);
   }
 
-  // 검증 보드 분기 계산 — build_site.py board_calc 와 같은 규칙·같은 문구 (스냅샷 JSON 결정론 계산)
+  // 영수증 검수번호·요율 짧은 표기 — build_site.py receipt_number / fee_rate_short 와 같은 규칙
+  function receiptCode(slug) {
+    var parts = String(slug || '').split('-').filter(function (x) { return x; });
+    if (!parts.length) return 'APP';
+    if (parts.length === 1) return parts[0].slice(0, 3).toUpperCase();
+    return (parts[0].slice(0, 2) + parts[1].slice(0, 1)).toUpperCase();
+  }
+  function receiptNumber(weekLabel, amount, slug) {
+    var wk = String(weekLabel || '').split('-').pop().replace(/[^0-9]/g, '') || '00';
+    return 'HGD-' + wk + '-' + (parseInt(amount, 10) || 0) + '-' + receiptCode(slug);
+  }
+  function rateShortOf(meta) {
+    if (!meta) return '요율 확인 중';
+    if (meta.fee_status === 'public_free') return '0원';
+    if (meta.fee_status === 'historical_official_range') {
+      if (meta.rate_min != null && meta.rate_max != null) return rateText(meta.rate_min) + '~' + rateText(meta.rate_max) + '% 참고';
+      return '참고 요율';
+    }
+    if (meta.fee_status === 'verified_fixed') {
+      if (meta.rate == null) return '요율 확인 중';
+      return meta.vat_separate === true ? rateText(meta.rate) + '% + 부가세' : rateText(meta.rate) + '%';
+    }
+    if (meta.fee_status === 'verified_range') {
+      if (meta.rate_min != null && meta.rate_max != null) return rateText(meta.rate_min) + '~' + rateText(meta.rate_max) + '%';
+      return '요율 확인 중';
+    }
+    return '요율 확인 중';
+  }
+  var STAMPS = {
+    switch: { kind: 'switch', lines: ['전환', '권장'], text: '전환 권장' },
+    pass: { kind: 'pass', lines: ['통과', '0원'], text: '통과 · 0원' },
+    hold: { kind: 'hold', lines: ['계산', '보류'], text: '계산 보류' },
+    check: { kind: 'check', lines: ['확인', '중'], text: '확인 중' }
+  };
+
+  // 영수증 분기 계산 — build_site.py board_calc 와 같은 규칙·같은 문구 (스냅샷 JSON 결정론 계산)
   function boardCalc(amount, slug) {
     var meta = CALC.apps[slug];
     if (!meta) return null;
@@ -469,11 +504,14 @@
     var rawHi = meta.fee_status === 'verified_fixed' ? meta.rate : meta.rate_max;
     var convAmts = [300000, 500000, 1000000];
     var convLabels = ['30만', '50만', '100만'];
+    var wl = (CALC.board && CALC.board.weekLabel) || CALC.week_label || CALC.week || '';
+    var rcpNo = receiptNumber(wl, amount, slug);
     var out = {
       meta: meta, slug: slug, amount: amount, trackedRank: tr,
-      weekLabel: (CALC.board && CALC.board.weekLabel) || CALC.week_label || CALC.week || '',
+      weekLabel: wl,
       mentionMeta: meta.name + ' · ' + (meta.mention_label || '') + ' · ' + (meta.kind === 'public' ? '공공' : '민간'),
-      noLine: ((CALC.board && CALC.board.weekLabel) || CALC.week_label || CALC.week || '') + ' · ' + meta.name + ' · ' + formatKRW(amount) + '원',
+      noLine: '검수번호 ' + rcpNo, receiptNo: rcpNo,
+      rateShort: rateShortOf(meta),
       bestName: best.name || '손택스 앱', conv: []
     };
     convAmts.forEach(function (a, i) {
@@ -485,18 +523,27 @@
       out.conv.push({ amt: a, label: convLabels[i], text: txt, pending: pend, on: a === amount });
     });
     if (nr.pending) {
+      var lossSubP, verdictP, stP;
+      if (nr.kind === 'unverified') {
+        lossSubP = '요율 확인 중 — 공식 문서에 자체 요율이 없습니다';
+        verdictP = meta.name + ' — 공식 문서에서 요율을 확인하지 못해 계산을 보류합니다. 홈택스로 직접 신고하면 0원.';
+        stP = STAMPS.check;
+      } else {
+        var thrTxt = formatKRW(nr.threshold || 1000000);
+        lossSubP = '고정 수수료 적용 가능 — 정액 비공개(' + thrTxt + '원 이상)';
+        verdictP = '예상 환급액 ' + thrTxt + '원 이상은 ' + meta.name + ' 고정 수수료 적용 가능(정액 비공개)으로 계산을 보류합니다.';
+        stP = STAMPS.hold;
+      }
       out.status = 'pending';
       out.lossText = '계산 보류';
-      out.lossSub = nr.kind === 'unverified' ? '요율 확인 중 — 공식 문서에 자체 요율이 없습니다'
-        : '고정 수수료 적용 가능 — 정액 비공개(' + formatKRW(nr.threshold || 1000000) + '원 이상)';
-      out.gapText = '—';
-      out.netText = '계산 보류';
-      out.rankText = tr + '위 → 계산 불가';
-      out.verdict = nr.kind === 'unverified'
-        ? (meta.name + ' — 공식 문서에 요율이 없어 금액을 계산하지 않습니다(요율 확인 중). 공공 경로(' + out.bestName + ')로 전환하면 수수료 0원입니다.')
-        : (meta.name + ' — 예상 환급액 100만 원 이상은 고정 수수료 적용 가능(정액 비공개)으로 계산을 보류합니다. 공공 경로(' + out.bestName + ')로 전환하면 수수료 0원입니다.');
+      out.feeDisplay = '계산 보류';
+      out.lossSub = lossSubP;
+      out.gapText = '계산 보류'; out.netText = '계산 보류'; out.rankText = tr + '위 → 계산 불가';
+      out.verdict = verdictP;
+      out.calcNote = '금액을 계산하지 않았습니다 — ' + lossSubP + '. 예상치이며 실제 환급액·수수료는 다를 수 있습니다.';
+      out.stampKind = stP.kind; out.stampLines = stP.lines; out.stampText = stP.text;
       out.annual = '—';
-      out.advice = '권장 경로 · 전환 (요율 확인 전)';
+      out.advice = '권장 경로 · 홈택스 직접 신고 (요율 확인 전)';
       out.adviceKind = 'switch';
       return out;
     }
@@ -516,35 +563,55 @@
     if (nr.kind === 'free') {
       out.status = 'free';
       out.lossText = '0';
+      out.feeDisplay = '0';
       out.lossSub = '공공 직접 서비스 · 별도 이용료 안내 확인되지 않음';
       out.netText = formatKRW(amount);
-      out.verdict = meta.operator
-        ? (meta.name + ' — 공공 직접 서비스(' + meta.operator + '). 별도 이용료 안내가 확인되지 않아 실수령 ' + formatKRW(amount) + '원 기준으로 비교합니다. 이미 공공 경로이므로 전환할 것이 없습니다.')
-        : (meta.name + ' — 공공 직접 서비스. 별도 이용료 안내가 확인되지 않아 실수령 ' + formatKRW(amount) + '원 기준으로 비교합니다. 이미 공공 경로이므로 전환할 것이 없습니다.');
+      out.verdict = '이미 공공 경로입니다 — 수수료 0원. 홈택스에서 그대로 신고하세요.';
+      out.calcNote = formatKRW(amount) + '원 전액 입금 예상 · 수수료 0원. 예상치이며 실제 환급액은 다를 수 있습니다.';
+      out.stampKind = STAMPS.pass.kind; out.stampLines = STAMPS.pass.lines; out.stampText = STAMPS.pass.text;
       out.annual = '공공 직접 서비스 · 누적 손실 0원';
-      out.advice = '권장 경로 · 유지 (이미 공공)';
+      out.advice = '권장 경로 · 홈택스에서 그대로 신고';
       out.adviceKind = 'keep';
       return out;
     }
     out.status = 'loss';
     out.lossText = feeRangeText(nr.feeMin, nr.feeMax);
+    out.feeDisplay = '−' + out.lossText;
     out.netText = nr.min === nr.max ? formatKRW(nr.min) : formatKRW(nr.min) + '~' + formatKRW(nr.max);
     if (nr.kind === 'reference') {
       out.lossSub = '참고 ' + rateText(rawLo) + '~' + rateText(rawHi) + '% · 2022년 공식 게시물 참고 범위 · 현재 적용 여부 미확인';
+      out.calcNote = formatKRW(amount) + '원 × ' + rateText(rawLo) + '~' + rateText(rawHi) + '% = ' + out.lossText + '원 · 예상치이며 실제 환급액·수수료는 다를 수 있습니다.';
     } else if (nr.kind === 'fixed') {
       out.lossSub = '요율 ' + rateText(rawLo) + '% + 부가세 10% 별도 (포함 ' + rateText(nr.rateHi) + '%) · 공식 고객센터·약관 확인';
+      out.calcNote = formatKRW(amount) + '원 × ' + rateText(rawLo) + '% + 부가세 10% = ' + out.lossText + '원 · 예상치이며 실제 환급액·수수료는 다를 수 있습니다.';
     } else {
       var bits = ['요율 ' + rateText(rawLo) + '~' + rateText(rawHi) + '% · 공식 고객센터·약관 확인'];
       if (meta.vat_separate === null || meta.vat_separate === undefined) bits.push('부가세 포함 여부 미확인');
       if (meta.fixed_fee_threshold_krw) bits.push(formatKRW(meta.fixed_fee_threshold_krw) + '원 이상 고정 수수료 전환');
       out.lossSub = bits.join(' · ');
+      out.calcNote = formatKRW(amount) + '원 × ' + rateText(rawLo) + '~' + rateText(rawHi) + '% = ' + out.lossText + '원 · 예상치이며 실제 환급액·수수료는 다를 수 있습니다.';
     }
-    out.verdict = meta.name + ' 유지 — ' + formatKRW(amount) + '원 중 ' + out.lossText + '원이 수수료로 나갑니다. 공공 경로('
-      + out.bestName + ')로 전환하면 차액 ' + out.gapText + '원이 그대로 남습니다.';
+    out.verdict = meta.name + '에 내면 ' + out.lossText + '원이 수수료로 나갑니다. 홈택스로 직접 신고하면 0원.';
+    out.stampKind = STAMPS.switch.kind; out.stampLines = STAMPS.switch.lines; out.stampText = STAMPS.switch.text;
     out.annual = '연 1회 환급 기준 · 3년 누적 ' + feeRangeText(3 * nr.feeMin, 3 * nr.feeMax) + '원';
-    out.advice = '권장 경로 · 전환 (공공 직접 신고)';
+    out.advice = '권장 경로 · 홈택스 직접 신고 (약 10분)';
     out.adviceKind = 'switch';
     return out;
+  }
+
+  function receiptNote2(slug, meta) {
+    var r = (CALC && CALC.receipt) || null;
+    if (!r || !meta) return '';
+    var wl = (CALC.board && CALC.board.weekLabel) || CALC.week_label || CALC.week || '';
+    var appN = (r.firstBySlug && r.firstBySlug[slug]) || 0;
+    if (meta.kind === 'public') {
+      return 'GenRank.com ' + wl + ' — AI ' + r.nAi + '곳 × 질문 ' + r.nQuestions + '개 = 답변 ' + r.answers
+        + '개 중 1번 자리에 공공 앱을 놓은 답변은 ' + r.publicFirst + '/' + r.answers
+        + '입니다. 이 앱이 1번 자리에 오른 답변 ' + appN + '/' + r.answers;
+    }
+    return 'GenRank.com ' + wl + ' — AI ' + r.nAi + '곳 × 질문 ' + r.nQuestions + '개 = 답변 ' + r.answers
+      + '개 중 1번 자리에 민간 앱을 놓은 ' + r.privateFirst + '개 모두 같은 답변에서 \'무료\'를 말했습니다('
+      + r.privateFirstFree + '/' + r.privateFirst + '). 이 앱이 1번 자리에 오른 답변 ' + appN + '/' + r.answers;
   }
 
   // ---- 공유 URL 쿼리 (?amt=&app=) · localStorage 기록 ----
@@ -600,7 +667,7 @@
     } else { done(fallback()); }
   }
 
-  // ---- 히어로: AI 환급 추천 검증 보드 · 3단계 경로 전환기 ----
+  // ---- 히어로: 내 환급금 영수증 1장 사전 검수기 ----
   var boardRoot = document.getElementById('verify-board');
   var vbAmountInput = document.getElementById('vb-amount');
   var vbPills = document.querySelectorAll('.vb-pill');
@@ -646,15 +713,27 @@
     setText('vb-keep-name', meta.name);
     setText('vb-keep-name-detail', meta.name);
     setText('vb-keep-meta', d.mentionMeta);
+    setText('rcpt-app-name', meta.name);
+    setText('rcpt-fee-label', meta.kind === 'public' ? '공공 앱 수수료' : '유료 앱 수수료');
+    setText('rcpt-net-label', meta.kind === 'public' ? '공공 앱 예상 입금' : '유료 앱 예상 입금');
+    setText('vb-keep-rate', d.rateShort);
+    setHtml('vb-keep-amount', vbMoneyHtml(formatKRW(amount || 0)));
     var feeEl = document.getElementById('vb-keep-fee');
     if (feeEl) {
-      feeEl.innerHTML = vbMoneyHtml(d.lossText);
+      feeEl.innerHTML = vbMoneyHtml(d.feeDisplay);
       feeEl.classList.toggle('is-zero', d.status === 'free');
       feeEl.classList.toggle('is-pending', d.status === 'pending');
     }
     setText('vb-keep-fee-sub', d.lossSub);
     setHtml('vb-keep-net', vbMoneyHtml(d.netText));
-    setHtml('vb-keep-gap', vbMoneyHtml(d.gapText));
+    setText('vb-switch-fee', '0원');
+    setHtml('vb-switch-net', vbMoneyHtml(formatKRW(amount || 0)));
+    var gapEl = document.getElementById('vb-keep-gap');
+    if (gapEl) {
+      gapEl.innerHTML = vbMoneyHtml(d.gapText);
+      gapEl.classList.toggle('is-zero', d.status === 'free');
+      gapEl.classList.toggle('is-pending', d.status === 'pending');
+    }
     setText('vb-keep-rank', d.rankText);
     setText('vb-keep-annual', d.annual);
     var convEls = document.querySelectorAll('#vb-conv .vb-conv-item');
@@ -670,9 +749,8 @@
     var keepLink = document.getElementById('vb-keep-genrank');
     if (keepLink && meta.genrank_url) {
       keepLink.href = meta.genrank_url;
-      keepLink.textContent = meta.name + ' GenRank 원문 페이지 ↗';
+      keepLink.textContent = meta.name + ' GenRank 원문 ↗';
     }
-    setHtml('vb-switch-net', vbMoneyHtml(formatKRW(amount)));
     setHtml('vb-switch-gap', vbMoneyHtml(d.gapText));
     setText('vb-verdict', d.verdict);
     var advEl = document.getElementById('vb-advice');
@@ -680,6 +758,28 @@
       advEl.textContent = d.advice;
       advEl.classList.toggle('is-keep', d.adviceKind === 'keep');
     }
+    // 도장 — 색·문구는 판정 문장과 같은 뜻(aria-hidden). JS 꺼짐 정적 값과 같은 구조.
+    var stampEl = document.getElementById('rcpt-stamp');
+    if (stampEl) stampEl.setAttribute('data-kind', d.stampKind);
+    setText('rcpt-stamp-l1', d.stampLines[0]);
+    setText('rcpt-stamp-l2', d.stampLines[1]);
+    // 주 버튼 1개 — 계산 보류면 수수료 근거표로, 그 외에는 홈택스 무료 신고로
+    var ctaEl = document.getElementById('rcpt-cta');
+    if (ctaEl) {
+      if (d.status === 'pending') {
+        ctaEl.href = 'fees.html';
+        ctaEl.textContent = '수수료 근거표 →';
+        ctaEl.removeAttribute('target');
+        ctaEl.removeAttribute('rel');
+      } else {
+        ctaEl.href = 'https://www.hometax.go.kr/';
+        ctaEl.textContent = '홈택스로 무료 신고 →';
+        ctaEl.setAttribute('target', '_blank');
+        ctaEl.setAttribute('rel', 'noopener');
+      }
+    }
+    setText('rcpt-note-genrank-text', receiptNote2(slug, meta));
+    setText('rcpt-note-calc-text', d.calcNote);
     var keepCard = document.getElementById('vb-keep');
     var swCard = document.getElementById('vb-switch');
     if (keepCard) keepCard.classList.toggle('is-recommended', d.adviceKind === 'keep');
@@ -704,6 +804,25 @@
     if (fromUser && window.HGD.applyCondition) window.HGD.applyCondition(amount ? String(amount) : '', slug);
   }
 
+  var rcptAppBtn = document.getElementById('rcpt-app-toggle');
+  var rcptPills = document.getElementById('vb-pills');
+  function setAppSheet(open) {
+    if (!rcptPills || !rcptAppBtn) return;
+    rcptPills.hidden = !open;
+    rcptAppBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  }
+  if (rcptAppBtn && rcptPills) {
+    rcptAppBtn.addEventListener('click', function () { setAppSheet(rcptPills.hidden); });
+    document.addEventListener('click', function (ev) {
+      if (rcptPills.hidden) return;
+      if (rcptPills.contains(ev.target) || rcptAppBtn.contains(ev.target)) return;
+      setAppSheet(false);
+    });
+    document.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Escape' && !rcptPills.hidden) { setAppSheet(false); rcptAppBtn.focus(); }
+    });
+  }
+
   if (boardRoot && CALC) {
     if (vbAmountInput) {
       vbAmountInput.addEventListener('input', function () {
@@ -722,6 +841,7 @@
     Array.prototype.forEach.call(vbPills, function (btn) {
       btn.addEventListener('click', function () {
         applyBoardChange(vbState.amount, btn.getAttribute('data-app'), true);
+        setAppSheet(false);
       });
     });
     var vbShare = document.getElementById('vb-share');
@@ -730,7 +850,7 @@
         var url = buildShareUrl(vbState.amount || 0, vbState.slug);
         var st = document.getElementById('share-status');
         if (navigator.share) {
-          navigator.share({ title: 'AI 환급 추천 검증 보드 — 환급 그대로', url: url }).then(function () {
+          navigator.share({ title: '환급금 사전 검수 영수증 — 환급 그대로', url: url }).then(function () {
             if (st) { st.textContent = '공유 창을 열었습니다'; setTimeout(function () { st.textContent = ''; }, 2800); }
           }, function () { copyText(url, st, '조건 링크를 복사했습니다'); });
         } else {
@@ -744,7 +864,7 @@
         saveHistoryNow(vbState.amount || 0, vbState.slug);
         var st = document.getElementById('share-status');
         if (st) {
-          st.textContent = '조건을 저장했습니다 — 최근 조건·결과 비교 기록에 추가';
+          st.textContent = '영수증을 보관했습니다 — 최근 조건·결과 비교 기록에 추가';
           clearTimeout(st._t);
           st._t = setTimeout(function () { st.textContent = ''; }, 2800);
         }
@@ -1073,7 +1193,7 @@
     var d = boardCalc(amount, slug);
     var won = function (t) { return (t === '계산 보류' || t === '—') ? '' : '원'; };
     var lines = [
-      '[환급 그대로] ' + (CALC.week_label || CALC.week || '') + ' GenRank.com 스냅샷 기준 — AI 환급 추천 검증 보드',
+      '[환급 그대로] ' + (CALC.week_label || CALC.week || '') + ' GenRank.com 스냅샷 기준 — 환급금 사전 검수 영수증',
       '예상 환급액: ' + formatKRW(amount) + '원 · 선택한 앱: ' + meta.name + ' (' + (meta.kind === 'public' ? '공공' : '민간') + ')',
       'AI 언급 순위: 추적 10곳 중 ' + d.trackedRank + '위 (' + (meta.mention_label || '') + ')',
       '실제 나가는 수수료(손실액): ' + d.lossText + won(d.lossText),

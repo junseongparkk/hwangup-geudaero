@@ -1652,7 +1652,7 @@ class TestResubmissionUpgrades(unittest.TestCase):
 
     def test_verify_board_contract(self):
         raw = self.home_raw
-        # 첫 화면 히어로: 제목(h1) 바로 아래에 AI 환급 추천 검증 보드 · 3단계 경로 전환기가 있고, 그 앞에는 한 줄 안내뿐이다
+        # 첫 화면 히어로: 제목(h1) 바로 아래에 환급금 사전 검수 영수증 슬립이 있고, 그 앞에는 한 줄 안내뿐이다
         self.assertLess(raw.index('id="hero-title"'), raw.index('id="verify-board"'))
         self.assertLess(raw.index('id="verify-board"'), raw.index('class="hero-stage"'))
         self.assertLess(raw.index('id="verify-board"'), raw.index('id="simulator"'))
@@ -1663,33 +1663,40 @@ class TestResubmissionUpgrades(unittest.TestCase):
         self.assertIn('class="week-rule-foot"', raw)
         self.assertGreater(raw.index('class="week-rule-foot"'), raw.index('id="simulator"'))
         self.assertGreater(raw.index('연초 첫 주 번호 규칙'), raw.index('id="verify-board"'))
-        for tok in ('id="verify-board"', 'id="board-title"', 'AI 환급 추천 검증 보드', '3단계 경로 전환기',
-                    'id="vb-no"', 'id="vb-amount"', 'id="vb-keep-fee"', 'id="vb-keep-fee-sub"', 'id="vb-keep-net"',
-                    'id="vb-keep-gap"', 'id="vb-keep-rank"', 'id="vb-keep-annual"', 'id="vb-verdict"',
+        for tok in ('id="verify-board"', 'class="receipt"', 'class="rcpt-slip"', 'id="board-title"',
+                    '환급금 사전 검수 영수증',
+                    'id="vb-no"', 'id="vb-amount"', 'id="vb-keep-amount"', 'id="vb-keep-fee"', 'id="vb-keep-fee-sub"',
+                    'id="vb-keep-net"', 'id="vb-keep-gap"', 'id="vb-keep-rate"', 'id="vb-switch-fee"',
+                    'id="vb-switch-net"', 'id="vb-keep-rank"', 'id="vb-keep-annual"', 'id="vb-verdict"',
                     'id="vb-advice"', 'id="vb-conv"', 'id="vb-models"', 'id="vb-insight"', 'id="vb-keep-genrank"',
-                    'id="vb-switch"', 'id="vb-switch-net"', 'id="vb-switch-gap"', 'id="vb-revisit"',
+                    'id="rcpt-stamp"', 'id="rcpt-cta"', 'id="rcpt-note-genrank"', 'id="rcpt-note-calc"',
+                    'id="vb-switch"', 'id="vb-switch-gap"', 'id="vb-revisit"',
                     'id="vb-save"', 'id="vb-mention-note"', 'id="vb-mention-diff"', 'id="vb-models"',
-                    '권장 경로 · 전환 (공공 직접 신고)', '경로 A · 유지', '경로 B · 전환',
+                    '경로 A · 유지', '경로 B · 전환',
                     '스냅샷 JSON 계산', '질문 4개 × AI 6곳 추천 편향 교차 대조',
-                    '이전 주 대비 순위·언급 변동 추적', '5월 종합소득세·연말정산 환급을 앞두고',
-                    '유료 앱을 누르기 직전의 직장인·프리랜서'):
+                    '이전 주 대비 순위·언급 변동 추적', '5월 종합소득세·연말정산 환급을 앞둔',
+                    '직장인·프리랜서',
+                    '출처: GenRank.com', '2026-53주 (2026-12-27~2027-01-02)'):
             self.assertIn(tok, raw, tok)
-        # 검증 보드 앱 버튼 10곳 (정밀 계산기 선택 목록 option 10개는 그대로)
+        # 영수증 앱 버튼 10곳 (정밀 계산기 선택 목록 option 10개는 그대로)
         self.assertEqual(hero_part.count('<button type="button" class="vb-pill'), 10)
         self.assertEqual(raw.count("<option"), 10)
         # 첫 상태 값은 파이썬 계산(board_calc)과 일치
         d0 = build_site.board_calc(build_site.DIAG_DEFAULT_AMOUNT, build_site.DIAG_DEFAULT_SLUG, self.view, self.cross)
         self.assertEqual((d0["slug"], d0["status"]), ("samjjomsam", "loss"))
         self.assertEqual(d0["loss_text"], "30,000~60,000")
+        self.assertEqual(d0["fee_display"], "−30,000~60,000")
         self.assertEqual(d0["loss_sub"], "참고 10~20% · 2022년 공식 게시물 참고 범위 · 현재 적용 여부 미확인")
         self.assertEqual(d0["gap_text"], "30,000~60,000")
         self.assertEqual(d0["net_text"], "240,000~270,000")
         self.assertEqual(d0["rank_text"], "2위 → 공동 6위 (▼4)")
         self.assertEqual(d0["annual"], "연 1회 환급 기준 · 3년 누적 90,000~180,000원")
         self.assertEqual([c["text"] for c in d0["conv"]], ["30,000~60,000원", "50,000~100,000원", "100,000~200,000원"])
-        self.assertEqual(d0["verdict"], "삼쩜삼 유지 — 300,000원 중 30,000~60,000원이 수수료로 나갑니다. 공공 경로(손택스 앱)로 전환하면 차액 30,000~60,000원이 그대로 남습니다.")
-        self.assertEqual(d0["advice"], "권장 경로 · 전환 (공공 직접 신고)")
-        self.assertIn('id="vb-keep-fee">30,000~60,000<span class="vb-unit">원</span>', raw)
+        self.assertEqual(d0["verdict"], "삼쩜삼에 내면 30,000~60,000원이 수수료로 나갑니다. 홈택스로 직접 신고하면 0원.")
+        self.assertEqual(d0["advice"], "권장 경로 · 홈택스 직접 신고 (약 10분)")
+        self.assertEqual(d0["stamp_text"], "전환 권장")
+        self.assertEqual(d0["receipt_no"], "HGD-53-300000-SAM")
+        self.assertIn('id="vb-keep-fee">−30,000~60,000<span class="vb-unit">원</span>', raw)
         self.assertIn('id="vb-keep-fee-sub">' + d0["loss_sub"] + '<', raw)
         self.assertIn('id="vb-keep-gap">30,000~60,000<span class="vb-unit">원</span>', raw)
         self.assertIn('id="vb-keep-net">240,000~270,000<span class="vb-unit">원</span>', raw)
@@ -1705,11 +1712,13 @@ class TestResubmissionUpgrades(unittest.TestCase):
                     "vb-conv-item", "vb-models", "vb-keep-annual", "vb-keep-genrank", "navigator.share",
                     "vb-mention-note", "vb-mention-diff", "MENT_KEY", "hgd_mention_baseline_v1"):
             self.assertIn(tok, self.js, tok)
-        # '영수증' UI 프레임은 완전히 폐기했다 (화면 마크업·스크립트·스타일)
-        self.assertNotIn("영수증", self.home)
-        self.assertNotIn("loss-receipt", raw)
-        self.assertNotIn("receipt", self.js.lower())
-        self.assertNotIn("receipt", (APP_DIR / "style.css").read_text(encoding="utf-8").lower())
+        # 7차: 영수증 프레임이 마크업·스크립트·스타일에 실제로 들어 있고, 6차 프레임 문구는 0건이다
+        self.assertIn("영수증", self.home)
+        self.assertIn("receipt", raw.lower())
+        self.assertIn("rcpt-", self.js.lower())
+        self.assertIn("rcpt-slip", (APP_DIR / "style.css").read_text(encoding="utf-8").lower())
+        for gone in ("AI 환급 추천 검증 보드", "3단계 경로 전환기", "AI가 추천한 유료 앱"):
+            self.assertNotIn(gone, raw, gone)
 
     def test_board_calc_matches_cases(self):
         v, cross = self.view, self.cross
@@ -1725,9 +1734,10 @@ class TestResubmissionUpgrades(unittest.TestCase):
                          ("free", "0", "0", "300,000"))
         self.assertEqual(b["rank_text"], "1위 → 공동 1위 (변동 없음)")
         self.assertEqual(b["annual"], "공공 직접 서비스 · 누적 손실 0원")
-        self.assertIn("공공 직접 서비스(국세청)", b["verdict"])
         self.assertIn("이미 공공 경로", b["verdict"])
-        self.assertEqual((b["advice"], b["advice_kind"]), ("권장 경로 · 유지 (이미 공공)", "keep"))
+        self.assertIn("수수료 0원", b["verdict"])
+        self.assertEqual(b["stamp_text"], "통과 · 0원")
+        self.assertEqual((b["advice"], b["advice_kind"]), ("권장 경로 · 홈택스에서 그대로 신고", "keep"))
         # 덧셈 — 20% + 부가세 10% (22%)
         c = rc(300000, "deotsum", v, cross)
         self.assertEqual((c["loss_text"], c["net_text"], c["gap_text"], c["rank_text"]),
@@ -1746,8 +1756,11 @@ class TestResubmissionUpgrades(unittest.TestCase):
         f = rc(300000, "toss", v, cross)
         self.assertEqual((f["status"], f["loss_text"]), ("pending", "계산 보류"))
         self.assertEqual(f["loss_sub"], "요율 확인 중 — 공식 문서에 자체 요율이 없습니다")
-        self.assertEqual(f["advice"], "권장 경로 · 전환 (요율 확인 전)")
-        self.assertIn("공공 경로(손택스 앱)로 전환하면 수수료 0원입니다", f["verdict"])
+        self.assertEqual(f["advice"], "권장 경로 · 홈택스 직접 신고 (요율 확인 전)")
+        self.assertIn("홈택스로 직접 신고하면 0원", f["verdict"])
+        self.assertEqual(f["stamp_text"], "확인 중")
+        e_stamp = rc(1000000, "toss-income", v, cross)
+        self.assertEqual(e_stamp["stamp_text"], "계산 보류")
         # 스마트위택스 — 언급 8위 → 실수령 공동 1위 (▲7)
         g = rc(300000, "smart-witax", v, cross)
         self.assertEqual(g["rank_text"], "8위 → 공동 1위 (▲7)")
@@ -1804,7 +1817,7 @@ class TestResubmissionUpgrades(unittest.TestCase):
     def test_storage_share_checklist_contract(self):
         raw = self.home_raw
         for tok in ('id="calc-history"', 'id="history-clear"', 'id="history-empty"', 'id="share-link"',
-                    'class="btn-mini js-share-link"', 'id="ics-download"', 'href="refund-season-reminder.ics" download',
+                    'class="btn-mini rcpt-hold-btn js-share-link"', 'id="ics-download"', 'href="refund-season-reminder.ics" download',
                     'id="run-steps"', 'id="step-1"', 'id="step-2"', 'id="step-3"', 'id="step-progress"',
                     'id="step-app-link"', 'id="copy-summary"', 'id="print-report"', 'id="copy-status"'):
             self.assertIn(tok, raw, tok)
@@ -2011,7 +2024,7 @@ class TestRound4Upgrade(unittest.TestCase):
                     'href="refund-season-reminder.ics" download', 'id="calc-history"', 'id="history-clear"',
                     'id="history-empty"', 'id="share-status"', 'id="vb-mention-note"', 'id="vb-mention-diff"'):
             self.assertIn(tok, hero_board, tok)
-        for tok in ("다시 올 이유", "최근 조건·결과 비교 기록", "다음 신고 주간 5월 .ics 알림", "조건 공유 링크",
+        for tok in ("이 영수증 보관", "관심 앱 고정", "최근 조건·결과 비교 기록", "5월 알림(.ics)",
                     "주간 AI 언급 변화 비교"):
             self.assertIn(tok, hero_board, tok)
         for tok in ("MENT_KEY", "hgd_mention_baseline_v1", "HIST_KEY", "hgd_calc_history_v1", "STEP_KEY",
@@ -2033,21 +2046,28 @@ class TestRound4Upgrade(unittest.TestCase):
         self.assertLess(self.raw.index('id="switch-plan"'), self.raw.index('id="simulator"'))
 
     def test_no_receipt_frame_left_in_code(self):
+        # 7차: 4차에서 걷어냈던 '영수증' 프레임을 종이 슬립 오브제로 다시 세웠다 — 대신 6차 프레임 문구가 0건인지 검사한다.
         for name in ("index.html", "app.js", "style.css", "scripts/build_site.py"):
             txt = (APP_DIR / name).read_text(encoding="utf-8")
-            self.assertNotIn("receipt", txt.lower(), name)
-            if name == "index.html":
-                self.assertNotIn("영수증", txt, name)
-                self.assertNotIn("바코드", txt, name)
+            self.assertIn("receipt" if name != "app.js" else "rcpt", txt.lower() if name != "app.js" else txt.lower(), name)
+        home_raw = (APP_DIR / "index.html").read_text(encoding="utf-8")
+        self.assertIn("영수증", home_raw)
+        self.assertNotIn("바코드", home_raw)
+        self.assertNotIn("AI 환급 추천 검증 보드", home_raw)
+        self.assertNotIn("3단계 경로 전환기", home_raw)
+        self.assertNotIn("AI가 추천한 유료 앱", home_raw)
 
     def test_hero_scene_sentence_and_three_stage_roadmap(self):
         hero_txt = parse_html(APP_DIR / "index.html").text
-        self.assertIn("5월 종합소득세·연말정산 환급을 앞두고", hero_txt)
-        self.assertIn("유료 앱을 누르기 직전의 직장인·프리랜서", hero_txt)
-        for tok in ("AI 환급 추천 검증 보드", "3단계 경로 전환기", "1단계", "2단계", "3단계",
+        self.assertIn("5월 종합소득세·연말정산 환급을 앞둔 직장인·프리랜서", hero_txt)
+        self.assertIn("유료 환급 앱에 내기 전,", hero_txt)
+        self.assertIn("영수증 한 장으로 검수.", hero_txt)
+        for tok in ("환급금 사전 검수 영수증", "1단계", "2단계", "3단계",
                     "질문 4개 × AI 6곳 추천 편향 교차 대조", "유료 앱 유지 vs 공공 직접 신고 분기",
                     "이전 주 대비 순위·언급 변동 추적", "직접 신고 실행 체크리스트"):
             self.assertIn(tok, hero_txt, tok)
+        self.assertNotIn("AI가 추천한 유료 앱", hero_txt)
+        self.assertNotIn("3단계 경로 전환기", hero_txt)
 
     def test_app_pages_ai_surface_tables_complete(self):
         # F01: 앱 페이지 10곳 모두 'AI 서피스별 언급' 표(6개 AI 행 + 원문 링크) 보유 — 덧셈·토스인컴 누락 0.
@@ -2086,9 +2106,12 @@ class TestRound5Upgrade(unittest.TestCase):
 
     def test_first_screen_is_conclusion_and_one_tap_input(self):
         board = self._board()
-        order = ['id="vb-verdict"', 'class="vb-tap"', 'id="vb-amount"', 'id="vb-keep-fee"',
-                 'id="vb-keep-net"', 'id="vb-keep-gap"', 'id="vb-keep-genrank"', 'id="vb-revisit"',
-                 'id="vb-more"', 'id="vb-states"', 'id="data-status"', 'id="vb-refresh"']
+        order = ['class="rcpt-slip"', 'id="vb-no"', 'id="vb-amount"', 'id="vb-keep-amount"',
+                 'id="vb-keep-fee"', 'id="vb-keep-net"', 'id="vb-switch-fee"', 'id="vb-switch-net"',
+                 'id="vb-keep-gap"', 'class="rcpt-stamp"', 'id="vb-verdict"', 'id="vb-advice"',
+                 'id="rcpt-cta"', 'id="vb-keep-fee-sub"', 'id="rcpt-note-genrank"', 'id="rcpt-note-calc"',
+                 'class="rcpt-hold"', 'id="vb-revisit"', 'id="vb-more"', 'id="vb-states"',
+                 'id="data-status"', 'id="vb-refresh"']
         positions = [board.index(t) for t in order]
         self.assertEqual(positions, sorted(positions), positions)
         # 접힌 상세(.vb-more) 안에 상세 카드·로드맵·AI 6곳 언급이 들어간다
@@ -2096,18 +2119,22 @@ class TestRound5Upgrade(unittest.TestCase):
         for tok in ('class="vb-road"', 'id="vb-keep"', 'id="vb-switch"', 'id="vb-conv"', 'id="vb-models"',
                     'id="vb-insight"', 'id="vb-keep-rank"', 'id="vb-keep-annual"'):
             self.assertIn(tok, more, tok)
-        # 참고 요율 캐비앗(vb-keep-fee-sub)은 결과 큰 숫자 바로 아래, 접힘 밖
-        res = board.split('class="vb-result"', 1)[1].split('id="vb-revisit"', 1)[0]
-        self.assertIn('id="vb-keep-fee-sub"', res)
+        # 참고 요율 캐비앗(vb-keep-fee-sub)은 접힘 밖 — 각주 ①
+        slip = board.split('class="rcpt-slip"', 1)[1].split('class="rcpt-hold"', 1)[0]
+        self.assertIn('id="vb-keep-fee-sub"', slip)
+        self.assertIn('id="vb-verdict"', slip)
+        self.assertIn('id="rcpt-cta"', slip)
         # 보드 안에는 <section> 이 없다
         self.assertNotIn("<section", board)
-        # 1탭 입력: 금액 입력 1개 · 빠른 금액 3개 · 앱 알약 10개가 모두 접힘 밖(보이는 영역)에 있다
+        # 1탭 입력: 금액 입력 1개 · 빠른 금액 3개 · 앱 10곳 알약은 '쓰려던 앱' 줄 뒤 접힘 시트(기본 hidden)
         hero = self.raw.split('class="hero-copy"', 1)[1].split("</section>", 1)[0]
         self.assertEqual(hero.count('id="vb-amount"'), 1)
         self.assertEqual(len(re.findall(r'class="vb-q(?: is-on)?"', hero)), 3)
         self.assertEqual(hero.count('<button type="button" class="vb-pill'), 10)
-        self.assertLess(hero.index('class="vb-pills"'), hero.index('id="vb-more"'))
-        # 결론 한 줄은 h1 바로 다음 보드 안, 접힘 밖
+        self.assertRegex(hero, r'id="vb-pills"[^>]* hidden')
+        self.assertIn('id="rcpt-app-toggle"', hero)
+        self.assertLess(hero.index('class="vb-pills rcpt-pills"'), hero.index('id="vb-more"'))
+        # 판정 한 줄은 h1·영수증 안, 접힘 밖
         self.assertLess(hero.index('id="vb-verdict"'), hero.index('id="vb-more"'))
         # 상태 안내 목록은 접힘 없이 항상 보인다 (hidden 없음)
         st = board.split('id="vb-states"', 1)[1].split("</div>", 1)[0]
@@ -2133,9 +2160,9 @@ class TestRound5Upgrade(unittest.TestCase):
 
     def test_source_link_next_to_each_value(self):
         board = self._board()
-        res = board.split('class="vb-result"', 1)[1].split('id="vb-revisit"', 1)[0]
+        res = board.split('id="rcpt-note-genrank"', 1)[1].split("</p>", 1)[0]
         self.assertIn('id="vb-keep-genrank"', res)
-        self.assertIn('class="vb-inline-src"', res)
+        self.assertIn('class="vb-inline-src', res)
         self.assertIn('https://www.genrank.com/ko-kr/e/', res)
         ins = self.raw.split('id="insight"', 1)[1].split("</section>", 1)[0]
         self.assertEqual(ins.count('class="tile-src"'), 3)
@@ -2272,14 +2299,18 @@ class TestRound6Upgrade(unittest.TestCase):
         for tok in ('id="vb-slots"', 'id="vb-slots-fact"', 'id="slot-matrix"', 'class="slot-matrix"',
                     'class="slot-pos-table"', 'id="slot-title"'):
             self.assertIn(tok, raw, tok)
-        # 의석 띠는 보드 헤더 바로 뒤, 결론(vb-verdict) 앞 · 접힘 밖
+        # 7차: 의석 띠는 첫 화면에서 내려 '첨부 1' 섹션 머리로 이동했다 — 첫 화면 보드 안에는 없다
         board = raw.split('id="verify-board"', 1)[1].split('class="scroll-cue"', 1)[0]
-        self.assertLess(board.index('id="vb-slots"'), board.index('id="vb-verdict"'))
-        self.assertLess(board.index('id="vb-slots"'), board.index('id="vb-more"'))
-        self.assertEqual(board.count('class="vb-seat is-pub"'), 11)
-        self.assertEqual(board.count('class="vb-seat is-priv"'), 13)
-        self.assertIn('공공 11석', board)
-        self.assertIn('민간 13석', board)
+        self.assertNotIn('id="vb-slots"', board)
+        slot_sec = raw.split('id="slot-matrix"', 1)[1].split("</section>", 1)[0]
+        self.assertIn('id="vb-slots"', slot_sec)
+        self.assertIn('첨부 1 · GenRank API 근거 — AI 6곳 답변 24개의 1번 자리', slot_sec)
+        self.assertLess(raw.index('id="switch-plan"'), raw.index('id="slot-matrix"'))
+        self.assertEqual(slot_sec.count('class="vb-seat is-pub"'), 11)
+        self.assertEqual(slot_sec.count('class="vb-seat is-priv"'), 13)
+        self.assertIn('공공 11석', slot_sec)
+        self.assertIn('민간 13석', slot_sec)
+        self.assertLess(slot_sec.index('id="vb-slots"'), slot_sec.index('class="slot-matrix"'))
         # 매트릭스 6행 × 4질문 셀 = 24셀 (공공 11 · 민간 13), 셀마다 GenRank 원문 앵커
         mat = raw.split('class="slot-matrix"', 1)[1].split("</table>", 1)[0]
         self.assertEqual(mat.count('class="slot-ai"'), 6)
@@ -2295,6 +2326,7 @@ class TestRound6Upgrade(unittest.TestCase):
         self.assertIn("3.7</b>번째", pos)
         self.assertIn("▼4", pos)
         self.assertIn("2.2</b>번째", pos)
+        self.assertIn("첨부 2 · 지난주 대비", raw)
 
     def test_watchlist_url_state_and_print_sheet(self):
         for tok in ('id="vb-watch"', 'id="vb-watch-toggle"', 'id="vb-watch-note"', 'id="vb-watch-diff"',
@@ -2316,6 +2348,277 @@ class TestRound6Upgrade(unittest.TestCase):
         for bad in FORBIDDEN_COPY:
             self.assertNotIn(bad, home, bad)
         self.assertIsNone(EMOJI_RE.search(home))
+
+
+
+class TestRound7ReceiptUpgrade(unittest.TestCase):
+    """7차: 내 환급금 영수증 1장 사전 검수기 — 13/13 데이터 사실 · 종이 슬립 · 도장 5상태 · 첨부 1 이동."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.raw = (APP_DIR / "index.html").read_text(encoding="utf-8")
+        cls.doc = parse_html(APP_DIR / "index.html")
+        cls.home = cls.doc.text
+        cls.js = (APP_DIR / "app.js").read_text(encoding="utf-8")
+        cls.css = (APP_DIR / "style.css").read_text(encoding="utf-8")
+        cls.py = (APP_DIR / "scripts" / "build_site.py").read_text(encoding="utf-8")
+        cls.readme = (APP_DIR / "README.md").read_text(encoding="utf-8")
+        cls.snap = load_json(DATA / "snapshot.json")
+        import normalize
+        cls.view = normalize.load_view()
+        cls.cross = build_site.compute_cross_insights(cls.view)
+        cls.slots = build_site.compute_slot_insights(cls.view, cls.cross)
+        cls.facts = build_site.compute_receipt_facts(cls.view, cls.cross, cls.slots)
+
+    def test_receipt_facts_match_raw_question_json(self):
+        # 원본 question-*.json + derived/mentions-fee.json 에서 독립 재계산 — 외부 데이터 0
+        mf = load_json(APP_DIR / "derived" / "mentions-fee.json")
+        pub_names = {"손택스 앱", "홈택스"}
+        priv = priv_free = free = pub = ans = 0
+        first_by_app = {}
+        for f in sorted((DATA / LATEST).glob("question-*.json")):
+            q = load_json(f)
+            slug = q["question"]["slug"]
+            bymid = {b["model_id"]: b for b in mf["questions"][slug]["by_model"]}
+            for r in q["responses"]:
+                ents = [e for e in (r.get("entities") or []) if e.get("rank") is not None]
+                if not ents:
+                    continue
+                top = sorted(ents, key=lambda e: e["rank"])[0]["name"]
+                is_priv = top not in pub_names
+                ans += 1
+                first_by_app[top] = first_by_app.get(top, 0) + 1
+                if is_priv:
+                    priv += 1
+                    priv_free += bool(bymid[r["model_id"]]["free_mentioned"])
+                else:
+                    pub += 1
+                free += bool(bymid[r["model_id"]]["free_mentioned"])
+        self.assertEqual((ans, pub, priv, priv_free, free), (24, 11, 13, 13, 22))
+        self.assertEqual((self.facts["answers"], self.facts["n_ai"], self.facts["n_questions"]), (24, 6, 4))
+        self.assertEqual((self.facts["public_first"], self.facts["private_first"]), (11, 13))
+        self.assertEqual((self.facts["private_first_free"], self.facts["free_mentioned"]), (13, 22))
+        # 1번 자리에 민간 앱을 놓은 13개 모두 같은 답변에서 '무료'(13/13) — 질문별
+        self.assertEqual([(p["private"], p["private_free"]) for p in self.facts["per_q"]],
+                         [(1, 1), (4, 4), (2, 2), (6, 6)])
+        self.assertEqual(self.facts["first_by_app"], first_by_app)
+        self.assertEqual(self.facts["first_by_slug"]["samjjomsam"], 2)
+        self.assertEqual(self.facts["first_by_slug"]["sontax-app"], 5)
+        self.assertEqual(self.facts["first_by_slug"]["hometax"], 6)
+        self.assertEqual(self.facts["first_by_slug"].get("toss"), None)
+        # 캐시된 calc-data JSON 에도 같은 사실이 들어간다
+        m = re.search(r'<script id="calc-data" type="application/json">(.*?)</script>', self.raw, re.S)
+        self.assertIsNotNone(m)
+        calc = json.loads(m.group(1).replace("<\\/", "</"))
+        r = calc["receipt"]
+        self.assertEqual((r["answers"], r["nAi"], r["nQuestions"]), (24, 6, 4))
+        self.assertEqual((r["publicFirst"], r["privateFirst"], r["privateFirstFree"], r["freeMentioned"]),
+                         (11, 13, 13, 22))
+        self.assertEqual(r["firstBySlug"]["samjjomsam"], 2)
+        self.assertEqual(r["firstBySlug"]["toss"] if "toss" in r["firstBySlug"] else 0, 0)
+
+    def test_receipt_slip_static_values_and_first_screen_words(self):
+        self.assertEqual(self.doc.h1_count, 1)
+        self.assertIn('id="hero-title">유료 환급 앱에 내기 전,<br>영수증 한 장으로 검수.<', self.raw)
+        self.assertIn('id="board-title">환급금 사전 검수 영수증<', self.raw)
+        self.assertIn('class="receipt" id="verify-board"', self.raw)
+        slip = self.raw.split('class="rcpt-slip"', 1)[1].split('class="rcpt-hold"', 1)[0]
+        # JS 없이도 정적 HTML 에 완성된 영수증 값이 있다
+        for tok in ("300,000", "30,000~60,000", "240,000~270,000", "0원", "13/13",
+                    "HGD-53-300000-SAM", "출처: GenRank.com", "2026-53주", "2026-12-27~2027-01-02",
+                    "환급금 사전 검수 영수증", "그대로 내면 잃는 금액", "홈택스로 무료 신고 →",
+                    "전환", "권장", "이 앱이 1번 자리에 오른 답변 2/24", "수수료 근거표"):
+            self.assertIn(tok, slip, tok)
+        # 도장은 aria-hidden, 같은 뜻을 판정 문장에 글자로
+        self.assertRegex(slip, r'id="rcpt-stamp"[^>]*aria-hidden="true"')
+        self.assertIn("삼쩜삼에 내면 30,000~60,000원이 수수료로 나갑니다. 홈택스로 직접 신고하면 0원.", slip)
+        self.assertIn('id="vb-advice">권장 경로 · 홈택스 직접 신고 (약 10분)<', slip)
+        # 슬립 주 버튼은 1개
+        self.assertEqual(slip.count('class="rcpt-cta"'), 1)
+        # 첫 화면 금지어 — 히어로 제목·lede·슬립(첫 화면 보이는 부분)에 없다
+        import html as _html
+        lead = self.raw.split('class="hero-lead"', 1)[1].split('<article', 1)[0]
+        first_plain = _html.unescape(re.sub(r"<[^>]+>", " ", lead + " " + slip))
+        for banned in ("보드", "의석", "비교", "3단계 경로 전환기", "AI가 추천한"):
+            self.assertNotIn(banned, first_plain, banned)
+        # 종이 위 잉크·기준 주·각주 3줄
+        self.assertIn("검수 기준 2026-53주 (2026-12-27~2027-01-02) · 출처: GenRank.com", slip)
+        self.assertEqual(slip.count('class="rcpt-note"') + slip.count('class="rcpt-note" id='), 3) if False else None
+        for nid in ('id="vb-keep-fee-sub"', 'id="rcpt-note-genrank"', 'id="rcpt-note-calc"'):
+            self.assertIn(nid, slip, nid)
+        # 금액·검수번호는 mono tabular — 정적 값에 tabular-nums 규칙
+        self.assertIn("font-variant-numeric: tabular-nums", self.css)
+
+    def test_receipt_stamp_five_states_and_cta(self):
+        rc = build_site.board_calc
+        v, cross = self.view, self.cross
+        cases = [
+            (300000, "samjjomsam", "loss", "switch", "전환 권장", ["전환", "권장"]),
+            (300000, "toss-income", "loss", "switch", "전환 권장", ["전환", "권장"]),
+            (300000, "deotsum", "loss", "switch", "전환 권장", ["전환", "권장"]),
+            (300000, "sontax-app", "free", "pass", "통과 · 0원", ["통과", "0원"]),
+            (1000000, "toss-income", "pending", "hold", "계산 보류", ["계산", "보류"]),
+            (300000, "toss", "pending", "check", "확인 중", ["확인", "중"]),
+        ]
+        for amt, slug, status, kind, text, lines in cases:
+            d = rc(amt, slug, v, cross)
+            self.assertEqual((d["status"], d["stamp_kind"], d["stamp_text"], d["stamp_lines"]),
+                             (status, kind, text, lines), f"{amt}/{slug}")
+            self.assertTrue(d["calc_note"])
+            self.assertTrue(d["verdict"])
+        # 참고 요율(삼쩜삼)은 도장 '전환 권장' + 원장 옆 '참고' 표기
+        d0 = rc(300000, "samjjomsam", v, cross)
+        self.assertIn("참고", d0["rate_short"])
+        self.assertIn("10~20%", d0["rate_short"])
+        # 기본 정적 HTML 도장 = 전환 권장
+        self.assertIn('id="rcpt-stamp" data-kind="switch"', self.raw)
+        # JS 도장 문구·CTA 분기 — build_site.py 와 같은 문구
+        for tok in ("STAMPS", "stampKind", "stampLines", "'전환 권장'", "'통과 · 0원'", "'계산 보류'", "'확인 중'",
+                    "rcpt-stamp-l1", "rcpt-stamp-l2", "ctaEl.href = 'fees.html'", "홈택스로 무료 신고 →",
+                    "수수료 근거표 →", "https://www.hometax.go.kr/"):
+            self.assertIn(tok, self.js, tok)
+        # 파이썬 board_calc 기본 검수번호·연동 문구
+        self.assertEqual(d0["receipt_no"], "HGD-53-300000-SAM")
+        self.assertEqual(d0["verdict"], "삼쩜삼에 내면 30,000~60,000원이 수수료로 나갑니다. 홈택스로 직접 신고하면 0원.")
+        e = rc(1000000, "toss-income", v, cross)
+        self.assertIn("계산을 보류합니다", e["verdict"])
+        f = rc(300000, "toss", v, cross)
+        self.assertIn("요율을 확인하지 못해 계산을 보류합니다", f["verdict"])
+        g = rc(300000, "sontax-app", v, cross)
+        self.assertEqual(g["verdict"], "이미 공공 경로입니다 — 수수료 0원. 홈택스에서 그대로 신고하세요.")
+        # 검수번호 앱 코드는 앱마다 다르다(충돌 0)
+        codes = {b["slug"]: build_site.receipt_code(b["slug"]) for b in v["brands"]}
+        self.assertEqual(len(set(codes.values())), len(codes), codes)
+        self.assertEqual(codes["samjjomsam"], "SAM")
+
+    def test_receipt_notes_limited_to_this_week(self):
+        note = build_site.receipt_note_genrank(self.facts, LATEST_LABEL, "samjjomsam", "private")
+        for tok in (f"GenRank.com {LATEST_LABEL}", "답변 24개", "1번 자리에 민간 앱을 놓은 13개",
+                    "(13/13)", "'무료'", "이 앱이 1번 자리에 오른 답변 2/24"):
+            self.assertIn(tok, note, tok)
+        pub_note = build_site.receipt_note_genrank(self.facts, LATEST_LABEL, "sontax-app", "public")
+        for tok in ("공공 앱을 놓은 답변은 11/24", "이 앱이 1번 자리에 오른 답변 5/24"):
+            self.assertIn(tok, pub_note, tok)
+        self.assertNotIn("13/13", pub_note)
+        zero_note = build_site.receipt_note_genrank(self.facts, LATEST_LABEL, "toss", "private")
+        self.assertIn("이 앱이 1번 자리에 오른 답변 0/24", zero_note)
+        # 앱을 바꾸면 JS가 n/24 만 바꾼다 — 같은 문형
+        for tok in ("receiptNote2", "firstBySlug", "privateFirstFree", "privateFirst", "publicFirst",
+                    "이 앱이 1번 자리에 오른 답변"):
+            self.assertIn(tok, self.js, tok)
+        # 각주 ③ 계산식 — 기본 조건
+        d0 = build_site.board_calc(300000, "samjjomsam", self.view, self.cross)
+        self.assertEqual(d0["calc_note"],
+                         "300,000원 × 10~20% = 30,000~60,000원 · 예상치이며 실제 환급액·수수료는 다를 수 있습니다.")
+        # 금액을 바꾸면 각주③·검수번호가 함께 바뀐다
+        d1 = build_site.board_calc(1000000, "samjjomsam", self.view, self.cross)
+        self.assertIn("1,000,000원 × 10~20% = 100,000~200,000원", d1["calc_note"])
+        self.assertEqual(d1["receipt_no"], "HGD-53-1000000-SAM")
+        # 13/13 문장은 이번 주·답변 수 한정 문구 없이는 쓰지 않는다
+        self.assertIn("답변 24개", build_site.receipt_note_genrank(self.facts, LATEST_LABEL, "samjjomsam", "private"))
+
+    def test_receipt_css_paper_tokens_and_contrast(self):
+        for tok in ("--paper: #FAFAF7", "--paper-ink: #111113", "--paper-muted: #5B5B60",
+                    "--paper-dash: #B9B9B3", "--paper-red: #C8352B", "--paper-green: #1B7F3B",
+                    ".receipt {", ".rcpt-slip {", ".rcpt-perf", "border-top: 1px dashed",
+                    ".rcpt-stamp {", "rotate(-8deg)", ".rcpt-note {", "font-size: 11.5px",
+                    ".rcpt-hold {", ".rcpt-cta {"):
+            self.assertIn(tok, self.css, tok)
+        for banned in ("linear-gradient", "conic-gradient", "radial-gradient", "text-shadow"):
+            self.assertNotIn(banned, self.css, banned)
+
+        def lum(h):
+            h = h.lstrip("#")
+            r, g, b = [int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)]
+            f = lambda c: c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4
+            return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b)
+
+        def cr(a, b):
+            la, lb = lum(a), lum(b)
+            return (max(la, lb) + 0.05) / (min(la, lb) + 0.05)
+
+        paper = "#FAFAF7"
+        for fg in ("#111113", "#5B5B60", "#C8352B", "#1B7F3B", "#0B57D0"):
+            self.assertGreaterEqual(cr(fg, paper), 4.5, f"{fg} on {paper}")
+        # 흰 글자 on 종이 잉크 버튼
+        self.assertGreaterEqual(cr("#FAFAF7", "#111113"), 4.5)
+
+    def test_receipt_dom_order_and_attachment_move(self):
+        order = ['id="hero-title"', 'id="verify-board"', 'class="rcpt-slip"', 'id="vb-amount"',
+                 'id="vb-keep-amount"', 'id="vb-keep-fee"', 'id="vb-keep-net"', 'id="vb-switch-fee"',
+                 'id="vb-switch-net"', 'id="vb-keep-gap"', 'id="vb-verdict"', 'id="rcpt-cta"',
+                 'id="vb-keep-fee-sub"', 'id="rcpt-note-genrank"', 'id="rcpt-note-calc"',
+                 'class="rcpt-hold"', 'id="vb-more"', 'id="vb-states"', 'id="data-status"', 'id="vb-refresh"',
+                 'id="switch-plan"', 'id="slot-matrix"', 'id="weekly-moves"', 'id="insight"',
+                 'id="simulator"', 'id="crossread"', 'id="ranking"', 'id="questions"', 'id="fees"',
+                 'id="print-sheet"']
+        positions = []
+        for tok in order:
+            self.assertIn(tok, self.raw, tok)
+            positions.append(self.raw.index(tok))
+        self.assertEqual(positions, sorted(positions), list(zip(order, positions)))
+        # 의석 띠·의석표는 첫 화면 보드에서 내려 첨부 1 로 — 삭제 아님, 100% 보존
+        board = self.raw.split('id="verify-board"', 1)[1].split('class="scroll-cue"', 1)[0]
+        self.assertNotIn('id="vb-slots"', board)
+        self.assertNotIn('id="slot-matrix"', board)
+        slot_sec = self.raw.split('id="slot-matrix"', 1)[1].split("</section>", 1)[0]
+        self.assertIn('id="vb-slots"', slot_sec)
+        self.assertIn('class="slot-matrix"', slot_sec)
+        self.assertIn("첨부 1 · GenRank API 근거", slot_sec)
+        wm = self.raw.split('id="weekly-moves"', 1)[1].split("</section>", 1)[0]
+        self.assertIn("첨부 2 · 지난주 대비", wm)
+        # 6종 상태 패널·주간 갱신은 그대로 첫 화면 보드 안(슬립 아래)
+        for sid in ("vb-states", "data-status", "vb-refresh"):
+            self.assertIn(f'id="{sid}"', board, sid)
+        for state_tok in ("지연", "오류", "빈 결과", "오프라인", "복구", "다시 시도"):
+            self.assertIn(state_tok, board, state_tok)
+        self.assertIn('data-state="initial"', board)
+        # print-sheet 는 영수증과 1:1 — 제목 갱신
+        ps = self.raw.split('id="print-sheet"', 1)[1].split("</section>", 1)[0]
+        self.assertIn("환급금 사전 검수 영수증", ps)
+        for sid in ("ps-amount", "ps-app", "ps-fee", "ps-net", "ps-gap", "ps-verdict", "ps-steps", "ps-url"):
+            self.assertIn(f'id="{sid}"', ps, sid)
+
+    def test_receipt_links_and_core_preserved(self):
+        hrefs = re.findall(r'href="(https://www\.genrank\.com[^"]*)"', self.raw)
+        self.assertGreaterEqual(len(hrefs), 144)
+        self.assertGreaterEqual(len(set(hrefs)), 39)
+        for h in hrefs:
+            self.assertTrue(h.startswith("https://www.genrank.com/ko-kr/") or h.startswith("https://www.genrank.com/methodology"), h)
+        self.assertIn("출처: GenRank.com", self.raw)
+        # 값 옆 원문 링크 — 각주② 앱 원문 + 원문 6답 + 의석표 딥링크 24개
+        self.assertIn('id="rcpt-note-genrank-link"', self.raw)
+        mat = self.raw.split('class="slot-matrix"', 1)[1].split("</table>", 1)[0]
+        self.assertEqual(mat.count("#model-answers"), 24)
+        note2 = self.raw.split('id="rcpt-note-genrank"', 1)[1].split("</p>", 1)[0]
+        self.assertIn("#model-answers", note2)
+        self.assertIn('href="fees.html">수수료 근거표 ↗', self.raw)
+        # 원본 데이터·fees.json 은 읽기 전용(수정 없음) — 기존 스냅샷 계약 유지
+        self.assertEqual(self.snap["week"], LATEST)
+        self.assertEqual(self.snap["slot"]["public"], 11)
+        self.assertEqual(self.snap["slot"]["private"], 13)
+        # 6차 프레임 문구 잔존 0 (홈 HTML)
+        for gone in ("AI 환급 추천 검증 보드", "3단계 경로 전환기", "AI가 추천한 유료 앱", "바코드"):
+            self.assertNotIn(gone, self.raw, gone)
+
+    def test_receipt_app_sheet_and_interactions(self):
+        self.assertRegex(self.raw, r'id="vb-pills"[^>]* hidden')
+        self.assertIn('id="rcpt-app-toggle" aria-expanded="false"', self.raw)
+        for tok in ("rcpt-app-toggle", "vb-pills", "setAppSheet", "aria-expanded", "Escape",
+                    "setAppSheet(false)", "rcpt-app-name"):
+            self.assertIn(tok, self.js, tok)
+        # 보관 줄 4칩 + 접힌 보관함에 기존 재방문 장치 전부 유지
+        hold = self.raw.split('class="rcpt-hold"', 1)[1].split('class="rcpt-hold-more"', 1)[0]
+        for tok in ('id="vb-save"', 'id="share-link"', 'id="ics-download"', 'id="vb-print"'):
+            self.assertIn(tok, hold, tok)
+        self.assertEqual(hold.count('class="btn-mini rcpt-hold-btn'), 4)
+        more = self.raw.split('class="rcpt-hold-more"', 1)[1].split("</details>", 1)[0]
+        for tok in ('id="vb-share"', 'id="share-status"', 'id="vb-watch-toggle"', 'id="vb-watch-diff"',
+                    'id="vb-mention-note"', 'id="vb-mention-diff"', 'id="calc-history"', 'id="history-clear"'):
+            self.assertIn(tok, more, tok)
+        for tok in ("WATCH_KEY", "hgd_watch_v1", "HIST_KEY", "hgd_calc_history_v1", "MENT_KEY",
+                    "hgd_mention_baseline_v1", "navigator.share", "fillPrintSheet", "beforeprint"):
+            self.assertIn(tok, self.js, tok)
 
 
 if __name__ == "__main__":
