@@ -25,18 +25,29 @@
     "note": "이 실행의 로그: \"GENRANK_API_KEY secret is not set — skipping fetch, using the committed snapshot.\" — 수집 단계를 건너뛰고 체크인 스냅샷으로 다시 빌드·Pages 배포했습니다. 시크릿이 설정되면 같은 예약 실행이 scripts/fetch_genrank.py 로 새 측정 주를 수집합니다."
   },
   "last_run": {
-    "id": 52777072228,
+    "id": 52987384693,
     "event": "push",
     "status": "completed",
     "conclusion": "success",
-    "created_at": "2026-12-30T15:08:05Z",
-    "created_kst": "2026-12-31 00:08 KST",
-    "head_sha": "ef221df5c658bd71aaa855658eca97d2199f057e",
-    "url": "https://github.com/junseongparkk/hwangup-geudaero/actions/runs/52777072228",
+    "created_at": "2026-12-31T15:07:05Z",
+    "created_kst": "2027-01-01 00:07 KST",
+    "head_sha": "733cff918755bd36bb3ff9d4177584de976d418b",
+    "url": "https://github.com/junseongparkk/hwangup-geudaero/actions/runs/52987384693",
     "fetch_step": "",
     "note": "main 푸시 또는 예약으로 실행된 같은 워크플로 — 빌드·QA·Pages 배포."
   },
   "recent_runs": [
+    {
+      "id": 52987384693,
+      "event": "push",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-31T15:07:05Z",
+      "created_kst": "2027-01-01 00:07 KST",
+      "head_sha": "733cff918755bd36bb3ff9d4177584de976d418b",
+      "url": "https://github.com/junseongparkk/hwangup-geudaero/actions/runs/52987384693",
+      "fetch_step": ""
+    },
     {
       "id": 52777072228,
       "event": "push",
@@ -89,5 +100,5 @@
       "url": "https://github.com/junseongparkk/hwangup-geudaero/actions/runs/52243204362"
     }
   ],
-  "recorded_at": "2026-12-30T15:08:05Z"
+  "recorded_at": "2026-12-31T15:07:05Z"
 }
