@@ -1,13 +1,30 @@
-# 환급 그대로 — AI 환급 추천 검증 보드 · 3단계 경로 전환기
+# 환급 그대로 — 내 환급금 영수증 1장 사전 검수기
 
-> **5월 종합소득세·연말정산 환급을 앞두고, AI에게 앱을 물은 뒤 유료 앱을 누르기 직전의 직장인·프리랜서**가 — 질문 4개에 대한 **AI 6곳의 추천 편향을 교차 대조**하고, 내 환급액을 넣어 **‘추천 1위 유료 앱 유지’와 ‘홈택스·손택스 직접 신고 전환’** 경로를 나눠 보는 정적 웹사이트입니다.
+> **5월 종합소득세·연말정산 환급을 앞두고 유료 환급 앱을 누르기 직전의 직장인·프리랜서**가 **예상 환급액 하나**를 넣으면, **유료 앱 수수료·실수령액·홈택스 직접 신고(0원)와의 차액**을 **영수증 한 장**으로 검수해 주는 정적 웹사이트입니다.
 > **출처: GenRank.com** (2026-53주 · 2026-12-27~2027-01-02 (일요일 시작) · 방법론 v7.3 · GenRank 자체 주간 측정 라벨)
 
-- 배포 주소: <https://junseongparkk.github.io/hwangup-geudaero/>
-- 저장소: <https://github.com/junseongparkk/hwangup-geudaero>
-- **한 줄 요약**: 첫 화면 제목 바로 아래의 **AI 환급 추천 검증 보드(`#verify-board`)** 는 ⓪ **GenRank API만으로 센 1번 자리 의석 띠**(`#vb-slots` — AI 6곳 × 질문 4개 = 24개 답변에서 GenRank가 순번 1로 매긴 앱: 공공 11석 · 민간 13석) → ① **결론 한 줄**(`#vb-verdict` + `#vb-advice`) → ② **1탭 계산 입력**(환급액 `#vb-amount` · 30만/50만/100만 · 앱 10곳 알약) → ③ **결과**(수수료 `#vb-keep-fee` · 예상 실수령 `#vb-keep-net` · 공공 전환 차액 `#vb-keep-gap` + 원문 링크 `#vb-keep-genrank`) → ④ **다시 올 이유**(`#vb-revisit` — 관심 앱 고정·다음 방문 때 달라진 점 · 주간 AI 언급 변화 비교 · 조건 공유 링크(관심 앱 포함) · 5월 .ics · 최근 조건·결과 비교 기록 · 인쇄 체크리스트) 순서입니다. 나머지(경로 A·B 상세 카드 · AI 6곳 언급 · 3년 누적 · 3단계 로드맵)는 접힌 `<details id="vb-more">` 안에 있습니다. 그 결과 바로 아래에 **3단계 실행 카드(`#switch-plan`)** — 준비물 체크(약 3분) → 홈택스·손택스 이동(약 5분) → 5월 .ics 알림·조건 저장(약 2분), 총 약 10분 — 이 이어지고, 그 앞에 **1번 자리 의석표 섹션(`#slot-matrix`)** 이 있습니다.
+- 배포: <https://junseongparkk.github.io/hwangup-geudaero/> · 저장소: <https://github.com/junseongparkk/hwangup-geudaero>
 
-**지금 상태 (2026-12-28)**: GenRank API v2 로 받은 **라이브 빌드**입니다 — `data/index.json` `latest: 2026-12-27`(2026-53주) · `source: live` · 방법론 v7.3 · 질문 4개 · AI 6곳 · 질문마다 원문 6답(이번 주, AI 1곳당 1답) · 4주 창 `cells_4w` 시도 24회 · 카테고리 94곳 · 주별 이력 `history.json` 11주.
+**실제 화면 — 2027-01-01 Playwright 실캡처, 7차 UI (기본 조건 300,000원 · 삼쩜삼)**
+
+| 데스크톱 1440×900 첫 화면 | 모바일 390×844 첫 화면 |
+|---|---|
+| ![데스크톱 1440 첫 화면 — 영수증 1장](assets/screenshots/round7-desktop-1440-fold.png) | ![모바일 390 첫 화면 — 영수증 1장](assets/screenshots/round7-mobile-390-fold.png) |
+| 1440×900 · H1 → 영수증(입력·원장·도장·CTA·각주) → 보관 줄 | 390×844 · 입력→원장→도장→CTA→각주 3줄이 한 화면에 |
+
+| 모바일 390 영수증 전문 | 손택스 앱 선택 → 통과·0원 도장 | 토스인컴·1,000,000원 → 계산 보류 도장 |
+|---|---|---|
+| ![모바일 390 영수증 전문](assets/screenshots/round7-mobile-390-receipt.png) | ![손택스 앱 통과 0원](assets/screenshots/round7-mobile-390-public-stamp.png) | ![계산 보류](assets/screenshots/round7-mobile-390-holdout.png) |
+| 영수증 전문·각주 ②·보관 줄 4칩 | `통과 · 0원` (초록) · 각주 ② 11/24 | `계산 보류` · CTA 수수료 근거표 → |
+
+| 데스크톱 영수증 전문 | 1,000,000원 → 큰 차액 100,000~200,000원 | 첨부 1 · GenRank API 근거(의석표) |
+|---|---|---|
+| ![데스크톱 영수증 전문](assets/screenshots/round7-desktop-1440-receipt-full.png) | ![1,000,000원 영수증](assets/screenshots/round7-desktop-1440-receipt-1m.png) | ![첨부 1 의석표](assets/screenshots/round7-desktop-1440-attachment.png) |
+| 슬립 꼭대기 ~ 보관 줄 | 금액 1탭 변경 → 검수번호 `HGD-53-1000000-SAM` | 공공 11석 · 민간 13석 · 24셀 |
+
+- **한 줄 요약**: 첫 화면 제목(`h1`) 바로 아래의 **환급금 사전 검수 영수증(`#verify-board` → `.rcpt-slip`, 종이 `#FAFAF7`)** 은 ① **예상 환급액 입력**(`#vb-amount` · 30만/50만/100만 · `쓰려던 앱` 접힘 시트 `#rcpt-app-toggle` → `#vb-pills` 10곳) → ② **원장 5줄**(예상 환급액 · 유료 앱 수수료 참고 `−30,000~60,000원` · 유료 앱 예상 입금 `240,000~270,000원` · 홈택스 직접 신고 수수료 `0원` · 홈택스 예상 입금 `300,000원`) → ③ **큰 줄** 「그대로 내면 잃는 금액 `30,000~60,000원`」(`#vb-keep-gap`) → ④ **도장**(`#rcpt-stamp` — 전환 권장 · 통과 · 0원 · 계산 보류 · 확인 중) + 판정 문장(`#vb-verdict`) + 권장 경로(`#vb-advice`) → ⑤ **CTA 1개** 「홈택스로 무료 신고 →」(`#rcpt-cta`) → ⑥ **각주 3줄**(① 요율 근거 · ② GenRank.com 2026-53주 — AI 6곳 × 질문 4개 = 답변 24개 중 1번 자리에 민간 앱을 놓은 13개 모두 같은 답변에서 '무료'를 말했습니다(13/13) · ③ 계산식·면책) → ⑦ **보관 줄 4칩**(이 영수증 보관 · 링크 복사 · 5월 알림(.ics) · 인쇄·PDF) 순서입니다. 관심 앱 고정·최근 기록·공유는 접힌 `#vb-revisit`, 경로 A·B 상세 카드 · AI 6곳 언급 · 3년 누적 · 3단계 로드맵은 접힌 `<details id="vb-more">` 안에 있습니다. 영수증 아래로 **3단계 실행 카드(`#switch-plan`)** → **첨부 1 · GenRank API 근거 — AI 6곳 답변 24개의 1번 자리**(`#slot-matrix` — 의석 띠 `#vb-slots` · 6×4 의석표 24셀 · 답변 순번 표 `mean_rank`) → **첨부 2 · 지난주 대비**(`#weekly-moves`) 순서가 이어집니다.
+
+**지금 상태 (2026-12-28)**: GenRank API v2 로 받은 **라이브 빌드**입니다 — `data/index.json` `latest: 2026-12-27`(2026-53주) · `source: live` · 방법론 v7.3 · 질문 4개 · AI 6곳 · 질문마다 원문 6답(이번 주, AI 1곳당 1답) · 4주 창 `cells_4w` 시도 24회 · 카테고리 94곳 · 주별 이력 `history.json` 11주. 첫 화면은 2027-01-01 7차 수리에서 **환급금 사전 검수 영수증 1장**으로 재배치했고, 데이터·API 경로·GenRank 링크는 그대로입니다.
 
 ---
 
@@ -16,12 +33,12 @@
 ```bash
 python3 -m http.server 8000 --directory .      # → http://localhost:8000/index.html (빌드된 정적 사이트)
 python3 scripts/build_site.py                  # 사이트 빌드: 18페이지 + data/snapshot.json + refund-season-reminder.ics
-python3 scripts/qa_check.py                    # QA 108개 unittest
+python3 scripts/qa_check.py                    # QA 116개 unittest
 ```
 
 - `build_site.py` 는 `data/2026-12-27/` 의 API 응답만 읽습니다(키 불필요, 결정적). og 이미지·폰트는 원본이 없으면 기존 파일을 그대로 두고 건너뜁니다(`--no-og --no-fonts` 로 생략 가능).
 - 라이브 재수집(키가 있을 때): `GENRANK_API_KEY=<키> python3 scripts/fetch_genrank.py` → `python3 scripts/build_site.py` → `python3 scripts/qa_check.py`. 키는 환경변수로만 읽고 저장소·화면·로그에 남기지 않습니다(QA 검사).
-- Playwright 검증(4차 기록): `round4_verify/verify_round4.py` · 5차 `round5_verify/verify_round5.py` · **6차는 `round6_verify/verify_round6.py` → 69/69 PASS** (1440·768·390 반응형, 의석 띠·의석표 24셀·답변 순번 표, 파이썬↔JS 동치 8케이스, 관심 앱 고정·다음 방문 diff, URL 상태 `?amt&app&w`, 인쇄 체크리스트, 상태 패널 6종, JS 꺼짐, 18페이지 스모크, `assets/screenshots/` 16장 재촬영).
+- Playwright 검증(4차 기록): `round4_verify/verify_round4.py` · 5차 `round5_verify/verify_round5.py` · 6차 `round6_verify/verify_round6.py` → 69/69 PASS · **7차는 `round7_verify/verify_round7.py` → 87/87 PASS** (1440·768·390 반응형, 영수증 슬립·도장 5상태·검수번호·CTA 분기, 파이썬↔JS 동치 9케이스, 앱 접힘 시트, 각주 ② 13/13, 관심 앱 고정·다음 방문 diff, URL 상태 `?amt&app&w`, 인쇄 체크리스트, 상태 패널 6종, JS 꺼짐, 18페이지 스모크). **7차 실캡처 8장**은 `round7_verify/shoot_screenshots.py` → 45/45 PASS · `round7_verify/shoot_report_round7.json` → `assets/screenshots/round7-*.png` (6차 스크린샷 16장은 그대로 두고 8장 추가, 합계 24장).
 
 ## 2. 실제 호출한 GenRank API v2 경로 (11개 · 2026-12-28 수집)
 
@@ -47,9 +64,9 @@ GenRank API v2 로 **실제 호출**(2026-12-28, `data/2026-12-27/fetch-report.j
 
 ---
 
-## 3. 무엇을 하나 — 「AI 환급 추천 검증 보드 · 3단계 경로 전환기」
+## 3. 무엇을 하나 — 「내 환급금 영수증 1장 사전 검수기」
 
-첫 화면 히어로 제목(`h1`) 바로 아래, `#verify-board` 가 화면의 주인공입니다. 5차 수리에서 첫 화면을 **결론 한 줄 + 1탭 계산 입력** 중심으로 다이어트했고, 6차에서는 보드 머리 바로 아래에 **GenRank API만으로 계산한 1번 자리 의석 띠(`#vb-slots`)** 를 넣었습니다 — AI 6곳 × 질문 4개 = 24개 답변에서 GenRank가 순번 1로 매긴 앱: 공공 11석 · 민간 13석(질문별 5/6 · 2/6 · 4/6 · 0/6). 보드 안 순서는 ⓿ 보드 머리(kicker·제목) → ⓿ **1번 자리 의석 띠**(`#vb-slots` → `#slot-matrix` 섹션) → ② **결론**(`.vb-verdict` = `#vb-verdict` 문장 + `#vb-advice` 권장 경로 배지) → ③ **1탭 입력**(`.vb-tap`: `#vb-amount` + 30만/50만/100만 버튼 + 10곳 알약 `.vb-pill`) → ④ **결과**(`.vb-result`: 수수료 `#vb-keep-fee` · 참고 요율 `#vb-keep-fee-sub` · 실수령 `#vb-keep-net` · 공공 전환 차액 `#vb-keep-gap` · 원문 링크 `#vb-keep-genrank` · 메타 `#vb-keep-meta`) → ⑤ **다시 올 이유**(`#vb-revisit` + 관심 앱 고정 `#vb-watch`) → ⑥ **접힌 상세**(`<details id="vb-more">`: 3단계 로드맵 · 경로 A/B 카드 `#vb-keep`/`#vb-switch` · AI 6곳 언급 `#vb-models` · 구간별 수수료 `#vb-conv` · 한 줄 인사이트 `#vb-insight`) → ⑦ **연결 상태 안내**(`#vb-states` — 지연·오류·빈 결과·오프라인·복구 문구가 정적으로 보이고, 아래 `#data-status` 가 실제 상태를 켜고 끔) → ⑧ **주간 자동 갱신**(`#vb-refresh`). 3단계 로드맵 문구는 접힌 상세 안에 그대로 있습니다.
+첫 화면 히어로 제목(`h1`) 바로 아래, **환급금 사전 검수 영수증(`#verify-board` 안 `.rcpt-slip`, 종이색 `#FAFAF7`)** 이 화면의 주인공입니다. 7차 수리에서 첫 화면을 「종이 영수증 한 장」으로 전면 재배치했습니다. 슬립 머리(`검수 기준 2026-53주 (2026-12-27~2027-01-02) · 출처: GenRank.com` · `환급금 사전 검수 영수증` · 검수번호 `HGD-53-300000-SAM`) → **예상 환급액 입력**(`#vb-amount` · 30만/50만/100만 · `쓰려던 앱` 접힘 시트 `#rcpt-app-toggle` → `#vb-pills` 10곳, 기본 `hidden`) → **원장 5줄**(`#vb-keep-amount` · `#vb-keep-fee` · `#vb-keep-net` · `#vb-switch-fee` · `#vb-switch-net`) → **큰 줄**(`#vb-keep-gap`) → **도장**(`#rcpt-stamp` · `aria-hidden`, 5상태: 유료·요율 확인과 유료·참고 요율 → 전환 권장, 공공·0원 → 통과 · 0원, 계산 보류, 확인 중) + 판정(`#vb-verdict`) + 권장 경로(`#vb-advice`) → **CTA 1개**(`#rcpt-cta`) → **각주 3줄**(① 요율 근거 `#vb-keep-fee-sub` ② GenRank 검수 소견 `#rcpt-note-genrank` ③ 계산식·면책 `#rcpt-note-calc`) → **보관 줄 4칩**(`#vb-save` · `#share-link` · `#ics-download` · `#vb-print`) 순서입니다. 그 아래 접힌 `#vb-revisit`(관심 앱 고정 · 최근 기록 · 공유), 접힌 `<details id="vb-more">`(3단계 로드맵 · 경로 A/B 카드 `#vb-keep`/`#vb-switch` · AI 6곳 언급 `#vb-models` · 구간별 수수료 `#vb-conv` · 한 줄 인사이트 `#vb-insight`), 연결 상태 안내(`#vb-states` + `#data-status`), 주간 자동 갱신(`#vb-refresh`)이 이어집니다. 6차의 1번 자리 의석 띠(`#vb-slots`)와 의석표는 삭제하지 않고 **첨부 1 · GenRank API 근거 — AI 6곳 답변 24개의 1번 자리**(`#slot-matrix`)로, 변동 추적은 **첨부 2 · 지난주 대비**(`#weekly-moves`)로 옮겼습니다. 아래 표의 3단계(편향 교차 대조 → 내 조건 분기 → 변동 추적·실행)는 영수증과 접힌 상세·첨부 안에 그대로 있습니다.
 
 | 단계 | 무엇을 하나 | 화면 위치 | 데이터 근거 |
 |---|---|---|---|
@@ -73,7 +90,26 @@ GenRank API v2 로 **실제 호출**(2026-12-28, `data/2026-12-27/fetch-report.j
 | **조건 공유 링크** | `?amt=300000&app=samjjomsam` 형태의 주소를 복사(`조건 공유 링크 복사`)하거나 공유(`공유` — Web Share API → 없으면 복사). 링크를 열면 그 조건으로 보드가 복원됩니다. |
 | **주간 AI 언급 변화 비교** | 이번 주 4주 창 언급 기준값(예: 삼쩜삼 23/24 · 손택스 앱 23/24 · 토스 18/24 …)을 `hgd_mention_baseline_v1`에 저장해 두고, **다음 주에 다시 열면 앱별로 달라진 언급 횟수(▲▼)를 보드에 표시**합니다. 지난주 → 이번 주 카테고리 순위·점수 변동은 `#weekly-moves` 표에 이미 반영됩니다. |
 
-### 첫 화면 스크린샷 (실제 Playwright, 2026-12-31 재촬영 — 6차 UI)
+### 첫 화면 스크린샷 — 7차 UI (2027-01-01 Playwright 실캡처 8장 · deviceScaleFactor 2)
+
+`round7_verify/shoot_screenshots.py` → 45/45 PASS · 콘솔 0 · 가로 넘침 0. 파일: `assets/screenshots/round7-*.png`.
+
+| round7-desktop-1440-fold.png | round7-mobile-390-fold.png | round7-mobile-390-receipt.png |
+|---|---|---|
+| ![데스크톱 1440 첫 화면](assets/screenshots/round7-desktop-1440-fold.png) | ![모바일 390 첫 화면](assets/screenshots/round7-mobile-390-fold.png) | ![모바일 390 영수증 전문](assets/screenshots/round7-mobile-390-receipt.png) |
+| 1440×900 · 기본 300,000원·삼쩜삼 | 390×844 · 기본 | 390×844 · 영수증 전문·각주 ②·보관 줄 |
+
+| round7-desktop-1440-receipt-full.png | round7-desktop-1440-receipt-1m.png | round7-mobile-390-public-stamp.png |
+|---|---|---|
+| ![데스크톱 영수증 전문](assets/screenshots/round7-desktop-1440-receipt-full.png) | ![1,000,000원 영수증](assets/screenshots/round7-desktop-1440-receipt-1m.png) | ![손택스 앱 통과 0원](assets/screenshots/round7-mobile-390-public-stamp.png) |
+| 데스크톱 영수증 전문 | 1,000,000원 → 큰 차액 100,000~200,000원 | 손택스 앱 → 통과·0원 도장 |
+
+| round7-mobile-390-holdout.png | round7-desktop-1440-attachment.png |
+|---|---|
+| ![계산 보류](assets/screenshots/round7-mobile-390-holdout.png) | ![첨부 1 의석표](assets/screenshots/round7-desktop-1440-attachment.png) |
+| 토스인컴·1,000,000원 → 계산 보류 도장 | 첨부 1 · GenRank API 근거(의석표) |
+
+#### 6차 UI 스크린샷 16장 (2026-12-31 재촬영 · 기존 파일 그대로 보존)
 
 | 1440×900 첫 화면 | 태블릿 768×1024 | 모바일 390×844 |
 |---|---|---|
@@ -188,7 +224,7 @@ function boardCalc(amount, slug) {
 | **6차 — 1번 자리 의석 띠** `#vb-slots` 질문 그룹 4 | `…/q/{slug}` | 4 |
 | **6차 — 답변 순번 표** `#slot-matrix .slot-pos` | 질문 1 원문 1 | 1 |
 
-- `index.html` 한 장에만 `genrank.com` 링크 **144개(고유 39개)** 가 있고(6차 의석표 셀 24 + 의석 띠 질문 링크 4 추가), 모두 `https://www.genrank.com/ko-kr/…` 또는 `https://www.genrank.com/methodology…` 형식입니다(QA·Playwright 검사). `/entities/search` 는 동명이인(가계부 ‘덧셈’·법인 ‘토스인컴’)을 먼저 돌려줄 수 있어 `brands.json` 의 **`genrank_slug`**(`덧셈-세금-환급-앱`, `토스인컴-세무-서비스` … 10곳)와 엔티티 slug 를 완전 일치로 대조해 수집하고(`fetch_genrank.py::_match_entity`), 빌드는 질문 1 원문 엔티티의 slug 로 링크와 「AI 서피스별 언급」 표(10개 앱 페이지 전부 6개 AI 행)를 채웁니다.
+- `index.html` 한 장에만 `genrank.com` 링크 **145개(고유 39개)** 가 있고(6차 의석표 셀 24 + 의석 띠 질문 링크 4 + 7차 각주 ② 원문 6답 링크 1), 모두 `https://www.genrank.com/ko-kr/…` 또는 `https://www.genrank.com/methodology…` 형식입니다(QA·Playwright 검사). `/entities/search` 는 동명이인(가계부 ‘덧셈’·법인 ‘토스인컴’)을 먼저 돌려줄 수 있어 `brands.json` 의 **`genrank_slug`**(`덧셈-세금-환급-앱`, `토스인컴-세무-서비스` … 10곳)와 엔티티 slug 를 완전 일치로 대조해 수집하고(`fetch_genrank.py::_match_entity`), 빌드는 질문 1 원문 엔티티의 slug 로 링크와 「AI 서피스별 언급」 표(10개 앱 페이지 전부 6개 AI 행)를 채웁니다.
 
 ---
 
@@ -204,13 +240,13 @@ function boardCalc(amount, slug) {
 | `about.html` | 무엇을·데이터·쓰는 API 경로·수수료 언급 규칙·갱신과 안정성·한계 |
 | `robots.txt` · `sitemap.xml` | 전체 Allow, 18개 URL |
 | `og/*.png` ×18 · `assets/og-thumbnail.png` | 1200×630 페이지별 공유 이미지 |
-| `assets/screenshots/*.png` ×16 | 390·768·1440 첫 화면(폴드·전체), 보드(1440·390·손택스 0원), 실행 카드·변동 표·편향 카드, 상태 5종 |
+| `assets/screenshots/*.png` ×24 | 7차 UI 실캡처 8장(`round7-*.png`: 1440·390 첫 화면, 영수증 전문, 1,000,000원, 통과·0원, 계산 보류, 첨부 1 의석표) + 6차 UI 16장(390·768·1440 첫 화면, 보드, 실행 카드·변동 표·편향 카드, 상태 5종) |
 
 ```
 .
 ├── index.html … about.html    빌드 산출물 (SSG)
 ├── style.css · app.js         손으로 쓴 스타일·검증 보드·정밀 계산기(외부 라이브러리 없음)
-├── assets/                    favicon.svg · og-thumbnail.png · fonts/… · screenshots/*.png (16장)
+├── assets/                    favicon.svg · og-thumbnail.png · fonts/… · screenshots/*.png (24장: 6차 16 · 7차 8)
 ├── og/                        페이지별 og 이미지 18장
 ├── data/
 │   ├── index.json             weeks · latest · source(seed|live) · last_fetch
@@ -224,7 +260,7 @@ function boardCalc(amount, slug) {
 │   ├── fetch_genrank.py       라이브 수집기 (스키마 검증 · ETag · 429/503 · 폴백)
 │   ├── build_site.py          SSG (18페이지 + sitemap + robots + snapshot.json + .ics)
 │   ├── make_og.py · make_og_thumbnail.py · make_fonts.py
-│   ├── qa_check.py            unittest 108개
+│   ├── qa_check.py            unittest 116개
 │   └── visual_check.py        Playwright 폭 매트릭스 · 겹침 검사 · 동작 · 스크롤 모션
 ├── .github/workflows/weekly.yml   주간 갱신 + GitHub Pages 배포
 └── .nojekyll
@@ -484,3 +520,39 @@ function boardCalc(amount, slug) {
 - "1번 자리" 는 GenRank API 가 답변 원문에서 엔티티로 뽑아 매긴 순번 1을 뜻합니다. 사람이 읽기에는 1번째로 추천한 앱과 같지만, 언급 횟수 1위와는 다른 값입니다(예: 질문 1은 손택스 앱·삼쩜삼이 언급 공동 1위, 1번 자리는 손택스 앱 3 · 홈택스 2 · 삼쩜삼 1).
 - SSEM·세무통은 추적 10곳 밖의 엔티티라 공공 앱이 아니라는 이유로만 "민간"으로 분류했고, 요율 계산에는 들어가지 않습니다.
 - 6차는 허위·과장 없이 로컬에서만 만들고 검증했습니다(푸시·제출 없음).
+
+---
+
+## 15. 이번 라운드 변경 (2027-01-01 · 7차 수리 — 「내 환급금 영수증 1장 사전 검수기」)
+
+6차 점수 61.2/80 에서 크게 남은 감점은 ③ 화면 자료(*"글꼴·여백·색 조합을 확인할 실제 화면 자료가 없습니다"*)와 첫 화면이 「보드 + 의석 띠」로 복잡하다는 점이었습니다. 7차는 첫 화면을 **종이 영수증 한 장**으로 바꾸고, 실제 화면을 README 최상단에 먼저 놓았습니다.
+
+### 15.1 첫 화면 — 환급금 사전 검수 영수증 (`.rcpt-slip`)
+
+- 히어로 `h1` 은 `유료 환급 앱에 내기 전,` / `영수증 한 장으로 검수.` 하나이고, 그 아래 `.rcpt-slip`(종이 `#FAFAF7` · 절취선 · mono tabular 원장 · 기울인 −8° 이중 원 도장)이 첫 화면의 주인공입니다.
+- 원장 5줄(기본 300,000원 · 삼쩜삼): 예상 환급액 `300,000원` / 유료 앱 수수료 참고 10~20% `−30,000~60,000원` / 유료 앱 예상 입금 `240,000~270,000원` / 홈택스 직접 신고 수수료 `0원` / 홈택스 예상 입금 `300,000원` → 큰 줄 「그대로 내면 잃는 금액 `30,000~60,000원`」.
+- **도장 5상태**(`board_calc` · `boardCalc` 동일 규칙): 유료·요율 확인(전환 권장) · 유료·참고 요율(전환 권장 + `10~20% 참고`) · 공공·0원(**통과 · 0원**, 초록) · 계산 보류·고정 수수료(**계산 보류**, 토스인컴 1,000,000원) · 확인 중(토스·카카오페이). CTA 는 계산 보류일 때만 `수수료 근거표 →`(`fees.html`), 그 외 `홈택스로 무료 신고 →`.
+- 검수번호는 `HGD-{주차}-{금액}-{앱 코드}`(예: `HGD-53-300000-SAM` · 손택스 앱 `SOA` · 토스인컴 `TOI`)로 금액·앱을 바꾸면 함께 바뀝니다.
+- `쓰려던 앱` 줄은 접힘 시트(`#rcpt-app-toggle` → `#vb-pills` 10곳, 기본 `hidden`, 바깥클릭·Escape 닫힘)로 바꿔 첫 화면을 가볍게 했습니다.
+
+### 15.2 GenRank API 응답만으로 계산한 새 사실 — 13/13
+
+`build_site.py::compute_receipt_facts` 가 `data/2026-12-27/question-*.json` 의 `responses[].entities[].rank` 1번 앱과 `derived/mentions-fee.json` 의 답변별 `free_mentioned` 를 조인해 빌드 시점에 셉니다(외부 데이터 0).
+
+- 답변 **24** = AI 6곳 × 질문 4개. 1번 자리 공공 **11** · 민간 **13**.
+- **1번 자리에 민간 앱을 놓은 답변 13개 중 같은 답변에서 '무료'도 말한 답변 13개 = 13/13 (100%)** — 질문별 1/1 · 4/4 · 2/2 · 6/6. '무료'를 말한 답변은 22/24.
+- 앱별 1번 자리: 삼쩜삼 2/24 · 손택스 앱 5/24 · 홈택스 6/24 · 토스 등 0/24.
+- 각주 ② 는 이번 주(2026-53주) 한정 문구로만 표시합니다. 공공 앱을 고르면 `1번 자리에 공공 앱을 놓은 답변은 11/24입니다. 이 앱이 1번 자리에 오른 답변 {n}/24` 로 바뀌고 13/13 문구는 나오지 않습니다.
+
+### 15.3 첨부 이동 — 의석 띠·의석표는 삭제하지 않았습니다
+
+- 6차의 1번 자리 의석 띠(`#vb-slots`)·의석표(`#slot-matrix`)·답변 순번 표는 **첨부 1 · GenRank API 근거 — AI 6곳 답변 24개의 1번 자리** 섹션 머리로 이동했습니다(공공 11석 · 민간 13석 · 24셀 · 셀마다 `#model-answers` 원문 앵커 그대로).
+- `#weekly-moves` 는 **첨부 2 · 지난주 대비**로 이름만 바꿨습니다.
+- `index.html` 의 GenRank.com 링크 **145개(고유 39개)** 유지.
+
+### 15.4 검증
+
+- `python3 scripts/qa_check.py` → **116 / 116 OK** (기존 108개 중 7차 프레임과 충돌한 9개를 새 프레임 기준으로 갱신 + `TestRound7ReceiptUpgrade` 8개 신규: 13/13 원본 JSON 독립 재계산 · 정적 영수증 값 · 도장 5상태·CTA 분기 · 각주 ② 주차 한정 · 종이 토큰 대비 · DOM 순서·첨부 이동 · 링크 145/39 · 앱 시트 상호작용).
+- Playwright `round7_verify/verify_round7.py` → **87 / 87 PASS · 콘솔 0**: 1440×900 슬립 600×597px · CTA y682~726 ≤ 900 · 390×844 CTA y659~703 ≤ 844 · 각주 3줄 bottom 840 ≤ 844 · 터치 44px · 각주 11.5px · 파이썬↔JS 동치 9케이스 · 앱 시트 · 보관·관심 고정·공유·인쇄·URL 복원 · JS 꺼짐 정적 영수증 · 18페이지 넘침 0.
+- 실캡처 `round7_verify/shoot_screenshots.py` → **45 / 45 PASS · 8장**(`assets/screenshots/round7-*.png`, deviceScaleFactor 2 · 1440·390 · 넘침 0 · 콘솔 0 · 상태 문구 대조). `round7_verify/shoot_report_round7.json` 에 파일별 크기 기록. 기존 6차 스크린샷 16장은 손대지 않아 합계 **24장**입니다.
+- 7차 범위는 로컬 구현·검증·커밋까지이며 `git push` · GenRank 재제출 · YouTube 업로드 · 결제는 0건입니다.
