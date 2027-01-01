@@ -674,6 +674,8 @@
   var vbQuick = document.querySelectorAll('.vb-quick .vb-q');
   var vbState = {
     slug: (CALC && CALC.board && CALC.board.defaultApp) || 'samjjomsam',
+    calcSlug: (CALC && CALC.board && CALC.board.defaultApp) || 'samjjomsam',
+    mainSlug: (CALC && CALC.defaultApp) || 'sontax-app',
     amount: (CALC && CALC.board && CALC.board.defaultAmount) || 300000
   };
   var vbUserTouched = false;
@@ -702,7 +704,11 @@
   }
 
   function renderBoard(amount, slug) {
-    if (!boardRoot || !CALC || !CALC.apps[slug]) return;
+    if (!boardRoot || !CALC) return;
+    // 추적 10곳 밖의 앱(세무통·SSEM)을 첫 화면에서 골라도 7차 금액 영수증은 마지막 추적 앱(calcSlug)을 그대로 계산하고,
+    // 아래 renderFeeUntracked 가 그 금액 영수증을 '약관 요율 미확인' 안내로 덮는다.
+    if (!CALC.apps[slug]) slug = vbState.calcSlug || (CALC.board && CALC.board.defaultApp);
+    if (!CALC.apps[slug]) return;
     var d = boardCalc(amount, slug);
     if (!d) return;
     var meta = d.meta;
@@ -793,7 +799,8 @@
       btn.classList.toggle('is-on', parseInt(btn.getAttribute('data-amount'), 10) === amount);
     });
     try { window.HGD._boardLast = d; } catch (e) {}
-    renderFirstSeat(slug);
+    renderFirstSeat(vbState.slug || slug);
+    renderFeeUntracked(vbState.slug || slug);
     renderWatch();
   }
 
@@ -814,7 +821,9 @@
     var bits = [];
     if (entry.mentions != null && entry.trials) bits.push('4주 창 언급 ' + entry.mentions + '/' + entry.trials + '회');
     if (entry.meanRank != null) bits.push('답변 평균 순번 ' + Number(entry.meanRank).toFixed(1) + '번째');
-    return bits.length ? bits.join(' · ') : '질문 1 4주 창 값 없음';
+    if (bits.length) return bits.join(' · ');
+    if (entry.tracked === false) return '추적 10곳 밖 앱 · 질문 1 4주 창 값 없음';
+    return '질문 1 4주 창 값 없음';
   }
   function fsVerdict(entry, answers) {
     var n = entry.first || 0, k = entry.firstRate || 0;
@@ -861,6 +870,24 @@
       b.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
     try { window.HGD._fsLast = entry; } catch (e) {}
+  }
+
+  // 추적 10곳 밖의 앱(세무통·SSEM)을 고르면 7차 금액 영수증은 숫자를 지어내지 않고 '약관 요율 미확인' 안내만 보여 준다.
+  function renderFeeUntracked(slug) {
+    var el = document.getElementById('fee-receipt');
+    var box = document.getElementById('fee-untracked');
+    if (!el || !box || !CALC) return;
+    var F = CALC.firstSeat;
+    var entry = (!CALC.apps[slug] && F && (F.bySlug || {})[slug]) || null;
+    if (!entry) {
+      el.removeAttribute('data-untracked');
+      box.hidden = true;
+      return;
+    }
+    el.setAttribute('data-untracked', 'true');
+    box.hidden = false;
+    var nmEl = document.getElementById('fee-untracked-name');
+    if (nmEl) nmEl.textContent = entry.name;
   }
 
   function fsSummaryText(slug) {
@@ -940,11 +967,22 @@
   }
 
   function applyBoardChange(amount, slug, fromUser) {
-    vbState.amount = amount; vbState.slug = slug;
+    if (!CALC) return;
+    var isCalc = !!CALC.apps[slug];
+    var F = CALC.firstSeat;
+    var isFs = !!(F && F.bySlug && F.bySlug[slug]);
+    if (!isCalc && !isFs) return;
+    vbState.amount = amount;
+    if (isCalc) {
+      vbState.slug = slug; vbState.calcSlug = slug; vbState.mainSlug = slug;
+    } else {
+      vbState.slug = slug;
+    }
     if (fromUser) vbUserTouched = true;
     if (vbAmountInput && fromUser) vbAmountInput.value = amount ? parseInt(amount, 10).toLocaleString('ko-KR') : '';
-    renderBoard(amount, slug);
-    if (fromUser && window.HGD.applyCondition) window.HGD.applyCondition(amount ? String(amount) : '', slug);
+    renderBoard(amount, vbState.calcSlug);
+    // 추적 밖의 앱이면 주 계산기의 앱 선택은 그대로 두고 금액만 맞춘다.
+    if (fromUser && window.HGD.applyCondition) window.HGD.applyCondition(amount ? String(amount) : '', isCalc ? slug : '');
   }
 
   var rcptAppBtn = document.getElementById('rcpt-app-toggle');
@@ -1073,12 +1111,18 @@
   window.HGD._onMainChange = function (slug, amount) {
     currentSlug = slug; currentAmount = amount;
     if (CALC && CALC.apps[slug]) {
-      vbState.slug = slug; vbState.amount = amount;
+      vbState.amount = amount;
+      vbState.calcSlug = slug;
+      if (slug !== vbState.mainSlug) {
+        // 주 계산기에서 앱을 직접 바꿨다 — 첫 화면 1번 자리 선택도 같은 앱으로 맞춘다.
+        vbState.slug = slug;
+        vbState.mainSlug = slug;
+      }
       if (vbAmountInput) vbAmountInput.value = amount ? formatKRW(amount) : '';
       renderBoard(amount, slug);
-      pushUrlState(amount, slug);
+      pushUrlState(amount, vbState.slug || slug);
       if (amount > 0) scheduleHistory(amount, slug);
-      updateStepAppLink(slug);
+      updateStepAppLink(vbState.slug || slug);
       updateShareButtonTitle();
     }
   };
@@ -1179,11 +1223,20 @@
     if (!watchBtn || !CALC || !CALC.apps) return;
     var w = readWatch();
     var slug = (vbState && vbState.slug) || (CALC.board && CALC.board.defaultApp) || CALC.defaultApp;
-    var on = !!w.apps[slug];
-    var nm = CALC.apps[slug] ? CALC.apps[slug].name : '';
-    watchBtn.textContent = on ? (nm || '이 앱') + ' 관심 고정됨 (해제)' : '이 앱 관심 고정' + (nm ? ': ' + nm : '');
-    watchBtn.classList.toggle('is-on', on);
-    watchBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    var meta = CALC.apps[slug];
+    if (!meta) {
+      // 추적 10곳 밖 앱(세무통·SSEM) — 관심 고정은 추적 앱에서만 된다.
+      watchBtn.textContent = '관심 고정은 추적 10곳 앱에서 됩니다';
+      watchBtn.classList.remove('is-on');
+      watchBtn.setAttribute('aria-pressed', 'false');
+      watchBtn.disabled = true;
+    } else {
+      var on = !!w.apps[slug];
+      watchBtn.disabled = false;
+      watchBtn.textContent = on ? (meta.name || '이 앱') + ' 관심 고정됨 (해제)' : '이 앱 관심 고정' + (meta.name ? ': ' + meta.name : '');
+      watchBtn.classList.toggle('is-on', on);
+      watchBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
     var keys = Object.keys(w.apps);
     if (watchNote) {
       watchNote.textContent = keys.length
@@ -1225,6 +1278,7 @@
   function fillPrintSheet() {
     if (!CALC || !CALC.apps) return;
     var slug = (vbState && vbState.slug) || currentSlug || CALC.defaultApp;
+    if (!CALC.apps[slug]) slug = (vbState && vbState.calcSlug) || CALC.defaultApp;
     var amount = (vbState && vbState.amount) || currentAmount || 300000;
     var meta = CALC.apps[slug];
     if (!meta) return;
@@ -1377,7 +1431,19 @@
     });
   });
   function updateStepAppLink(slug) {
-    if (!stepAppLink || !CALC || !CALC.apps[slug]) return;
+    if (!stepAppLink || !CALC) return;
+    var F = CALC.firstSeat;
+    var entry = (!CALC.apps[slug] && F && (F.bySlug || {})[slug]) || null;
+    if (entry) {
+      stepAppLink.href = entry.url || 'fees.html';
+      stepAppLink.textContent = entry.name + ' GenRank 원문 보기 ↗';
+      stepAppLink.setAttribute('target', '_blank');
+      stepAppLink.setAttribute('rel', 'noopener');
+      return;
+    }
+    if (!CALC.apps[slug]) return;
+    stepAppLink.removeAttribute('target');
+    stepAppLink.removeAttribute('rel');
     stepAppLink.href = 'app/' + slug + '.html';
     stepAppLink.textContent = '선택한 앱(' + CALC.apps[slug].name + ') 페이지 보기';
   }
@@ -1436,11 +1502,12 @@
     }
     var amt = qAmt ? parseInt(qAmt, 10) : null;
     var slug = (qApp && CALC.apps[qApp]) ? qApp : null;
-    if (amt !== null || slug) {
+    var fsSlug = (!slug && qApp && CALC.firstSeat && CALC.firstSeat.bySlug && CALC.firstSeat.bySlug[qApp]) ? qApp : null;
+    if (amt !== null || slug || fsSlug) {
       var startAmt = amt !== null ? amt : 300000;
       var startSlug = slug || (CALC.defaultApp || 'sontax-app');
       if (window.HGD.applyCondition) window.HGD.applyCondition(String(startAmt), startSlug);
-      applyBoardChange(startAmt, startSlug, false);
+      applyBoardChange(startAmt, slug || fsSlug || startSlug, false);
       if (vbAmountInput) vbAmountInput.value = formatKRW(startAmt);
     } else {
       var mainCond = window.HGD.getCondition ? window.HGD.getCondition() : { slug: CALC.defaultApp, amount: 300000 };

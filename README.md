@@ -16,7 +16,7 @@
 | 홈택스 선택 → 공공 6석 | 토스 선택 → 0석 | 앱 접힘 시트 |
 |---|---|---|
 | ![홈택스](assets/screenshots/round8-mobile-390-hometax.png) | ![토스](assets/screenshots/round8-mobile-390-toss.png) | ![앱 시트](assets/screenshots/round8-mobile-390-sheet.png) |
-| 1번 자리 6/24석 · 수수료율 2개 | 1번 자리 0/24석 | 앱 10곳 1탭 선택 |
+| 1번 자리 6/24석 · 수수료율 2개 | 1번 자리 0/24석 | 앱 12곳 1탭 선택 |
 
 **7차 UI 실캡처 (참고 — 7차 금액 영수증은 `#fee-calc` 참고 섹션으로 이동해 그대로 보존)**
 
@@ -46,7 +46,7 @@
 ```bash
 python3 -m http.server 8000 --directory .      # → http://localhost:8000/index.html (빌드된 정적 사이트)
 python3 scripts/build_site.py                  # 사이트 빌드: 18페이지 + data/snapshot.json + refund-season-reminder.ics
-python3 scripts/qa_check.py                    # QA 116개 unittest
+python3 scripts/qa_check.py                    # QA 126개 unittest
 ```
 
 - `build_site.py` 는 `data/2026-12-27/` 의 API 응답만 읽습니다(키 불필요, 결정적). og 이미지·폰트는 원본이 없으면 기존 파일을 그대로 두고 건너뜁니다(`--no-og --no-fonts` 로 생략 가능).
@@ -273,7 +273,7 @@ function boardCalc(amount, slug) {
 │   ├── fetch_genrank.py       라이브 수집기 (스키마 검증 · ETag · 429/503 · 폴백)
 │   ├── build_site.py          SSG (18페이지 + sitemap + robots + snapshot.json + .ics)
 │   ├── make_og.py · make_og_thumbnail.py · make_fonts.py
-│   ├── qa_check.py            unittest 116개
+│   ├── qa_check.py            unittest 126개
 │   └── visual_check.py        Playwright 폭 매트릭스 · 겹침 검사 · 동작 · 스크롤 모션
 ├── .github/workflows/weekly.yml   주간 갱신 + GitHub Pages 배포
 └── .nojekyll
@@ -551,8 +551,8 @@ function boardCalc(amount, slug) {
 
 ### 16.2 첫 화면 — 「AI 1번 자리 사전 검수 영수증」
 
-- H1 `AI가 1번에 놓은 앱, 수수료율은 말했을까?` → 슬립(`.rcpt-slip.fs-slip`, 종이 `#FAFAF7`) → 검수번호 `HGD-53-1ST-SAM`(금액 없음) → 쓰려던 앱 1탭(접힘 시트 10곳) → 원장 5줄(1번 자리 · 공공 11석 / 1번 자리 · 민간 13석 / 환급 수수료율을 말한 답변 3개 / 삼쩜삼 1번 자리 2 / 24석 + 4주 창 언급 23/24회·평균 순번 3.7번째) → 큰 줄 **`0 / 13`** → **24석 스트립**(칸마다 그 답변의 GenRank 질문 원문 `#model-answers` 링크, 공공·민간 색, 검은 테두리=수수료율 언급 3답, 파란 테두리=선택한 앱) → 도장(1번 자리 N석 · kind `seat`/`public`/`none`) + 판정 문장 + 1번에 놓은 AI → CTA `홈택스로 무료 신고 →` → 각주 3줄.
-- 앱을 바꾸면 파이썬 `compute_first_seat_facts`·`fs_stamp_for`·`fs_verdict_text`·`fs_models_text`·`fs_app_meta_text` 와 브라우저 `renderFirstSeat` 이 같은 규칙·같은 문구로 다시 계산합니다(10앱 대조).
+- H1 `AI가 1번에 놓은 앱, 수수료율은 말했을까?` → 슬립(`.rcpt-slip.fs-slip`, 종이 `#FAFAF7`) → 검수번호 `HGD-53-1ST-SAM`(금액 없음) → 쓰려던 앱 1탭(접힘 시트 12곳 — 추적 10곳 + 세무통·SSEM) → 원장 5줄(1번 자리 · 공공 11석 / 1번 자리 · 민간 13석 / 환급 수수료율을 말한 답변 3개 / 삼쩜삼 1번 자리 2 / 24석 + 4주 창 언급 23/24회·평균 순번 3.7번째) → 큰 줄 **`0 / 13`** → **24석 스트립**(칸마다 그 답변의 GenRank 질문 원문 `#model-answers` 링크, 공공·민간 색, 검은 테두리=수수료율 언급 3답, 파란 테두리=선택한 앱) → 도장(1번 자리 N석 · kind `seat`/`public`/`none`) + 판정 문장 + 1번에 놓은 AI → CTA `홈택스로 무료 신고 →` → 각주 3줄(① 은 제외 3종 `3.3% 원천징수·시중가 대비 30~40%·건당 고정비(3만3천원)` 과 테두리 범례를 포함).
+- 앱을 바꾸면 파이썬 `compute_first_seat_facts`·`fs_stamp_for`·`fs_verdict_text`·`fs_models_text`·`fs_app_meta_text` 와 브라우저 `renderFirstSeat` 이 같은 규칙·같은 문구로 다시 계산합니다(12앱 대조). 1번 자리 민간 13석을 모두 채우는 **세무통(6석) · SSEM(5석)** 도 선택할 수 있고, 이 두 앱은 약관 요율을 지어내지 않고 7차 금액 영수증에 `약관 요율 미확인` 안내만 보여 줍니다(1번 자리 검수는 정상 동작).
 - **공유 카드**: 보관 줄 `1번 자리 카드 저장`(캔버스 1080×1350 PNG — `0 / 13`, 24석 색·테두리, 선택 앱) · `요약 복사`(클립보드).
 - **딥링크**: 24석 셀 24 + 질문 4 + 좌석 수 5곳(엔티티 원문) + 수수료율 답변 3 + 13개 질문별 분포 4 + 각주 ①·② + 선택 앱 엔티티 원문 1 → index.html GenRank 링크 **191개(고유 40)** (7차 145개).
 - **7차 금액 영수증은 삭제하지 않고** `#fee-calc` 참고 섹션(`<details id="fee-calc-details">`, 기본 접힘) 안 `#fee-receipt`로 이동 — 금액 입력·도장 5상태·검수번호 `HGD-53-{금액}-{앱}`·각주 3줄·CTA 분기·`board_calc`/`boardCalc` 그대로. `#vb-revisit`(관심 고정·최근 기록) · `#vb-more`(경로 A/B·AI 6곳 언급·3년 누적) · `#vb-states`/`#data-status`(상태 6종) · `#vb-refresh` 는 첫 화면 보드 안에 그대로.
@@ -560,8 +560,9 @@ function boardCalc(amount, slug) {
 
 ### 16.3 검증
 
-- `python3 scripts/qa_check.py` → **123 / 123 OK** (기존 116개 중 7차 프레임 전제 7개 갱신 + `TestRound8FirstSeatUpgrade` 7개 신규)
-- `round8_verify/verify_round8.py` → **99 / 99 PASS · 콘솔 0** (1440·768·390, 파이썬↔JS 10앱 동치, 앱 시트, 카드 PNG 다운로드·클립보드, URL `?app` · `?amt&app`, `#fee-calc` 7차 영수증 재계산, 인쇄, JS 꺼짐, 18페이지 스모크, 스크린샷 12장)
+- `python3 scripts/qa_check.py` → **126 / 126 OK** (기존 116개 중 7차 프레임 전제 7개 갱신 + `TestRound8FirstSeatUpgrade` 7개 신규 + 적대적 감사 P1 수리 `TestRound8P1Fix` 3개 신규)
+- `round8_verify/verify_round8.py` → **128 / 128 PASS · 콘솔 0** (1440·768·390, 파이썬↔JS 12앱 동치, 세무통·SSEM 선택과 `약관 요율 미확인` 안내, 앱 시트 12곳, 인셋 선택 링·칸 겹침 0, 각주 제외 3종, 카드 PNG 다운로드·클립보드, URL `?app` · `?amt&app` · `?app=semutong`, `#fee-calc` 7차 영수증 재계산, 인쇄, JS 꺼짐, 18페이지 스모크, 스크린샷 재생성)
+- **적대적 감사 P1 수리 (2027-01-02)**: 각주 ①에 제외 3종(`3.3% 원천징수·시중가 대비 30~40%·건당 고정비(3만3천원)`)과 테두리 범례 추가 · 각주 ③ `표본 소표본` → `소표본` · 24석 선택 링을 칸 바깥 4px에서 칸 안쪽 2px(`inset 0 0 0 2px var(--paper-link)`)로 바꿔 390·1440에서 이웃 칸 겹침 0 · 세무통·SSEM을 앱 시트 12곳에 추가하고 선택 시 1번 자리 영수증은 정상, 7차 금액 영수증은 `약관 요율 미확인` 안내(거짓 요율 0) · `about.html` 에 8차 검수 규칙(‘환급액’ ±30자 퍼센트 범위, 제외 3종, 선택 가능 앱) 절을 추가하고 기존 fee 규칙과의 관계를 명시.
 - `og/home.png` 새 문구로 재생성(로컬 Noto CJK, 다른 17장은 원복)
 
 ---

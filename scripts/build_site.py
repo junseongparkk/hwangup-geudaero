@@ -1109,6 +1109,8 @@ URL_RE = re.compile(r"https?://\S+")
 RATE_RANGE_RE = re.compile(r"\d+(?:\.\d+)?\s*(?:\\~|~|∼|–|—|-)\s*\d+(?:\.\d+)?\s*%")
 RATE_WINDOW_CHARS = 30
 RATE_WINDOW_WORD = "환급액"
+# 1번 자리에 오르지만 추적 10곳 밖(약관 요율·질문 1 4주 창 없음)인 앱의 선택용 slug — 값을 지어내지 않고 1번 자리 좌석만 보여 준다.
+FS_UNTRACKED_SLUGS = {"세무통": "semutong", "SSEM": "ssem"}
 FS_RATE_RULE = ("수수료율 명시 = 답변 원문(URL 제외)에서 '환급액' ±30자 안에 퍼센트 범위"
                 "(예: 10~20%)가 있는 답변 · 엔티티 순번 1번 = responses[].entities[].rank 최소값")
 
@@ -1202,9 +1204,7 @@ def compute_first_seat_facts(v, slots=None):
     public_first_rate = sum(1 for s in rate_answers if s["is_public"])
     private_first_rate = rate_total - public_first_rate
 
-    by_slug = {}
-    for b in v["brands"]:
-        sl = [s for s in seats_all if s["app_slug"] == b["slug"]]
+    def _models_for(sl):
         models = []
         for s in sl:
             hit = next((m for m in models if m["name"] == s["model_name"]), None)
@@ -1213,16 +1213,42 @@ def compute_first_seat_facts(v, slots=None):
                 models.append(hit)
             hit["qs"].append(s["q_idx"])
         models.sort(key=lambda m: (-len(m["qs"]), m["name"]))
+        return models
+
+    by_slug = {}
+    for b in v["brands"]:
+        sl = [s for s in seats_all if s["app_slug"] == b["slug"]]
         q1r = b.get("q1") or {}
         by_slug[b["slug"]] = {
             "name": b["name"], "kind": b["kind"], "first": len(sl),
             "first_rate": sum(1 for s in sl if s["rate"]),
-            "models": models,
+            "models": _models_for(sl),
             "genrank_url": b.get("genrank_url") or url_by_name.get(b["name"]) or "",
             "mentions": q1r.get("mentions"), "trials": q1r.get("trials"),
-            "mean_rank": b.get("q1_mean_rank"),
+            "mean_rank": b.get("q1_mean_rank"), "tracked": True,
         }
     seat_counts = sorted(counts.values(), key=lambda c: (-c["n"], c["name"]))
+    # 추적 10곳 밖이라도 이번 주 1번 자리에 오른 앱(세무통·SSEM)은 선택할 수 있게 by_slug 에 넣는다.
+    # 1번 자리 좌석·수수료율 언급만 계산하고 약관 요율·질문 1 4주 창 값은 지어내지 않는다(None 유지).
+    fs_extra = []
+    for c in seat_counts:
+        if c.get("slug") or c["n"] <= 0:
+            continue
+        extra_slug = FS_UNTRACKED_SLUGS.get(c["name"])
+        if not extra_slug:
+            extra_slug = re.sub(r"[^a-z0-9]+", "-", c["name"].lower()).strip("-") or f"seat-{len(fs_extra) + 1}"
+        if extra_slug in by_slug:
+            continue
+        sl = [s for s in seats_all if s["app"] == c["name"]]
+        by_slug[extra_slug] = {
+            "name": c["name"], "kind": "private", "first": len(sl),
+            "first_rate": sum(1 for s in sl if s["rate"]),
+            "models": _models_for(sl),
+            "genrank_url": c.get("genrank_url") or "",
+            "mentions": None, "trials": None, "mean_rank": None, "tracked": False,
+        }
+        fs_extra.append({"slug": extra_slug, "name": c["name"], "first": len(sl),
+                         "genrank_url": c.get("genrank_url") or ""})
     return {
         "answers": total, "n_ai": len(v.get("models") or []), "n_questions": len(v["questions"]),
         "public_first": public_first, "private_first": private_first,
@@ -1230,7 +1256,7 @@ def compute_first_seat_facts(v, slots=None):
         "private_first_rate": private_first_rate,
         "rate_values": sorted(set(a["value"] for a in rate_answers)),
         "per_q": per_q, "seats": seats_all, "rate_answers": rate_answers,
-        "seat_counts": seat_counts, "by_slug": by_slug,
+        "seat_counts": seat_counts, "by_slug": by_slug, "extra": fs_extra,
     }
 
 
@@ -1288,7 +1314,11 @@ def fs_app_meta_text(fs, slug):
         bits.append(f"4주 창 언급 {e['mentions']}/{e['trials']}회")
     if e.get("mean_rank") is not None:
         bits.append(f"답변 평균 순번 {e['mean_rank']:.1f}번째")
-    return " · ".join(bits) if bits else "질문 1 4주 창 값 없음"
+    if bits:
+        return " · ".join(bits)
+    if e.get("tracked") is False:
+        return "추적 10곳 밖 앱 · 질문 1 4주 창 값 없음"
+    return "질문 1 4주 창 값 없음"
 
 
 def slot_strip_html(slots):
@@ -1951,7 +1981,7 @@ def home_body(v) -> tuple[str, str]:
     fs_app_url0 = fs0.get("genrank_url") or keep_url0
     fs_no0 = fs_receipt_number(v["week_label"], diag0["slug"])
     fs_note_calc0 = (f"{v['week_label']} 답변 {fs['answers']}개 기준 · 외부 요율표 미사용(답변 원문 숫자만) · "
-                     "표본 소표본 · 다음 주 갱신 시 달라질 수 있습니다.")
+                     "소표본 · 다음 주 갱신 시 달라질 수 있습니다.")
 
     def _fs_app_link(c):
         nm = f'{c["name"]} {c["n"]}'
@@ -2000,6 +2030,10 @@ def home_body(v) -> tuple[str, str]:
         f'<button type="button" class="fs-pill{" is-on" if b["slug"] == diag0["slug"] else ""}" '
         f'data-app="{esc(b["slug"])}" aria-pressed="{"true" if b["slug"] == diag0["slug"] else "false"}">{esc(b["name"])}</button>'
         for b in sorted(v["brands"], key=lambda x: cross["tracked_rank"][x["slug"]]))
+    fs_pills += "".join(
+        f'<button type="button" class="fs-pill" data-app="{esc(e["slug"])}" aria-pressed="false" '
+        f'title="{esc(e["name"])} · 1번 자리 {e["first"]}석">{esc(e["name"])}</button>'
+        for e in fs["extra"])
 
     fs_slip = f"""<div class="rcpt-slip fs-slip">
         <div class="rcpt-perf rcpt-perf-top" aria-hidden="true"><i></i><i></i></div>
@@ -2060,7 +2094,7 @@ def home_body(v) -> tuple[str, str]:
         </div>
         <a class="rcpt-cta" id="fs-cta" href="{CLEAR_GOV_URL}" rel="noopener" target="_blank">홈택스로 무료 신고 →</a>
         <div class="rcpt-notes">
-          <p class="rcpt-note" id="fs-note-rule"><span class="rcpt-note-no">①</span> <span id="fs-note-rule-text">규칙 — 1번 자리 = GenRank API가 답변 원문에서 순번 1로 매긴 앱(entities[].rank) · 수수료율 명시 = 원문 ‘환급액’ ±30자 안의 퍼센트 범위(10~20%)</span> · <a id="fs-note-rule-link" href="{esc(q1_url)}" rel="noopener" target="_blank">질문 1 원문 ↗</a></p>
+          <p class="rcpt-note" id="fs-note-rule"><span class="rcpt-note-no">①</span> <span id="fs-note-rule-text">규칙 — 1번 자리 = GenRank API가 답변 원문에서 순번 1로 매긴 앱(entities[].rank) · 수수료율 명시 = 원문 ‘환급액’ ±30자 안의 퍼센트 범위(10~20%) · 3.3% 원천징수·시중가 대비 30~40%·건당 고정비(3만3천원)는 수수료율이 아니어서 제외 · 표시: 검은 테두리 = 수수료율 언급, 파란 테두리 = 선택한 앱</span> · <a id="fs-note-rule-link" href="{esc(q1_url)}" rel="noopener" target="_blank">질문 1 원문 ↗</a></p>
           <p class="rcpt-note" id="fs-note-genrank"><span class="rcpt-note-no">②</span> <span id="fs-note-genrank-text">{esc(fs_note_genrank0)}</span> · <a id="fs-note-genrank-link" href="{esc(q1_anchor)}" rel="noopener" target="_blank">원문 6답 ↗</a> · <a class="vb-inline-src rcpt-app-src" id="fs-app-link" href="{esc(fs_app_url0)}" rel="noopener" target="_blank">{esc(diag0["name"])} GenRank 원문 ↗</a></p>
           <p class="rcpt-note" id="fs-note-calc"><span class="rcpt-note-no">③</span> <span id="fs-note-calc-text">{esc(fs_note_calc0)}</span></p>
         </div>
@@ -2068,11 +2102,30 @@ def home_body(v) -> tuple[str, str]:
       </div>"""
 
     # 7차 금액 영수증(약관 요율 계산)은 참고 섹션으로 내리고 id 충돌을 피한다 — 슬립만 떼어 새 id 로.
+    # 추적 10곳 밖의 앱(세무통·SSEM)을 고르면 이 금액 영수증은 숫자를 지어내는 대신 '약관 요율 미확인' 안내만 보여 준다.
     _fee_inner = board.split('<div class="rcpt-hold"', 1)[0]
+    _fee_untracked = (
+        '<div class="fee-untracked" id="fee-untracked" hidden>\n'
+        f'          <p class="rcpt-meta-line">검수 기준 {esc(v["week_label"])} ({esc(v.get("week_range", ""))}) · 출처: GenRank.com</p>\n'
+        '          <h2 class="rcpt-title" id="fee-untracked-title">약관 요율 미확인</h2>\n'
+        '          <p class="rcpt-no" id="fee-untracked-no">금액 계산 없음</p>\n'
+        '          <div class="rcpt-ledger">\n'
+        '            <div class="rcpt-row">\n'
+        '              <span class="rcpt-row-k">수수료율</span>\n'
+        '              <span class="rcpt-row-v" id="fee-untracked-rate">약관 요율 미확인</span>\n'
+        '            </div>\n'
+        '          </div>\n'
+        '          <p class="fee-untracked-body"><strong id="fee-untracked-name">세무통</strong>은(는) 이 사이트가 공식 약관에서 '
+        '요율을 확인한 추적 10곳 밖의 앱입니다. 확인한 약관 요율이 없어 수수료 금액을 계산하지 않습니다. '
+        '1번 자리 검수 결과는 위 「AI 1번 자리 사전 검수 영수증」에 그대로 있습니다.</p>\n'
+        '          <p class="fee-untracked-links"><a href="fees.html">수수료 근거표 →</a></p>\n'
+        '        </div>')
     fee_board = (_fee_inner.replace('id="verify-board"', 'id="fee-receipt"', 1)
                  .replace('aria-labelledby="board-title"', 'aria-labelledby="fee-board-title"', 1)
                  .replace('id="board-title"', 'id="fee-board-title"', 1)
-                 .replace('class="receipt"', 'class="receipt fee-receipt"', 1) + '\n    </article>')
+                 .replace('class="receipt"', 'class="receipt fee-receipt"', 1)
+                 .replace('<div class="rcpt-slip">', '<div class="rcpt-slip">\n        ' + _fee_untracked, 1)
+                 + '\n    </article>')
     _tail = '<div class="rcpt-hold"' + board.split('<div class="rcpt-hold"', 1)[1].rsplit('</article>', 1)[0]
     _hold_end = '<button type="button" class="btn-mini rcpt-hold-btn" id="vb-print">인쇄·PDF</button>\n      </div>'
     _hold_new = ('<button type="button" class="btn-mini rcpt-hold-btn" id="vb-print">인쇄·PDF</button>\n'
@@ -2396,8 +2449,10 @@ def home_body(v) -> tuple[str, str]:
                       "bySlug": {s: {"name": e["name"], "kind": e["kind"], "first": e["first"],
                                      "firstRate": e["first_rate"], "models": e["models"],
                                      "url": e["genrank_url"], "mentions": e["mentions"],
-                                     "trials": e["trials"], "meanRank": e["mean_rank"]}
-                                 for s, e in fs["by_slug"].items()}},
+                                     "trials": e["trials"], "meanRank": e["mean_rank"],
+                                     "tracked": e.get("tracked", True)}
+                                 for s, e in fs["by_slug"].items()},
+                      "extraSlugs": [e["slug"] for e in fs["extra"]]},
     }
 
     default_fee = default_brand.get("fee") or {}
@@ -3575,13 +3630,35 @@ def about_body(v) -> str:
         ("GET /methodology?language=ko", "방법론 버전"),
     ]
     api_rows = "".join(f'<li><code>{esc(p)}</code><span>{esc(d)}</span></li>' for p, d in api_paths)
+    _fs = compute_first_seat_facts(v)
+    _fs_pub_list = " · ".join(f'{c["name"]} {c["n"]}' for c in _fs["seat_counts"] if c["is_public"])
+    _fs_priv_list = " · ".join(f'{c["name"]} {c["n"]}' for c in _fs["seat_counts"] if not c["is_public"])
+    _fs_extra_txt = " · ".join(f'{e["name"]}({e["first"]}석)' for e in _fs["extra"])
+    _fs_rate_txt = " · ".join(f'질문 {a["q_idx"]} {a["model_name"]} → {a["app"]}' for a in _fs["rate_answers"])
+    fs_rules_section = f"""<section class="section" id="rules-first-seat" aria-labelledby="a-fs-title" data-reveal>
+  <h2 id="a-fs-title" class="h2-line">8차 첫 화면 — 1번 자리와 환급 수수료율 검수 규칙</h2>
+  <p class="body-p">첫 화면 「AI 1번 자리 사전 검수 영수증」의 숫자는 GenRank API 응답만으로 계산합니다. 질문 {len(v["questions"])}개 × AI {n_ai}곳 = 답변 {_fs["answers"]}개마다 <strong>1번 자리</strong>는 <code>responses[].entities[].rank</code> 최소값의 앱이고, <strong>환급 수수료율 명시</strong>는 답변 원문에서 URL을 먼저 지운 뒤 ‘환급액’ ±30자 안에 퍼센트 범위(예: 10~20%)가 있는 답변입니다. <code>data/fees.json</code>(약관 요율)은 이 계산에 쓰지 않습니다.</p>
+  <pre class="formula formula-code">1번 자리          responses[].entities[].rank 최소값의 앱 이름
+수수료율 명시      URL 제거 후 ‘환급액’ ±30자 안의 퍼센트 범위 (예: 10~20%)
+제외              3.3% 원천징수 · 시중가 대비 30~40% · 건당 고정비(3만3천원)는 수수료율이 아니다</pre>
+  <ul class="rule-list">
+    <li><strong>제외 3종</strong> — 3.3% 원천징수(프리랜서 원천징수 세율), 시중가 대비 30~40%(세무사비 비교·홍보 문구), 건당 고정비(질문 2 SSEM 1번 답변의 3만3천원)는 환급 수수료율이 아니어서 세지 않습니다. 퍼센트 인코딩 URL(%EA%B0%80…)도 URL을 먼저 지워 제외합니다.</li>
+    <li><strong>이번 주({esc(v["week_label"])}) 결과</strong> — 답변 {_fs["answers"]}개 중 1번 자리는 공공 앱 {_fs["public_first"]}석({esc(_fs_pub_list)}) · 민간 앱 {_fs["private_first"]}석({esc(_fs_priv_list)}). 수수료율 명시는 {_fs["rate_total"]}개이고 셋 다 1번 자리에 공공 앱을 놓았습니다({esc(_fs_rate_txt)}). 1번에 민간 앱을 놓고 수수료율을 말한 답변은 {_fs["private_first_rate"]} / {_fs["private_first"]}입니다.</li>
+    <li><strong>선택할 수 있는 앱</strong> — 추적 10곳 외에 1번 자리에 오른 {esc(_fs_extra_txt)}도 고를 수 있습니다. 이 두 앱은 1번 자리 좌석과 수수료율 언급만 계산하고, 약관 요율과 질문 1 4주 창 값은 확인하지 않아 금액 영수증에는 ‘약관 요율 미확인’으로 표시합니다.</li>
+    <li><strong>아래 ‘수수료를 말한 답 세는 규칙’과의 관계</strong> — 아래 절의 ‘수수료 언급(fee)’은 7차 참고 계산·질문·앱 페이지의 언급 집계에 쓰는 더 넓은 규칙입니다. 첫 화면의 0 / 13과 수수료율 {_fs["rate_total"]}답은 위 8차 규칙(‘환급액’ ±30자 안의 퍼센트 범위)으로만 계산한 값이며, 두 규칙은 서로 다른 집계입니다.</li>
+  </ul>
+</section>
+
+"""
 
     body = f"""<nav class="crumbs" aria-label="위치"><a href="index.html">계산기</a><span aria-hidden="true">›</span><span aria-current="page">소개와 방법론</span></nav>
 <header class="page-head">
   <p class="overline">소개와 방법론</p>
   <h1>환급 그대로</h1>
-  <p class="lede">환급금, 수수료에 깎이지 않게. 환급액 하나를 넣으면 AI 6곳이 언급한 공공 앱과 민간 앱에서 받는 금액의 차이가 계산되는 정적 웹사이트입니다.</p>
+  <p class="lede">환급금, 수수료에 깎이지 않게. 첫 화면에서 쓰려던 앱 하나를 고르면 GenRank.com API에 공개된 AI 6곳 × 질문 4개 = 답변 24개의 1번 자리와 환급 수수료율 언급을 교차 검수하고, 예상 환급액을 넣으면 약관 요율 기준 금액 차이도 참고 섹션에서 계산해 주는 정적 웹사이트입니다.</p>
 </header>
+
+{fs_rules_section}
 
 <section class="band-full band-dark" aria-labelledby="a-dark-title">
   <div class="band-in">
@@ -3608,7 +3685,7 @@ def about_body(v) -> str:
 
 <section class="section" aria-labelledby="a-what-title" data-reveal>
   <h2 id="a-what-title" class="h2-line">무엇을 하나</h2>
-  <p class="body-p">1월은 연말정산 환급금을 조회하는 시즌입니다. AI에게 “세금 환급 조회해 주는 앱 뭐가 있어?”라고 물으면 상위에 국세청 손택스 앱과 민간 환급 앱이 함께 나옵니다. 이 사이트는 그 순위를 GenRank.com 데이터로 그대로 보여 주고, 환급액을 넣었을 때 공공 앱 기준 금액과 민간 앱에 맡길 때의 차이를 계산합니다. 공공 앱은 공식 문서가 무료를 명시한 경우에만 ‘수수료 0원(공식 무료 안내)’으로 표기하고, 별도 이용료 안내만 확인하고 무료 명시 문서는 확인하지 못한 경우 ‘공공 직접 서비스 · 별도 이용료 안내 확인되지 않음’으로 표기합니다. 민간 앱은 각 사 공식 고객센터·약관에서 요율을 확인한 앱만 그 범위로 계산하고, 요율이 확인되지 않은 앱은 ‘확인 중’으로 표시합니다.</p>
+  <p class="body-p">첫 화면은 AI가 1번에 놓은 앱이 환급 수수료율을 말했는지 검수하는 「AI 1번 자리 사전 검수 영수증」이고, 예상 환급액으로 공공 앱과 민간 앱의 금액 차이를 계산하는 금액 영수증은 참고 섹션(<code>#fee-calc</code>)에 있습니다. 1월은 연말정산 환급금을 조회하는 시즌입니다. AI에게 “세금 환급 조회해 주는 앱 뭐가 있어?”라고 물으면 상위에 국세청 손택스 앱과 민간 환급 앱이 함께 나옵니다. 이 사이트는 그 순위를 GenRank.com 데이터로 그대로 보여 주고, 환급액을 넣었을 때 공공 앱 기준 금액과 민간 앱에 맡길 때의 차이를 계산합니다. 공공 앱은 공식 문서가 무료를 명시한 경우에만 ‘수수료 0원(공식 무료 안내)’으로 표기하고, 별도 이용료 안내만 확인하고 무료 명시 문서는 확인하지 못한 경우 ‘공공 직접 서비스 · 별도 이용료 안내 확인되지 않음’으로 표기합니다. 민간 앱은 각 사 공식 고객센터·약관에서 요율을 확인한 앱만 그 범위로 계산하고, 요율이 확인되지 않은 앱은 ‘확인 중’으로 표시합니다.</p>
   <p class="body-p">순위는 두 종류를 따로 적습니다. 질문 1의 최근 4주 언급 집계(cells_4w)에서는 손택스 앱·삼쩜삼이 각각 24회 중 23회 언급되어 공동 선두(23/24회 · 공동 선두)이고, 나열 순서만 카테고리 순위 기준 정렬입니다 — 손택스 앱 카테고리 순위 기준 정렬 1번째 · 삼쩜삼 카테고리 순위 기준 정렬 2번째. 카테고리 점수(손택스 앱 189.1점·삼쩜삼 171.4점)는 질문별 점수가 아니라 세금 신고 소프트웨어 카테고리 점수입니다.</p>
   <p class="body-p">{esc(ESTIMATION_NOTICE)}</p>
 </section>
@@ -3633,7 +3710,7 @@ def about_body(v) -> str:
 
 <section class="section" id="rules" aria-labelledby="a-rules-title" data-reveal>
   <h2 id="a-rules-title" class="h2-line">수수료를 말한 답 세는 규칙</h2>
-  <p class="body-p">질문마다 AI {n_ai}곳이 {per_model}회씩 답한 원문 {answers_per_q}개에서 아래 정규식으로 찾습니다. ‘수수료 언급’·‘무료 언급’·‘부정 표현만’ 세 플래그는 서로 독립인 이진 플래그이고 중복을 허용합니다 — 한 답이 ‘수수료 언급’과 ‘무료 언급’에 동시에 true가 될 수 있습니다.</p>
+  <p class="body-p">이 절의 ‘수수료 언급(fee)’은 7차 참고 계산과 질문·앱 페이지의 언급 집계에 쓰는 넓은 규칙입니다. 첫 화면 8차 영수증의 ‘환급 수수료율 명시’(‘환급액’ ±30자 안의 퍼센트 범위, 제외 3종)와는 다른 집계이며, 그 규칙은 위 <a href="#rules-first-seat">8차 검수 규칙</a>에 적었습니다. 질문마다 AI {n_ai}곳이 {per_model}회씩 답한 원문 {answers_per_q}개에서 아래 정규식으로 찾습니다. ‘수수료 언급’·‘무료 언급’·‘부정 표현만’ 세 플래그는 서로 독립인 이진 플래그이고 중복을 허용합니다 — 한 답이 ‘수수료 언급’과 ‘무료 언급’에 동시에 true가 될 수 있습니다.</p>
   <pre class="formula formula-code">수수료 언급(fee)      {esc(rules.get("fee_pattern", ""))}
 무료 언급(free)        {esc(rules.get("free_pattern", ""))}
 부정 표현 제외         {esc(rules.get("negation_pattern", ""))}</pre>

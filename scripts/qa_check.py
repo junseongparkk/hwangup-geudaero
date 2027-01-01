@@ -1679,8 +1679,8 @@ class TestResubmissionUpgrades(unittest.TestCase):
                     '직장인·프리랜서',
                     '출처: GenRank.com', '2026-53주 (2026-12-27~2027-01-02)'):
             self.assertIn(tok, raw, tok)
-        # 8차: 첫 화면은 AI 1번 자리 검수 영수증 — 앱 버튼 10곳은 fs-pill, 7차 금액 영수증(vb-pill)은 참고 섹션에 그대로
-        self.assertEqual(hero_part.count('<button type="button" class="fs-pill'), 10)
+        # 8차: 첫 화면은 AI 1번 자리 검수 영수증 — 앱 버튼 12곳(추적 10 + 1번 자리 세무통·SSEM)은 fs-pill, 7차 금액 영수증(vb-pill)은 참고 섹션에 그대로
+        self.assertEqual(hero_part.count('<button type="button" class="fs-pill'), 12)
         self.assertEqual(hero_part.count('<button type="button" class="vb-pill'), 0)
         self.assertEqual(raw.count('<button type="button" class="vb-pill'), 10)
         self.assertEqual(raw.count("<option"), 10)
@@ -2133,7 +2133,7 @@ class TestRound5Upgrade(unittest.TestCase):
         # 1탭 입력: 7차 금액 영수증(#fee-calc)은 참고 섹션으로 내려가고 첫 화면은 앱 선택 하나(접힘 시트 기본 hidden)
         hero = self.raw.split('class="hero-copy"', 1)[1].split("</section>", 1)[0]
         self.assertEqual(hero.count('id="vb-amount"'), 0)
-        self.assertEqual(hero.count('<button type="button" class="fs-pill'), 10)
+        self.assertEqual(hero.count('<button type="button" class="fs-pill'), 12)
         self.assertRegex(hero, r'id="fs-pills"[^>]* hidden')
         self.assertIn('id="fs-app-toggle"', hero)
         self.assertLess(hero.index('class="vb-pills rcpt-pills fs-pills"'), hero.index('id="vb-more"'))
@@ -2861,6 +2861,110 @@ class TestRound8FirstSeatUpgrade(unittest.TestCase):
         # 새 요소도 외부 요청·그라데이션·글자 그림자 0 (종이 톤 유지)
         for banned in ("linear-gradient", "conic-gradient", "radial-gradient", "text-shadow"):
             self.assertNotIn(banned, self.css, banned)
+
+
+class TestRound8P1Fix(unittest.TestCase):
+    """8차 적대적 감사 P1 수리 — 각주 제외 기준·안쪽 선택 링·세무통/SSEM 선택·about 8차 규칙·README 동기화."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.raw = (APP_DIR / "index.html").read_text(encoding="utf-8")
+        cls.about_raw = (APP_DIR / "about.html").read_text(encoding="utf-8")
+        cls.about = parse_html(APP_DIR / "about.html").text
+        cls.js = (APP_DIR / "app.js").read_text(encoding="utf-8")
+        cls.css = (APP_DIR / "style.css").read_text(encoding="utf-8")
+        cls.py = (APP_DIR / "scripts" / "build_site.py").read_text(encoding="utf-8")
+        cls.readme = (APP_DIR / "README.md").read_text(encoding="utf-8")
+        import normalize
+        cls.view = normalize.load_view()
+        cls.cross = build_site.compute_cross_insights(cls.view)
+        cls.slots = build_site.compute_slot_insights(cls.view, cls.cross)
+        cls.fs = build_site.compute_first_seat_facts(cls.view, cls.slots)
+        m = re.search(r'<script id="calc-data" type="application/json">(.*?)</script>', cls.raw, re.S)
+        cls.calc = json.loads(m.group(1).replace("<\\/", "</"))
+
+    def test_footnote_exclusions_legend_and_inset_ring(self):
+        slip = self.raw.split('class="rcpt-slip fs-slip"', 1)[1].split('class="rcpt-hold"', 1)[0]
+        note1 = slip.split('id="fs-note-rule-text"', 1)[1].split("</span>", 1)[0]
+        for tok in ("3.3% 원천징수", "시중가 대비 30~40%", "건당 고정비(3만3천원)", "수수료율이 아니어서 제외",
+                    "검은 테두리 = 수수료율 언급", "파란 테두리 = 선택한 앱"):
+            self.assertIn(tok, note1, tok)
+        self.assertIn("±30자", note1)
+        note3 = slip.split('id="fs-note-calc-text"', 1)[1].split("</span>", 1)[0]
+        self.assertNotIn("표본 소표본", note3)
+        self.assertIn("소표본", note3)
+        # 빌드 소스에도 같은 문구(재빌드 시 되돌아가지 않게)
+        self.assertIn("건당 고정비(3만3천원)는 수수료율이 아니어서 제외", self.py)
+        self.assertIn("검은 테두리 = 수수료율 언급, 파란 테두리 = 선택한 앱", self.py)
+        self.assertNotIn("표본 소표본", self.py)
+        # 선택 링은 칸 안쪽(inset) 2px — 이웃 칸을 덮던 바깥 4px 링 제거
+        self.assertIn(".fs-seat.is-on { box-shadow: inset 0 0 0 2px var(--paper-link); }", self.css)
+        self.assertNotIn("0 0 0 4px var(--paper-link)", self.css)
+
+    def test_untracked_first_seat_apps_selectable(self):
+        fs = self.fs
+        self.assertEqual([(e["slug"], e["name"], e["first"]) for e in fs["extra"]],
+                         [("semutong", "세무통", 6), ("ssem", "SSEM", 5)])
+        for slug, name, n, no in (("semutong", "세무통", 6, "HGD-53-1ST-SEM"),
+                                  ("ssem", "SSEM", 5, "HGD-53-1ST-SSE")):
+            e = fs["by_slug"][slug]
+            self.assertEqual((e["name"], e["kind"], e["first"], e["first_rate"], e["tracked"]),
+                             (name, "private", n, 0, False))
+            self.assertIsNone(e["mentions"])
+            self.assertIsNone(e["mean_rank"])
+            self.assertTrue(e["genrank_url"].startswith("https://www.genrank.com/ko-kr/e/"))
+            self.assertEqual(build_site.fs_receipt_number("2026-53주", slug), no)
+            st = build_site.fs_stamp_for(fs, slug)
+            self.assertEqual((st["kind"], st["lines"]), ("seat", ["1번 자리", f"{n}석"]))
+            self.assertEqual(build_site.fs_verdict_text(fs, slug),
+                             f"{name} — 1번 자리 {n}/24석. 이 앱이 1번에 오른 답변 {n}개 중 환급 수수료율을 말한 답변은 0개.")
+            self.assertEqual(build_site.fs_app_meta_text(fs, slug), "추적 10곳 밖 앱 · 질문 1 4주 창 값 없음")
+        self.assertIn("Claude Haiku 5.5 (질문 4)", build_site.fs_models_text(fs, "semutong"))
+        self.assertIn("GPT-6 Luna (질문 2·3)", build_site.fs_models_text(fs, "ssem"))
+        # 민간 1번 13석 = 세무통 6 + SSEM 5 + 삼쩜삼 2 → 이제 13석을 모두 직접 선택할 수 있다
+        self.assertEqual(fs["by_slug"]["semutong"]["first"] + fs["by_slug"]["ssem"]["first"]
+                         + fs["by_slug"]["samjjomsam"]["first"], fs["private_first"])
+        hero = self.raw.split('class="hero-copy"', 1)[1].split("</section>", 1)[0]
+        self.assertEqual(hero.count('<button type="button" class="fs-pill'), 12)
+        for slug in ("semutong", "ssem"):
+            self.assertIn(f'class="fs-pill" data-app="{slug}"', hero)
+        # calc-data.firstSeat.bySlug 12곳 · tracked 플래그 · CALC.apps 는 추적 10곳 그대로
+        bsl = self.calc["firstSeat"]["bySlug"]
+        self.assertEqual(len(bsl), 12)
+        self.assertTrue(bsl["samjjomsam"]["tracked"])
+        self.assertFalse(bsl["semutong"]["tracked"])
+        self.assertEqual(bsl["ssem"]["first"], 5)
+        self.assertEqual(self.calc["firstSeat"]["extraSlugs"], ["semutong", "ssem"])
+        self.assertEqual(len(self.calc["apps"]), 10)
+        self.assertNotIn("semutong", self.calc["apps"])
+        # 7차 금액 영수증: 약관 요율 미확인 안내 패널(기본 숨김) + JS 가드
+        fee = self.raw.split('id="fee-receipt"', 1)[1].split("</article>", 1)[0]
+        self.assertIn('id="fee-untracked" hidden', fee)
+        self.assertIn("약관 요율 미확인", fee)
+        self.assertIn("추적 10곳 밖의 앱", fee)
+        for tok in ("renderFeeUntracked", "fee-untracked-name", "data-untracked", "vbState.calcSlug",
+                    "fsSlug", "entry.tracked === false", "관심 고정은 추적 10곳 앱에서 됩니다"):
+            self.assertIn(tok, self.js, tok)
+        self.assertIn('.fee-receipt[data-untracked="true"] .rcpt-slip > :not(#fee-untracked):not(.rcpt-perf) { display: none; }', self.css)
+
+    def test_about_round8_rule_and_readme_sync(self):
+        for tok in ("8차 첫 화면 — 1번 자리와 환급 수수료율 검수 규칙", "±30자", "3.3% 원천징수",
+                    "시중가 대비 30~40%", "건당 고정비(3만3천원)", "0 / 13",
+                    "8차 검수 규칙", "두 규칙은 서로 다른 집계", "세무통(6석)", "SSEM(5석)"):
+            self.assertIn(tok, self.about, tok)
+        self.assertIn('id="rules-first-seat"', self.about_raw)
+        # 기존 7차 fee 규칙 절은 그대로 남는다
+        for tok in ("수수료 언급(fee)", "무료 언급(free)", "네 집합(상호 배타)"):
+            self.assertIn(tok, self.about, tok)
+        # README 카운트 동기화 — QA 126 · 접힘 시트 12곳 · Playwright 99+ · 옛 116 표기 0
+        self.assertIn(f"QA {QA_TOTAL}개 unittest", self.readme)
+        self.assertIn(f"{QA_TOTAL} / {QA_TOTAL} OK", self.readme)
+        self.assertNotIn("QA 116개 unittest", self.readme)
+        self.assertNotIn("unittest 116개", self.readme)
+        self.assertIn("접힘 시트 12곳", self.readme)
+
+
+QA_TOTAL = 126
 
 
 if __name__ == "__main__":

@@ -1972,7 +1972,7 @@ mark { background: var(--blue-tint); color: inherit; padding: 1px 2px; border-ra
 .fs-seat.is-pub { background: var(--paper-green); }
 .fs-seat.is-priv { background: var(--paper-red); }
 .fs-seat.is-rate { outline: 2px solid var(--paper-ink); outline-offset: 1px; }
-.fs-seat.is-on { box-shadow: 0 0 0 2px var(--paper), 0 0 0 4px var(--paper-link); }
+.fs-seat.is-on { box-shadow: inset 0 0 0 2px var(--paper-link); }
 .fs-seatg-n { font-size: 10px; color: var(--paper-muted); font-variant-numeric: tabular-nums; margin-left: 2px; }
 .fs-seatg-n b { color: var(--paper-ink); font-weight: 700; }
 .rcpt-stamp[data-kind="public"] { color: var(--paper-green); }
@@ -1982,6 +1982,13 @@ mark { background: var(--blue-tint); color: inherit; padding: 1px 2px; border-ra
 .fee-calc-fold > summary::before { content: '▸'; color: var(--blue-ink, #7AB0FF); font-size: 12px; }
 .fee-calc-fold[open] > summary::before { content: '▾'; }
 .fee-receipt { margin-top: 6px; }
+.fee-receipt[data-untracked="true"] .rcpt-slip > :not(#fee-untracked):not(.rcpt-perf) { display: none; }
+.fee-untracked { padding: 14px 2px 18px; }
+.fee-untracked-body { margin: 12px 0 8px; font-size: 13px; line-height: 1.65; color: var(--paper-ink); }
+.fee-untracked-body strong { font-weight: 700; }
+.fee-untracked-links { margin: 0; font-size: 12px; color: var(--paper-muted); }
+.fee-untracked-links a { color: var(--paper-link); font-weight: 600; text-decoration: none; }
+.fee-untracked-links a:hover { text-decoration: underline; text-underline-offset: 2px; }
 @media (max-width: 640px) {
   .fs-seatgs { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3px 8px; }
   .fs-seat { width: 15px; height: 15px; }
