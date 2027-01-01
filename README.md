@@ -46,7 +46,7 @@
 ```bash
 python3 -m http.server 8000 --directory .      # → http://localhost:8000/index.html (빌드된 정적 사이트)
 python3 scripts/build_site.py                  # 사이트 빌드: 18페이지 + data/snapshot.json + refund-season-reminder.ics
-python3 scripts/qa_check.py                    # QA 126개 unittest
+python3 scripts/qa_check.py                    # QA 130개 unittest
 ```
 
 - `build_site.py` 는 `data/2026-12-27/` 의 API 응답만 읽습니다(키 불필요, 결정적). og 이미지·폰트는 원본이 없으면 기존 파일을 그대로 두고 건너뜁니다(`--no-og --no-fonts` 로 생략 가능).
@@ -273,7 +273,7 @@ function boardCalc(amount, slug) {
 │   ├── fetch_genrank.py       라이브 수집기 (스키마 검증 · ETag · 429/503 · 폴백)
 │   ├── build_site.py          SSG (18페이지 + sitemap + robots + snapshot.json + .ics)
 │   ├── make_og.py · make_og_thumbnail.py · make_fonts.py
-│   ├── qa_check.py            unittest 126개
+│   ├── qa_check.py            unittest 130개
 │   └── visual_check.py        Playwright 폭 매트릭스 · 겹침 검사 · 동작 · 스크롤 모션
 ├── .github/workflows/weekly.yml   주간 갱신 + GitHub Pages 배포
 └── .nojekyll
@@ -560,8 +560,9 @@ function boardCalc(amount, slug) {
 
 ### 16.3 검증
 
-- `python3 scripts/qa_check.py` → **126 / 126 OK** (기존 116개 중 7차 프레임 전제 7개 갱신 + `TestRound8FirstSeatUpgrade` 7개 신규 + 적대적 감사 P1 수리 `TestRound8P1Fix` 3개 신규)
-- `round8_verify/verify_round8.py` → **128 / 128 PASS · 콘솔 0** (1440·768·390, 파이썬↔JS 12앱 동치, 세무통·SSEM 선택과 `약관 요율 미확인` 안내, 앱 시트 12곳, 인셋 선택 링·칸 겹침 0, 각주 제외 3종, 카드 PNG 다운로드·클립보드, URL `?app` · `?amt&app` · `?app=semutong`, `#fee-calc` 7차 영수증 재계산, 인쇄, JS 꺼짐, 18페이지 스모크, 스크린샷 재생성)
+- `python3 scripts/qa_check.py` → **130 / 130 OK** (기존 116개 중 7차 프레임 전제 7개 갱신 + `TestRound8FirstSeatUpgrade` 7개 신규 + 적대적 감사 P1 수리 `TestRound8P1Fix` 3개 신규 + 최종 재감사 P1-A~D 수리 `TestRound8FinalP1Fix` 4개 신규)
+- `round8_verify/verify_round8.py` → **172 / 172 PASS · 콘솔 0** (1440·768·390, 파이썬↔JS 12앱 동치, 세무통·SSEM 선택과 `약관 요율 미확인` 안내, 앱 시트 12곳, 인셋 선택 링·칸 겹침 0, 각주 제외 3종, 카드 PNG 다운로드·클립보드, URL `?app` · `?amt&app` · `?app=semutong`, `#fee-calc` 7차 영수증 재계산, 인쇄, JS 꺼짐, 18페이지 스모크, 스크린샷 재생성 + P1-A~D 회귀 44개: `?app=semutong`/`?app=ssem`/`?app=sontax-app`/`?amt` 만 로드의 주소창·새로고침 유지, `#share-link` 복사 링크·title 이 화면 선택 앱과 일치, 추적 밖 앱 인쇄 시트 `약관 요율 미확인 · 금액 계산 없음`(금액 숫자 0), `.rcpt-slip .vb-advice` 390 4줄·1440 3줄 테두리와 글자 rect)
+- **최종 재감사 P1-A~D 수리 (2027-01-02)**: ① `?app=semutong`·`?app=ssem`·`?app=sontax-app` 로드 때 `_onMainChange` 가 주소창을 `app=samjjomsam` 으로 덮어 새로고침 시 삼쩜삼으로 바뀌던 회귀 — 새 `syncUrlAndLinks()` 로 `initState` 분기 끝과 기록 클릭 뒤에 `pushUrlState(amount, vbState.slug)` · `updateStepAppLink(vbState.slug)` · `updateShareButtonTitle()` 을 다시 맞춰 로드 직후·새로고침 후 모두 같은 앱 유지 · ② `#share-link`(`링크 복사`) 핸들러와 title 이 주 계산기 앱(`currentSlug`)이 아니라 화면 선택(`vbState.amount` · `vbState.slug`)으로 링크 생성 — 기본 화면 삼쩜삼은 `?amt=300000&app=samjjomsam`, 세무통은 `app=semutong` · ③ `fillPrintSheet()` 가 추적 밖 앱(세무통·SSEM)에서 `calcSlug`(삼쩜삼)로 폴백하던 것을 막고 `ps-app` `세무통 (1번 자리 6/24석 · 추적 10곳 밖 앱)` · `ps-fee`/`ps-net`/`ps-gap` `약관 요율 미확인 · 금액 계산 없음` · `ps-verdict`/note/when 도 약관 요율 미확인 안내로 채움(금액 숫자 0, 추적 앱으로 돌아오면 원복) · ④ `.rcpt-slip .vb-advice` 알약 `border-radius: 999px` → `10px` + padding `3px 9px`(390 `3px 8px`)로 여러 줄에서 테두리가 글자를 가로지르지 않게 하고 `assets/screenshots/round8-*.png` 재촬영 · P2: 기본 로드 3단계 카드 앱 링크도 슬립 기본 앱(삼쩜삼)과 일치, 보관 목록이 추적 밖 앱 항목을 `1번 자리 6/24석 · 약관 요율 미확인(금액 계산 없음)`으로 표시.
 - **적대적 감사 P1 수리 (2027-01-02)**: 각주 ①에 제외 3종(`3.3% 원천징수·시중가 대비 30~40%·건당 고정비(3만3천원)`)과 테두리 범례 추가 · 각주 ③ `표본 소표본` → `소표본` · 24석 선택 링을 칸 바깥 4px에서 칸 안쪽 2px(`inset 0 0 0 2px var(--paper-link)`)로 바꿔 390·1440에서 이웃 칸 겹침 0 · 세무통·SSEM을 앱 시트 12곳에 추가하고 선택 시 1번 자리 영수증은 정상, 7차 금액 영수증은 `약관 요율 미확인` 안내(거짓 요율 0) · `about.html` 에 8차 검수 규칙(‘환급액’ ±30자 퍼센트 범위, 제외 3종, 선택 가능 앱) 절을 추가하고 기존 fee 규칙과의 관계를 명시.
 - `og/home.png` 새 문구로 재생성(로컬 Noto CJK, 다른 17장은 원복)
 

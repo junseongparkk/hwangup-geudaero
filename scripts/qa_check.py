@@ -2964,7 +2964,88 @@ class TestRound8P1Fix(unittest.TestCase):
         self.assertIn("접힘 시트 12곳", self.readme)
 
 
-QA_TOTAL = 126
+class TestRound8FinalP1Fix(unittest.TestCase):
+    """8차 최종 재감사 P1-A~D 수리 — URL 상태 유지 · #share-link 일치 · 추적 밖 앱 인쇄 · .vb-advice 알약 다줄 + P2 보관 목록."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.raw = (APP_DIR / "index.html").read_text(encoding="utf-8")
+        cls.js = (APP_DIR / "app.js").read_text(encoding="utf-8")
+        cls.css = (APP_DIR / "style.css").read_text(encoding="utf-8")
+        cls.readme = (APP_DIR / "README.md").read_text(encoding="utf-8")
+
+    def test_url_state_share_link_and_step_link(self):
+        # P1-A: initState 분기 끝에서 주소창 · 3단계 링크 · 조건 링크 title 을 화면 선택(vbState.slug)으로 다시 맞춘다
+        self.assertIn("function syncUrlAndLinks()", self.js)
+        self.assertIn("pushUrlState(vbState.amount || 0, vbState.slug);", self.js)
+        self.assertIn("pushUrlState(startAmt, vbState.slug || startSlug);", self.js)
+        self.assertIn("updateStepAppLink(vbState.slug || startSlug);", self.js)
+        init = self.js.split("(function initState() {", 1)[1]
+        branch = init.split("if (amt !== null || slug || fsSlug) {", 1)[1].split("} else {", 1)[0]
+        self.assertLess(branch.index("applyBoardChange(startAmt, slug || fsSlug || startSlug, false);"),
+                        branch.index("pushUrlState(startAmt, vbState.slug || startSlug);"))
+        # P2-B: 기본 로드의 3단계 카드 앱 링크도 슬립 기본 앱(삼쩜삼)과 같다 (주 계산기 기본값 손택스 앱이 아니라)
+        tail = init.split("} else {", 1)[1]
+        self.assertIn("updateStepAppLink(vbState.slug);", tail)
+        self.assertNotIn("updateStepAppLink(mainCond.slug);", self.js)
+        # P1-B: #share-link 핸들러와 title 은 currentSlug(주 계산기 앱)가 아니라 vbState.slug 를 쓴다
+        self.assertNotIn("buildShareUrl(currentAmount || 0, currentSlug)", self.js)
+        self.assertNotIn("buildShareUrl(currentAmount, currentSlug)", self.js)
+        share = self.js.split("var shareButtons = document.querySelectorAll('.js-share-link');", 1)[1].split("// ---- 바로 실행 3단계 체크리스트 ----", 1)[0]
+        self.assertIn("var url = buildShareUrl(vbState.amount || 0, vbState.slug);", share)
+        self.assertIn("b.title = vbState.slug ? buildShareUrl(vbState.amount || 0, vbState.slug) : '';", self.js)
+        # 기록 클릭도 같은 정리 함수를 다시 부른다
+        hist = self.js.split("histList.addEventListener('click'", 1)[1].split("renderHistory();", 1)[0]
+        self.assertIn("syncUrlAndLinks();", hist)
+
+    def test_untracked_print_sheet_no_fallback(self):
+        # P1-C: 추적 밖 앱(세무통·SSEM) 선택 시 fillPrintSheet 가 calcSlug(삼쩜삼)로 폴백하지 않는다
+        self.assertIn("var untracked = (!CALC.apps[want] && F && (F.bySlug || {})[want]) ? F.bySlug[want] : null;", self.js)
+        self.assertIn("var PS_UNTRACKED_TEXT = '약관 요율 미확인 · 금액 계산 없음';", self.js)
+        body = self.js.split("function fillPrintSheet() {", 1)[1].split("window.addEventListener('beforeprint', fillPrintSheet);", 1)[0]
+        self.assertLess(body.index("if (untracked) {"), body.index("slug = (vbState && vbState.calcSlug) || CALC.defaultApp;"))
+        ut = body.split("if (untracked) {", 1)[1].split("    var slug = want;", 1)[0]
+        self.assertIn("return;", ut)
+        for tok in ("setT('ps-fee', PS_UNTRACKED_TEXT);", "setT('ps-net', PS_UNTRACKED_TEXT);", "setT('ps-gap', PS_UNTRACKED_TEXT);",
+                    "'석 · 추적 10곳 밖 앱)');", "'추적 10곳 밖 앱 · 질문 1 4주 창 값 없음'",
+                    "추적 10곳 밖 앱이라 약관 요율을 확인하지 않아 금액 계산 없음",
+                    "setT('ps-url', buildShareUrl(amount, want));", "'지금 화면의 조건으로 계산'", "PS_WHEN_DEFAULT"):
+            self.assertIn(tok, ut, tok)
+        self.assertIn("var PS_NOTE_DEFAULT = psNoteEl ? psNoteEl.textContent : '';", self.js)
+        self.assertIn("var PS_WHEN_DEFAULT = psWhenEl ? psWhenEl.textContent : '';", self.js)
+        # 추적 앱으로 돌아오면 인쇄 시트 note·when 도 원래 문구로 돌아간다
+        self.assertIn("if (psWhenEl) psWhenEl.textContent = PS_WHEN_DEFAULT;", body)
+        self.assertIn("if (psNoteEl) psNoteEl.textContent = PS_NOTE_DEFAULT;", body)
+
+    def test_advice_pill_radius_for_multiline(self):
+        # P1-D: .rcpt-slip .vb-advice 알약 999px → 10px + 여유 padding (여러 줄에서 테두리가 글자를 가로지르지 않게)
+        rule = self.css.split(".rcpt-slip .vb-advice {", 1)[1].split("}", 1)[0]
+        self.assertIn("border-radius: 10px", rule)
+        self.assertNotIn("999px", rule)
+        self.assertIn("max-width: 100%", rule)
+        self.assertIn("padding: 3px 9px", rule)
+        # 모바일 640 이하에서는 글자 10px·padding 3px 8px 로도 곡선이 글자를 가로지르지 않는다
+        self.assertEqual(self.css.count(".rcpt-slip .vb-advice { font-size: 10px; padding: 3px 8px; }"), 1)
+        mob = self.css.rsplit("@media (max-width: 640px)", 1)[1]
+        self.assertNotIn(".rcpt-slip .vb-advice { font-size: 10px; padding: 1px 6px; }", self.css)
+
+    def test_history_untracked_rows_and_readme_sync(self):
+        # P2-A: 보관 목록이 추적 밖 앱(세무통·SSEM) 항목을 '약관 요율 미확인' 안내로 보여 주고, 못 그릴 항목뿐이면 빈 상태로 돌아간다
+        hist = self.js.split("function renderHistory() {", 1)[1].split("function saveHistoryNow", 1)[0]
+        for tok in ("var fsEntry = (!meta && F && (F.bySlug || {})[item.app]) ? F.bySlug[item.app] : null;",
+                    "if (!meta && !fsEntry) return;", "약관 요율 미확인(금액 계산 없음)", "histList.hidden = !shown;",
+                    "if (histEmpty) histEmpty.hidden = shown > 0;"):
+            self.assertIn(tok, hist, tok)
+        # README 카운트 동기화 — QA 130 · Playwright 172 · 옛 126/128 표기 0
+        self.assertEqual(QA_TOTAL, 130)
+        self.assertIn(f"QA {QA_TOTAL}개 unittest", self.readme)
+        self.assertIn(f"{QA_TOTAL} / {QA_TOTAL} OK", self.readme)
+        self.assertIn("172 / 172 PASS", self.readme)
+        self.assertNotIn("126 / 126 OK", self.readme)
+        self.assertNotIn("128 / 128 PASS", self.readme)
+
+
+QA_TOTAL = 130
 
 
 if __name__ == "__main__":

@@ -985,6 +985,16 @@
     if (fromUser && window.HGD.applyCondition) window.HGD.applyCondition(amount ? String(amount) : '', isCalc ? slug : '');
   }
 
+  // 주소창(?amt=&app=) · 3단계 앱 링크 · 조건 링크 버튼 title 을 지금 화면 선택(vbState)과 맞춘다.
+  // _onMainChange 는 주 계산기 앱이 그대로면 vbState.slug 를 따라오지 않으므로(추적 밖 앱 세무통·SSEM,
+  // 기본 주 계산기 앱 손택스 앱), URL 로 들어온 로드와 기록 클릭 뒤에는 여기서 한 번 더 맞춘다.
+  function syncUrlAndLinks() {
+    if (!vbState || !vbState.slug) return;
+    pushUrlState(vbState.amount || 0, vbState.slug);
+    updateStepAppLink(vbState.slug);
+    updateShareButtonTitle();
+  }
+
   var rcptAppBtn = document.getElementById('rcpt-app-toggle');
   var rcptPills = document.getElementById('vb-pills');
   function setAppSheet(open) {
@@ -1275,16 +1285,55 @@
   renderWatch();
 
   // ---- 인쇄 전용 체크리스트(#print-sheet) — 지금 조건과 체크 상태를 채운다 ----
+  var psNoteEl = document.querySelector('#print-sheet .ps-note');
+  var psWhenEl = document.querySelector('#print-sheet .ps-when');
+  var PS_NOTE_DEFAULT = psNoteEl ? psNoteEl.textContent : '';
+  var PS_WHEN_DEFAULT = psWhenEl ? psWhenEl.textContent : '';
+  var PS_UNTRACKED_TEXT = '약관 요율 미확인 · 금액 계산 없음';
   function fillPrintSheet() {
     if (!CALC || !CALC.apps) return;
-    var slug = (vbState && vbState.slug) || currentSlug || CALC.defaultApp;
-    if (!CALC.apps[slug]) slug = (vbState && vbState.calcSlug) || CALC.defaultApp;
+    var F = CALC.firstSeat || null;
+    var want = (vbState && vbState.slug) || currentSlug || CALC.defaultApp;
     var amount = (vbState && vbState.amount) || currentAmount || 300000;
+    var setT = function (id, v) { var el = document.getElementById(id); if (el) el.textContent = v; };
+    var fillSteps = function () {
+      var s = readSteps();
+      var labels = ['1. 준비물 확인 (약 3분) · 간편인증 또는 공동인증서, 환급받을 계좌, 소득·공제 자료',
+                    '2. 경로 이동 (약 5분) · 국세청 홈택스·손택스에서 환급 조회·신고 열기 (https://www.hometax.go.kr/)',
+                    '3. 알림·저장 (약 2분) · 5월 신고 시즌 알림(.ics)을 캘린더에 넣고 결과 저장'];
+      var box = document.getElementById('ps-steps');
+      if (box) {
+        box.innerHTML = labels.map(function (t, i) {
+          var done = !!s[String(i + 1)];
+          return '<li' + (done ? ' class="is-done"' : '') + '>' + (done ? '[완료] ' : '[ ] ') + escHtml(t) + '</li>';
+        }).join('');
+      }
+    };
+    // 추적 10곳 밖 앱(세무통·SSEM): 마지막 추적 앱 금액으로 폴백하지 않고 인쇄 시트도 '약관 요율 미확인'만 적는다.
+    var untracked = (!CALC.apps[want] && F && (F.bySlug || {})[want]) ? F.bySlug[want] : null;
+    if (untracked) {
+      setT('ps-amount', formatKRW(amount) + '원');
+      setT('ps-app', untracked.name + ' (1번 자리 ' + (untracked.first || 0) + '/' + F.answers + '석 · 추적 10곳 밖 앱)');
+      setT('ps-obs', '추적 10곳 밖 앱 · 질문 1 4주 창 값 없음');
+      setT('ps-fee', PS_UNTRACKED_TEXT);
+      setT('ps-net', PS_UNTRACKED_TEXT);
+      setT('ps-gap', PS_UNTRACKED_TEXT);
+      setT('ps-verdict', untracked.name + '은(는) 추적 10곳 밖 앱이라 약관 요율을 확인하지 않아 금액 계산 없음. '
+        + '수수료·실수령을 계산하지 않고, 1번 자리 검수 결과는 화면의 「AI 1번 자리 사전 검수 영수증」에 그대로 있습니다.');
+      setT('ps-url', buildShareUrl(amount, want));
+      if (psWhenEl) psWhenEl.textContent = PS_WHEN_DEFAULT.replace('지금 화면의 조건으로 계산',
+        '지금 화면 선택: ' + untracked.name + ' (추적 10곳 밖 앱 · 약관 요율 미확인 · 금액 계산 없음)');
+      if (psNoteEl) psNoteEl.textContent = '추적 10곳 밖 앱(' + untracked.name + ')은 공식 약관에서 요율을 확인한 추적 10곳에 없어 수수료·실수령 금액을 계산하지 않았습니다(약관 요율 미확인 · 금액 계산 없음). '
+        + '1번 자리 검수 결과는 화면의 「AI 1번 자리 사전 검수 영수증」에 있습니다. 이 문서는 세무 조언이 아니며 실제 금액은 결제 화면과 약관에서 확인하세요.';
+      fillSteps();
+      return;
+    }
+    var slug = want;
+    if (!CALC.apps[slug]) slug = (vbState && vbState.calcSlug) || CALC.defaultApp;
     var meta = CALC.apps[slug];
     if (!meta) return;
     var d = boardCalc(amount, slug);
     if (!d) return;
-    var setT = function (id, v) { var el = document.getElementById(id); if (el) el.textContent = v; };
     var won = function (t) { return (t === '계산 보류' || t === '—') ? '' : '원'; };
     setT('ps-amount', formatKRW(amount) + '원');
     setT('ps-app', meta.name + ' (' + (meta.kind === 'public' ? '공공' : '민간') + ')');
@@ -1295,17 +1344,9 @@
     setT('ps-gap', d.gapText + won(d.gapText));
     setT('ps-verdict', d.verdict + ' ' + d.advice);
     setT('ps-url', buildShareUrl(amount, slug));
-    var s = readSteps();
-    var labels = ['1. 준비물 확인 (약 3분) · 간편인증 또는 공동인증서, 환급받을 계좌, 소득·공제 자료',
-                  '2. 경로 이동 (약 5분) · 국세청 홈택스·손택스에서 환급 조회·신고 열기 (https://www.hometax.go.kr/)',
-                  '3. 알림·저장 (약 2분) · 5월 신고 시즌 알림(.ics)을 캘린더에 넣고 결과 저장'];
-    var box = document.getElementById('ps-steps');
-    if (box) {
-      box.innerHTML = labels.map(function (t, i) {
-        var done = !!s[String(i + 1)];
-        return '<li' + (done ? ' class="is-done"' : '') + '>' + (done ? '[완료] ' : '[ ] ') + escHtml(t) + '</li>';
-      }).join('');
-    }
+    if (psWhenEl) psWhenEl.textContent = PS_WHEN_DEFAULT;
+    if (psNoteEl) psNoteEl.textContent = PS_NOTE_DEFAULT;
+    fillSteps();
   }
   window.addEventListener('beforeprint', fillPrintSheet);
 
@@ -1328,30 +1369,36 @@
   function renderHistory() {
     if (!histList || !CALC) return;
     var list = readHistory();
+    var F = CALC.firstSeat || null;
     histList.innerHTML = '';
-    if (!list.length) {
-      histList.hidden = true;
-      if (histEmpty) histEmpty.hidden = false;
-      return;
-    }
-    histList.hidden = false;
-    if (histEmpty) histEmpty.hidden = true;
+    var shown = 0;
     list.forEach(function (item) {
       var meta = CALC.apps[item.app];
-      if (!meta) return;
-      var n = netAt(item.amt, meta);
+      // 추적 10곳 밖 앱(세무통·SSEM)도 보관 목록에 남긴다 — 금액을 지어내지 않고 1번 자리 결과·안내만 적는다.
+      var fsEntry = (!meta && F && (F.bySlug || {})[item.app]) ? F.bySlug[item.app] : null;
+      if (!meta && !fsEntry) return;
       var li = document.createElement('li'); li.className = 'history-item';
       var btn = document.createElement('button');
       btn.type = 'button'; btn.className = 'history-btn';
       btn.setAttribute('data-amt', String(item.amt)); btn.setAttribute('data-app', item.app);
       var main = document.createElement('span'); main.className = 'history-main';
-      main.textContent = formatKRW(item.amt) + '원 · ' + meta.name;
       var sub = document.createElement('span'); sub.className = 'history-sub';
-      var netTxt = n.pending ? '계산 보류 — 요율 확인 중'
-        : ('예상 실수령 ' + (n.min === n.max ? formatKRW(n.min) : formatKRW(n.min) + '~' + formatKRW(n.max)) + '원');
-      sub.textContent = netTxt + (item.at ? ' · ' + fmtWhen(item.at) : '');
+      if (meta) {
+        var n = netAt(item.amt, meta);
+        main.textContent = formatKRW(item.amt) + '원 · ' + meta.name;
+        var netTxt = n.pending ? '계산 보류 — 요율 확인 중'
+          : ('예상 실수령 ' + (n.min === n.max ? formatKRW(n.min) : formatKRW(n.min) + '~' + formatKRW(n.max)) + '원');
+        sub.textContent = netTxt + (item.at ? ' · ' + fmtWhen(item.at) : '');
+      } else {
+        main.textContent = formatKRW(item.amt) + '원 · ' + fsEntry.name;
+        sub.textContent = '1번 자리 ' + (fsEntry.first || 0) + '/' + F.answers + '석 · 약관 요율 미확인(금액 계산 없음)'
+          + (item.at ? ' · ' + fmtWhen(item.at) : '');
+      }
       btn.appendChild(main); btn.appendChild(sub); li.appendChild(btn); histList.appendChild(li);
+      shown += 1;
     });
+    histList.hidden = !shown;
+    if (histEmpty) histEmpty.hidden = shown > 0;
   }
   function saveHistoryNow(amount, slug) {
     var list = readHistory().filter(function (x) { return !(x.amt === amount && x.app === slug); });
@@ -1372,6 +1419,7 @@
       if (window.HGD.applyCondition) window.HGD.applyCondition(String(amt), slug);
       applyBoardChange(amt, slug, false);
       if (vbAmountInput) vbAmountInput.value = formatKRW(amt);
+      syncUrlAndLinks();
       var board = document.getElementById('verify-board');
       if (board && board.scrollIntoView) board.scrollIntoView({ behavior: REDUCE ? 'auto' : 'smooth', block: 'start' });
     });
@@ -1385,18 +1433,18 @@
     });
   }
 
-  // ---- 조건 공유 링크 복사 ----
+  // ---- 조건 공유 링크 복사 — 화면에 보이는 선택(vbState.slug · vbState.amount)과 같은 앱 링크를 만든다 ----
   function updateShareButtonTitle() {
     var btns = document.querySelectorAll('.js-share-link');
     Array.prototype.forEach.call(btns, function (b) {
-      b.title = currentAmount ? buildShareUrl(currentAmount, currentSlug) : '';
+      b.title = vbState.slug ? buildShareUrl(vbState.amount || 0, vbState.slug) : '';
     });
   }
   var shareButtons = document.querySelectorAll('.js-share-link');
   Array.prototype.forEach.call(shareButtons, function (btn) {
     btn.addEventListener('click', function () {
-      if (!currentSlug) return;
-      var url = buildShareUrl(currentAmount || 0, currentSlug);
+      if (!vbState.slug) return;
+      var url = buildShareUrl(vbState.amount || 0, vbState.slug);
       var statusId = btn.id === 'share-link' ? 'share-status' : 'rc-status';
       copyText(url, document.getElementById(statusId), '조건 링크를 복사했습니다');
     });
@@ -1509,11 +1557,17 @@
       if (window.HGD.applyCondition) window.HGD.applyCondition(String(startAmt), startSlug);
       applyBoardChange(startAmt, slug || fsSlug || startSlug, false);
       if (vbAmountInput) vbAmountInput.value = formatKRW(startAmt);
+      // 주소창 · 3단계 앱 링크 · 조건 링크 title 을 실제로 화면에 뜬 앱(vbState.slug)으로 마지막에 한 번 더 맞춘다
+      // (?app=semutong · ?app=ssem · ?app=sontax-app 처럼 주 계산기 앱이 그대로인 경우 _onMainChange 가 URL 을 기본 앱으로 덮었다).
+      pushUrlState(startAmt, vbState.slug || startSlug);
+      updateStepAppLink(vbState.slug || startSlug);
+      updateShareButtonTitle();
     } else {
       var mainCond = window.HGD.getCondition ? window.HGD.getCondition() : { slug: CALC.defaultApp, amount: 300000 };
       currentSlug = mainCond.slug; currentAmount = mainCond.amount;
       renderBoard(vbState.amount, vbState.slug);
-      updateStepAppLink(mainCond.slug);
+      // 3단계 카드 앱 링크도 첫 화면 슬립의 기본 앱(삼쩜삼)과 맞춘다 — 주 계산기 기본값(손택스 앱)이 아니라
+      updateStepAppLink(vbState.slug);
       updateShareButtonTitle();
     }
     renderWatch();
