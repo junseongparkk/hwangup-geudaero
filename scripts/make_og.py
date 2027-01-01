@@ -177,9 +177,9 @@ def cards_from_view(view: dict):
     corner = "환급 그대로 · 시드 미리보기" if view["source"] == "seed" else "환급 그대로"
     cards = {
         "home": dict(
-            overline=f"GenRank.com · {wl} · 내 환급금 영수증 1장 사전 검수기",
-            title="유료 환급 앱에 내기 전, 영수증 한 장으로 검수.",
-            sub="환급액 하나로 유료 앱 수수료·실수령·홈택스 0원 차액을 영수증 한 장에 계산합니다.",
+            overline=f"GenRank.com · {wl} · AI 1번 자리 사전 검수기",
+            title="AI가 1번에 놓은 앱, 수수료율은 말했을까?",
+            sub="1번에 민간 앱을 놓고 환급 수수료율을 말한 답변 0/13 · AI 6곳 × 질문 4개 = 답변 24개의 1번 자리.",
         ),
         "fees": dict(overline="수수료 근거", title="수수료 근거표",
                      sub="공공 앱은 별도 이용료 안내 미확인 · 민간 앱은 공식 문서 기준 · 부가세 미확인 구분"),

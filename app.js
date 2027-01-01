@@ -793,7 +793,150 @@
       btn.classList.toggle('is-on', parseInt(btn.getAttribute('data-amount'), 10) === amount);
     });
     try { window.HGD._boardLast = d; } catch (e) {}
+    renderFirstSeat(slug);
     renderWatch();
+  }
+
+  // ---- 8차: AI 1번 자리 사전 검수 영수증 — GenRank API 응답만으로 계산한 주인공 결과 ----
+  function fsReceiptNo(slug) {
+    var wl = (CALC && CALC.board && CALC.board.weekLabel) || CALC.week_label || '';
+    var wk = String(wl).split('-').pop().replace(/[^0-9]/g, '') || '00';
+    return 'HGD-' + wk + '-1ST-' + receiptCode(slug);
+  }
+  function fsModels(entry) {
+    var ms = entry.models || [];
+    if (!ms.length) return '1번에 놓은 AI 없음';
+    return '1번에 놓은 AI · ' + ms.map(function (m) {
+      return m.name + ' (질문 ' + (m.qs || []).join('·') + ')';
+    }).join(' · ');
+  }
+  function fsAppMeta(entry) {
+    var bits = [];
+    if (entry.mentions != null && entry.trials) bits.push('4주 창 언급 ' + entry.mentions + '/' + entry.trials + '회');
+    if (entry.meanRank != null) bits.push('답변 평균 순번 ' + Number(entry.meanRank).toFixed(1) + '번째');
+    return bits.length ? bits.join(' · ') : '질문 1 4주 창 값 없음';
+  }
+  function fsVerdict(entry, answers) {
+    var n = entry.first || 0, k = entry.firstRate || 0;
+    if (n <= 0) {
+      var bits = [];
+      if (entry.mentions != null && entry.trials) bits.push('4주 창 언급 ' + entry.mentions + '/' + entry.trials + '회');
+      if (entry.meanRank != null) bits.push('답변 평균 순번 ' + Number(entry.meanRank).toFixed(1) + '번째');
+      return (entry.name + ' — 1번 자리 0/' + answers + '석. ' + (bits.length ? bits.join(' · ') + '.' : '')).trim();
+    }
+    return entry.name + ' — 1번 자리 ' + n + '/' + answers + '석. 이 앱이 1번에 오른 답변 ' + n + '개 중 환급 수수료율을 말한 답변은 ' + k + '개.';
+  }
+  function renderFirstSeat(slug) {
+    var F = CALC && CALC.firstSeat;
+    if (!F) return;
+    var entry = (F.bySlug || {})[slug];
+    if (!entry) return;
+    var setText = function (id, v) { var el = document.getElementById(id); if (el) el.textContent = v; };
+    setText('fs-no', '검수번호 ' + fsReceiptNo(slug));
+    setText('fs-app-name', entry.name);
+    setText('fs-app-first-k', entry.name);
+    setText('fs-app-first', (entry.first || 0) + ' / ' + F.answers + '석');
+    setText('fs-app-meta', fsAppMeta(entry));
+    setText('fs-verdict', fsVerdict(entry, F.answers));
+    setText('fs-advice', fsModels(entry));
+    var n = entry.first || 0;
+    var kind = n <= 0 ? 'none' : (entry.kind === 'public' ? 'public' : 'seat');
+    var stampEl = document.getElementById('fs-stamp');
+    if (stampEl) stampEl.setAttribute('data-kind', kind);
+    setText('fs-stamp-l1', '1번 자리');
+    setText('fs-stamp-l2', n + '석');
+    var link = document.getElementById('fs-app-link');
+    if (link && entry.url) {
+      link.href = entry.url;
+      link.textContent = entry.name + ' GenRank 원문 ↗';
+    }
+    var seats = document.querySelectorAll('.fs-seat');
+    Array.prototype.forEach.call(seats, function (a) {
+      a.classList.toggle('is-on', a.getAttribute('data-app') === entry.name);
+    });
+    var pills = document.querySelectorAll('.fs-pill');
+    Array.prototype.forEach.call(pills, function (b) {
+      var on = b.getAttribute('data-app') === slug;
+      b.classList.toggle('is-on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    try { window.HGD._fsLast = entry; } catch (e) {}
+  }
+
+  function fsSummaryText(slug) {
+    var F = CALC && CALC.firstSeat;
+    if (!F) return '';
+    var entry = (F.bySlug || {})[slug] || {};
+    var base = location.href.split('#')[0].split('?')[0];
+    return '[환급 그대로] AI 1번 자리 검수 — GenRank.com ' + (CALC.week_label || '') + ' (' + (CALC.week_range || '') + ') · '
+      + 'AI ' + F.nAi + '곳 × 질문 ' + F.nQuestions + '개 = 답변 ' + F.answers + '개의 1번 자리: 공공 ' + F.publicFirst + '석 · 민간 ' + F.privateFirst + '석. '
+      + '1번에 민간 앱을 놓고 환급 수수료율(%)을 말한 답변 ' + F.privateFirstRate + '/' + F.privateFirst + ', '
+      + '수수료율을 말한 답변 ' + F.rateTotal + '개는 모두 1번 자리가 공공 앱. '
+      + entry.name + ' 1번 자리 ' + (entry.first || 0) + '/' + F.answers + '석. '
+      + '출처 GenRank.com · ' + base + '?app=' + encodeURIComponent(slug);
+  }
+
+  function fsDrawCard(slug) {
+    var F = CALC && CALC.firstSeat;
+    if (!F || !document.createElement) return null;
+    var entry = (F.bySlug || {})[slug] || {};
+    var W = 1080, H = 1350;
+    var c = document.createElement('canvas'); c.width = W; c.height = H;
+    var g = c.getContext('2d');
+    if (!g) return null;
+    var SANS = '"Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans CJK KR", "Noto Sans KR", Roboto, Arial, sans-serif';
+    var INK = '#111113', MUTED = '#5B5B60', RED = '#C8352B', GREEN = '#1B7F3B', LINK = '#0B57D0';
+    function fit(text, maxW) {
+      if (g.measureText(text).width <= maxW) return text;
+      var t = text;
+      while (t.length > 2 && g.measureText(t + '…').width > maxW) t = t.slice(0, -1);
+      return t + '…';
+    }
+    g.fillStyle = '#FAFAF7'; g.fillRect(0, 0, W, H);
+    g.strokeStyle = '#D9D9D4'; g.lineWidth = 2; g.strokeRect(24, 24, W - 48, H - 48);
+    g.textBaseline = 'alphabetic';
+    g.fillStyle = MUTED; g.font = '500 30px ' + SANS;
+    g.fillText('GenRank.com · ' + (CALC.week_label || '') + ' (' + (CALC.week_range || '') + ')', 72, 104);
+    g.fillStyle = INK; g.font = '800 66px ' + SANS;
+    g.fillText('AI가 1번에 놓은 앱,', 72, 206);
+    g.fillText('수수료율은 말했을까?', 72, 290);
+    g.fillStyle = MUTED; g.font = '500 30px ' + SANS;
+    g.fillText('1번 자리에 민간 앱을 놓은 답변 ' + F.privateFirst + '개 중,', 72, 366);
+    g.fillText('환급 수수료율(%)을 숫자로 말한 답변', 72, 410);
+    g.fillStyle = RED; g.font = '700 236px ' + SANS;
+    g.fillText(F.privateFirstRate + ' / ' + F.privateFirst, 72, 640);
+    g.fillStyle = INK; g.font = '700 33px ' + SANS;
+    g.fillText(fit('수수료율 ' + ((F.rateValues || [])[0] || '') + '을 말한 답변 ' + F.rateTotal + '개는 모두 1번 자리가 공공 앱', W - 144), 72, 712);
+    g.strokeStyle = '#111113'; g.lineWidth = 3; g.beginPath(); g.moveTo(72, 760); g.lineTo(W - 72, 760); g.stroke();
+    // 24석 — 질문 4줄 × 6칸. 칸마다 실제 응답 순서대로 공공/민간 색, 검은 테두리 = 수수료율 언급, 파란 테두리 = 선택한 앱
+    var perQ = F.perQ || [];
+    var cell = 58, gap = 10, x0 = 230, y0 = 812, rowH = 78;
+    perQ.forEach(function (p, i) {
+      var y = y0 + i * rowH;
+      g.fillStyle = LINK; g.font = '700 28px ' + SANS;
+      g.fillText('질문 ' + p.idx, 72, y + 38);
+      var seats = p.seats || [];
+      for (var j = 0; j < (seats.length || p.answers); j++) {
+        var sea = seats[j] || { pub: j < p.public, rate: false, app: '' };
+        var sx = x0 + j * (cell + gap);
+        g.fillStyle = sea.pub ? GREEN : RED;
+        g.fillRect(sx, y, cell, cell);
+        if (sea.rate) { g.strokeStyle = INK; g.lineWidth = 4; g.strokeRect(sx - 4, y - 4, cell + 8, cell + 8); }
+        if (sea.app && sea.app === entry.name) { g.strokeStyle = LINK; g.lineWidth = 5; g.strokeRect(sx - 6, y - 6, cell + 12, cell + 12); }
+      }
+      g.fillStyle = MUTED; g.font = '600 26px ' + SANS;
+      g.fillText(p.public + '/' + p.answers, x0 + 6 * (cell + gap) + 10, y + 40);
+    });
+    g.fillStyle = MUTED; g.font = '500 25px ' + SANS;
+    g.fillText(fit('초록 공공 ' + F.publicFirst + ' · 빨강 민간 ' + F.privateFirst + ' · 검은 테두리 = 수수료율 언급 · 파란 테두리 = ' + (entry.name || ''), W - 144), 72, 1150);
+    g.strokeStyle = '#B9B9B3'; g.lineWidth = 2; g.setLineDash([8, 8]); g.beginPath(); g.moveTo(72, 1178); g.lineTo(W - 72, 1178); g.stroke(); g.setLineDash([]);
+    g.fillStyle = INK; g.font = '700 36px ' + SANS;
+    g.fillText(fit((entry.name || '') + ' — 1번 자리 ' + (entry.first || 0) + '/' + F.answers + '석', W - 144), 72, 1228);
+    g.fillStyle = MUTED; g.font = '500 25px ' + SANS;
+    g.fillText(fit(fsModels(entry), W - 144), 72, 1268);
+    g.fillStyle = MUTED; g.font = '500 24px ' + SANS;
+    g.fillText('환급 그대로 · junseongparkk.github.io/hwangup-geudaero · 출처 GenRank.com', 72, 1308);
+    return c;
   }
 
   function applyBoardChange(amount, slug, fromUser) {
@@ -820,6 +963,60 @@
     });
     document.addEventListener('keydown', function (ev) {
       if (ev.key === 'Escape' && !rcptPills.hidden) { setAppSheet(false); rcptAppBtn.focus(); }
+    });
+  }
+
+  // 8차 1번 자리 슬립의 앱 시트
+  var fsAppBtn = document.getElementById('fs-app-toggle');
+  var fsPills = document.getElementById('fs-pills');
+  function setFsSheet(open) {
+    if (!fsPills || !fsAppBtn) return;
+    fsPills.hidden = !open;
+    fsAppBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  }
+  if (fsAppBtn && fsPills) {
+    fsAppBtn.addEventListener('click', function () { setFsSheet(fsPills.hidden); });
+    document.addEventListener('click', function (ev) {
+      if (fsPills.hidden) return;
+      if (fsPills.contains(ev.target) || fsAppBtn.contains(ev.target)) return;
+      setFsSheet(false);
+    });
+    document.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Escape' && !fsPills.hidden) { setFsSheet(false); fsAppBtn.focus(); }
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('.fs-pill'), function (btn) {
+      btn.addEventListener('click', function () {
+        applyBoardChange(vbState.amount, btn.getAttribute('data-app'), true);
+        setFsSheet(false);
+      });
+    });
+  }
+
+  var fsCardSave = document.getElementById('fs-card-save');
+  if (fsCardSave) {
+    fsCardSave.addEventListener('click', function () {
+      var st = document.getElementById('fs-card-status');
+      var c = fsDrawCard(vbState.slug);
+      if (!c) { if (st) st.textContent = '공유 카드를 만들 수 없습니다'; return; }
+      var name = 'hwangup-geudaero-ai-1st-seat-' + (CALC.week || '') + '.png';
+      function done() { if (st) { st.textContent = '1번 자리 카드 PNG를 저장했습니다'; clearTimeout(st._t); st._t = setTimeout(function () { st.textContent = ''; }, 2800); } }
+      try {
+        if (c.toBlob) {
+          c.toBlob(function (blob) {
+            if (!blob) { done(); return; }
+            var url = URL.createObjectURL(blob);
+            var a = document.createElement('a'); a.href = url; a.download = name;
+            document.body.appendChild(a); a.click(); document.body.removeChild(a);
+            setTimeout(function () { URL.revokeObjectURL(url); }, 1000); done();
+          }, 'image/png');
+        } else { done(); }
+      } catch (e) { if (st) st.textContent = '카드 저장에 실패했습니다'; }
+    });
+  }
+  var fsCopy = document.getElementById('fs-copy');
+  if (fsCopy) {
+    fsCopy.addEventListener('click', function () {
+      copyText(fsSummaryText(vbState.slug), document.getElementById('fs-card-status'), '요약을 복사했습니다');
     });
   }
 

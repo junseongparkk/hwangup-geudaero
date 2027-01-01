@@ -12,6 +12,7 @@ import argparse
 import html
 import json
 import os
+import re
 import sys
 from pathlib import Path
 
@@ -311,7 +312,7 @@ def colophon(v, rel: str) -> str:
 
 
 OG_IMAGE_PATH = "assets/og-thumbnail.png"
-OG_IMAGE_ALT = "환급 그대로 — 내 환급금 영수증 1장 사전 검수기"
+OG_IMAGE_ALT = "환급 그대로 — AI 1번 자리 사전 검수 영수증"
 
 
 def og_image_for(path: str) -> str:
@@ -1104,6 +1105,192 @@ def receipt_note_genrank(facts, week_label, slug, kind="private"):
             f"이 앱이 1번 자리에 오른 답변 {app_n}/{ans}")
 
 
+URL_RE = re.compile(r"https?://\S+")
+RATE_RANGE_RE = re.compile(r"\d+(?:\.\d+)?\s*(?:\\~|~|∼|–|—|-)\s*\d+(?:\.\d+)?\s*%")
+RATE_WINDOW_CHARS = 30
+RATE_WINDOW_WORD = "환급액"
+FS_RATE_RULE = ("수수료율 명시 = 답변 원문(URL 제외)에서 '환급액' ±30자 안에 퍼센트 범위"
+                "(예: 10~20%)가 있는 답변 · 엔티티 순번 1번 = responses[].entities[].rank 최소값")
+
+
+def rate_disclosure(text):
+    """답변 원문에서 '환급액' ±30자 안의 퍼센트 범위만 '수수료율 명시'로 센다(원문 텍스트만 사용).
+
+    URL 은 먼저 지워 퍼센트 인코딩 오탐을 막는다. '3.3% 원천징수'·'시중가 대비 30~40%' 문구는
+    '환급액' 창 밖이라 걸리지 않는다.
+    """
+    t = URL_RE.sub(" ", text or "")
+    hits = []
+    for m in RATE_RANGE_RE.finditer(t):
+        win = t[max(0, m.start() - RATE_WINDOW_CHARS): m.end() + RATE_WINDOW_CHARS]
+        if RATE_WINDOW_WORD in win:
+            val = re.sub(r"\s+", "", m.group(0)).replace("\\~", "~")
+            hits.append({"value": val, "snippet": re.sub(r"\s+", " ", win).strip()})
+    return hits
+
+
+def compute_first_seat_facts(v, slots=None):
+    """8차 — GenRank API 응답만으로 계산하는 '1번 자리 × 환급 수수료율 언급' 교차 사실.
+
+    · 1번 자리: 질문 4개 × AI 6곳 = 답변 24개마다 responses[].entities[].rank 최소값의 앱.
+    · 수수료율 명시: 그 답변 원문에서 '환급액' ±30자 안의 퍼센트 범위(rate_disclosure).
+    · 교차: 1번 자리가 민간 앱인 답변 → 수수료율 명시 0개 / 공공 앱인 답변 → 3개(이번 주).
+    fees.json(약관 요율)은 쓰지 않는다.
+    """
+    brand_by_name = {}
+    for b in v["brands"]:
+        brand_by_name[b["name"]] = b
+        for al in b.get("aliases") or []:
+            brand_by_name[al] = b
+    url_by_name = {}
+    for q in v["questions"]:
+        for r in q.get("rows") or []:
+            if r.get("name") and r.get("genrank_url"):
+                url_by_name.setdefault(r["name"], r["genrank_url"])
+    for b in v["brands"]:
+        if b.get("genrank_url"):
+            url_by_name[b["name"]] = b["genrank_url"]
+
+    per_q = []
+    counts = {}
+    seats_all = []
+    rate_answers = []
+    for i, q in enumerate(v["questions"], start=1):
+        anchor = (q.get("genrank_url") or "") + "#model-answers"
+        qseats = []
+        q_rate = q_pub_rate = q_priv_rate = 0
+        for r in q.get("responses") or []:
+            if r.get("status") != "ok":
+                continue
+            fe = r.get("first_entity") or {}
+            nm = fe.get("name") or ""
+            if not nm:
+                continue
+            b = brand_by_name.get(nm)
+            is_public = bool(nm in PUBLIC_SLOT_NAMES or (b and b.get("kind") == "public"))
+            hits = rate_disclosure(r.get("text") or "")
+            rate_value = hits[0]["value"] if hits else ""
+            seat = {
+                "q_idx": i, "q_slug": q["slug"], "q_text": q["text"],
+                "genrank_url": q.get("genrank_url"), "anchor": anchor,
+                "model_name": r.get("model_name") or r.get("model_id") or "AI",
+                "app": nm, "app_slug": b["slug"] if b else None,
+                "is_public": is_public, "rate": bool(hits), "rate_value": rate_value,
+            }
+            qseats.append(seat)
+            seats_all.append(seat)
+            c = counts.setdefault(nm, {"name": nm, "n": 0, "is_public": is_public,
+                                       "slug": b["slug"] if b else None,
+                                       "genrank_url": url_by_name.get(nm) or (b or {}).get("genrank_url") or ""})
+            c["n"] += 1
+            if hits:
+                q_rate += 1
+                if is_public:
+                    q_pub_rate += 1
+                else:
+                    q_priv_rate += 1
+                rate_answers.append({**seat, "value": rate_value, "snippet": hits[0]["snippet"]})
+        pub = sum(1 for s in qseats if s["is_public"])
+        per_q.append({"idx": i, "slug": q["slug"], "text": q["text"], "genrank_url": q.get("genrank_url"),
+                      "anchor": anchor, "answers": len(qseats), "public": pub, "private": len(qseats) - pub,
+                      "rate": q_rate, "rate_public": q_pub_rate, "rate_private": q_priv_rate, "seats": qseats})
+
+    total = len(seats_all)
+    public_first = sum(1 for s in seats_all if s["is_public"])
+    private_first = total - public_first
+    rate_total = len(rate_answers)
+    public_first_rate = sum(1 for s in rate_answers if s["is_public"])
+    private_first_rate = rate_total - public_first_rate
+
+    by_slug = {}
+    for b in v["brands"]:
+        sl = [s for s in seats_all if s["app_slug"] == b["slug"]]
+        models = []
+        for s in sl:
+            hit = next((m for m in models if m["name"] == s["model_name"]), None)
+            if hit is None:
+                hit = {"name": s["model_name"], "qs": []}
+                models.append(hit)
+            hit["qs"].append(s["q_idx"])
+        models.sort(key=lambda m: (-len(m["qs"]), m["name"]))
+        q1r = b.get("q1") or {}
+        by_slug[b["slug"]] = {
+            "name": b["name"], "kind": b["kind"], "first": len(sl),
+            "first_rate": sum(1 for s in sl if s["rate"]),
+            "models": models,
+            "genrank_url": b.get("genrank_url") or url_by_name.get(b["name"]) or "",
+            "mentions": q1r.get("mentions"), "trials": q1r.get("trials"),
+            "mean_rank": b.get("q1_mean_rank"),
+        }
+    seat_counts = sorted(counts.values(), key=lambda c: (-c["n"], c["name"]))
+    return {
+        "answers": total, "n_ai": len(v.get("models") or []), "n_questions": len(v["questions"]),
+        "public_first": public_first, "private_first": private_first,
+        "rate_total": rate_total, "public_first_rate": public_first_rate,
+        "private_first_rate": private_first_rate,
+        "rate_values": sorted(set(a["value"] for a in rate_answers)),
+        "per_q": per_q, "seats": seats_all, "rate_answers": rate_answers,
+        "seat_counts": seat_counts, "by_slug": by_slug,
+    }
+
+
+def fs_receipt_number(week_label, slug):
+    """8차 검수번호 HGD-53-1ST-SAM — 주차·앱 코드로 결정적 생성(금액 없음)."""
+    wk = "".join(ch for ch in str(week_label or "").split("-")[-1] if ch.isdigit()) or "00"
+    return f"HGD-{wk}-1ST-{receipt_code(slug)}"
+
+
+def fs_stamp_for(fs, slug):
+    """1번 자리 도장 — kind: seat(민간 자리 있음) · public(공공 자리 있음) · none(0석)."""
+    e = fs["by_slug"].get(slug) or {}
+    n = e.get("first") or 0
+    if n <= 0:
+        return {"kind": "none", "lines": ["1번 자리", "0석"], "text": "1번 자리 0석"}
+    if e.get("kind") == "public":
+        return {"kind": "public", "lines": ["1번 자리", f"{n}석"], "text": f"1번 자리 {n}석"}
+    return {"kind": "seat", "lines": ["1번 자리", f"{n}석"], "text": f"1번 자리 {n}석"}
+
+
+def fs_verdict_text(fs, slug):
+    """선택한 앱의 1번 자리 판정 문장 — GenRank API 응답만 계산(app.js fsVerdict 와 같은 문구)."""
+    e = fs["by_slug"].get(slug) or {}
+    name = e.get("name") or ""
+    n = e.get("first") or 0
+    k = e.get("first_rate") or 0
+    ans = fs["answers"]
+    if n <= 0:
+        bits = []
+        if e.get("mentions") is not None and e.get("trials"):
+            bits.append(f"4주 창 언급 {e['mentions']}/{e['trials']}회")
+        if e.get("mean_rank") is not None:
+            bits.append(f"답변 평균 순번 {e['mean_rank']:.1f}번째")
+        tail = (" · ".join(bits) + ".") if bits else ""
+        return f"{name} — 1번 자리 0/{ans}석. {tail}".strip()
+    return (f"{name} — 1번 자리 {n}/{ans}석. 이 앱이 1번에 오른 답변 {n}개 중 "
+            f"환급 수수료율을 말한 답변은 {k}개.")
+
+
+def fs_models_text(fs, slug):
+    """1번에 놓은 AI 목록 — 'Gemini 3.5 Flash-Lite (질문 1·3)'. 0석이면 없음 문구."""
+    e = fs["by_slug"].get(slug) or {}
+    ms = e.get("models") or []
+    if not ms:
+        return "1번에 놓은 AI 없음"
+    return "1번에 놓은 AI · " + " · ".join(
+        f'{m["name"]} (질문 {"·".join(str(q) for q in m["qs"])})' for m in ms)
+
+
+def fs_app_meta_text(fs, slug):
+    """질문 1 4주 창 언급 · 답변 평균 순번 한 줄."""
+    e = fs["by_slug"].get(slug) or {}
+    bits = []
+    if e.get("mentions") is not None and e.get("trials"):
+        bits.append(f"4주 창 언급 {e['mentions']}/{e['trials']}회")
+    if e.get("mean_rank") is not None:
+        bits.append(f"답변 평균 순번 {e['mean_rank']:.1f}번째")
+    return " · ".join(bits) if bits else "질문 1 4주 창 값 없음"
+
+
 def slot_strip_html(slots):
     """히어로 보드 안 '1번 자리 의석 띠' — 24개 답변의 1번 자리를 점 24개로 센다(API만 계산)."""
     per_q = slots["per_q"]
@@ -1754,19 +1941,175 @@ def home_body(v) -> tuple[str, str]:
       {refresh_line}
     </article>"""
 
-    hero_short_lede = ("5월 종합소득세·연말정산 환급을 앞둔 직장인·프리랜서 — 환급액과 쓰려던 앱 하나로 "
-                       "수수료·실수령·홈택스 0원 차액을 영수증 한 장에. "
-                       f"근거: GenRank.com {v['week_label']}")
+    # ---- 8차: AI 1번 자리 사전 검수 영수증 — GenRank API 응답만으로 계산한 주인공 결과 ----
+    fs = compute_first_seat_facts(v, slots)
+    fs0 = fs["by_slug"].get(diag0["slug"]) or {}
+    fs0_stamp = fs_stamp_for(fs, diag0["slug"])
+    fs0_verdict = fs_verdict_text(fs, diag0["slug"])
+    fs0_models = fs_models_text(fs, diag0["slug"])
+    fs0_meta = fs_app_meta_text(fs, diag0["slug"])
+    fs_app_url0 = fs0.get("genrank_url") or keep_url0
+    fs_no0 = fs_receipt_number(v["week_label"], diag0["slug"])
+    fs_note_calc0 = (f"{v['week_label']} 답변 {fs['answers']}개 기준 · 외부 요율표 미사용(답변 원문 숫자만) · "
+                     "표본 소표본 · 다음 주 갱신 시 달라질 수 있습니다.")
+
+    def _fs_app_link(c):
+        nm = f'{c["name"]} {c["n"]}'
+        if c.get("genrank_url"):
+            return (f'<a class="fs-inline-src" href="{esc(c["genrank_url"])}" rel="noopener" target="_blank" '
+                    f'title="{esc(c["name"])} GenRank 원문">{esc(nm)}</a>')
+        return esc(nm)
+
+    fs_pub_list = " · ".join(_fs_app_link(c) for c in fs["seat_counts"] if c["is_public"])
+    fs_priv_list = " · ".join(_fs_app_link(c) for c in fs["seat_counts"] if not c["is_public"])
+    fs_rate_links = " · ".join(
+        f'<a class="fs-inline-src" href="{esc(a["anchor"])}" rel="noopener" target="_blank" '
+        f'title="질문 {a["q_idx"]} · {esc(a["model_name"])} → {esc(a["app"])} · {esc(a["value"])}">'
+        f'질문 {a["q_idx"]} {esc(a["model_name"])}</a>'
+        for a in fs["rate_answers"])
+    fs_rate_links_short = " · ".join(
+        f'<a class="fs-inline-src" href="{esc(a["anchor"])}" rel="noopener" target="_blank" '
+        f'title="질문 {a["q_idx"]} · {esc(a["model_name"])} → {esc(a["app"])} · {esc(a["value"])}">'
+        f'질문 {a["q_idx"]}</a>'
+        for a in fs["rate_answers"])
+    fs_note_genrank0 = (f"GenRank.com {v['week_label']} — 답변 {facts['answers']}개 중 1번 자리에 민간 앱을 놓은 "
+                        f"{facts['private_first']}개 모두 같은 답변에서 '무료'를 말했습니다"
+                        f"({facts['private_first_free']}/{facts['private_first']}) · 이 앱 1번 자리 "
+                        f"{facts['first_by_slug'].get(diag0['slug'], 0)}/{facts['answers']}")
+    fs_priv_by_q = " · ".join(
+        f'<a class="fs-inline-src" href="{esc(p["anchor"])}" rel="noopener" target="_blank" '
+        f'title="질문 {p["idx"]} — {esc(p["text"])}">질문 {p["idx"]} {p["private"]}</a>'
+        for p in fs["per_q"] if p["private"])
+
+    def _fs_seat_html(s):
+        cls = "fs-seat " + ("is-pub" if s["is_public"] else "is-priv") + (" is-rate" if s["rate"] else "")
+        ttl = f'질문 {s["q_idx"]} · {s["model_name"]} → {s["app"]}'
+        if s["rate"]:
+            ttl += f' · 수수료율 {s["rate_value"]} 언급'
+        return (f'<a class="{cls}" href="{esc(s["anchor"])}" rel="noopener" target="_blank" '
+                f'data-app="{esc(s["app"])}" aria-label="{esc(ttl)}" title="{esc(ttl)}"></a>')
+
+    fs_seat_groups = "".join(
+        f'<li class="fs-seatg"><a class="fs-seatg-q" href="{esc(p["genrank_url"])}" rel="noopener" target="_blank" '
+        f'title="질문 {p["idx"]} GenRank 원문 — {esc(p["text"])}">질문 {p["idx"]}</a>'
+        f'<span class="fs-seatrow">{"".join(_fs_seat_html(s) for s in p["seats"])}</span>'
+        f'<span class="fs-seatg-n"><b>{p["public"]}</b>/{p["answers"]}</span></li>'
+        for p in fs["per_q"])
+
+    fs_pills = "".join(
+        f'<button type="button" class="fs-pill{" is-on" if b["slug"] == diag0["slug"] else ""}" '
+        f'data-app="{esc(b["slug"])}" aria-pressed="{"true" if b["slug"] == diag0["slug"] else "false"}">{esc(b["name"])}</button>'
+        for b in sorted(v["brands"], key=lambda x: cross["tracked_rank"][x["slug"]]))
+
+    fs_slip = f"""<div class="rcpt-slip fs-slip">
+        <div class="rcpt-perf rcpt-perf-top" aria-hidden="true"><i></i><i></i></div>
+        <header class="rcpt-head">
+          <div class="rcpt-head-top">
+            <p class="rcpt-meta-line">검수 기준 {esc(v["week_label"])} ({esc(v.get("week_range", ""))}) · 출처: GenRank.com</p>
+          </div>
+          <h2 class="rcpt-title" id="board-title">AI 1번 자리 사전 검수 영수증</h2>
+          <p class="rcpt-no" id="fs-no">검수번호 {esc(fs_no0)}</p>
+        </header>
+        <div class="rcpt-input">
+          <div class="rcpt-field rcpt-field-app">
+            <span class="rcpt-label" id="fs-app-label">쓰려던 앱</span>
+            <button type="button" class="rcpt-app-btn" id="fs-app-toggle" aria-expanded="false" aria-controls="fs-pills"><span id="fs-app-name">{esc(diag0["name"])}</span><span class="rcpt-caret" aria-hidden="true">▾</span></button>
+            <div class="vb-pills rcpt-pills fs-pills" id="fs-pills" role="group" aria-labelledby="fs-app-label" hidden>{fs_pills}</div>
+          </div>
+        </div>
+        <div class="rcpt-ledger" aria-live="polite">
+          <div class="rcpt-row">
+            <span class="rcpt-row-k">1번 자리 · 공공 앱</span>
+            <span class="rcpt-row-v" id="fs-public">{fs["public_first"]}석</span>
+          </div>
+          <p class="rcpt-subline" id="fs-public-sub">{fs_pub_list}</p>
+          <div class="rcpt-row">
+            <span class="rcpt-row-k">1번 자리 · 민간 앱</span>
+            <span class="rcpt-row-v" id="fs-private">{fs["private_first"]}석</span>
+          </div>
+          <p class="rcpt-subline" id="fs-private-sub">{fs_priv_list}</p>
+          <div class="rcpt-row">
+            <span class="rcpt-row-k">환급 수수료율(%)을 말한 답변</span>
+            <span class="rcpt-row-v" id="fs-rate">{fs["rate_total"]}개</span>
+          </div>
+          <p class="rcpt-subline" id="fs-rate-sub"><span class="fs-long">{fs_rate_links}</span><span class="fs-short">{fs_rate_links_short}</span></p>
+          <div class="rcpt-row">
+            <span class="rcpt-row-k"><span id="fs-app-first-k">{esc(diag0["name"])}</span> 1번 자리</span>
+            <span class="rcpt-row-v" id="fs-app-first">{fs0["first"]} / {fs["answers"]}석</span>
+          </div>
+          <p class="rcpt-subline" id="fs-app-meta">{esc(fs0_meta)}</p>
+          <div class="rcpt-big">
+            <span class="rcpt-big-k">1번에 민간 앱을 놓고 수수료율을 말한 답변</span>
+            <strong class="rcpt-big-v" id="fs-big">{fs["private_first_rate"]} / {fs["private_first"]}</strong>
+            <span class="rcpt-big-sub" id="fs-big-sub">{fs["private_first"]}개 = {fs_priv_by_q}</span>
+          </div>
+        </div>
+        <div class="fs-strip" id="fs-strip" aria-label="GenRank API 계산 — 답변 {fs['answers']}개의 1번 자리 · 칸을 누르면 그 답변 원문">
+          <div class="fs-strip-top">
+            <p class="fs-strip-k"><span id="fs-answers">AI {fs['n_ai']}곳 × 질문 {fs['n_questions']}개 = 답변 {fs['answers']}개</span>의 1번 자리 — 칸을 누르면 그 답변 원문</p>
+            <p class="fs-strip-v"><strong class="is-pub">공공 {fs['public_first']}석</strong><span class="vb-slots-sep" aria-hidden="true">·</span><strong class="is-priv">민간 {fs['private_first']}석</strong><span class="vb-slots-sep" aria-hidden="true">·</span><strong class="is-rate">수수료율 {fs['rate_total']}답</strong></p>
+          </div>
+          <ol class="fs-seatgs">{fs_seat_groups}</ol>
+        </div>
+        <div class="rcpt-verdict-wrap">
+          <div class="rcpt-stamp" id="fs-stamp" data-kind="{esc(fs0_stamp['kind'])}" aria-hidden="true"><span class="rcpt-stamp-in"><span class="rcpt-stamp-l1" id="fs-stamp-l1">{esc(fs0_stamp['lines'][0])}</span><span class="rcpt-stamp-l2" id="fs-stamp-l2">{esc(fs0_stamp['lines'][1])}</span></span></div>
+          <div class="rcpt-verdict-col">
+            <p class="rcpt-verdict" aria-live="polite"><strong id="fs-verdict">{esc(fs0_verdict)}</strong></p>
+            <p class="rcpt-advice-row"><span class="vb-advice" id="fs-advice">{esc(fs0_models)}</span></p>
+          </div>
+        </div>
+        <a class="rcpt-cta" id="fs-cta" href="{CLEAR_GOV_URL}" rel="noopener" target="_blank">홈택스로 무료 신고 →</a>
+        <div class="rcpt-notes">
+          <p class="rcpt-note" id="fs-note-rule"><span class="rcpt-note-no">①</span> <span id="fs-note-rule-text">규칙 — 1번 자리 = GenRank API가 답변 원문에서 순번 1로 매긴 앱(entities[].rank) · 수수료율 명시 = 원문 ‘환급액’ ±30자 안의 퍼센트 범위(10~20%)</span> · <a id="fs-note-rule-link" href="{esc(q1_url)}" rel="noopener" target="_blank">질문 1 원문 ↗</a></p>
+          <p class="rcpt-note" id="fs-note-genrank"><span class="rcpt-note-no">②</span> <span id="fs-note-genrank-text">{esc(fs_note_genrank0)}</span> · <a id="fs-note-genrank-link" href="{esc(q1_anchor)}" rel="noopener" target="_blank">원문 6답 ↗</a> · <a class="vb-inline-src rcpt-app-src" id="fs-app-link" href="{esc(fs_app_url0)}" rel="noopener" target="_blank">{esc(diag0["name"])} GenRank 원문 ↗</a></p>
+          <p class="rcpt-note" id="fs-note-calc"><span class="rcpt-note-no">③</span> <span id="fs-note-calc-text">{esc(fs_note_calc0)}</span></p>
+        </div>
+        <div class="rcpt-perf rcpt-perf-bottom" aria-hidden="true"><i></i><i></i></div>
+      </div>"""
+
+    # 7차 금액 영수증(약관 요율 계산)은 참고 섹션으로 내리고 id 충돌을 피한다 — 슬립만 떼어 새 id 로.
+    _fee_inner = board.split('<div class="rcpt-hold"', 1)[0]
+    fee_board = (_fee_inner.replace('id="verify-board"', 'id="fee-receipt"', 1)
+                 .replace('aria-labelledby="board-title"', 'aria-labelledby="fee-board-title"', 1)
+                 .replace('id="board-title"', 'id="fee-board-title"', 1)
+                 .replace('class="receipt"', 'class="receipt fee-receipt"', 1) + '\n    </article>')
+    _tail = '<div class="rcpt-hold"' + board.split('<div class="rcpt-hold"', 1)[1].rsplit('</article>', 1)[0]
+    _hold_end = '<button type="button" class="btn-mini rcpt-hold-btn" id="vb-print">인쇄·PDF</button>\n      </div>'
+    _hold_new = ('<button type="button" class="btn-mini rcpt-hold-btn" id="vb-print">인쇄·PDF</button>\n'
+                 '        <button type="button" class="btn-mini rcpt-hold-btn" id="fs-card-save">1번 자리 카드 저장</button>\n'
+                 '        <button type="button" class="btn-mini rcpt-hold-btn" id="fs-copy">요약 복사</button>\n'
+                 '        <span class="share-status" id="fs-card-status" aria-live="polite"></span>\n      </div>')
+    if _hold_end in _tail:
+        _tail = _tail.replace(_hold_end, _hold_new, 1)
+    fs_board = f"""<article class="receipt fs-receipt" id="verify-board" aria-labelledby="board-title" data-default-app="{esc(diag0['slug'])}" data-default-amount="{DIAG_DEFAULT_AMOUNT}">
+      {fs_slip}
+      {_tail}
+    </article>"""
+
+    fee_calc_section = f"""<section class="section fee-calc" id="fee-calc" aria-labelledby="fee-calc-title">
+  <div class="section-head" data-reveal>
+    <p class="sec-no">참고 · 약관 요율</p>
+    <h2 id="fee-calc-title">환급액 수수료 계산 — 약관 요율 기준</h2>
+    <p class="sec-desc">AI 1번 자리 검수와 별개로, 예상 환급액과 쓰려던 앱을 넣으면 유료 앱 수수료·실수령·홈택스 0원 차액을 각 사 공식 약관에서 확인한 요율(<code>data/fees.json</code>, 확인일 2026-12-28)로 계산합니다. 여기의 요율은 GenRank API 가 아니라 약관에서 확인한 값입니다.</p>
+  </div>
+  <details class="fee-calc-fold" id="fee-calc-details">
+    <summary>예상 환급액으로 수수료 영수증 계산하기 — 금액 입력 · 도장 · 홈택스 0원 차액</summary>
+    {fee_board}
+  </details>
+</section>"""
+
+    hero_short_lede = ("5월 종합소득세·연말정산 환급을 앞둔 직장인·프리랜서 — GenRank.com API의 AI 6곳 × 질문 4개 = "
+                       "답변 24개에서 1번 자리와 수수료율 언급을 교차 검수합니다.")
     hero = f"""<section class="band-full hero verify-hero" aria-labelledby="hero-title">
   <div class="hero-grid" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span></div>
   <div class="band-in hero-in">
     <div class="hero-copy">
       <div class="hero-lead" data-hero-copy>
-        <p class="overline"><span class="ov-k">GenRank.com</span><i aria-hidden="true"></i><span>{esc(v["week_label"])}</span><i aria-hidden="true"></i><span>내 환급 영수증 1장 사전 검수기</span></p>
-        <h1 id="hero-title">유료 환급 앱에 내기 전,<br>영수증 한 장으로 검수.</h1>
+        <p class="overline"><span class="ov-k">GenRank.com</span><i aria-hidden="true"></i><span>{esc(v["week_label"])}</span><i aria-hidden="true"></i><span>AI 1번 자리 사전 검수기</span></p>
+        <h1 id="hero-title">AI가 1번에 놓은 앱,<br>수수료율은 말했을까?</h1>
         <p class="lede">{esc(hero_short_lede)}</p>
       </div>
-      {board}
+      {fs_board}
     </div>
     <a class="scroll-cue" href="#switch-plan" aria-label="3단계 실행 카드로 이동"><span class="scroll-cue-text">스크롤</span><span class="scroll-cue-line" aria-hidden="true"></span></a>
   </div>
@@ -2035,6 +2378,26 @@ def home_body(v) -> tuple[str, str]:
                     "publicFirst": facts["public_first"], "privateFirst": facts["private_first"],
                     "privateFirstFree": facts["private_first_free"], "freeMentioned": facts["free_mentioned"],
                     "firstBySlug": facts["first_by_slug"], "firstByApp": facts["first_by_app"]},
+        "firstSeat": {"answers": fs["answers"], "nAi": fs["n_ai"], "nQuestions": fs["n_questions"],
+                      "publicFirst": fs["public_first"], "privateFirst": fs["private_first"],
+                      "rateTotal": fs["rate_total"], "publicFirstRate": fs["public_first_rate"],
+                      "privateFirstRate": fs["private_first_rate"], "rateValues": fs["rate_values"],
+                      "perQ": [{"idx": p["idx"], "slug": p["slug"], "public": p["public"], "private": p["private"],
+                                "rate": p["rate"],
+                                "seats": [{"app": s["app"], "pub": s["is_public"], "rate": s["rate"]}
+                                          for s in p["seats"]],
+                                "answers": p["answers"], "url": p["genrank_url"],
+                                "anchor": p["anchor"]} for p in fs["per_q"]],
+                      "seatCounts": [{"name": c["name"], "n": c["n"], "isPublic": c["is_public"],
+                                      "slug": c["slug"], "url": c["genrank_url"]} for c in fs["seat_counts"]],
+                      "rateAnswers": [{"qIdx": a["q_idx"], "model": a["model_name"], "app": a["app"],
+                                       "isPublic": a["is_public"], "value": a["value"], "anchor": a["anchor"]}
+                                      for a in fs["rate_answers"]],
+                      "bySlug": {s: {"name": e["name"], "kind": e["kind"], "first": e["first"],
+                                     "firstRate": e["first_rate"], "models": e["models"],
+                                     "url": e["genrank_url"], "mentions": e["mentions"],
+                                     "trials": e["trials"], "meanRank": e["mean_rank"]}
+                                 for s, e in fs["by_slug"].items()}},
     }
 
     default_fee = default_brand.get("fee") or {}
@@ -2485,7 +2848,7 @@ def home_body(v) -> tuple[str, str]:
   <p class="ps-src">출처: GenRank.com · 질문 1 <span id="ps-q1">{esc(q1["genrank_url"])}</span> · 조건 링크 <span id="ps-url"></span></p>
 </section>"""
 
-    body = (hero + switch_plan + slot_section + moves_section + insight_band + simulator_band
+    body = (hero + switch_plan + fee_calc_section + slot_section + moves_section + insight_band + simulator_band
             + crossread_section + story_band + ranking_section + questions_section + fees_section + print_sheet)
     data_json = json.dumps(calc_data, ensure_ascii=False).replace("</", "<\\/")
     extra_end = f'<script id="calc-data" type="application/json">{data_json}</script>'
@@ -3354,12 +3717,14 @@ def build(data_dir=None, derived_dir=None, out_dir=None, week=None, with_og=True
     body, extra_end = home_body(v)
     q1 = next((q for q in v["questions"] if q["slug"] == v["primary_question_slug"]), v["questions"][0])
     _rf = build_site_facts = compute_receipt_facts(v)
-    home_desc = ("유료 환급 앱에 내기 전, 예상 환급액 하나를 넣으면 유료 앱 수수료·실수령액·홈택스 무료 신고(0원)와의 차액을 영수증 한 장으로 검수하는 정적 계산기입니다. "
-                 f"GenRank.com {v['week_label']}({v.get('week_range', '')}) AI {_rf['n_ai']}곳 × 질문 {_rf['n_questions']}개 = 답변 {_rf['answers']}개 중 "
-                 f"1번 자리에 민간 앱을 놓은 {_rf['private_first']}개 모두 같은 답변에서 '무료'를 말했습니다({_rf['private_first_free']}/{_rf['private_first']}). "
+    _fs = compute_first_seat_facts(v)
+    home_desc = ("AI에게 세금 환급 앱을 물었을 때의 답변을 GenRank.com API 응답으로 검수합니다 — "
+                 f"AI {_fs['n_ai']}곳 × 질문 {_fs['n_questions']}개 = 답변 {_fs['answers']}개의 1번 자리(공공 {_fs['public_first']}석·민간 {_fs['private_first']}석)와 "
+                 f"환급 수수료율(%) 언급을 교차했습니다. 1번 자리에 민간 앱을 놓은 {_fs['private_first']}개 답변 중 수수료율을 말한 답변은 "
+                 f"{_fs['private_first_rate']}개, 수수료율을 말한 {_fs['rate_total']}개 답변은 모두 1번 자리에 공공 앱을 놓았습니다. "
                  "환급·수수료·홈택스·영수증.")
     write_page("index.html", page_html(
-        v, path="index.html", title="환급 그대로 — 내 환급금 영수증 1장 사전 검수기 (수수료·홈택스 0원)", desc=home_desc,
+        v, path="index.html", title="환급 그대로 — AI 1번 자리 사전 검수 영수증 (수수료율 말한 답변 0/13)", desc=home_desc,
         body=body, active="calc", extra_body_end=extra_end))
 
     # 질문
