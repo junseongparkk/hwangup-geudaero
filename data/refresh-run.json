@@ -25,18 +25,29 @@
     "note": "이 실행의 로그: \"GENRANK_API_KEY secret is not set — skipping fetch, using the committed snapshot.\" — 수집 단계를 건너뛰고 체크인 스냅샷으로 다시 빌드·Pages 배포했습니다. 시크릿이 설정되면 같은 예약 실행이 scripts/fetch_genrank.py 로 새 측정 주를 수집합니다."
   },
   "last_run": {
-    "id": 52987384693,
+    "id": 53156179247,
     "event": "push",
     "status": "completed",
     "conclusion": "success",
-    "created_at": "2026-12-31T15:07:05Z",
-    "created_kst": "2027-01-01 00:07 KST",
-    "head_sha": "733cff918755bd36bb3ff9d4177584de976d418b",
-    "url": "https://github.com/junseongparkk/hwangup-geudaero/actions/runs/52987384693",
+    "created_at": "2027-01-01T15:06:30Z",
+    "created_kst": "2027-01-02 00:06 KST",
+    "head_sha": "0a9ecb181f7a3f8dad7998bb86764381f933918e",
+    "url": "https://github.com/junseongparkk/hwangup-geudaero/actions/runs/53156179247",
     "fetch_step": "",
     "note": "main 푸시 또는 예약으로 실행된 같은 워크플로 — 빌드·QA·Pages 배포."
   },
   "recent_runs": [
+    {
+      "id": 53156179247,
+      "event": "push",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2027-01-01T15:06:30Z",
+      "created_kst": "2027-01-02 00:06 KST",
+      "head_sha": "0a9ecb181f7a3f8dad7998bb86764381f933918e",
+      "url": "https://github.com/junseongparkk/hwangup-geudaero/actions/runs/53156179247",
+      "fetch_step": ""
+    },
     {
       "id": 52987384693,
       "event": "push",
@@ -88,17 +99,7 @@
       "created_kst": "2026-12-28 23:04 KST",
       "head_sha": "0304b49a0b0f2e321b115257d9bfe71c680e98f9",
       "url": "https://github.com/junseongparkk/hwangup-geudaero/actions/runs/52311075303"
-    },
-    {
-      "id": 52243204362,
-      "event": "push",
-      "status": "completed",
-      "conclusion": "success",
-      "created_at": "2026-12-28T06:54:02Z",
-      "created_kst": "2026-12-28 15:54 KST",
-      "head_sha": "5901e804189684c1de71f6b09cd5dcdd6fd9cbfe",
-      "url": "https://github.com/junseongparkk/hwangup-geudaero/actions/runs/52243204362"
     }
   ],
-  "recorded_at": "2026-12-31T15:07:05Z"
+  "recorded_at": "2027-01-01T15:06:30Z"
 }
